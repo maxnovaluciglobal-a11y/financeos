@@ -12,6 +12,7 @@ import en from './strings.en.js'
 import pt from './strings.pt.js'
 import de from './strings.de.js'
 import { es as appEs } from '../../../i18n/withSections.js'
+import helpEs from '../help/strings.es.js'
 import PutSummary from './PutSummary.jsx'
 import { EduNotice, ViewToggle } from './ViewToggle.jsx'
 
@@ -47,7 +48,11 @@ describe('textos de la vista esencial', () => {
   it('el aviso educativo y el interruptor dicen lo pedido', () => {
     expect(es['ess.edu']).toBe('Información educativa, no es recomendación de inversión.')
     expect(es['ess.view.label']).toBe('Vista completa')
-    for (const w of ['velas', 'RSI', 'MACD', 'Bollinger', 'stop', 'cinta']) expect(es['ess.view.hint']).toContain(w)
+    // Texto corto (texto-ux, 30-nov-2026): una línea bajo el interruptor; el
+    // detalle completo vive en la ayuda de Inversiones (hlp.a.views).
+    for (const w of ['velas', 'indicadores', 'precio']) expect(es['ess.view.hint']).toContain(w)
+    expect(es['ess.view.hint'].split(/\s+/).length).toBeLessThanOrEqual(12)
+    for (const w of ['velas', 'RSI', 'MACD', 'Bollinger', 'stop', 'cinta']) expect(helpEs['hlp.a.views']).toContain(w)
   })
   it('cada t(\'…\') literal de estas piezas existe', () => {
     const code = readdirSync(DIR).filter(f => f.endsWith('.jsx')).map(f => readFileSync(join(DIR, f), 'utf8')).join('\n')
@@ -110,10 +115,10 @@ describe('<PutSummary>, interruptor y aviso', () => {
     const html = renderToStaticMarkup(h(ViewToggle, { view: 'esencial', onChange: () => {}, compact: true }))
     expect(html).not.toContain('<p ')
     const id = html.match(/aria-describedby="([^"]+)"/)[1]
-    expect(html).toMatch(new RegExp(`<span id="${id.replace(/[:]/g, '\\$&')}" class="sr-only">Suma velas`))
-    expect(html).toMatch(/title="Suma velas/)
+    expect(html).toMatch(new RegExp(`<span id="${id.replace(/[:]/g, '\\$&')}" class="sr-only">Agrega velas`))
+    expect(html).toMatch(/title="Agrega velas/)
     // Sin compact, igual que antes (la ficha del activo).
-    expect(renderToStaticMarkup(h(ViewToggle, { view: 'esencial', onChange: () => {} }))).toMatch(/<p id="[^"]+" class="[^"]*">Suma velas/)
+    expect(renderToStaticMarkup(h(ViewToggle, { view: 'esencial', onChange: () => {} }))).toMatch(/<p id="[^"]+" class="[^"]*">Agrega velas/)
   })
 })
 

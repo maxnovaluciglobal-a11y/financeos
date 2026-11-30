@@ -13,6 +13,7 @@ import { useT } from '../../../i18n/useT.js'
 import { useMoney } from '../../../components/Money.jsx'
 import { dateLocale, fmtPct } from '../../../utils/index.js'
 import { PVH_CMP, PVH_RANGES, axisTicks, change, cursorKey } from '../../../utils/investHoy.js'
+import NoteFold from '../../../components/ui/NoteFold.jsx'
 import s from './hoy.module.css'
 
 const dirOf = (n) => (n > 0 ? 'up' : n < 0 ? 'down' : 'flat')
@@ -44,7 +45,7 @@ function useWidth(ref) {
 
 // points: serie ya recortada al período; index: rebasada o null; invested: US$.
 // state: 'loading' · 'error' · 'short' (sin historia suficiente) · 'ready'.
-export default function ValueChart({ points, index, invested, range, cmp, cmpOptions, onRange, onCmp, state, notes = [], money, money0, onRetry }) {
+export default function ValueChart({ points, index, invested, range, cmp, cmpOptions, onRange, onCmp, state, notes = [], calcNotes = [], money, money0, onRetry }) {
   const { t } = useT()
   const { m } = useMoney()
   const box = useRef(null)
@@ -201,6 +202,8 @@ export default function ValueChart({ points, index, invested, range, cmp, cmpOpt
       </div>
       {ready && <p className={`${s.muted} ${s.kbdOnly}`}>{t('invest.hoy.pvh.keysHint')}</p>}
       {notes.length > 0 && <p className={s.muted}>{notes.join(' ')}</p>}
+      {/* Cómo se calcula la curva (texto-ux P3): plegado, el mismo texto a un toque. */}
+      {calcNotes.length > 0 && <NoteFold label={t('invest.hoy.pvh.note.how')} testId="pvh-calc"><p>{calcNotes.join(' ')}</p></NoteFold>}
     </section>
   )
 }

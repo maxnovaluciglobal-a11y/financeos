@@ -3,6 +3,7 @@
 // Basado en transacciones recurrentes detectadas + saldo actual
 
 import { isNativeApp } from '../../native/platform.js'
+import NoteFold from '../../components/ui/NoteFold.jsx'
 import { useMemo } from 'react'
 import { InlineIcon } from '../../components/icons/SignalIcon.jsx'
 import { useApp } from '../../context/AppContext.jsx'
@@ -386,7 +387,10 @@ export default function CashFlow({ setPage }) {
         </Card>
       )}
 
-      <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', padding: '4px 0', lineHeight: 1.5 }}>
+      {/* Pie (texto-ux P3, 30-nov-2026): cómo se calcula, plegado; el aviso
+          legal sigue a la vista y con su texto. */}
+      <NoteFold label={t('cf.howCalc')} testId="cf-calc"><p>{t('cf.calcNote')}</p></NoteFold>
+      <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', padding: '0 4px 4px', lineHeight: 1.5 }}>
         {t('cf.disclaimer')}
       </div>
     </div>

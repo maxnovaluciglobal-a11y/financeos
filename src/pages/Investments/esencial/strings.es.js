@@ -5,7 +5,7 @@ export default {
   'ess.view.label': 'Vista completa',
   'ess.view.off': 'Apagada',
   'ess.view.on': 'Encendida',
-  'ess.view.hint': 'Suma velas, indicadores (RSI, MACD, medias y bandas de Bollinger), stop y la cinta de mercado. Apagada, ves lo esencial con una línea simple de precio.',
+  'ess.view.hint': 'Agrega velas e indicadores. Apagada, solo la línea de precio.',
   'ess.edu': 'Información educativa, no es recomendación de inversión.',
 
   // Mismas palabras que Resumen (hoy/DepositGain.jsx, invest.dep.*): Depositado / Ganancia (25-nov-2026).

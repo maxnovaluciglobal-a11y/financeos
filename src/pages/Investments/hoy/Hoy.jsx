@@ -56,6 +56,7 @@ import { commitAporte, readAporte } from './aporteStore.js'
 import { queuePlanAporte } from '../../../utils/investNav.js'
 import { isSample } from '../../../demo/demoMarketApi.js'
 import ValueChart from './ValueChart.jsx'
+import NoteFold from '../../../components/ui/NoteFold.jsx'
 import { useHoyData } from './useHoyData.js'
 import TusReglasHoy from '../reglas/TusReglasHoy.jsx'
 import { queueOpp } from '../oportunidades/queue.js'
@@ -581,12 +582,15 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view }) {
   }, [conv.rows, historyOf, symOf, rates, quotes, range, cmp])
 
   const chartNotes = []
+  // Notas de cálculo (qué mide la curva y en qué moneda) plegadas en "¿Cómo se
+  // calcula?"; las de estado de los datos (fuente, ejemplo, faltantes) siguen a la vista.
+  const calcNotes = []
   if (chart.state === 'ready' || chart.state === 'short') {
-    chartNotes.push(t('invest.hoy.pvh.note.what'))
+    calcNotes.push(t('invest.hoy.pvh.note.what'))
     // Si arriba ya dice "Datos de ejemplo", el gráfico no lo repite (un aviso por pantalla).
     if (!histSample) chartNotes.push(t('invest.hoy.pvh.note.source'))
     else if (!pricesSample) chartNotes.push(t('invest.chart.sample'))
-    chartNotes.push(t('invest.hoy.pvh.note.usd'))
+    calcNotes.push(t('invest.hoy.pvh.note.usd'))
     if (chart.series?.fxApprox?.length) chartNotes.push(t('invest.hoy.pvh.note.fxApprox', { list: chart.series.fxApprox.join(', ') }))
     if (chart.series?.missing?.length) chartNotes.push(t('invest.hoy.pvh.note.missing', { list: chart.series.missing.join(', ') }))
     if (cmp === 'ECH') chartNotes.push(t('invest.hoy.pvh.note.ech'))
@@ -701,7 +705,8 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view }) {
         <a href={`${INVEST_ORIGIN}/datos-y-licencias.html`} target="_blank" rel="noopener noreferrer">{t('invest.card.sourcesLink')}</a>
         {!pricesSample && hasCrypto && <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Powered by CoinGecko API</a>}
       </div>
-      <p className={s.muted}>{t('invest.privacy')}</p>
+      {/* Privacidad (D19): el texto aprobado, completo, a un toque (texto-ux P4). */}
+      <NoteFold label={t('invest.privacy.more')} testId="invest-privacy"><p>{t('invest.privacy')}</p></NoteFold>
       <p className={s.muted}>{t('invest.legal')}</p>
     </div>
   )
@@ -775,7 +780,7 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view }) {
 
       {/* 3. Valor en el tiempo. */}
       <ValueChart points={chart.pts} index={chart.index} invested={chart.invested} range={range} cmp={cmp} cmpOptions={cmpOptions}
-        onRange={pickRange} onCmp={pickCmp} state={chart.state} notes={chartNotes} money={money} money0={money0}
+        onRange={pickRange} onCmp={pickCmp} state={chart.state} notes={chartNotes} calcNotes={calcNotes} money={money} money0={money0}
         onRetry={chart.state === 'error' || chart.state === 'short' ? d.retryHistory : null} />
 
       {conv.excluded.length > 0 && (

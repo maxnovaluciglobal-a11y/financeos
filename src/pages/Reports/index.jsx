@@ -6,6 +6,7 @@ import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
 import { pricingUrl } from '../../utils/landingUrls.js'
 import { KPI, Card, CardHeader, Alert, Empty, PageHeader } from '../../components/ui/index.jsx'
+import NoteFold from '../../components/ui/NoteFold.jsx'
 import { fmtMoney as fmtMoneyRaw, fmtPct, dateLocale, currentMonth, monthShortName, catName, subLabel, currencySymbol, fmtAxis, fmtSignedMoney, fmtPctPoints, localDateStr } from '../../utils/index.js'
 import { ReportsDisclaimer } from '../../components/legal/MicroCopy.jsx'
 import { pendingDebtMonthly } from '../../utils/personal.js'
@@ -210,7 +211,8 @@ export default function Reports({ setPage }) {
         </Card>
         <Card>
           <CardHeader title={t('reports.rule.title')} />
-          <div style={{fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily:'var(--sans)',lineHeight:1.5,marginTop:-2,marginBottom:10}}>{t('reports.rule.sub')}</div>
+          {/* La regla, plegada (texto-ux P3): cada fila ya dice su máximo. */}
+          <NoteFold label={t('reports.rule.how')} testId="reports-rule-how"><p>{t('reports.rule.sub')}</p></NoteFold>
           {totalIncome === 0 ? <Empty text={t('reports.rule.empty')} cta={setPage ? t('empty.importCta') : undefined} onCta={() => setPage?.('import')} /> : (() => {
             // QA I7: suma 100 % (las cuotas de deuda cuentan cuando se pagan, como gasto).
             const split = rule503020({ income: totalIncome, spent: totalExpense, wants: deseos })

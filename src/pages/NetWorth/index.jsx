@@ -8,6 +8,7 @@
 import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
 import { Card, CardHeader, PageHeader, Empty } from '../../components/ui/index.jsx'
+import NoteFold from '../../components/ui/NoteFold.jsx'
 import { fmtMoney as fmtMoneyRaw, currencySymbol } from '../../utils/index.js'
 import { netWorthOverlapNote } from '../../utils/investNetWorth.js'
 import { useNetWorth } from '../../hooks/useNetWorth.js'
@@ -88,9 +89,12 @@ export default function NetWorth() {
             </Card>
           </div>
 
-          <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', lineHeight: 1.6, padding: '0 4px' }}>
-            {t(inv ? 'networth.investments.disclaimer' : 'networth.disclaimer')}{propsValueTotal > 0 ? ' ' + t('networth.propsValueNote') : ''}
-          </div>
+          {/* Nota de cálculo (texto-ux P3, 30-nov-2026): el mismo texto, plegado
+              en "¿Qué incluye?" para que el total y su desglose quepan arriba. */}
+          <NoteFold label={t('networth.whatIncludes')} testId="networth-includes">
+            <p>{t(inv ? 'networth.investments.disclaimer' : 'networth.disclaimer')}</p>
+            {propsValueTotal > 0 && <p>{t('networth.propsValueNote')}</p>}
+          </NoteFold>
         </>
       )}
       <Suspense fallback={null}><LoyaltyCard sym={sym} netWorth={netWorth} /></Suspense>

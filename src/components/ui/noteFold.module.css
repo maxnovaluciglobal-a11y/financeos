@@ -1,0 +1,15 @@
+.fold { display: flex; flex-direction: column; align-items: flex-start; }
+.toggle {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 4px; margin: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; font-family: var(--sans); font-size: var(--t-footnote); font-weight: 600;
+  color: var(--color-brand-text); border-radius: var(--rs);
+}
+.toggle:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.chev { transition: transform var(--dur) var(--ease); }
+.chev[data-open] { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
+.body { font-family: var(--sans); font-size: var(--t-footnote); color: var(--th); line-height: 1.6; padding: 0 4px 4px; }
+.body[hidden] { display: none; }
+.body p { margin: 0 0 6px; }
+.body p:last-child { margin-bottom: 0; }

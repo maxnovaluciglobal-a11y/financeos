@@ -3,7 +3,7 @@ export default {
   'ess.view.label': 'Full view',
   'ess.view.off': 'Off',
   'ess.view.on': 'On',
-  'ess.view.hint': 'Adds candles, indicators (RSI, MACD, moving averages and Bollinger bands), stops and the market ticker. Off, you see the essentials with a simple price line.',
+  'ess.view.hint': 'Adds candles and indicators. Off, just the price line.',
   'ess.edu': 'Educational information, not an investment recommendation.',
 
   'ess.put.title': 'Deposited versus gain',
