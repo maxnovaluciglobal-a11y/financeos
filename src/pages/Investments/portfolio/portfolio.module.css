@@ -93,7 +93,7 @@
 .rowHead:active { background: var(--fill); }
 .badge {
   display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--fill); color: var(--tx);
-  font-size: 11px; font-weight: 700; letter-spacing: -0.02em; overflow: hidden;
+  font-size: var(--t-caption); font-weight: 700; letter-spacing: -0.02em; /* B6: 12 px y sin recorte; con letra grande "MSFT" puede asomar del cuadro, nunca cortarse */
 }
 .rowMain { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .rowTitle { font-size: var(--t-body); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

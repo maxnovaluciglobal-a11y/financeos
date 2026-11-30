@@ -189,7 +189,18 @@
 }
 :global([data-theme="dark"]) .roundIc { background: var(--on-grad-chip); color: var(--on-grad-text); box-shadow: inset 0 0 0 1px var(--on-grad-track); }
 .roundBtn:active .roundIc { transform: scale(.92); }
-.roundLb { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-footnote); line-height: var(--t-footnote-lh); font-weight: var(--fw-semibold); letter-spacing: -.01em; color: var(--on-grad-text); }
+/* Etiquetas de los atajos (M2, 30-nov-2026): siempre completas, nunca
+   "Presupue…". Cada botón es contenedor con letra de 13 px: su ancho en ch
+   crece con la letra del sistema (textZoom de Android), los px no. Si a 13 px
+   no entra ("Presupuestos" ≈ 11,7ch), baja a 12 px (entra hasta 115 % en 412
+   px y al 100 % en 360); si tampoco entra (130 % o más), parte en dos líneas
+   con guion: "Presupues- / tos", completa. */
+.roundBtn { container-type: inline-size; font-size: var(--t-footnote); }
+.roundLb {
+  max-width: 100%; text-align: center; overflow-wrap: break-word; hyphens: auto;
+  font-size: var(--t-caption); line-height: 1.385; font-weight: var(--fw-semibold); letter-spacing: -.01em; color: var(--on-grad-text);
+}
+@container (min-width: 12ch) { .roundLb { font-size: var(--t-footnote); } }
 @media (prefers-reduced-motion: reduce) { .roundIc { transition: none; } .roundBtn:active .roundIc { transform: none; } }
 
 /* Hoja del mes */

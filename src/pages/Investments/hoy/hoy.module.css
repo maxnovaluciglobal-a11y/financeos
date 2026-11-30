@@ -75,12 +75,29 @@
 .band {
   display: flex; flex-direction: column; gap: 2px; padding: 18px; border-radius: 20px;
   background: var(--gr-impulso); color: var(--on-grad-text); box-shadow: var(--sh-2);
+  /* Contenedor para la cifra: font-size fijo para que su ch sea estable. */
+  container: hoyband / inline-size; font-size: var(--t-body);
 }
 .bandLabel { font-size: var(--t-subhead); font-weight: 600; color: var(--on-grad-text-2); }
+/* Cifra del portafolio (A3, 30-nov-2026). Con la letra del sistema agrandada,
+   la WebView de Android multiplica el font-size (también px, rem y cqi) pero no
+   el ancho de la tarjeta: "US$16.884,…" quedaba cortado. El ch del contenedor
+   sí crece con esa letra, así que el ancho de la tarjeta medido en ch dice qué
+   tamaño entra: "US$16.884,57" mide ~0,63ch del contenedor por px de cifra
+   (Inter 700, −0,03em). Al 100 % manda el clamp de siempre; con letra grande
+   baja de a escalones. Si una cifra más larga igual no entra, parte en dos
+   líneas en vez de esconderse. */
 .bandValue {
-  margin: 4px 0 0; font-family: var(--display); font-weight: 700; font-size: clamp(34px, 10vw, 48px);
-  line-height: 1.15; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  --bv-fit: 24px;
+  margin: 4px 0 0; font-family: var(--display); font-weight: 700; font-size: min(clamp(34px, 10vw, 48px), var(--bv-fit));
+  line-height: 1.15; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
 }
+@container hoyband (min-width: 18.6ch) { .bandValue { --bv-fit: 28px; } }
+@container hoyband (min-width: 21.2ch) { .bandValue { --bv-fit: 32px; } }
+@container hoyband (min-width: 23.9ch) { .bandValue { --bv-fit: 36px; } }
+@container hoyband (min-width: 26.5ch) { .bandValue { --bv-fit: 40px; } }
+@container hoyband (min-width: 29.2ch) { .bandValue { --bv-fit: 44px; } }
+@container hoyband (min-width: 31.8ch) { .bandValue { --bv-fit: 48px; } }
 .bandSub { font-size: var(--t-footnote); color: var(--on-grad-text-2); font-variant-numeric: tabular-nums; }
 .bandRow { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 12px 0 0; }
 .bandRow dt { font-size: var(--t-footnote); color: var(--on-grad-text-2); }
@@ -130,7 +147,7 @@
 .pvhPlot { position: relative; min-height: 184px; border-radius: 8px; }
 .pvhSvg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
 .pvhGrid { stroke: var(--brd); stroke-width: 1; }
-.pvhAxis { fill: var(--th); font-size: 11px; font-variant-numeric: tabular-nums; }
+.pvhAxis { fill: var(--th); font-size: var(--t-caption); font-variant-numeric: tabular-nums; }
 .pvhArea { fill: var(--tx); opacity: .06; }
 .pvhLine { fill: none; stroke: var(--tx); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .pvhInv { stroke: var(--th); stroke-width: 1.4; stroke-dasharray: 4 4; }
@@ -149,14 +166,17 @@
 /* ── Tus posiciones ── */
 .topList { margin: 0; padding: 0; list-style: none; border-top: 0.5px solid var(--brd); }
 .topRow {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; width: 100%; min-height: 64px; padding: 10px 0;
+  /* A2: la columna del resultado era "auto" y a 130 % se comía la del valor
+     (los dos quedaban encimados). Con tope de 60 % al 100 % se ve igual y con
+     letra grande el resultado baja de línea dentro de su celda. */
+  display: grid; grid-template-columns: minmax(0, 1fr) fit-content(60%); gap: 4px 12px; width: 100%; min-height: 64px; padding: 10px 0;
   border: 0; border-bottom: 0.5px solid var(--brd); background: none; color: var(--tx); font: inherit; text-align: left; cursor: pointer;
 }
 .topRow:active { background: var(--fill); }
 .topMain { display: flex; flex-direction: column; min-width: 0; grid-column: 1 / -1; }
 .topMain .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .topTicker { font-size: var(--t-body); font-weight: 600; }
-.topCell { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; font-size: var(--t-subhead); font-variant-numeric: tabular-nums; }
+.topCell { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; min-width: 0; font-size: var(--t-subhead); font-variant-numeric: tabular-nums; }
 .cellLabel { font-size: var(--t-footnote); color: var(--th); }
 @media (min-width: 720px) {
   .topRow { grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr)); align-items: center; }

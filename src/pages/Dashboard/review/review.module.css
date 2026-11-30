@@ -25,26 +25,31 @@
 }
 .main:active { opacity: .6; }
 .text { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
-.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-subhead); font-weight: 600; color: var(--tx); }
-.meta { display: flex; align-items: center; gap: var(--space-2); min-width: 0; font-size: var(--t-footnote); color: var(--th); }
+/* Letra grande (M5, 30-nov-2026): nombre en hasta dos líneas, la fecha nunca
+   se parte ("14 / nov") y el origen baja de línea antes de cortarse. */
+.name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; font-size: var(--t-subhead); font-weight: 600; color: var(--tx); }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--space-2); min-width: 0; font-size: var(--t-footnote); color: var(--th); }
+.meta > :global(.num) { white-space: nowrap; flex-shrink: 0; }
 .origin {
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   padding: 1px 7px; border-radius: var(--radius-pill); background: var(--fill-2); color: var(--tm); font-weight: 600;
 }
 .amt, .amtInc { font-size: var(--t-subhead); font-weight: 600; white-space: nowrap; color: var(--tx); }
 .amtInc { color: var(--pos); }
 .amtWrap { display: inline-flex; justify-content: flex-end; }
 
-.actions { display: flex; align-items: center; gap: var(--space-2); padding-left: calc(28px + var(--space-3)); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-left: calc(28px + var(--space-3)); }
 .catChip, .ok {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; padding: 0 var(--space-3);
   border: 0; border-radius: var(--radius-pill); cursor: pointer; font: inherit; font-size: var(--t-footnote); font-weight: 600;
   -webkit-tap-highlight-color: transparent;
 }
-.catChip { min-width: 0; max-width: 60%; background: var(--color-surface-raised); color: var(--tx); box-shadow: inset 0 0 0 1px var(--color-divider-strong); }
+/* El chip toma lo que su categoría necesita; si no entra junto a "Listo",
+   "Listo" baja (margin-left: auto lo deja a la derecha). */
+.catChip { min-width: 0; max-width: 100%; background: var(--color-surface-raised); color: var(--tx); box-shadow: inset 0 0 0 1px var(--color-divider-strong); }
 .catChipText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .catChipEmpty { color: var(--color-brand-text); box-shadow: inset 0 0 0 1px var(--color-brand-muted); }
-.ok { margin-left: auto; background: var(--chip-on-bg); color: var(--chip-on-tx); }
+.ok { flex-shrink: 0; margin-left: auto; background: var(--chip-on-bg); color: var(--chip-on-tx); }
 .catChip:active, .ok:active { opacity: .7; }
 .main:focus-visible, .catChip:focus-visible, .ok:focus-visible, .all:focus-visible, .chip:focus-visible {
   outline: 2px solid var(--color-focus); outline-offset: 2px;

@@ -884,7 +884,9 @@ export default function Movements({ setPage }) {
             <button type="button" className="fos-link" style={{ fontSize:'var(--t-footnote)' }} onClick={() => setPage('recurring')}>{t('rec.sheet.goList')} →</button>
           )}
         </div>
-        <div style={{ maxHeight:460, overflowY:'auto', padding:'0 14px' }}>
+        {/* Sin caja con scroll propio (M6, 30-nov-2026): con letra grande los
+            460 px fijos dejaban ver ~2 filas y atrapaban el dedo. */}
+        <div style={{ padding:'0 14px' }}>
           {fixedExp.length === 0 ? (
             <Empty text={t('rec.mov.empty')} />
           ) : (

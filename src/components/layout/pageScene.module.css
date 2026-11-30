@@ -15,6 +15,11 @@
   isolation: isolate;
 }
 .inner { position: relative; padding: var(--space-5) var(--space-6) var(--space-4); }
+/* Oscuro: Profundidad (#2D1D59 → #3C0097), como promete el comentario de
+   arriba. El Impulso pleno era lo más brillante de la pantalla sobre el
+   grafito. Blanco encima: ≥ 11:1 en todo el degradado. La franja de arriba
+   (::before) ya arranca en el mismo #2D1D59, así que empalma igual. */
+:global([data-theme="dark"]) .scene { background: var(--gr-profundidad); }
 
 @media (max-width: 700px) {
   .scene { border-radius: 0; margin: calc(-1 * var(--content-pt)) -18px var(--space-3); }
