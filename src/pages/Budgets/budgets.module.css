@@ -14,6 +14,7 @@
 .paceRow > [data-tone] { white-space: normal; }
 .paceRow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: var(--t-subhead); line-height: 1.45; color: var(--tm); }
 .perDay { font-size: var(--t-subhead); color: var(--tm); }
+.sheetNote { margin: 12px 0 0; font: 400 var(--t-footnote)/1.5 var(--sans); color: var(--tm); }
 .ring { flex-shrink: 0; display: block; }
 @media (max-width: 520px) { .ring { display: none; } }
 

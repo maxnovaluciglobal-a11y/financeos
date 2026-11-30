@@ -143,6 +143,9 @@ export default function Dashboard({ setPage }) {
   // Solo con el cambio natural de mes; elegir un mes pasado en el selector de
   // la cabecera no lo dispara (monthCloseDue, dashboardModel.js).
   const [closeTick, setCloseTick] = useState(0)
+  // Un dato, una vez (texto-ux, 30-nov-2026): con un aviso de presupuesto a la
+  // vista, la lectura del mes no repite que se pasaron (LocalAlertsCard avisa).
+  const [budgetAlerted, setBudgetAlerted] = useState(false)
   const closeDismissed = (() => {
     void closeTick
     try { return localStorage.getItem(`fos_close_${activeMonth}`) === '1' } catch { return false }
@@ -384,7 +387,7 @@ export default function Dashboard({ setPage }) {
         <div className={hs.stack}>
           {/* Primeros pasos: arriba del contenido, solo en una cuenta nueva. */}
           <FirstSteps setPage={setPage} steps={steps} />
-          <Suspense fallback={null}><LocalAlertsCard setPage={setPage} /></Suspense>
+          <Suspense fallback={null}><LocalAlertsCard setPage={setPage} onBudgetShown={setBudgetAlerted} /></Suspense>
           {!lupa && (
             <HomeKpis kpis={kpis} activeMonth={activeMonth} sym={sym} dualOn={dualOn} toUSD={toUSD}
               pending={pendingSum} onReviewPending={() => setReviewOpen(true)}
@@ -415,7 +418,8 @@ export default function Dashboard({ setPage }) {
           {lupa && <ReviewInbox sym={sym} />}
           {lupa && <div data-tour="home-ask"><AskCard onAsk={openAsk} t={t} activeMonth={activeMonth} /></div>}
 
-          <MonthReading kpis={kpis} expenses={expenses} budgets={budgets} pending={pendingSum} activeMonth={activeMonth} settings={settings} sym={sym} setPage={setPage} />
+          <MonthReading kpis={kpis} expenses={expenses} budgets={budgets} pending={pendingSum} activeMonth={activeMonth} settings={settings} sym={sym} setPage={setPage}
+            skipBudgetOver={budgetAlerted} />
 
           {!lupa && quick.length > 0 && (
             <nav className={hs.quick} aria-label={t('dash.quick.title')} data-tour="home-quick">

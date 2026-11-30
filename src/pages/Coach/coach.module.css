@@ -1,0 +1,10 @@
+/* Señales del mes: botón de acción de cada señal (30-nov-2026, texto-ux P6). */
+.go {
+  display: inline-flex; align-items: center; gap: 4px;
+  margin-top: 2px; margin-bottom: -10px; min-height: 44px; padding: 0;
+  background: none; border: 0; border-radius: var(--rs); cursor: pointer;
+  font: 600 var(--t-footnote)/1.2 var(--sans); color: var(--color-brand-text);
+}
+.go:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.go svg { flex-shrink: 0; }
+.howCalc { margin-bottom: 12px; }

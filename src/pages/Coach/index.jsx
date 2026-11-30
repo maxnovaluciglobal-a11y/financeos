@@ -15,6 +15,11 @@ import SignalIcon, { InlineIcon } from '../../components/icons/SignalIcon.jsx'
 import { fmtPct, fmtDecimal } from '../../utils/index.js'
 import { PageHeader } from '../../components/ui/index.jsx'
 import { monthLabel } from '../shared/constants.js'
+import { ChevronRight } from 'lucide-react'
+import { navigateTo } from '../../components/quickAddBus.js'
+import { signalLink } from './signalLinks.js'
+import HowCalc from './HowCalc.jsx'
+import c from './coach.module.css'
 
 // ── ICONO POR SEVERIDAD ────────────────────────────────────────────────────
 // Íconos por severidad (T17): antes glifos ◈ ⚠ ⊗; ahora el mismo vocabulario de
@@ -27,6 +32,7 @@ const SEV_LABEL = { info: 'coach.sev.info', attention: 'coach.sev.attention', wa
 function SignalCard({ signal }) {
   const { t } = useT()
   const color = COACH_CONFIG.severityColors[signal.severity] || 'var(--th)'
+  const link = signalLink(signal)
   return (
     <div style={{
       background: 'var(--box-bg)', boxShadow: 'var(--box-sh)', border: 0,
@@ -47,15 +53,12 @@ function SignalCard({ signal }) {
       <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--tm)', lineHeight: 1.6 }}>
         {signal.msg}
       </div>
-      {signal.action && (
-        <div style={{
-          marginTop: 8, fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)',
-          color: 'var(--grn)', background: 'var(--grn-bg)',
-          padding: '5px 9px', borderRadius: 6,
-          borderLeft: '2px solid var(--grn)',
-        }}>
-          → {signal.action}
-        </div>
+      {/* La acción es un botón corto que lleva a la pantalla (texto-ux P6, 30-nov). */}
+      {link && (
+        <button type="button" className={c.go} onClick={() => navigateTo(link.page)}>
+          {t(link.key)}
+          <ChevronRight size={14} strokeWidth={2} aria-hidden="true" />
+        </button>
       )}
     </div>
   )
@@ -148,8 +151,10 @@ export default function Coach() {
     <div>
       {/* Header */}
       <div style={{ marginBottom: 20 }}>
-        {/* Encabezado único (UI-M8): sin antetítulo, un solo subtítulo. */}
-        <PageHeader title={t('coach.title')} sub={t('coach.sub', { month: monthLabel(metrics.activeMonth) })} />
+        {/* Encabezado único (UI-M8): sin antetítulo; el subtítulo es solo el mes
+            (texto-ux, 30-nov-2026: una línea). Los dos avisos de abajo, legal y de
+            privacidad, quedan como están. */}
+        <PageHeader title={t('coach.title')} sub={monthLabel(metrics.activeMonth)} />
         <p style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', margin: '-8px 0 6px' }}>
           {t('coach.disclaimerShort')}
         </p>
@@ -159,7 +164,7 @@ export default function Coach() {
       </div>
 
       {/* Score + KPIs */}
-      <div data-tour="coach-score" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 16, background: 'var(--box-bg)', boxShadow: 'var(--box-sh)', border: 0, borderRadius: 'var(--r)', padding: '16px', marginBottom: 20, alignItems: 'center' }}>
+      <div data-tour="coach-score" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 16, background: 'var(--box-bg)', boxShadow: 'var(--box-sh)', border: 0, borderRadius: 'var(--r)', padding: '16px', marginBottom: 4, alignItems: 'center' }}>
         {/* Score circle */}
         <div style={{ textAlign: 'center', padding: '0 12px' }}>
           <div style={{ fontSize: 'var(--t-footnote)', fontWeight: 600, color: 'var(--th)', fontFamily: 'var(--sans)'}}>{t('coach.score.label')}</div>
@@ -168,7 +173,6 @@ export default function Coach() {
           </div>
           <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', marginTop: 2 }}>/100</div>
           <ScoreState level={level} label={t(SCORE_LEVELS[level].key)} size={14} style={{ fontSize: 'var(--t-subhead)', marginTop: 6, justifyContent: 'center' }} />
-          <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', marginTop: 3, lineHeight: 1.4, textAlign: 'center' }}>{t('coach.score.note')}</div>
         </div>
 
         {/* KPIs */}
@@ -201,6 +205,18 @@ export default function Coach() {
           )}
         </div>
       </div>
+
+      {/* Cómo se calcula (texto-ux P3): plegado. Antes la nota del puntaje iba en
+          4 líneas bajo el número. */}
+      <HowCalc label={t('coach.howCalc')} className={c.howCalc}>
+        <p>{t('coach.score.note')}</p>
+        <p>{t('coach.howCalc.body', {
+          save: fmtPct(COACH_CONFIG.thresholds.savingsRateGood, { decimals: 0 }),
+          subs: fmtPct(COACH_CONFIG.thresholds.subscriptionRatioWarn, { decimals: 0 }),
+          debt: fmtPct(COACH_CONFIG.thresholds.debtLoadWarn, { decimals: 0 }),
+          em: COACH_CONFIG.thresholds.emergencyFundMonthsGood,
+        })}</p>
+      </HowCalc>
 
       {/* Resumen de señales */}
       {signals.length > 0 && (

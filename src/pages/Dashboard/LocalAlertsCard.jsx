@@ -28,7 +28,7 @@ export default function LocalAlertsCard(props) {
   return <ExtrasStringsGate><Card {...props} /></ExtrasStringsGate>
 }
 
-function Card({ setPage }) {
+function Card({ setPage, onBudgetShown }) {
   const { incomes, expenses, setAsides, budgets, recurring, settings } = useApp()
   const { t, lang } = useT()
   const [seen, setSeen] = useState(readSeen)
@@ -43,6 +43,14 @@ function Card({ setPage }) {
       .slice(0, MAX)
       .map(a => ({ ...a, ...alertText(a, { t, money: (n) => fmtMoney(n, sym), cat: (c) => catName(c, lang), amounts: prefs.amounts }) }))
   }, [incomes, expenses, setAsides, budgets, recurring, settings, seen, t, lang])
+
+  // Inicio (texto-ux, 30-nov-2026): si aquí se ve un aviso de presupuesto, la
+  // lectura del mes no vuelve a decir que se pasaron. Al descartarlo, vuelve.
+  const budgetShown = items.some(a => a.type === 'budget')
+  useEffect(() => {
+    onBudgetShown?.(budgetShown)
+    return () => onBudgetShown?.(false)
+  }, [budgetShown, onBudgetShown])
 
   // Tras descartar, el foco pasa a la X de la fila que ocupó su lugar (o a la
   // anterior); si no quedan avisos, al título de la sección siguiente.
