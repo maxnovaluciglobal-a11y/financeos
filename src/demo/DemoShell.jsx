@@ -18,17 +18,16 @@ import { proPriceVars } from '../utils/pricing.js'
 import { usePageStack } from '../hooks/usePageStack.js'
 import { useBackDismiss } from '../hooks/useBackDismiss.js'
 import { prefetchTabs } from '../utils/prefetchTabs.js'
-import { canShowWebCheckout, storePage } from '../native/storePolicy.js'
+import { canShowWebCheckout, storePage, INVEST_IN_BUNDLE } from '../native/storePolicy.js'
 import { isNativeApp } from '../native/platform.js'
-import { STORE_BUILD } from '../native/storeBuild.js'
 
 // Páginas lazy — mismo patrón que App.jsx para coherencia de chunks
 const Dashboard     = lazy(() => import('../pages/Dashboard/index.jsx'))
 const Panorama      = lazy(() => import('../pages/Panorama/index.jsx'))
 const HelpCenter    = lazy(() => import('../pages/Help/index.jsx'))
 // AND-5: fuera de la compilación de las tiendas (Inversiones está oculta allí).
-const Investments   = STORE_BUILD ? null : lazy(() => import('../pages/Investments/index.jsx'))
-const InvestAsset   = STORE_BUILD ? null : lazy(() => import('../pages/Investments/Asset.jsx'))
+const Investments   = !INVEST_IN_BUNDLE ? null : lazy(() => import('../pages/Investments/index.jsx'))
+const InvestAsset   = !INVEST_IN_BUNDLE ? null : lazy(() => import('../pages/Investments/Asset.jsx'))
 const CashFlow      = lazy(() => import('../pages/CashFlow/index.jsx'))
 const Income        = lazy(() => import('../pages/Income/index.jsx'))
 const Budgets       = lazy(() => import('../pages/Budgets/index.jsx'))

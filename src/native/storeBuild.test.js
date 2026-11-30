@@ -14,10 +14,21 @@ describe('compilación de las tiendas', () => {
     const src = readFileSync(new URL('../../vite.config.js', import.meta.url), 'utf8')
     expect(src).toMatch(/__STORE_BUILD__:\s*JSON\.stringify\(process\.env\.MOYIQ_STORE_BUILD === '1'\)/)
   })
-  it('las páginas de Inversiones y los enlaces de Stripe dependen de STORE_BUILD', () => {
-    for (const f of ['../App.jsx', '../demo/DemoShell.jsx', '../pages/Settings/InvestScreen.jsx', '../config.js', '../pages/legal/legalMeta.js']) {
+  it('los enlaces de Stripe dependen de STORE_BUILD', () => {
+    for (const f of ['../config.js', '../pages/legal/legalMeta.js']) {
       expect(readFileSync(new URL(f, import.meta.url), 'utf8'), f).toContain('STORE_BUILD')
     }
+  })
+  it('las páginas de Inversiones dependen de INVEST_IN_BUNDLE (tienda + sección encendida), no solo de STORE_BUILD', () => {
+    // 1.0.6–1.0.7: la sección estaba encendida pero el paquete de tienda no traía
+    // las páginas, y Más › Inversiones abría Inicio sin menú ni flecha para volver.
+    for (const f of ['../App.jsx', '../demo/DemoShell.jsx', '../pages/Settings/InvestScreen.jsx', '../components/layout/Shell.jsx', '../components/help/guides.js']) {
+      const src = readFileSync(new URL(f, import.meta.url), 'utf8')
+      expect(src, f).toContain('INVEST_IN_BUNDLE')
+      expect(src, f).not.toMatch(/STORE_BUILD \? null|!STORE_BUILD &&/)
+    }
+    const policy = readFileSync(new URL('./storePolicy.js', import.meta.url), 'utf8')
+    expect(policy).toMatch(/INVEST_IN_BUNDLE = !STORE_BUILD \|\| NATIVE_FLAGS\.investments === true/)
   })
   it('B2: en la app de tienda ni Más ni Ajustes ofrecen la prueba o "Pasar a Pro" (canShowProMarketing)', () => {
     const more = readFileSync(new URL('../pages/More/index.jsx', import.meta.url), 'utf8')

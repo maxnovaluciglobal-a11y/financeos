@@ -26,8 +26,7 @@ import { useState, useEffect } from 'react'
 import { listenSwOpen } from './utils/swOpen.js'
 import { logClientError, logRejection } from './utils/errorLog.js'
 import { useLangReady } from './i18n/useT.js'
-import { storePage } from './native/storePolicy.js'
-import { STORE_BUILD } from './native/storeBuild.js'
+import { storePage, INVEST_IN_BUNDLE } from './native/storePolicy.js'
 
 // Páginas lazy — solo se cargan cuando el usuario navega a ellas
 const Dashboard     = lazy(() => import('./pages/Dashboard/index.jsx'))
@@ -66,8 +65,8 @@ const More          = lazy(() => import('./pages/More/index.jsx'))
 const Panorama      = lazy(() => import('./pages/Panorama/index.jsx'))
 const HelpCenter    = lazy(() => import('./pages/Help/index.jsx'))
 // AND-5: la compilación de las tiendas no incluye Inversiones (oculta en la app de tienda).
-const Investments   = STORE_BUILD ? null : lazy(() => import('./pages/Investments/index.jsx'))
-const InvestAsset   = STORE_BUILD ? null : lazy(() => import('./pages/Investments/Asset.jsx'))
+const Investments   = !INVEST_IN_BUNDLE ? null : lazy(() => import('./pages/Investments/index.jsx'))
+const InvestAsset   = !INVEST_IN_BUNDLE ? null : lazy(() => import('./pages/Investments/Asset.jsx'))
 const NpsPrompt     = lazy(() => import('./components/NpsPrompt.jsx'))
 // Avisos de la prueba de 14 días de Pro sin tarjeta (oferta, días 10 y 13, fin).
 const ProTrialNotices = lazy(() => import('./components/ProTrialNotices.jsx'))

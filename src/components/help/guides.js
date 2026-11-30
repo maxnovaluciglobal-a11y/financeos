@@ -4,7 +4,7 @@
 // (ten en cuenta) y .kw (palabras para el buscador, separadas por coma).
 // Regla del contenido: solo lo que la app hace hoy (verificado en el código).
 import { NAV, navItemVisible, pageLabel } from '../layout/navConfig.js'
-import { STORE_BUILD } from '../../native/storeBuild.js'
+import { INVEST_IN_BUNDLE } from '../../native/storePolicy.js'
 
 // steps: 2 a 6 pasos; tips: 0 a 3.
 export const GUIDES = {
@@ -109,5 +109,5 @@ export function searchGuides(ids, query, t) {
 /** ¿Esta persona tiene la sección Inversiones? (para las novedades de Inversiones) */
 export function investmentsVisible(country, settings = {}) {
   const it = NAV_ITEM.get('investments')
-  return !STORE_BUILD && !!it && navItemVisible(it, country, settings)
+  return INVEST_IN_BUNDLE && !!it && navItemVisible(it, country, settings)
 }

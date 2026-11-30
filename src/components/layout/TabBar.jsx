@@ -16,6 +16,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Home, ArrowLeftRight, LayoutGrid, Plus, Wallet } from 'lucide-react'
 import { activeTabFor, TAB_HOME, TAB_MOVEMENTS, TAB_BUDGETS, TAB_MENU } from './navConfig.js'
 import { tabPress } from './pageStack.js'
+import { logRejection } from '../../utils/errorLog.js'
 import s from './shell.module.css'
 
 // Íconos rellenos de la pestaña activa, en la grilla de 24 de lucide.
@@ -69,10 +70,18 @@ function useTabLabelsFit(pillRef, deps) {
       if (fit === compactRef.current) setCompact(!fit)
     }
     check()
-    if (typeof ResizeObserver === 'undefined') return undefined
-    const ro = new ResizeObserver(check)
-    ro.observe(pill)
-    return () => ro.disconnect()
+    // La fuente Inter llega después del primer pintado y es más ancha que la del
+    // sistema: la cápsula no cambia de tamaño, así que el ResizeObserver no se
+    // entera y las etiquetas quedaban cortadas ("Ini…", "Presupues…") con la letra
+    // grande de Android. Se vuelve a medir cuando terminan de cargar las fuentes.
+    const fonts = typeof document !== 'undefined' ? document.fonts : null
+    let alive = true
+    const recheck = () => { if (alive) check() }
+    fonts?.ready?.then(recheck).catch(logRejection('TabBar:fonts'))
+    fonts?.addEventListener?.('loadingdone', recheck)
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(check)
+    ro?.observe(pill)
+    return () => { alive = false; ro?.disconnect(); fonts?.removeEventListener?.('loadingdone', recheck) }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- deps = textos de las pestañas
   }, deps)
   return compact

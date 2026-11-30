@@ -20,12 +20,19 @@
 // no le pide nada al servidor de Inversiones. La web y la PWA no cambian.
 
 import { isNativeApp, nativePlatform } from './platform.js'
+import { STORE_BUILD } from './storeBuild.js'
 
 export const NATIVE_FLAGS = Object.freeze({
   iapReady: false,     // compra de la tienda integrada (RevenueCat)
   appleSignIn: false,  // proveedor Apple configurado en Supabase Auth
   investments: true,   // sección Inversiones en la app de tienda (Walter, 26-nov-2026: se enciende desde la 1.0.6)
 })
+
+// ¿Van las páginas de Inversiones dentro del paquete? En la web siempre; en la
+// compilación de tienda solo si la sección está encendida. Antes de esto el
+// paquete de tienda las quitaba siempre (AND-5) y, con la sección encendida
+// (1.0.6–1.0.7), Más › Inversiones abría Inicio sin menú ni flecha para volver.
+export const INVEST_IN_BUNDLE = !STORE_BUILD || NATIVE_FLAGS.investments === true
 
 /** ¿Se puede mostrar el checkout de Stripe (precio, botón, enlace)? */
 export function webCheckoutAllowed(platform) {

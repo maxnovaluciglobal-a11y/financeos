@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react'
 import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
 import { isNativeApp } from '../../native/platform.js'
-import { STORE_BUILD } from '../../native/storeBuild.js'
+import { INVEST_IN_BUNDLE } from '../../native/storePolicy.js'
 import { appHelpHref } from '../../utils/landingUrls.js'
 import s from './shell.module.css'
 import { BackupStatusBadge } from '../backup/BackupStatus.jsx'
@@ -123,7 +123,7 @@ export default function Shell({ page, setPage, onBack, backTo, children }) {
   // Ayuda de la pantalla (26-nov-2026): el "?" abre el panel; la primera visita
   // pregunta si se quiere ver el recorrido (nunca en el demo).
   const helpCountry = (settings.country || 'CL').toUpperCase()
-  const investOn = !STORE_BUILD && navItemVisible(ALL_ITEMS.find(it => it.id === 'investments') || {}, helpCountry, settings)
+  const investOn = INVEST_IN_BUNDLE && navItemVisible(ALL_ITEMS.find(it => it.id === 'investments') || {}, helpCountry, settings)
   const newsFilter = useMemo(() => ({ investments: investOn }), [investOn])
   const help = useHelp(page, { isDemo: !!settings.isDemo, newsFilter })
 

@@ -6,10 +6,10 @@
 import { Suspense, lazy } from 'react'
 import { useT } from '../../i18n/useT.js'
 import { ssub } from './settingsUi.jsx'
-import { STORE_BUILD } from '../../native/storeBuild.js'
+import { INVEST_IN_BUNDLE } from '../../native/storePolicy.js'
 
-// AND-5: fuera de la compilación de las tiendas (Inversiones está oculta allí).
-const InvestSettings = STORE_BUILD ? null : lazy(() => import('../Investments/settings/InvestSettings.jsx'))
+// AND-5: fuera del paquete de tienda solo si Inversiones está apagada ahí.
+const InvestSettings = !INVEST_IN_BUNDLE ? null : lazy(() => import('../Investments/settings/InvestSettings.jsx'))
 
 export default function InvestScreen({ setPage, isDemo, onOpenFeatures }) {
   const { t } = useT()
