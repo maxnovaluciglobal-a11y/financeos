@@ -473,7 +473,6 @@ export default {
   "invest.aportes.many": "{n} aportes este mês · Revisar em Investimentos",
   "invest.legal": "Ferramenta educativa. Não constitui consultoria financeira nem recomendação de compra ou venda. Investir envolve risco de perda. Não somos corretora nem executamos ordens.",
   "invest.privacy": "Suas posições, movimentos, os ativos que você segue, seus alertas, seu capital de referência e seus planos ficam na sua conta, no nosso servidor, para que você possa vê-los em qualquer dispositivo. Suas finanças pessoais continuam no seu dispositivo. Para buscar preços, só os símbolos são consultados.",
-  "invest.privacy.more": "Como seus dados são guardados",
   "invest.hoy.pvh.range.1S": "1S",
   "invest.hoy.pvh.rangeName.1S": "Últimos 7 dias",
   "invest.hoy.pvh.span.1S": "nos últimos 7 dias",

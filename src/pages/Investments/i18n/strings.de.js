@@ -473,7 +473,6 @@ export default {
   "invest.aportes.many": "{n} Einzahlungen diesen Monat · In Investments prüfen",
   "invest.legal": "Bildungswerkzeug. Keine Finanzberatung und keine Kauf- oder Verkaufsempfehlung. Geldanlagen sind mit Verlustrisiken verbunden. Wir sind kein Broker und führen keine Aufträge aus.",
   "invest.privacy": "Ihre Positionen, Bewegungen, die Werte, die Sie verfolgen, Ihre Alarme, Ihr Referenzkapital und Ihre Pläne werden in Ihrem Konto auf unserem Server gespeichert, damit Sie sie auf jedem Gerät sehen können. Ihre persönlichen Finanzen bleiben auf Ihrem Gerät. Für die Kurse werden nur die Symbole abgefragt.",
-  "invest.privacy.more": "Wie Ihre Daten gespeichert werden",
   "invest.hoy.pvh.range.1S": "1W",
   "invest.hoy.pvh.rangeName.1S": "Letzte Woche",
   "invest.hoy.pvh.span.1S": "in der letzten Woche",

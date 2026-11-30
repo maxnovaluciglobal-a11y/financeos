@@ -9,7 +9,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, Equal, RefreshCw } from 'lucide-react'
 import Money from '../../components/Money.jsx'
 import Sheet from '../../components/ui/Sheet.jsx'
-import NoteFold from '../../components/ui/NoteFold.jsx'
 import { StateTag } from '../../components/ledger/index.js'
 import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
@@ -244,8 +243,8 @@ export default function Portfolio({ onOpenHere } = {}) {
           <a href={`${INVEST_ORIGIN}/datos-y-licencias.html`} target="_blank" rel="noopener noreferrer">{t('invest.card.sourcesLink')}</a>
           {snapshot?.coingecko && <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Powered by CoinGecko API</a>}
         </div>
-        {/* Privacidad (D19): el texto aprobado, completo, a un toque (texto-ux P4). */}
-        <NoteFold label={t('invest.privacy.more')} testId="invest-privacy"><p>{t('invest.privacy')}</p></NoteFold>
+        {/* Privacidad (D19): visible siempre; plegarla lo decide el abogado (30-nov-2026). */}
+        <p className={s.note}>{t('invest.privacy')}</p>
         <p className={s.note}>{t('invest.legal')}</p>
       </div>
 

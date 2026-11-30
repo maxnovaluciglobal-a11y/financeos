@@ -56,7 +56,6 @@ import { commitAporte, readAporte } from './aporteStore.js'
 import { queuePlanAporte } from '../../../utils/investNav.js'
 import { isSample } from '../../../demo/demoMarketApi.js'
 import ValueChart from './ValueChart.jsx'
-import NoteFold from '../../../components/ui/NoteFold.jsx'
 import { useHoyData } from './useHoyData.js'
 import TusReglasHoy from '../reglas/TusReglasHoy.jsx'
 import { queueOpp } from '../oportunidades/queue.js'
@@ -705,8 +704,8 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view }) {
         <a href={`${INVEST_ORIGIN}/datos-y-licencias.html`} target="_blank" rel="noopener noreferrer">{t('invest.card.sourcesLink')}</a>
         {!pricesSample && hasCrypto && <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Powered by CoinGecko API</a>}
       </div>
-      {/* Privacidad (D19): el texto aprobado, completo, a un toque (texto-ux P4). */}
-      <NoteFold label={t('invest.privacy.more')} testId="invest-privacy"><p>{t('invest.privacy')}</p></NoteFold>
+      {/* Privacidad (D19): visible siempre; plegarla lo decide el abogado (30-nov-2026). */}
+      <p className={s.muted}>{t('invest.privacy')}</p>
       <p className={s.muted}>{t('invest.legal')}</p>
     </div>
   )

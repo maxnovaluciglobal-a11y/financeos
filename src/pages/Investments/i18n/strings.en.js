@@ -473,7 +473,6 @@ export default {
   "invest.aportes.many": "{n} contributions this month · Review in Investments",
   "invest.legal": "Educational tool. It is not financial advice or a recommendation to buy or sell. Investing involves risk of loss. We are not a broker and do not execute orders.",
   "invest.privacy": "Your holdings, activity, the assets you follow, your alerts, your reference capital and your plans are stored in your account on our server, so you can see them on any device. Your personal finances stay on your device. To fetch prices, only the symbols are looked up.",
-  "invest.privacy.more": "How your data is stored",
   "invest.hoy.pvh.range.1S": "1W",
   "invest.hoy.pvh.rangeName.1S": "Last week",
   "invest.hoy.pvh.span.1S": "over the last week",
