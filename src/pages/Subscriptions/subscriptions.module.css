@@ -1,0 +1,44 @@
+/* src/pages/Subscriptions/subscriptions.module.css — lista de suscripciones.
+   La fila usa recurring.module.css (mismo lenguaje que Movimientos fijos);
+   acá solo va lo propio: el interruptor, la fila inactiva y el detalle. */
+
+.filters { margin-bottom: 14px; }
+
+/* Fila flexible: con letra grande el monto y los controles bajan debajo del
+   nombre en vez de cortarlo (el mínimo del nombre va en em, crece con la letra). */
+.row { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 10px; row-gap: 4px; }
+.body { flex: 1 1 11em; }
+/* Derecha: monto arriba, interruptor y detalle debajo (el nombre gana ancho). */
+.side { flex: 0 0 auto; margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.detail { flex: 1 1 100%; flex-direction: column; align-items: stretch; }
+
+/* Inactiva: atenuada con color secundario, sin opacity (M8: con opacity el
+   texto caía a 1,93:1). --th sobre la tarjeta queda en AA. */
+.nameOff { color: var(--th); }
+.amtOff { color: var(--th); }
+.per { font-family: var(--sans); font-size: var(--t-footnote); font-weight: 400; color: var(--th); margin-left: 2px; }
+
+/* Interruptor: botón de 48 px de alto; la pista es decorativa. */
+.switch {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 52px; min-height: 44px; padding: 0 4px; margin: -4px 0;
+  border: 0; background: none; cursor: pointer; border-radius: var(--r);
+}
+.switch:focus-visible { outline: 2px solid var(--color-focus, var(--grn)); outline-offset: 2px; }
+.track {
+  position: relative; display: block; width: 44px; height: 24px; border-radius: 12px;
+  background: var(--brd2); transition: background var(--dur) var(--ease);
+}
+.trackOn { background: var(--grn); }
+.knob {
+  position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--gray-0); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform var(--dur) var(--ease);
+}
+.trackOn .knob { transform: translateX(20px); }
+
+.detailRow { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: var(--t-subhead); }
+.detailLbl { color: var(--tm); }
+.detailVal { font-family: var(--num); font-variant-numeric: tabular-nums; color: var(--tx); text-align: right; }
+
+@media (prefers-reduced-motion: reduce) { .track, .knob { transition: none; } }
