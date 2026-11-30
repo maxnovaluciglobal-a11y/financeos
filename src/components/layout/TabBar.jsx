@@ -16,7 +16,6 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Home, ArrowLeftRight, LayoutGrid, Plus, Wallet } from 'lucide-react'
 import { activeTabFor, TAB_HOME, TAB_MOVEMENTS, TAB_BUDGETS, TAB_MENU } from './navConfig.js'
 import { tabPress } from './pageStack.js'
-import { logRejection } from '../../utils/errorLog.js'
 import s from './shell.module.css'
 
 // Íconos rellenos de la pestaña activa, en la grilla de 24 de lucide.
@@ -59,35 +58,38 @@ function useTabLabelsFit(pillRef, deps) {
   useLayoutEffect(() => {
     const pill = pillRef.current
     if (!pill) return undefined
+    // Cada pestaña lleva una copia invisible de su etiqueta sin límite de ancho
+    // ([data-tab-measure]): su ancho es el natural del texto con la fuente y el
+    // zoom de texto que haya en ese momento. Observarla con ResizeObserver avisa
+    // cuando llega la fuente Inter o cambia la letra del sistema, sin carreras:
+    // antes se medía al montar y al cargar las fuentes, y en un arranque en frío
+    // la WebView aplicaba la fuente después y quedaban "Ini…", "Presupues…".
     const check = () => {
       const labels = [...pill.querySelectorAll('[data-tab-label]')]
+      const measures = [...pill.querySelectorAll('[data-tab-measure]')]
       const fit = tabLabelsFit({
-        natural: labels.map(l => l.scrollWidth),
-        visible: labels.map(l => l.clientWidth),
-        pill: pill.clientWidth,
+        natural: labels.map((l, i) => Math.ceil(measures[i]?.getBoundingClientRect().width || l.scrollWidth)),
+        // Espacio disponible: el ancho de la pestaña sin su relleno lateral (en
+        // modo compacto la etiqueta mide 1 px y no sirve como referencia).
+        visible: labels.map(l => { const tab = l.parentElement; const cs = getComputedStyle(tab); return tab.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) }),
+        // Sin el hueco del "+", que no deja lugar a etiquetas.
+        pill: pill.clientWidth - (pill.querySelector('[data-tab-add-slot]')?.getBoundingClientRect().width || 0),
         compact: compactRef.current,
       })
       if (fit === compactRef.current) setCompact(!fit)
     }
     check()
-    // La fuente Inter llega después del primer pintado y es más ancha que la del
-    // sistema: la cápsula no cambia de tamaño, así que el ResizeObserver no se
-    // entera y las etiquetas quedaban cortadas ("Ini…", "Presupues…") con la letra
-    // grande de Android. Se vuelve a medir cuando terminan de cargar las fuentes.
-    const fonts = typeof document !== 'undefined' ? document.fonts : null
-    let alive = true
-    const recheck = () => { if (alive) check() }
-    fonts?.ready?.then(recheck).catch(logRejection('TabBar:fonts'))
-    fonts?.addEventListener?.('loadingdone', recheck)
-    // Red de seguridad (letra al 130 % en el teléfono): la WebView aplica su
-    // zoom de texto y la fuente con un desfase que no siempre dispara los
-    // eventos de arriba; se mide también cada etiqueta y un par de veces más
-    // en los primeros segundos.
-    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(recheck)
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(check)
     ro?.observe(pill)
-    pill.querySelectorAll('[data-tab-label]').forEach(l => ro?.observe(l))
-    const timers = [250, 1000, 2500].map(ms => setTimeout(recheck, ms))
-    return () => { alive = false; ro?.disconnect(); timers.forEach(clearTimeout); fonts?.removeEventListener?.('loadingdone', recheck) }
+    pill.querySelectorAll('[data-tab-measure]').forEach(m => ro?.observe(m))
+    // En el emulador, en un arranque en frío el agrandamiento de la letra llega
+    // varios segundos después sin que el ResizeObserver avise: se vuelve a medir
+    // dos veces por segundo durante los primeros 10 s y al volver a la app.
+    let ticks = 0
+    const poll = setInterval(() => { check(); if (++ticks >= 20) clearInterval(poll) }, 500)
+    const onVisible = () => { if (document.visibilityState === 'visible') check() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => { ro?.disconnect(); clearInterval(poll); document.removeEventListener('visibilitychange', onVisible) }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- deps = textos de las pestañas
   }, deps)
   return compact
@@ -117,12 +119,13 @@ export default function TabBar({ page, onNavigate, onReselect, onAdd, t }) {
               {on ? <On /> : <Ic size={22} strokeWidth={1.7} />}
             </span>
             <span className={s.tabLb} data-tab-label>{t(lb)}</span>
+            <span className={s.tabMeasure} data-tab-measure aria-hidden="true">{t(lb)}</span>
           </button>
         )
         // Opción D: el "+" va en el centro de la cápsula, entre las dos mitades.
         if (i !== ADD_AT || !onAdd) return btn
         return [
-          <span key="add" className={s.tabAddSlot}>
+          <span key="add" className={s.tabAddSlot} data-tab-add-slot>
             <button type="button" className={s.tabAdd} aria-label={t('qa.title')} data-tour="tab-add" onClick={onAdd}>
               <Plus size={30} strokeWidth={2.2} aria-hidden="true" />
             </button>

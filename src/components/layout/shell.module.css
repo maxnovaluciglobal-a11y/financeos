@@ -297,6 +297,17 @@
 /* Activa: píldora rellena en tinte de acción, ícono relleno y etiqueta en
    violeta (oscuro: morado 200 sobre el tinte, revisión A1.5). */
 .tabActive { color: var(--tabbar-fg-active); background: var(--tabbar-active-bg); }
+/* Copia invisible de la etiqueta para medir su ancho natural (TabBar.jsx,
+   useTabLabelsFit). Va en el flujo, con alto 0, y no en posición absoluta: el
+   zoom de texto de la WebView de Android (letra del sistema) no agranda los
+   elementos absolutos, y la medida saldría con la letra normal. Mismo peso del
+   estado activo, el más ancho. */
+.tabMeasure {
+  display: block; width: max-content; height: 0; margin-top: -2px; overflow: hidden;
+  visibility: hidden; pointer-events: none;
+  white-space: nowrap; font-size: var(--t-caption); line-height: var(--t-caption-lh);
+  font-weight: 600; letter-spacing: -0.01em;
+}
 .tabActive .tabLb { font-weight: 600; color: var(--tabbar-label-active); }
 .tab:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
 /* Con el "+" al centro (opción D) y la letra de 12 px, en teléfonos de 341–379 px
