@@ -29,6 +29,7 @@ import { dbAdd } from '../core/db/index.js'
 import { Wordmark } from './Logo.jsx'
 import CountUp from './CountUp.jsx'
 import { markNotesSeen } from '../data/releaseNotes.js'
+import { logRejection } from '../utils/errorLog.js'
 import QuickAddForm from './QuickAddForm.jsx'
 import { newAccountModules, setModule } from '../utils/modules.js'
 import SheetSelect from './ui/SheetSelect.jsx'
@@ -163,7 +164,15 @@ export default function Onboarding({ onComplete }) {
   // (paso 0) en vez de mandar la app al fondo. En los pasos 0 y 2 no hay a dónde volver.
   useBackDismiss(step === 1, () => setStep(0))
   // Cuenta nueva: las "Novedades" de versiones anteriores no le corresponden.
-  useEffect(() => { markNotesSeen() }, [])
+  useEffect(() => {
+    markNotesSeen()
+    // Y las novedades del "?" publicadas hasta hoy tampoco: el contador empieza en 0.
+    import('./help/news.js').then(({ seedNewsOnFirstUse }) => import('./help/helpCore.js').then(({ markNewsRead }) => {
+      let storage = null
+      try { storage = globalThis.localStorage || null } catch { /* sin almacenamiento */ }
+      seedNewsOnFirstUse({ storage, markRead: (ids) => markNewsRead(ids, storage), newAccount: true })
+    })).catch(logRejection('Onboarding:seedNews'))
+  }, [])
 
   // Mueve el foco al título del paso nuevo — sin esto un lector de pantalla
   // no se entera de que la pantalla cambió.

@@ -145,12 +145,18 @@ export function planLocalAlerts({ incomes = [], expenses = [], setAsides = [], b
     for (const e of expenses || []) {
       if (e?.date?.startsWith(month) && !e.inv) spent[e.category] = (spent[e.category] || 0) + (Number(e.amount) || 0)
     }
+    // Del más pasado al menos: la tarjeta del Inicio muestra solo los primeros
+    // avisos y el presupuesto más excedido no puede quedar afuera.
+    const hits = []
     for (const cat of [...new Set(bs.map(b => b.category))]) {
       const limit = limits[cat] || 0
       const s = Math.round((spent[cat] || 0) * 100) / 100
       if (!(limit > 0) || s < limit * BUDGET_ALERT_PCT) continue
-      const vars = { cat, pct: Math.floor((s / limit) * 100), spent: s, limit }
-      const key = `budget:${cat}:${month}`
+      hits.push({ cat, pct: Math.floor((s / limit) * 100), spent: s, limit })
+    }
+    hits.sort((a, b) => b.pct - a.pct)
+    for (const vars of hits) {
+      const key = `budget:${vars.cat}:${month}`
       current.push({ key, type: 'budget', vars })
       add('budget', key, soonS.startsWith(month) ? soon : NaN, vars)
     }

@@ -68,10 +68,12 @@ const hasPriorUse = (storage) => PRIOR_USE_KEYS.some(k => {
  * (helpCore.markNewsRead). Devuelve los ids marcados ([] si no hizo nada).
  * @param {{ storage: Storage|null, markRead: (ids: string[]) => any, list?: any[], today?: Date|string }} o
  */
-export function seedNewsOnFirstUse({ storage, markRead, list = NEWS, today = new Date() }) {
+export function seedNewsOnFirstUse({ storage, markRead, list = NEWS, today = new Date(), newAccount = false }) {
   try {
     if (!storage || storage.getItem(NEWS_SEEDED_KEY)) return []
-    const prior = hasPriorUse(storage)
+    // El onboarding de una cuenta nueva guarda fos_release_seen antes de que
+    // corra esta siembra: ahí no cuenta como uso anterior (newAccount).
+    const prior = !newAccount && hasPriorUse(storage)
     storage.setItem(NEWS_SEEDED_KEY, '1')
     if (prior) return []
     const ids = newsUpTo(list, today)

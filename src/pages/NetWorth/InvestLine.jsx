@@ -18,7 +18,7 @@ export default function InvestLine({ inv, sym }) {
     <div style={{ padding: '5px 0' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
         <span style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)' }}>{t('networth.investments')}</span>
-        <span className="num" style={{ fontSize: 'var(--t-footnote)', fontWeight: 600, color: inTotal ? 'var(--grn)' : 'var(--tm)' }}>
+        <span className="num" style={{ fontSize: 'var(--t-footnote)', fontWeight: 600, color: inTotal ? 'var(--pos)' : 'var(--tm)' }}>
           <Money>{inTotal ? fmtMoney(inv.amount, sym) : usd}</Money>
         </span>
       </div>

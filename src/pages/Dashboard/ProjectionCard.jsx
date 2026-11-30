@@ -20,7 +20,7 @@ export default function ProjectionCard({ incomes, expenses, activeMonth, pending
         title={t('dash.proj.title')}
         right={<span style={{ fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', color: 'var(--th)', textTransform: 'none', letterSpacing: 'normal' }}>{t('dash.proj.day', { d: today, n: daysInMonth, left: daysLeft })}</span>}
       />
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginBottom: 10 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(13ch, 1fr))', gap: 10, marginBottom: 10 }}>
         {[
           { label: t('dash.proj.exp'),   value: money(projExp),           color: 'var(--tx)', rawVal: projExp },
           { label: t('dash.proj.bal'),   value: money(Math.abs(projBal)), color: over ? 'var(--red)' : 'var(--accent)', prefix: over ? '−' : '+', rawVal: projBal },

@@ -9,7 +9,7 @@ import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
 import { KPI, Card, CardHeader, FormGroup, FormRow, Btn, Alert, Badge, ProgressBar, PageHeader, ChoiceGroup, EmptyState } from '../../components/ui/index.jsx'
 import Receivables from './Receivables.jsx'
-import { fmtMoney as fmtMoneyRaw, fmtPct, fmtPctPoints, DEBT_TYPES, debtEmoji, moneyLocale, dateLocale, localDateStr, currencySymbol } from '../../utils/index.js'
+import { fmtMoney as fmtMoneyRaw, fmtDayMonth, fmtPct, fmtPctPoints, DEBT_TYPES, debtEmoji, moneyLocale, dateLocale, localDateStr, currencySymbol } from '../../utils/index.js'
 import DebtProgressList from '../../components/charts/DebtProgressList.jsx'
 import { loadIndicadores } from '../../utils/indicadores.js'
 import ProGate from '../../components/ui/ProGate.jsx'
@@ -464,8 +464,8 @@ export default function Debts() {
             )}
             <div style={{fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)',marginBottom:8}}>
               {Number(d.ufBalance) > 0
-                ? <>{t('debts.uf.balance', { uf: m(d.ufBalance.toLocaleString(moneyLocale(), { maximumFractionDigits: 2 })), clp: fmtMoney(d.balance,sym) })}{d.ufMinPayment > 0 ? t('debts.uf.installment', { uf: m(d.ufMinPayment.toLocaleString(moneyLocale(), { maximumFractionDigits: 2 })), clp: fmtMoney(d.minPayment,sym) }) : ''}{d.dueDate ? t('debts.card.due', { d: d.dueDate.slice(5).replace('-','/') }) : ''}</>
-                : <>{t('debts.card.balance', { v: fmtMoney(d.balance,sym) })}{d.minPayment ? t('debts.card.installment', { v: fmtMoney(d.minPayment,sym) }) : ''}{d.dueDate ? t('debts.card.due', { d: d.dueDate.slice(5).replace('-','/') }) : ''}</>
+                ? <>{t('debts.uf.balance', { uf: m(d.ufBalance.toLocaleString(moneyLocale(), { maximumFractionDigits: 2 })), clp: fmtMoney(d.balance,sym) })}{d.ufMinPayment > 0 ? t('debts.uf.installment', { uf: m(d.ufMinPayment.toLocaleString(moneyLocale(), { maximumFractionDigits: 2 })), clp: fmtMoney(d.minPayment,sym) }) : ''}{d.dueDate ? t('debts.card.due', { d: fmtDayMonth(d.dueDate) }) : ''}</>
+                : <>{t('debts.card.balance', { v: fmtMoney(d.balance,sym) })}{d.minPayment ? t('debts.card.installment', { v: fmtMoney(d.minPayment,sym) }) : ''}{d.dueDate ? t('debts.card.due', { d: fmtDayMonth(d.dueDate) }) : ''}</>
               }
             </div>
             <div style={{marginBottom:8}}>

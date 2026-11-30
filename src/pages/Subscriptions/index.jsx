@@ -16,7 +16,7 @@ import SheetSelect from '../../components/ui/SheetSelect.jsx'
 import { useMoney } from '../../components/Money.jsx'
 import rs from '../../components/recurring/recurring.module.css'
 import SubRow from './SubRow.jsx'
-import { toggledSub, toggleKeys } from './subsList.js'
+import { toggledSub, toggleKeys, shortDate } from './subsList.js'
 import s from './subscriptions.module.css'
 
 // ── CONSTANTES ──────────────────────────────────────────────────────────────────
@@ -125,7 +125,7 @@ export function generateAlerts(subs, monthlyIncome, t = null, lang = null) {
   upcoming.forEach(s => {
     alerts.push({
       type: 'upcoming',
-      msg: tr('subs.alert.upcoming', { name: s.name, date: toLocal(nextOf(s)).toLocaleDateString(dateLocale()) }, `"${s.name}" tiene un pago próximo el ${toLocal(nextOf(s)).toLocaleDateString(dateLocale())}.`),
+      msg: tr('subs.alert.upcoming', { name: s.name, date: shortDate(nextOf(s), dateLocale(), localDateStr()) }, `"${s.name}" tiene un pago próximo el ${shortDate(nextOf(s), dateLocale(), localDateStr())}.`),
     })
   })
 
@@ -274,7 +274,7 @@ export default function Subscriptions() {
         <KPI label={t('subs.kpi.annual')} value={m(fmtMoneyFor(totalAnnual, currency, settings.language))} />
         <KPI label={t('subs.kpi.active')} value={activeSubs.length} />
         <KPI label={t('subs.kpi.mostExpensive')} value={mostExpensive ? mostExpensive.name : '—'} />
-        <KPI label={t('subs.kpi.nextPay')} value={nextSub ? toLocal(nextOf(nextSub)).toLocaleDateString(dateLocale()) : '—'} />
+        <KPI label={t('subs.kpi.nextPay')} value={nextSub ? shortDate(nextOf(nextSub), dateLocale(), localDateStr()) : '—'} />
       </div>
 
       {/* VISUAL INSIGHTS */}

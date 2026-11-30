@@ -60,10 +60,10 @@
   .totalsMain { flex-direction: column; align-items: flex-start; }
   .totalsSep { display: none; }
 }
-/* Hasta 400 px los totales no entran junto al mes y "Filtrar" (con 17 px en la
+/* Hasta 599 px (con los rótulos "Entró / Salió") los totales no entran junto al mes y "Filtrar" (con 17 px en la
    escala nueva quedaban montados sobre el ícono): bajan a su propio renglón,
    en línea ("+X · −Y"), y el mes y "Filtrar" quedan arriba. */
-@media (max-width: 400px) {
+@media (max-width: 599px) {
   .monthRow { flex-wrap: wrap; row-gap: 2px; }
   .monthRow > .viewBtn { margin-left: auto; }
   .totals { order: 3; flex: 1 1 100%; padding-left: 4px; }

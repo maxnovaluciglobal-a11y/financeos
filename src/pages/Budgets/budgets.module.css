@@ -10,6 +10,8 @@
 .headline .big { font-size: clamp(30px, 8vw, 40px); color: var(--tx); letter-spacing: -0.02em; }
 .headline .of { font-size: var(--t-headline); color: var(--tx); font-weight: 600; }
 .headOver .big { color: var(--neg); }
+/* Con letra grande la etiqueta de estado ("En total vas bien, pero…") baja de línea en vez de cortarse. */
+.paceRow > [data-tone] { white-space: normal; }
 .paceRow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: var(--t-subhead); line-height: 1.45; color: var(--tm); }
 .perDay { font-size: var(--t-subhead); color: var(--tm); }
 .ring { flex-shrink: 0; display: block; }

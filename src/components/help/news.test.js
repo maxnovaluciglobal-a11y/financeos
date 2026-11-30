@@ -57,3 +57,14 @@ describe('novedades en el primer uso', () => {
     expect(seedNewsOnFirstUse({ storage: null, markRead: () => {}, list: LIST })).toEqual([])
   })
 })
+
+describe('seedNewsOnFirstUse en una cuenta nueva (onboarding)', () => {
+  it('marca lo publicado aunque el onboarding ya haya guardado fos_release_seen', () => {
+    const store = new Map([['fos_release_seen', '1.0.8']])
+    const storage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) }
+    const marked = []
+    const ids = seedNewsOnFirstUse({ storage, markRead: (x) => marked.push(...x), list: [{ id: 'a', date: '2026-11-01' }, { id: 'b', date: '2026-12-31' }], today: '2026-11-30', newAccount: true })
+    expect(ids).toEqual(['a'])
+    expect(marked).toEqual(['a'])
+  })
+})
