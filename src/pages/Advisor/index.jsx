@@ -522,14 +522,14 @@ export default function Advisor() {
 
           {/* KPIs */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
-            <AdvisorKPI label={t('adv.kpi.income')} value={fmtMoney(mIncome, sym)} color="var(--grn)" />
+            <AdvisorKPI label={t('adv.kpi.income')} value={fmtMoney(mIncome, sym)} color="var(--pos)" />
             <AdvisorKPI label={t('adv.kpi.expense')} value={fmtMoney(mExpense, sym)} color={mExpense > mIncome ? 'var(--neg)' : 'var(--tx)'} />
-            <AdvisorKPI label={t('adv.kpi.flow')} value={fmtMoney(mBalance, sym)} color={mBalance >= 0 ? 'var(--grn)' : 'var(--neg)'} />
-            <AdvisorKPI label={t('adv.kpi.savingRate')} value={fmtPct(savingRate)} color={savingRate >= 0.2 ? 'var(--grn)' : savingRate >= 0.1 ? 'var(--warn)' : 'var(--neg)'} sub={t('adv.kpi.savingGoal')} />
-            <AdvisorKPI label={t('adv.kpi.debt')} value={fmtMoney(totalDebt, sym)} color={totalDebt > 0 ? 'var(--warn)' : 'var(--grn)'} sub={totalDebt > 0 ? t('adv.kpi.minPerMonth', { v: fmtMoney(totalMinPayments, sym) }) : t('adv.kpi.noDebts')} />
+            <AdvisorKPI label={t('adv.kpi.flow')} value={fmtMoney(mBalance, sym)} color={mBalance >= 0 ? 'var(--pos)' : 'var(--neg)'} />
+            <AdvisorKPI label={t('adv.kpi.savingRate')} value={fmtPct(savingRate)} color={savingRate >= 0.2 ? 'var(--pos)' : savingRate >= 0.1 ? 'var(--warn)' : 'var(--neg)'} sub={t('adv.kpi.savingGoal')} />
+            <AdvisorKPI label={t('adv.kpi.debt')} value={fmtMoney(totalDebt, sym)} color="var(--tx)" sub={totalDebt > 0 ? t('adv.kpi.minPerMonth', { v: fmtMoney(totalMinPayments, sym) }) : t('adv.kpi.noDebts')} />
             <AdvisorKPI label={t('adv.kpi.goals')} value={goals.length} sub={t('adv.kpi.avgProgress', { pct: fmtPct(avgGoalPct) })} />
-            <AdvisorKPI label={t('adv.kpi.budgets')} value={overBudgetCount > 0 ? t('adv.kpi.budgetsOver', { n: overBudgetCount }) : t('adv.kpi.budgetsOk')} color={overBudgetCount > 0 ? 'var(--neg)' : 'var(--grn)'} />
-            {nw.hasData && <AdvisorKPI label={t('adv.kpi.netWorth')} value={fmtSignedMoney(nw.netWorth, sym)} color={nw.netWorth >= 0 ? 'var(--grn)' : 'var(--neg)'} sub={t('adv.kpi.netWorthSub', { a: fmtMoney(nw.totalActivos, sym), p: fmtMoney(nw.totalPasivos, sym) })} />}
+            <AdvisorKPI label={t('adv.kpi.budgets')} value={overBudgetCount > 0 ? t('adv.kpi.budgetsOver', { n: overBudgetCount }) : t('adv.kpi.budgetsOk')} color={overBudgetCount > 0 ? 'var(--neg)' : 'var(--pos)'} />
+            {nw.hasData && <AdvisorKPI label={t('adv.kpi.netWorth')} value={fmtSignedMoney(nw.netWorth, sym)} color={nw.netWorth >= 0 ? 'var(--pos)' : 'var(--neg)'} sub={t('adv.kpi.netWorthSub', { a: fmtMoney(nw.totalActivos, sym), p: fmtMoney(nw.totalPasivos, sym) })} />}
           </div>
 
           {/* Semáforo */}
@@ -573,7 +573,7 @@ export default function Advisor() {
                           </div>
                         </div>
                         <div style={{ textAlign: 'right' }}>
-                          <div style={{ fontSize: 'var(--t-subhead)', fontWeight: 700, color: 'var(--warn)', fontFamily: 'var(--num)' }}>{fmtMoney(d.balance, sym)}</div>
+                          <div style={{ fontSize: 'var(--t-subhead)', fontWeight: 700, color: 'var(--tx)', fontFamily: 'var(--num)' }}>{fmtMoney(d.balance, sym)}</div>
                           <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)' }}>{t('adv.debts.pending')}</div>
                         </div>
                       </div>

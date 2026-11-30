@@ -112,13 +112,17 @@ export function budgetUsage({ budgets, expenses, activeMonth, settings }) {
 // que budgetStatus (80 %, excedido solo si supera).
 // H19 (ola A6, 30-oct-2026): 'idle' = presupuesto sin ningún gasto en el mes.
 // Antes salía "A tiempo"/"En rango" con check verde, que no informa nada.
-export const CATEGORY_STATE_TONE = { ok: 'ok', near: 'warn', over: 'risk', unassigned: 'muted', idle: 'muted' }
+// 'full' (revisión 30-nov-2026, #6): gastado justo el límite. Antes decía
+// "Cerca del límite" con 950.000 de 950.000; no se pasó, pero ya está al límite.
+export const CATEGORY_STATE_TONE = { ok: 'ok', near: 'warn', full: 'warn', over: 'risk', unassigned: 'muted', idle: 'muted' }
 
 export function categoryState(spent, limit) {
   if (!(Number(limit) > 0)) return 'unassigned'
   if (!(Number(spent) > 0)) return 'idle'
   const { over, warn } = budgetStatus(spent, limit)
-  return over ? 'over' : warn ? 'near' : 'ok'
+  if (over) return 'over'
+  if (cents(spent) >= cents(limit)) return 'full'
+  return warn ? 'near' : 'ok'
 }
 
 // H18 (ola A6): "supera" solo si la diferencia es real. Tolerancia: 0,5 % del
@@ -151,8 +155,24 @@ export function budgetPace({ spent, total, activeMonth, today = new Date() }) {
   const used = tot > 0 ? s / tot : 0
   const left = tot - s
   const pace = tot <= 0 ? null : cents(s) > cents(tot) ? 'over' : used - e.ratio <= 0.02 ? 'ok' : 'fast'
-  const perDay = e.daysLeft > 0 && left > 0 ? left / e.daysLeft : 0
-  return { ...e, used, left, pace, perDay }
+  // El último día "por día" es el total que queda (revisión 30-nov, #6):
+  // perDay va en 0 y `lastDay` deja a la página decir "para hoy".
+  const lastDay = !e.closed && e.daysLeft === 1
+  const perDay = e.daysLeft > 1 && left > 0 ? left / e.daysLeft : 0
+  return { ...e, used, left, pace, perDay, lastDay }
+}
+
+// Etiqueta del ritmo junto al titular de Presupuestos. Con el total a buen
+// ritmo pero alguna categoría excedida, no puede decir solo "van a buen ritmo"
+// al lado de "2 categorías pasaron su presupuesto" (revisión 30-nov, #6).
+// @returns {{ tone: 'ok'|'warn'|'risk', key: string, n?: number } | null}
+export function budgetPaceTag(pace, overCount = 0) {
+  if (!pace || pace.pace == null) return null
+  if (pace.pace === 'over') return { tone: 'risk', key: 'budgets.state.over' }
+  if (pace.pace === 'fast') return { tone: 'warn', key: 'budgets.pace.fast' }
+  const n = Math.max(0, Number(overCount) || 0)
+  if (n > 0) return { tone: 'warn', key: n === 1 ? 'budgets.pace.okButOver.one' : 'budgets.pace.okButOver.many', n }
+  return { tone: 'ok', key: 'budgets.pace.ok' }
 }
 
 // R8a (ola C, patrón de rial "Ahorro / Gastos / Libre"), 30-oct-2026: cómo se

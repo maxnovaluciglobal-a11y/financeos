@@ -40,11 +40,21 @@ export function inspectLines({ series, day, activeMonth, t, fmt, locale }) {
   return { label: upperFirst(label), sub: parts.join(' · ') }
 }
 
+// El margen repite la cifra grande ("Te queda") el último día del mes, donde
+// gap = pool − usado = left por definición, o cuando las dos cuentas coinciden
+// por redondeo. Ahí la píldora y el rótulo del gráfico no agregan nada.
+export function repeatsLeft(pace) {
+  if (!pace) return false
+  if (Number.isFinite(pace.today) && Number.isFinite(pace.days) && pace.today >= pace.days) return true
+  return Number.isFinite(pace.left) && Number.isFinite(pace.gap) && Math.abs(pace.gap - pace.left) < 1
+}
+
 // `pace` = paceToday(): ideal(hoy) − gastado(hoy), la misma cuenta que el anillo.
 export function paceLine(pace, { t, fmt }) {
   if (!pace) return null
   // I-22: fijos + apartado se llevan todo el ingreso; no hay ritmo que medir.
   if (pace.cause === 'fixed') return { kind: 'fixed', text: t('pulse.fixed') }
+  if (repeatsLeft(pace)) return null
   const gap = pace.gap
   if (pace.even) return { kind: 'even', text: t('home.lupa.pace.even') }
   return gap > 0
@@ -52,11 +62,12 @@ export function paceLine(pace, { t, fmt }) {
     : { kind: 'behind', text: t('home.lupa.pace.behind', { amount: fmt(-gap) }) }
 }
 
-// Rótulo sobre el gráfico: "$639.144 por encima" o "por
-// debajo" del ritmo de hoy. null si el ritmo va parejo o los fijos se llevan
-// todo el ingreso (no hay ritmo que medir). Claves en components/ahead.
+// Rótulo sobre el gráfico: "$639.144 de más" o "de margen" frente al ritmo
+// de hoy. null si el ritmo va parejo, si los fijos se llevan todo el ingreso
+// (no hay ritmo que medir) o si repetiría "Te queda". Claves en i18n/ahead.
 export function paceGap(pace, { t, fmt }) {
   if (!pace || pace.cause === 'fixed' || pace.even || !Number.isFinite(pace.gap) || pace.gap === 0) return null
+  if (repeatsLeft(pace)) return null
   return pace.gap > 0
     ? { kind: 'under', text: t('ahead.pace.under', { amount: fmt(pace.gap) }) }
     : { kind: 'over', text: t('ahead.pace.over', { amount: fmt(-pace.gap) }) }

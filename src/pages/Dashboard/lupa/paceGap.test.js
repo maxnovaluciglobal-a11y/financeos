@@ -14,11 +14,11 @@ const tOf = (dict) => (k, v) => interpolate(dict[k] ?? k, v)
 const fmt = (n) => `$${Math.round(n).toLocaleString('es-CL')}`
 
 describe('paceGap', () => {
-  it('por encima y por debajo, con el monto en positivo', () => {
-    expect(paceGap({ gap: -639144, even: false }, { t: tOf(es), fmt })).toEqual({ kind: 'over', text: '$639.144 por encima' })
-    expect(paceGap({ gap: 1200, even: false }, { t: tOf(es), fmt })).toEqual({ kind: 'under', text: '$1.200 por debajo' })
+  it('de más y de margen, con el monto en positivo', () => {
+    expect(paceGap({ gap: -639144, even: false }, { t: tOf(es), fmt })).toEqual({ kind: 'over', text: '$639.144 de más' })
+    expect(paceGap({ gap: 1200, even: false }, { t: tOf(es), fmt })).toEqual({ kind: 'under', text: '$1.200 de margen' })
     expect(paceGap({ gap: -5, even: false }, { t: tOf(en), fmt }).text).toBe('$5 over')
-    expect(paceGap({ gap: 5, even: false }, { t: tOf(de), fmt }).text).toBe('$5 darunter')
+    expect(paceGap({ gap: 5, even: false }, { t: tOf(de), fmt }).text).toBe('$5 Spielraum')
   })
   it('sin rótulo si va parejo, sin ritmo o sin datos', () => {
     expect(paceGap({ gap: 3, even: true }, { t: tOf(es), fmt })).toBeNull()

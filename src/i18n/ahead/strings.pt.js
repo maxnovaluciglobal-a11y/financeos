@@ -1,7 +1,7 @@
 // Textos de "o que vem", português. Mesmas chaves de strings.es.js.
 export default {
-  'ahead.pace.over': "{amount} acima",
-  'ahead.pace.under': "{amount} abaixo",
+  'ahead.pace.over': "{amount} a mais",
+  'ahead.pace.under': "{amount} de folga",
   'ahead.paid': "Pago este mês",
   'ahead.inst': "Parcela {n} de {total}",
   'ahead.form.instTotal': "Total de parcelas (opcional)",
