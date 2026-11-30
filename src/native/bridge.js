@@ -23,6 +23,7 @@ import { setNativeHaptics } from './nativeHaptics.js'
 import { logRejection } from '../utils/errorLog.js'
 import { handleBack } from './backStack.js'
 import { setNativePrefersDark } from '../utils/theme.js'
+import { nativePlatform } from './platform.js'
 
 // Un plugin nativo que falla no tiene que romper la app: queda en el registro de errores.
 const soft = (p, where) => p.catch(logRejection(`native:${where}`))
@@ -70,30 +71,108 @@ export function rgbToHex(css) {
   return '#' + [m[1], m[2], m[3]].map(v => Number(v).toString(16).padStart(2, '0')).join('')
 }
 
+// "rgb(r, g, b)" / "rgba(r, g, b, a)" → { r, g, b, a }, o null si no se puede leer.
+export function parseRgba(css) {
+  const m = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+%?))?/.exec(String(css || ''))
+  if (!m) return null
+  let a = m[4] === undefined ? 1 : parseFloat(m[4])
+  if (m[4]?.endsWith('%')) a /= 100
+  return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]), a: Math.max(0, Math.min(1, a)) }
+}
+
+const toHex = ({ r, g, b }) => '#' + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('')
+
+// Capas de arriba hacia abajo (lo primero es lo que se ve encima) compuestas
+// sobre `base` (#rrggbb). Una capa translúcida (el velo de una hoja, 50 % de
+// negro) se mezcla con lo que tiene debajo en vez de redondearse a opaca: antes
+// rgbToHex daba #000000 para rgba(0,0,0,.5) y la barra salía negra sobre una
+// página oscurecida a medias (M2, revisión Android del 30-nov-2026).
+export function compositeOver(layers, base) {
+  const b = parseRgba(base) || (/^#?[0-9a-f]{6}$/i.test(String(base || '').trim())
+    ? (() => { const n = parseInt(String(base).trim().replace('#', ''), 16); return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255, a: 1 } })()
+    : null)
+  if (!b) return null
+  let c = { r: b.r, g: b.g, b: b.b }
+  for (let i = layers.length - 1; i >= 0; i--) {
+    const l = layers[i]
+    if (!l || l.a <= 0) continue
+    c = { r: l.r * l.a + c.r * (1 - l.a), g: l.g * l.a + c.g * (1 - l.a), b: l.b * l.a + c.b * (1 - l.a) }
+  }
+  return toHex(c)
+}
+
+// Fondo propio de un elemento: background-color, o el primer color de un
+// degradado (la franja del demo tiene background-color transparente).
+function ownLayer(win, el) {
+  const cs = win.getComputedStyle(el)
+  const bg = parseRgba(cs.backgroundColor)
+  if (bg && bg.a > 0) return bg
+  if (/gradient/.test(cs.backgroundImage || '')) {
+    const g = parseRgba(cs.backgroundImage)
+    if (g && g.a > 0) return g
+  }
+  return null
+}
+
+// Elementos bajo un punto, de arriba hacia abajo. elementsFromPoint incluye los
+// hermanos que quedan debajo (lo que el velo de una hoja oscurece); sin él, la
+// cadena de padres del elemento de arriba.
+function stackAt(doc, win, y) {
+  const x = win.innerWidth / 2
+  if (typeof doc.elementsFromPoint === 'function') return doc.elementsFromPoint(x, y) || []
+  const out = []
+  let el = doc.elementFromPoint?.(x, y)
+  while (el) { out.push(el); el = el.parentElement }
+  return out
+}
+
+function pageBase(doc, win) {
+  return rgbToHex(win.getComputedStyle(doc.body).backgroundColor)
+    || rgbToHex(win.getComputedStyle(doc.documentElement).backgroundColor)
+}
+
+// Color compuesto en la franja `y`: capas hasta la primera opaca, mezcladas.
+// `only` filtra qué elementos cuentan (p. ej. solo los de una hoja abierta);
+// `base` es lo que hay debajo si ninguna capa es opaca.
+function colorAt(doc, win, y, { only, base } = {}) {
+  const layers = []
+  for (const el of stackAt(doc, win, y)) {
+    if (el === doc.documentElement) break
+    if (only && !only(el)) continue
+    const l = ownLayer(win, el)
+    if (!l) continue
+    if (l.a >= 0.99) return compositeOver(layers, toHex(l))
+    layers.push(l)
+  }
+  return compositeOver(layers, base || pageBase(doc, win) || '#ffffff')
+}
+
+const MODAL = '[aria-modal="true"]'
+const inModal = (el) => !!el.closest?.(MODAL)
+const modalOpen = (doc) => !!doc.querySelector?.(MODAL)
+
 // Color que de verdad está detrás de la barra de estado: el fondo del primer
 // elemento opaco bajo el centro de la franja superior. El theme-color no sirve
-// solo: la app lo deja en morado aunque la pantalla de acceso sea blanca.
-function colorUnderStatusBar(doc, win) {
-  if (doc.documentElement.dataset.scene === 'on') return currentThemeColor(doc, win)
+// solo: la app lo deja en morado aunque la pantalla de acceso sea blanca. Con
+// la escena de Inicio manda el theme-color, pero una hoja abierta lo oscurece
+// con su velo igual que al resto de la página.
+export function colorUnderStatusBar(doc, win) {
+  if (doc.documentElement.dataset.scene === 'on') {
+    const theme = currentThemeColor(doc, win)
+    if (!theme || !modalOpen(doc)) return theme
+    return colorAt(doc, win, 2, { only: inModal, base: theme })
+  }
   return colorAt(doc, win, 2)
 }
 
-// Lo mismo para la barra de navegación (gestos o botones) de abajo.
-function colorUnderNavBar(doc, win) {
-  return colorAt(doc, win, win.innerHeight - 2)
-}
-
-function colorAt(doc, win, y) {
-  let el = doc.elementFromPoint?.(win.innerWidth / 2, y)
-  while (el && el !== doc.documentElement) {
-    const cs = win.getComputedStyle(el)
-    // Un degradado (la franja del demo) tiene background-color transparente:
-    // vale su primer color.
-    const hex = rgbToHex(cs.backgroundColor) || (/gradient/.test(cs.backgroundImage || '') ? rgbToHex(cs.backgroundImage) : null)
-    if (hex) return hex
-    el = el.parentElement
-  }
-  return rgbToHex(win.getComputedStyle(doc.body).backgroundColor) || rgbToHex(win.getComputedStyle(doc.documentElement).backgroundColor)
+// Barra de navegación (gestos o botones) de abajo (M1): NO sigue al contenido
+// que se desplaza ni a la cápsula flotante. Va del fondo de la pantalla (--bg
+// del tema), estable al desplazar y entre pantallas; solo una hoja o un diálogo
+// abierto la cambian (su fondo, o el velo sobre la página).
+export function colorUnderNavBar(doc, win) {
+  const base = pageBase(doc, win)
+  if (!modalOpen(doc)) return base
+  return colorAt(doc, win, win.innerHeight - 2, { only: inModal, base })
 }
 
 // Android (AND-7): con WebView < 140 Capacitor deja la vista web DEBAJO de las
@@ -207,6 +286,9 @@ function installLinksAndBack(win) {
 export function installNative(win = window) {
   const root = win.document.documentElement
   root.dataset.native = 'on'
+  // A1 (revisión Android, 30-nov-2026): globals.css sube la cápsula del menú
+  // por encima de la barra del sistema solo en Android (iOS y la web siguen igual).
+  root.dataset.platform = nativePlatform(win)
   try { installHaptics() } catch { /* sigue sin hápticos nativos */ }
   try { installSystemBars(win) } catch { /* sigue con las barras del sistema */ }
   try { installLinksAndBack(win) } catch { /* sin enlaces profundos */ }

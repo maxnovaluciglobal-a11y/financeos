@@ -41,11 +41,12 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>moyiq</title>
     <!-- Fuentes autohospedadas (RGPD: antes iban a Google Fonts, transmitía
-         la IP del visitante a Google). Carga NO bloqueante: preload + swap media=print. -->
+         la IP del visitante a Google). Carga NO bloqueante: preload + swap media=print.
+         Un solo <link rel="stylesheet"> (B4 de la revisión Android, 30-nov-2026): el
+         respaldo <noscript> se quitó porque la app no funciona sin JS. -->
     <link rel="preload" as="style" href="/fonts.css" />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/InterVariable-latin.woff2" crossorigin />
     <link href="/fonts.css" rel="stylesheet" media="print" onload="this.media='all'" />
-    <noscript><link href="/fonts.css" rel="stylesheet" /></noscript>
     <!-- Pantalla de carga (C-32): se ve mientras baja el JS y mientras la app
          verifica la sesión. Nivel 3: degradado Impulso a sangre con el logotipo
          en blanco y la barra en lima (prototipo 07, splash), igual en claro y en

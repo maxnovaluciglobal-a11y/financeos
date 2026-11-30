@@ -6,8 +6,14 @@
   position: fixed; inset: 0 0 calc(0px - var(--vp-gap, 0px)) 0; z-index: 600; overscroll-behavior: contain;
   display: flex; align-items: flex-end; justify-content: center;
 }
+/* El velo cubre también la franja de la barra de estado (M2, revisión Android del
+   30-nov-2026): el margen negativo arriba alcanza lo que queda detrás de la barra
+   en la app instalada (inset superior, o --safe-area-inset-top de Capacitor). Con
+   WebView < 140 esa franja la pinta el lado nativo: native/bridge.js mezcla el
+   velo con el color de la cabecera. */
 .scrim {
-  position: absolute; inset: 0; background: rgba(0,0,0,.5);
+  position: absolute; inset: calc(0px - max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px))) 0 0 0;
+  background: rgba(0,0,0,.5);
   animation: sheetFade var(--dur-surface-enter) var(--ease) both;
 }
 .sheet {

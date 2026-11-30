@@ -381,6 +381,18 @@
 @media (max-width: 700px) {
   .tabbar { display: flex; }
   .fab { display: flex; }
+  /* Desvanecido detrás de la cápsula (M5, revisión Android del 30-nov-2026): el
+     texto que pasa por debajo, en la franja hasta el borde (y detrás de la barra
+     del sistema en Android con WebView ≥ 140), se funde con el fondo en vez de
+     leerse cortado. Solo en las raíces (con cápsula) y fuera con el teclado. */
+  :global(:root[data-chrome="root"]) .main::after {
+    content: ''; position: fixed; left: 0; right: 0; bottom: 0; z-index: 149;
+    height: calc(var(--tabbar-lift) + 28px);
+    background: linear-gradient(to bottom, transparent, var(--bg) 72%);
+    pointer-events: none;
+    transition: opacity .2s var(--ease);
+  }
+  :global(:root[data-chrome="root"]) .main:has(.tabbarHidden)::after { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tabbar, .fab, .tab, .tabIc, .tabAdd { transition: none; }

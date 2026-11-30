@@ -46,6 +46,17 @@
     --content-pt: calc(var(--safe-t) + 8px);
   }
   :root[data-vp-fit="fit"] { --tabbar-lift: 10px; }
+  /* Android (A1, revisión del 30-nov-2026; data-platform lo pone native/bridge.js):
+     la cápsula va siempre ARRIBA de la barra del sistema, nunca dentro de su
+     franja como el indicador de iOS. Con WebView ≥ 140 y viewport-fit=cover la
+     página se dibuja detrás de las barras y el inset llega por env() y por
+     --safe-area-inset-bottom (lo inyecta SystemBars de Capacitor 8 con
+     insetsHandling "css"); 3 botones ≈ 48 dp, gestos ≈ 24 dp. Con WebView < 140
+     los dos valen 0 (Capacitor pone padding) y queda en 12 px como hoy. */
+  :root[data-platform="android"] {
+    --tabbar-lift: max(12px, calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + 8px));
+    --tabbar-safe: max(6px, calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + 6px));
+  }
   /* Pantalla empujada: el título va debajo de "‹ Atrás", en su propia línea. */
   :root[data-chrome="pushed"] { --content-pt: calc(var(--safe-t) + var(--nav-h) + 2px); }
 }
@@ -71,7 +82,10 @@ html { font-size: 100%; }
    cuerpos grandes tomen las formas Display, y sin cv11 (la «a» de la marca es
    la de dos pisos). Cuerpo de 17 px (HIG Body): los estilos en línea pasaron a
    los tokens --t-* por lotes (19-nov-2026, auditoría móvil §5). */
-body { font-size: var(--t-body); }
+/* hyphens: manual (M9 de accesibilidad, 30-nov-2026): sin guiones automáticos que
+   partan palabras ("últi- / mos"); solo se corta donde el texto trae &shy;.
+   overflow-wrap sigue cubriendo la palabra que de verdad no entra. */
+body { font-size: var(--t-body); -webkit-hyphens: manual; hyphens: manual; }
 html, body, #root {
   height: 100%;
   font-family: var(--sans);
@@ -103,14 +117,20 @@ html, body {
   overscroll-behavior: none; /* sin rebote/pull-to-refresh del navegador — sensación nativa */
 }
 
-button, a, [role="button"] {
-  -webkit-tap-highlight-color: transparent; /* antes solo estaba en .btn — quedaba el flash azul nativo en botones con estilos inline */
-}
+/* Sin destello azul/gris al tocar (M3, revisión Android del 30-nov-2026): la
+   propiedad se hereda, y Chrome de Android destaca el ancestro más cercano que
+   escucha clics (React los escucha en #root), así que en html cubre también
+   tarjetas y textos que no son botones. */
+html { -webkit-tap-highlight-color: transparent; }
 
-/* Scrollbar */
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--brd2); border-radius: 2px; }
+/* Scrollbar fina solo en escritorio (A2): en Chrome/WebView de Android estilizar
+   ::-webkit-scrollbar cambia la barra superpuesta del sistema (aparece al
+   desplazar y se va) por una clásica, siempre visible y que resta ancho. */
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--brd2); border-radius: 2px; }
+}
 
 /* Focus */
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
@@ -573,4 +593,22 @@ button { cursor: pointer; font-family: var(--sans); }
 :root[data-native="on"] :is(button, [role="button"], [role="switch"]) { min-width: 48px !important; }
 :root[data-native="on"] :is(p, li, span, label, small) > a[href] {
   display: inline-block; padding: 14px 6px; margin: -14px -6px;
+}
+
+/* Casillas (M7 de accesibilidad, 30-nov-2026): el cuadro sigue de 16–22 px, pero la
+   etiqueta que lo envuelve (toda ella marca la casilla) mide al menos 44 px de alto
+   en pantallas táctiles y 48 dp en la app nativa. En una etiqueta en línea
+   min-height no aplica: esas no cambian. */
+@media (pointer: coarse) {
+  label:has(> input:is([type="checkbox"], [type="radio"])) { min-height: 44px; }
+}
+:root[data-native="on"] label:has(> input:is([type="checkbox"], [type="radio"])) { min-height: 48px; }
+
+/* Toque largo sin selección de texto en la interfaz de la app nativa (M4): ni
+   marcadores ni la barra "Copiar · Compartir". Los campos, los editables y lo
+   marcado .selectable (montos, correo de soporte, clave de licencia) se pueden
+   seleccionar y copiar igual. */
+:root[data-native="on"] body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+:root[data-native="on"] :is(input, textarea, [contenteditable]:not([contenteditable="false"]), .selectable, .selectable *) {
+  -webkit-user-select: text; user-select: text; -webkit-touch-callout: default;
 }

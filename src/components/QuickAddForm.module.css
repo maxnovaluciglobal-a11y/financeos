@@ -25,6 +25,15 @@
 /* Hoja de una sola tarea: ✓ es el único guardar a la vista, así que es el primario. */
 .keyOkPrimary:not(:disabled):not([aria-disabled="true"]) { border-color: transparent; background: var(--btn-primary-bg); color: var(--btn-primary-fg); }
 .keyOk:focus-visible, .key:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+/* Monto grande (input de solo lectura que escribe el teclado propio; B1 de la
+   revisión Android, 30-nov-2026): en un input el navegador da :focus-visible
+   siempre, así que al tocar el "0" salía el anillo. Al tocar se ve solo el cursor,
+   como en una app nativa; con teclado físico (data-keyboard, Shell.jsx), el
+   anillo de la app. */
+:global(input.num[inputmode="none"][readonly]):focus-visible { outline: none; }
+:global(:root[data-keyboard]) :global(input.num[inputmode="none"][readonly]):focus-visible {
+  outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: var(--rs);
+}
 
 /* Fecha + "Pegar SMS" en una sola fila */
 .dateRow { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
