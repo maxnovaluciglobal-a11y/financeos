@@ -238,6 +238,7 @@ export function TxRow({ dot, category, name, label: labelProp, meta, amount, val
           ? <Amount value={isIncome ? Math.abs(value) : -Math.abs(value)} sym={sym} plus={isIncome} />
           : <>{isIncome ? '+' : MINUS}<Money>{amount}</Money></>}
       </div>
+      {(onEdit || onDelete) && <div className={styles.txActs}>
       {onEdit && (
         <button className={styles.delBtn} onClick={onEdit} title={t('ui.edit')} aria-label={t('ui.editItem', { name: label })} style={{marginRight:2,fontSize:'var(--t-footnote)'}}>
           <Pencil size={13} strokeWidth={1.7} aria-hidden="true" />
@@ -248,6 +249,7 @@ export function TxRow({ dot, category, name, label: labelProp, meta, amount, val
           <span aria-hidden="true">✕</span>
         </button>
       )}
+      </div>}
     </div>
     </SwipeRow>
   )

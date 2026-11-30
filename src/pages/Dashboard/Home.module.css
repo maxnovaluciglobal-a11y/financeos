@@ -42,7 +42,10 @@
   padding: 14px 0 0;
   min-width: 0;
 }
-.cardHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+/* Letra grande (M4): si el título necesita más de 20ch (ch sigue al textZoom),
+   el enlace "Ver… →" baja a su propia línea en vez de aplastar el título. */
+.cardHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-bottom: 12px; }
+.cardHead > .cardTitle { flex: 1 1 20ch; }
 .cardTitle { margin: 0; font-family: var(--display); font-size: var(--t-headline); font-weight: 600; letter-spacing: -0.01em; color: var(--tx); }
 .cardHint { font-size: var(--t-footnote); color: var(--th); }
 /* Inicio (poda): el plazo va junto al título y "Ver todos" a la derecha. */
@@ -185,8 +188,12 @@ button.pairItem:hover, button.pairItem:active { background: var(--fill); }
 .payDate { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 44px; border-radius: var(--r); background: var(--fill); border: 0; line-height: 1.05; }
 .payDay { font-family: var(--num); font-size: var(--t-headline); font-weight: 600; color: var(--tx); font-variant-numeric: tabular-nums; }
 .payMon { font-size: var(--t-footnote); color: var(--th); text-transform: lowercase; }
-.payName { font-size: var(--t-headline); font-weight: 600; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.payKind { display: inline-flex; align-items: center; gap: 5px; font-size: var(--t-subhead); color: var(--th); margin-top: 2px; }
+/* Letra grande (M3): el nombre usa hasta dos líneas y "Cuota de deuda ·
+   Vencido" baja entero, no palabra por palabra. */
+.payName { font-size: var(--t-headline); font-weight: 600; color: var(--tx); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; }
+.payKind { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 5px; font-size: var(--t-subhead); color: var(--th); margin-top: 2px; }
+/* El ícono (14 px + 5 de hueco) nunca queda solo en su línea. */
+.payKind > span:not(.payWhen) { max-width: calc(100% - 19px); }
 .payAmt { font-family: var(--num); font-size: var(--t-headline); font-weight: 600; color: var(--tx); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .payWhen { font-size: var(--t-footnote); color: var(--warn); font-weight: 600; }
 
