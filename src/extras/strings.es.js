@@ -9,7 +9,7 @@ export default {
   'la.fixedDue.title': 'Vence un fijo mañana',
   'la.fixedDue.body': '{name}: {amount}.',
   'la.fixedDue.bodyHidden': '{name} vence mañana.',
-  'la.budget.title': 'Presupuesto de {cat} al {pct} %',
+  'la.budget.title': 'Presupuesto de {cat} al {pct}\u202F%',
   'la.budget.titleHidden': 'Un presupuesto llegó al 90 %',
   'la.budget.body': 'Llevas {spent} de {limit} este mes.',
   'la.budget.bodyHidden': 'Revisa cuánto te queda en esa categoría.',

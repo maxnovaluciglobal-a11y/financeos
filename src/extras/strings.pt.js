@@ -4,7 +4,7 @@ export default {
   'la.fixedDue.title': 'Uma conta fixa vence amanhã',
   'la.fixedDue.body': '{name}: {amount}.',
   'la.fixedDue.bodyHidden': '{name} vence amanhã.',
-  'la.budget.title': 'Orçamento de {cat} em {pct} %',
+  'la.budget.title': 'Orçamento de {cat} em {pct}\u202F%',
   'la.budget.titleHidden': 'Um orçamento chegou a 90 %',
   'la.budget.body': 'Você já gastou {spent} de {limit} este mês.',
   'la.budget.bodyHidden': 'Confira quanto resta nessa categoria.',

@@ -4,7 +4,7 @@ export default {
   'la.fixedDue.title': 'Eine feste Ausgabe ist morgen fällig',
   'la.fixedDue.body': '{name}: {amount}.',
   'la.fixedDue.bodyHidden': '{name} ist morgen fällig.',
-  'la.budget.title': 'Budget {cat} bei {pct} %',
+  'la.budget.title': 'Budget {cat} bei {pct}\u202F%',
   'la.budget.titleHidden': 'Ein Budget hat 90 % erreicht',
   'la.budget.body': 'Diesen Monat sind {spent} von {limit} ausgegeben.',
   'la.budget.bodyHidden': 'Was in dieser Kategorie übrig ist, sehen Sie in moyiq.',
