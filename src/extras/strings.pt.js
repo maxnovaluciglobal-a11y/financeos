@@ -1,7 +1,7 @@
 // Avisos locais, Transparências, Convide, Pontos e milhas,
 // português. Mesmas chaves de strings.es.js; carregado com import().
 export default {
-  'la.fixedDue.title': 'Uma conta fixa vence amanhã',
+  'la.fixedDue.title': "Um pagamento fixo vence amanhã",
   'la.fixedDue.body': '{name}: {amount}.',
   'la.fixedDue.bodyHidden': '{name} vence amanhã.',
   'la.budget.title': 'Orçamento de {cat} em {pct}\u202F%',
@@ -30,7 +30,7 @@ export default {
   'la.settings.state.denied': 'Bloqueados nos ajustes do celular',
   'la.settings.enable': 'Ativar',
   'la.settings.deniedHint': 'Para recebê-los, permita as notificações do moyiq nos ajustes do celular.',
-  'la.type.fixedDue': 'Conta fixa que vence amanhã',
+  'la.type.fixedDue': "Pagamento fixo que vence amanhã",
   'la.type.fixedDue.sub': 'Um dia antes de cada despesa fixa pendente.',
   'la.type.budget': 'Orçamento em 90 %',
   'la.type.budget.sub': 'Uma vez por mês por categoria, quando você chega a 90 % do limite.',
@@ -47,7 +47,7 @@ export default {
   'la.ask.privacy': 'Os avisos são calculados neste celular: seus dados financeiros não saem daqui.',
   'la.ask.webBody': 'O moyiq avisa um dia antes de uma despesa fixa e quando um orçamento chega a 90 % enquanto o app está aberto, e quando seu teste está para vencer. Você pode desativá-los quando quiser em Ajustes.',
   'la.ask.webPrivacy': 'Os avisos das suas finanças são calculados neste dispositivo. O do teste não leva valores nem categorias.',
-  'la.ex.fixedDue.title': 'Uma conta fixa vence amanhã',
+  'la.ex.fixedDue.title': "Um pagamento fixo vence amanhã",
   'la.ex.fixedDue.time': 'agora',
   'la.ex.fixedDue.body': 'Aluguel: {amount}.',
   'la.ex.budget.title': 'Orçamento de Restaurantes em 92 %',

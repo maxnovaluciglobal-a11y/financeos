@@ -23,6 +23,10 @@ export const GLOSSARY = {
   gastos: { es: 'Gastos', en: 'Expenses', pt: 'Despesas', de: 'Ausgaben', def: 'Dinero que salió por consumo o pagos', keys: ['mov.kpi.totalOut'] },
   teQueda: { es: 'Te queda este mes', en: 'Left this month', pt: 'Sobra este mês', de: 'Diesen Monat übrig', def: 'Ingresos − gastos − apartado − fijos por pagar (UX-N2, 23-nov-2026; utils/monthLeft.js)', keys: ['home.kpi.left'] },
   fijosPorPagar: { es: 'fijos por pagar', en: 'recurring bills to pay', pt: 'contas fixas a pagar', de: 'offene feste Ausgaben', def: 'Gastos fijos del mes en curso que todavía no se registraron (previstos, sin los omitidos ni las reglas de inversión). "Te queda" ya los descuenta', keys: ['home.kpi.pendingFixed', 'home.kpi.leftSub'] },
+  // Un solo nombre para la sección `recurring` (decisión de Walter, 30-nov-2026).
+  // "fijos por pagar" (arriba) sigue siendo el término de la cifra "Te queda", e
+  // "Ingresos fijos"/"Gastos fijos" describen el tipo dentro de la sección.
+  pagosFijos: { es: 'Pagos fijos', en: 'Fixed payments', pt: 'Pagamentos fixos', de: 'Feste Zahlungen', def: 'Lo que se repite (sueldo, alquiler, servicios, suscripciones, cuotas) y queda previsto hasta que lo confirmas. Las suscripciones son parte de los pagos fijos', keys: ['nav.recurring', 'rec.title', 'more.recurringSubs', 'movl.filter.fixed', 'rec.mov.title', 'rec.mov.pendingKpi'] },
   teFalta: { es: 'Te falta este mes', en: 'Short this month', pt: 'Falta este mês', de: 'Diesen Monat im Minus', def: 'Lo mismo que "Te queda", cuando da negativo', keys: ['home.kpi.short'] },
   apartar: { es: 'Apartar', en: 'Set aside', pt: 'Reservar', de: 'Zurücklegen', def: 'Mover dinero de lo que te queda a una meta o a Para invertir. No es un gasto', keys: ['qa.setAside', 'goals.r9.add.submit', 'goals.r9.bucket.add'] },
   apartado: { es: 'Apartado', en: 'Set aside', pt: 'Reservado', de: 'Zurückgelegt', def: 'Lo que apartaste este mes', keys: ['qa.savedSetAside'] },
@@ -67,6 +71,12 @@ export const RETIRED = [
   { lang: 'es', re: /est[aá]s en rojo/i, use: 'Te falta este mes' },
   { lang: 'en', re: /in the red/i, use: 'Short this month' },
   { lang: 'pt', re: /no vermelho/i, use: 'Falta este mês' },
+  // Pagos fijos (30-nov-2026): los seis nombres que tenía la sección `recurring`
+  { lang: 'es', re: /movimientos? fijos?|fijos y suscripciones|suscripciones y pagos fijos|(?<!pagos )fijos del mes|\b(nuevo|ver|crea un|agregar) fijos?\b/i, use: 'Pagos fijos' },
+  { lang: 'es', re: /\ben Fijos\b|^Fijos$/, use: 'Pagos fijos' },
+  { lang: 'en', re: /recurring (transaction|payment|item)s?|recurring and subscriptions|\b(in|new|view|mark as) recurring\b(?! (bills|income|expenses))|^Recurring( this month)?$/i, use: 'Fixed payments' },
+  { lang: 'pt', re: /movimentos? fixos?|fixos e assinaturas|assinaturas e pagamentos fixos|(?<!pagamentos )fixos do m[eê]s|\b(novo|ver|crie um|adicionar) fixos?\b|\bem Fixos\b|^Fixos$/i, use: 'Pagamentos fixos' },
+  { lang: 'de', re: /fest(e|en|er) Buchung|Fixkosten und Abos|Abos und feste Zahlungen/i, use: 'Feste Zahlungen' },
   // Apartar
   { lang: 'es', re: /asignar a (tus )?metas/i, use: 'Apartar' },
   { lang: 'en', re: /assign(ing)? to goals/i, use: 'Set aside' },

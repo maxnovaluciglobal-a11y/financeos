@@ -50,7 +50,7 @@ function MovementRowBody({ e, type = 'all', sym, lens, onOpen, onEdit, onDelete 
           {income && type === 'all' && <><ArrowDownLeft size={12} strokeWidth={1.8} aria-hidden="true" />{t('movl.kind.income')}<span aria-hidden="true">·</span></>}
           {uncat && <span className={s.uncatDot} aria-hidden="true" />}
           {uncat ? <>{t('movl.uncat')}</> : catNameOf(e.category)}{e.subcategory ? ` › ${expSubcatLabel(e.subcategory, lang)}` : ''}
-          {isFixed(e) && <><span aria-hidden="true">·</span><Repeat size={12} strokeWidth={1.7} aria-hidden="true" />{t('movl.filter.fixed')}</>}
+          {isFixed(e) && <><span aria-hidden="true">·</span><Repeat size={12} strokeWidth={1.7} aria-hidden="true" />{t('movl.tag.fixed')}</>}
           <span className="sr-only">{`, ${fmtDayMonth(e.date)}`}</span>
         </span>
       </span>

@@ -6,7 +6,7 @@
 // strings.{en,pt,de}.js (src/extras/strings.test.js).
 export default {
   // ── Avisos locales (se calculan en el dispositivo, sin servidor) ──
-  'la.fixedDue.title': 'Vence un fijo mañana',
+  'la.fixedDue.title': "Vence un pago fijo mañana",
   'la.fixedDue.body': '{name}: {amount}.',
   'la.fixedDue.bodyHidden': '{name} vence mañana.',
   'la.budget.title': 'Presupuesto de {cat} al {pct}\u202F%',
@@ -35,7 +35,7 @@ export default {
   'la.settings.state.denied': 'Bloqueados en los ajustes del teléfono',
   'la.settings.enable': 'Activar',
   'la.settings.deniedHint': 'Para recibirlos, permite las notificaciones de moyiq en los ajustes del teléfono.',
-  'la.type.fixedDue': 'Fijo que vence mañana',
+  'la.type.fixedDue': "Pago fijo que vence mañana",
   'la.type.fixedDue.sub': 'Un día antes de cada gasto fijo pendiente.',
   'la.type.budget': 'Presupuesto al 90 %',
   'la.type.budget.sub': 'Una vez al mes por categoría, cuando llegas al 90 % del límite.',
@@ -53,7 +53,7 @@ export default {
   'la.ask.privacy': 'Los avisos se calculan en este teléfono: tus datos financieros no salen de aquí.',
   'la.ask.webBody': 'moyiq te avisa un día antes de un gasto fijo y cuando un presupuesto llega al 90 % mientras la app está abierta, y cuando tu prueba está por vencer. Puedes desactivarlos cuando quieras en Ajustes.',
   'la.ask.webPrivacy': 'Los avisos de tus finanzas se calculan en este dispositivo. El de la prueba no lleva montos ni categorías.',
-  'la.ex.fixedDue.title': 'Vence un fijo mañana',
+  'la.ex.fixedDue.title': "Vence un pago fijo mañana",
   'la.ex.fixedDue.time': 'ahora',
   'la.ex.fixedDue.body': 'Arriendo: {amount}.',
   'la.ex.budget.title': 'Presupuesto de Restaurantes al 92 %',

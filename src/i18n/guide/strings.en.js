@@ -50,7 +50,7 @@ export default {
     'review.toast.confirmed': "Transaction confirmed",
     'review.toast.category': "Category changed to {cat}",
     'review.toast.all': "{n} transactions confirmed",
-    'review.origin.recurring': "Auto fixed",
+    'review.origin.recurring': "Automatic fixed payment",
     'review.origin.import': "Imported",
     'review.origin.applepay': "Apple Pay",
     'review.origin.link': "Shortcut",

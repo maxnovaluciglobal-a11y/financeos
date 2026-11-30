@@ -1,7 +1,7 @@
 // A11Y-17 / PRD-12 / A11Y-15: reglas de copy de los diccionarios de la app.
 // Los lectores de pantalla leen los emoji en voz alta ("bombilla", "chincheta")
 // y la voz de producto no los usa: solo se permiten flechas funcionales.
-// "Recurrentes" ya no nombra los fijos (término único "Fijos" / "fijo").
+// "Recurrentes" ya no nombra los pagos fijos (término único "Pagos fijos" / "pago fijo", 30-nov-2026; ver glossary.js).
 import { describe, it, expect } from 'vitest'
 import { es } from './withSections.js'
 import { en } from './withSections.js'

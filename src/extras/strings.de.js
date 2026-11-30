@@ -1,7 +1,7 @@
 // Lokale Hinweise, Transparenz, Einladen, Punkte und Meilen, Deutsch (Sie).
 // Gleiche Schlüssel wie strings.es.js; wird mit import() geladen.
 export default {
-  'la.fixedDue.title': 'Eine feste Ausgabe ist morgen fällig',
+  'la.fixedDue.title': "Eine feste Zahlung ist morgen fällig",
   'la.fixedDue.body': '{name}: {amount}.',
   'la.fixedDue.bodyHidden': '{name} ist morgen fällig.',
   'la.budget.title': 'Budget {cat} bei {pct}\u202F%',
@@ -30,7 +30,7 @@ export default {
   'la.settings.state.denied': 'In den Telefoneinstellungen blockiert',
   'la.settings.enable': 'Aktivieren',
   'la.settings.deniedHint': 'Um sie zu erhalten, erlauben Sie Mitteilungen für moyiq in den Telefoneinstellungen.',
-  'la.type.fixedDue': 'Feste Ausgabe morgen fällig',
+  'la.type.fixedDue': "Feste Zahlung morgen fällig",
   'la.type.fixedDue.sub': 'Einen Tag vor jeder offenen festen Ausgabe.',
   'la.type.budget': 'Budget bei 90 %',
   'la.type.budget.sub': 'Einmal im Monat pro Kategorie, wenn 90 % des Limits erreicht sind.',
@@ -47,7 +47,7 @@ export default {
   'la.ask.privacy': 'Die Hinweise werden auf diesem Telefon berechnet: Ihre Finanzdaten verlassen es nicht.',
   'la.ask.webBody': 'moyiq erinnert Sie einen Tag vor einer festen Ausgabe und wenn ein Budget 90 % erreicht, solange die App geöffnet ist, und wenn Ihr Test bald endet. Sie können sie jederzeit in den Einstellungen ausschalten.',
   'la.ask.webPrivacy': 'Hinweise zu Ihren Finanzen werden auf diesem Gerät berechnet. Der zum Test enthält keine Beträge oder Kategorien.',
-  'la.ex.fixedDue.title': 'Eine feste Ausgabe ist morgen fällig',
+  'la.ex.fixedDue.title': "Eine feste Zahlung ist morgen fällig",
   'la.ex.fixedDue.time': 'jetzt',
   'la.ex.fixedDue.body': 'Miete: {amount}.',
   'la.ex.budget.title': 'Budget Restaurants bei 92 %',

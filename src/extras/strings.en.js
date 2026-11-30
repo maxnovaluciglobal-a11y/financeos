@@ -1,7 +1,7 @@
 // Local alerts, Transparency, Invite and Points and miles, English.
 // Same keys as strings.es.js; loaded with import() when the language is active.
 export default {
-  'la.fixedDue.title': 'A fixed expense is due tomorrow',
+  'la.fixedDue.title': "A fixed payment is due tomorrow",
   'la.fixedDue.body': '{name}: {amount}.',
   'la.fixedDue.bodyHidden': '{name} is due tomorrow.',
   'la.budget.title': '{cat} budget at {pct}%',
@@ -30,7 +30,7 @@ export default {
   'la.settings.state.denied': 'Blocked in the phone settings',
   'la.settings.enable': 'Turn on',
   'la.settings.deniedHint': 'To get them, allow notifications for moyiq in the phone settings.',
-  'la.type.fixedDue': 'Fixed expense due tomorrow',
+  'la.type.fixedDue': "Fixed payment due tomorrow",
   'la.type.fixedDue.sub': 'One day before each pending fixed expense.',
   'la.type.budget': 'Budget at 90%',
   'la.type.budget.sub': 'Once a month per category, when you reach 90% of the limit.',
@@ -47,7 +47,7 @@ export default {
   'la.ask.privacy': 'Alerts are worked out on this phone: your financial data never leaves it.',
   'la.ask.webBody': 'moyiq tells you one day before a fixed expense and when a budget reaches 90% while the app is open, and when your trial is about to end. You can turn them off anytime in Settings.',
   'la.ask.webPrivacy': 'Alerts about your finances are worked out on this device. The trial one carries no amounts or categories.',
-  'la.ex.fixedDue.title': 'A fixed expense is due tomorrow',
+  'la.ex.fixedDue.title': "A fixed payment is due tomorrow",
   'la.ex.fixedDue.time': 'now',
   'la.ex.fixedDue.body': 'Rent: {amount}.',
   'la.ex.budget.title': 'Restaurants budget at 92%',
