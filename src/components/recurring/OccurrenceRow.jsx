@@ -2,6 +2,7 @@
 // Previsto: ✓ confirmar · cambiar monto · omitir. Confirmado/omitido: estado.
 // "Cambiar monto" confirma con otro monto "solo este mes" o, con la casilla,
 // "desde ahora" (nueva entrada en el historial de la regla; el pasado no cambia).
+import { sourceKey } from '../../utils/recurringLabels.js'
 import { useState, useId } from 'react'
 import { Check, Pencil, SkipForward, Undo2, ChevronDown } from 'lucide-react'
 import Money from '../Money.jsx'
@@ -62,7 +63,7 @@ export default function OccurrenceRow({ occ, sym, onConfirm, onSkip, onUnskip, c
               la acción va como descripción. */}
           <span id={`${uidEdit}-hint`} className="sr-only">{t('rec.action.moreAria', { name })}</span>
           <span className={s.meta}>
-            <span className={s.tag}>{t(`rec.source.${occ.rule.source || 'manual'}`)}</span>
+            <span className={s.tag}>{t(sourceKey(occ.rule.source, isIncome))}</span>
             <span className={`${s.tag} ${overdue ? s.overdue : ''}`}>{pendingLabel}
               <ChevronDown size={14} strokeWidth={1.7} aria-hidden="true" style={{ transform: editing ? 'rotate(180deg)' : 'none' }} /></span>
           </span>
@@ -71,7 +72,7 @@ export default function OccurrenceRow({ occ, sym, onConfirm, onSkip, onUnskip, c
         <div className={s.body}>
           <div className={s.name}>{name}</div>
           <div className={s.meta}>
-            <span className={s.tag}>{t(`rec.source.${occ.rule.source || 'manual'}`)}</span>
+            <span className={s.tag}>{t(sourceKey(occ.rule.source, isIncome))}</span>
             {occ.status === 'confirmed' && <span className={s.done}>{t(occ.matched ? 'rec.status.matched' : 'rec.status.confirmed')}</span>}
             {occ.status === 'skipped' && <span>{t('rec.status.skipped')}</span>}
             {pending && <span className={overdue ? s.overdue : undefined}>{pendingLabel}</span>}

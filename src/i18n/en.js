@@ -2776,6 +2776,7 @@ export const en = {
     'movl.filter.oneoff': "One-off",
     'movl.filter.fixed': "Fixed payments",
     'movl.tag.fixed': "Fixed payment",
+    'movl.tag.fixedIncome': "Recurring income",
     'movl.count': "{n} results",
     'movl.empty.filtered': "No transactions match the search or filters.",
     'movl.clear': "Clear filters",

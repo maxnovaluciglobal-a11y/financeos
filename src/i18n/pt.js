@@ -2776,6 +2776,7 @@ export const pt = {
     'movl.filter.oneoff': "Únicos",
     'movl.filter.fixed': "Pagamentos fixos",
     'movl.tag.fixed': "Pagamento fixo",
+    'movl.tag.fixedIncome': "Receita fixa",
     'movl.count': "{n} resultados",
     'movl.empty.filtered': "Nenhum movimento corresponde à busca ou aos filtros.",
     'movl.clear': "Limpar filtros",

@@ -3,6 +3,7 @@
 // reglas: crear, editar, pausar, terminar, registro automático e historial de
 // montos. Las reglas de Suscripciones y Deudas se editan en su página (son su
 // fuente); acá se pueden pausar y ver. Ver utils/recurring.js.
+import { sourceKey } from '../../utils/recurringLabels.js'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { Plus, ChevronDown } from 'lucide-react'
 import { useApp } from '../../context/AppContext.jsx'
@@ -185,7 +186,7 @@ function RuleRow({ rule, sym, today, plan, onEdit, onTogglePause, onEnd, onDelet
       <div className={s.body}>
         <div className={s.name}>{rule.description}</div>
         <div className={s.meta}>
-          <span>{t(`rec.source.${rule.source || 'manual'}`)}</span>
+          <span>{t(sourceKey(rule.source, isIncome))}</span>
           <span>{freqText(rule, t)}</span>
           {rule.paused && <span style={{ color: 'var(--warn)', fontWeight: 600 }}>{t('rec.rule.paused')}</span>}
           {ended && <span>{t('rec.rule.ended')}</span>}

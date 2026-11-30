@@ -2775,6 +2775,7 @@ export const de = {
     'movl.filter.oneoff': "Einmalig",
     'movl.filter.fixed': "Feste Zahlungen",
     'movl.tag.fixed': "Feste Zahlung",
+    'movl.tag.fixedIncome': "Festes Einkommen",
     'movl.count': "{n} Ergebnisse",
     'movl.empty.filtered': "Keine Buchung passt zur Suche oder zu den Filtern.",
     'movl.clear': "Filter entfernen",
