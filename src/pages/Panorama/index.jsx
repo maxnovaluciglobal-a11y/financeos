@@ -75,7 +75,7 @@ export default function Panorama({ setPage }) {
                 title={<><InlineIcon kind="diagnosis" size={13} />{t('dash.signals.title')}</>}
                 right={setPage && (
                   <button type="button" onClick={() => setPage('coach')}
-                    style={{ minHeight: 44, fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', color: 'var(--accent)', cursor: 'pointer', background: 'none', border: 0, padding: 0 }}>
+                    style={{ minHeight: 44, fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', color: 'var(--color-brand-text)', cursor: 'pointer', background: 'none', border: 0, padding: 0 }}>
                     {t('dash.signals.viewAll')}
                   </button>
                 )}
@@ -128,10 +128,10 @@ export default function Panorama({ setPage }) {
                 <div style={{ flex: 1, minWidth: 160 }}>
                   <div style={{ fontFamily: 'var(--sans)', fontWeight: 600, fontSize: 'var(--t-footnote)', color: 'var(--th)', marginBottom: 4 }}>{t('dash.expected.title')}</div>
                   <div style={{ fontSize: 'var(--t-subhead)', color: 'var(--tx)' }}>
-                    {t('dash.expected.expected')} <strong><Money>{fmtMoney(expected, sym)}</Money></strong> · {t('dash.expected.received')} <strong style={{ color: over ? 'var(--accent)' : 'var(--red)' }}><Money>{fmtMoney(kpis.totalInc, sym)}</Money></strong>
+                    {t('dash.expected.expected')} <strong><Money>{fmtMoney(expected, sym)}</Money></strong> · {t('dash.expected.received')} <strong style={{ color: over ? 'var(--pos)' : 'var(--neg)' }}><Money>{fmtMoney(kpis.totalInc, sym)}</Money></strong>
                   </div>
                 </div>
-                <div style={{ fontFamily: 'var(--num)', fontSize: 'var(--t-headline)', fontWeight: 700, color: over ? 'var(--accent)' : 'var(--red)' }}>
+                <div style={{ fontFamily: 'var(--num)', fontSize: 'var(--t-headline)', fontWeight: 700, color: over ? 'var(--pos)' : 'var(--neg)' }}>
                   {fmtPct(diff / expected, { signed: true })}
                 </div>
               </div>

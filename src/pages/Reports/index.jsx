@@ -196,7 +196,7 @@ export default function Reports({ setPage }) {
         <KPI label={t('reports.kpi.balance')}  value={m(fmtSignedMoney(balance,sym))} color={balance>=0?'green':'red'} alert={balance<0 ? t('ui.state.overdrawn') : undefined} sub={(month.pendingFixed + month.setAside > 0) ? t('reports.kpi.afterFixed', { v: m(fmtSignedMoney(freeFlow,sym)) }) : t('reports.kpi.incMinusExp')} />
         <KPI label={t('reports.kpi.savingRate')}   value={fmtPct(savingRate)} color={atGoal?'green':savingRate>=0?'amber':'red'} sub={t('reports.kpi.goal', { pct: fmtPct(goal, { decimals: 0 }) })} />
         <KPI label={t('reports.kpi.income')}      value={fmtMoney(totalIncome,sym)} />
-        <KPI label={t('reports.kpi.subs')} value={fmtMoney(totalSubs,sym)} color="amber" sub={t('reports.kpi.subsSub')} />
+        <KPI label={t('reports.kpi.subs')} value={fmtMoney(totalSubs,sym)} sub={t('reports.kpi.subsSub')} />
         <KPI label={t('reports.kpi.expenses')}        value={fmtMoney(totalExpense,sym)} />
       </div>
       <div className="grid2">
@@ -228,7 +228,7 @@ export default function Reports({ setPage }) {
                     <div key={r.label}>
                       <div style={{display:'flex',justifyContent:'space-between',marginBottom:4,fontSize:'var(--t-footnote)'}}>
                         <span style={{fontWeight:600}}>{r.label}</span>
-                        <span style={{fontFamily: 'var(--sans)',color:ok?'var(--grn)':'var(--red)',fontSize:'var(--t-footnote)'}}>{t('reports.rule.idealPct', { actual: fmtPct(actualPct / 100), max: fmtPct(r.max / 100, { decimals: 0 }), mark: '' }).trim()} <InlineIcon kind={ok ? 'ok' : 'alert'} size={12} /></span>
+                        <span style={{fontFamily: 'var(--sans)',color:ok?'var(--pos)':'var(--neg)',fontSize:'var(--t-footnote)'}}>{t('reports.rule.idealPct', { actual: fmtPct(actualPct / 100), max: fmtPct(r.max / 100, { decimals: 0 }), mark: '' }).trim()} <InlineIcon kind={ok ? 'ok' : 'alert'} size={12} /></span>
                       </div>
                       <div style={{height:8,background:'var(--sur3)',borderRadius:4,overflow:'hidden'}}>
                         <div style={{height:'100%',width:'100%',transform:`scaleX(${Math.min(actualPct/r.max,1)})`,transformOrigin:'left',background:ok?r.color:'var(--red)',borderRadius:4,transition:'transform .4s'}}/>
@@ -376,13 +376,13 @@ export default function Reports({ setPage }) {
         <div style={{padding:'12px 16px',background: 'var(--box-bg)', boxShadow: 'var(--box-sh)',border: 0,borderRadius:'var(--r)',display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}>
           <div style={{flex:1,minWidth:200}}>
             <div style={{fontSize: 'var(--t-footnote)',fontFamily: 'var(--sans)', fontWeight: 600,color:'var(--th)',marginBottom:3}}>{t('reports.networth.title')}</div>
-            <div className="num" style={{fontSize:'var(--t-title-2)',fontWeight:700,color: nw.netWorth >= 0 ? 'var(--grn)' : 'var(--red)'}}>
+            <div className="num" style={{fontSize:'var(--t-title-2)',fontWeight:700,color: nw.netWorth >= 0 ? 'var(--pos)' : 'var(--neg)'}}>
               {nw.netWorth >= 0 ? '' : '−'}<Money>{fmtMoney(Math.abs(nw.netWorth), sym)}</Money>
             </div>
             <div style={{fontSize:'var(--t-footnote)',fontFamily: 'var(--sans)',color:'var(--th)',marginTop:2}}>{t('reports.networth.formula', { a: fmtMoney(nw.totalActivos, sym), p: fmtMoney(nw.totalPasivos, sym) })}</div>
           </div>
           {setPage && (
-            <button onClick={() => setPage('networth')} style={{background: 'var(--fill)',border: 0,borderRadius:7,padding:'6px 14px',minHeight:44,fontSize:'var(--t-footnote)',fontWeight:600,color:'var(--accent)',cursor:'pointer',fontFamily: 'var(--num)',whiteSpace:'nowrap',flexShrink:0}}>
+            <button onClick={() => setPage('networth')} style={{background: 'var(--fill)',border: 0,borderRadius:7,padding:'6px 14px',minHeight:44,fontSize:'var(--t-footnote)',fontWeight:600,color:'var(--color-brand-text)',cursor:'pointer',fontFamily: 'var(--num)',whiteSpace:'nowrap',flexShrink:0}}>
               {t('reports.networth.detail')}
             </button>
           )}
@@ -394,7 +394,7 @@ export default function Reports({ setPage }) {
         <div style={{padding:'12px 16px',background: 'var(--box-bg)', boxShadow: 'var(--box-sh)',border: 0,borderRadius:'var(--r)',display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}>
           <span style={{fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily:'var(--sans)',flex:1,minWidth:200,lineHeight:1.5}}><InlineIcon kind="diagnosis" size={13} />{t('reports.diag.linkText')}</span>
           {setPage && (
-            <button onClick={() => setPage('coach')} style={{background: 'var(--fill)',border: 0,borderRadius:7,padding:'6px 14px',minHeight:44,fontSize:'var(--t-footnote)',fontWeight:600,color:'var(--accent)',cursor:'pointer',fontFamily: 'var(--num)',whiteSpace:'nowrap',flexShrink:0}}>
+            <button onClick={() => setPage('coach')} style={{background: 'var(--fill)',border: 0,borderRadius:7,padding:'6px 14px',minHeight:44,fontSize:'var(--t-footnote)',fontWeight:600,color:'var(--color-brand-text)',cursor:'pointer',fontFamily: 'var(--num)',whiteSpace:'nowrap',flexShrink:0}}>
               {t('reports.diag.linkBtn')}
             </button>
           )}

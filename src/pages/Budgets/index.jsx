@@ -24,7 +24,7 @@ import { budgetRows } from '../Dashboard/dashboardModel.js'
 import { budgetsConclusion } from '../../utils/monthReading.js'
 import { useReadingText } from '../Dashboard/useMonthReading.js'
 import reading from '../Dashboard/MonthReading.module.css'
-import { budgetRollover, budgetStatus, budgetPace, categoryState, CATEGORY_STATE_TONE, exceedsWithTolerance, unbudgetedSpent } from '../../utils/budgets.js'
+import { budgetRollover, budgetStatus, budgetPace, budgetPaceTag, categoryState, CATEGORY_STATE_TONE, exceedsWithTolerance, unbudgetedSpent } from '../../utils/budgets.js'
 import BudgetSplit from './BudgetSplit.jsx'
 import BudgetWizard from './BudgetWizard.jsx'
 import w from './budgetWizard.module.css'
@@ -140,6 +140,7 @@ export default function Budgets() {
   const readingText = useReadingText(sym)
   const conclusion = readingText(budgetsConclusion(budgetRows({ budgets, monthExpenses: mExpenses, limits: effectiveLimitByCat }), { closed: pace.closed }))
   const usedPct = fmtPct(pace.used, { decimals: 0 })
+  const paceTag = budgetPaceTag(pace, overBudget.length)
   const paceText = pace.closed
     ? t('budgets.pace.lineClosed', { used: usedPct })
     : t('budgets.pace.line', { used: usedPct, day: pace.day, days: pace.days })
@@ -220,12 +221,12 @@ export default function Budgets() {
             background: 'none', border: 0,
             borderRadius: 'var(--r-pill)', padding: '5px 4px', cursor: 'pointer', minHeight: 44,
             fontSize: 'var(--t-subhead)', fontFamily: 'var(--sans)',
-            color: rolloverOn ? 'var(--accent)' : 'var(--tm)',
+            color: rolloverOn ? 'var(--color-brand-text)' : 'var(--tm)',
           }}
         >
           <span style={{
             width: 28, height: 14, borderRadius: 7, position: 'relative', flexShrink: 0,
-            background: rolloverOn ? 'var(--accent)' : 'var(--fill-2)', transition: '.2s',
+            background: rolloverOn ? 'var(--color-brand-text)' : 'var(--fill-2)', transition: '.2s',
             display: 'inline-block',
           }}>
             <span style={{
@@ -267,7 +268,7 @@ export default function Budgets() {
         </div>
       )}
       {rolloverOn && (
-        <div style={{ padding: '8px 12px', background: 'var(--accent-bg)', borderRadius: 'var(--r)', fontSize: 'var(--t-footnote)', color: 'var(--accent)', fontFamily: 'var(--sans)', lineHeight: 1.6 }}>
+        <div style={{ padding: '8px 12px', background: 'var(--color-brand-subtle)', borderRadius: 'var(--r)', fontSize: 'var(--t-footnote)', color: 'var(--color-brand-text)', fontFamily: 'var(--sans)', lineHeight: 1.6 }}>
           <InlineIcon kind="subs" size={13} />{t('budgets.rollover.banner', { prev: monthLabel(prevMonth), cur: monthLabel(activeMonth) })}
         </div>
       )}
@@ -281,14 +282,14 @@ export default function Budgets() {
             <div className={s.paceRow}>
               <span>{paceText}</span>
               {!pace.closed && !overTotal && (pace.used > 0 ? (
-                <StateTag tone={pace.pace === 'ok' ? 'ok' : pace.pace === 'fast' ? 'warn' : 'risk'}
-                  label={pace.pace === 'ok' ? t('budgets.pace.ok') : pace.pace === 'fast' ? t('budgets.pace.fast') : t('budgets.state.over')} />
+                paceTag && <StateTag tone={paceTag.tone} label={t(paceTag.key, { n: paceTag.n })} />
               ) : (
                 /* W1/H19 (ola A6): sin gasto, estado neutro en vez de "A buen ritmo". */
                 <StateTag tone="muted" label={t('budgets.state.idle')} />
               ))}
             </div>
             {pace.perDay > 0 && <div className={s.perDay}>{t('budgets.pace.perDay', { v: fmtMoney(pace.perDay, sym) })}</div>}
+            {pace.lastDay && pace.left > 0 && <div className={s.perDay}>{t('budgets.pace.today', { v: fmtMoney(pace.left, sym) })}</div>}
             {/* Los 3 KPIs en una línea (poda P2); tocarla abre el detalle. */}
             <button type="button" className={s.kpiLine} aria-haspopup="dialog" aria-expanded={sheet === 'kpis'} onClick={() => setSheet('kpis')}>
               <StateTag tone={kl.tone} label={kpiText} />

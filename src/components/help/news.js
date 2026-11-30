@@ -39,4 +39,45 @@ export function unreadCount(list, read = []) {
   return list.filter(n => !r.has(n.id)).length
 }
 
+// ── Primer uso (revisión 30-nov-2026, #7) ──
+// Quien recién instala veía "9+" novedades: para esa persona nada es nuevo.
+// La primera vez que corre en esta cuenta y dispositivo, si no hay señales de
+// uso anterior (recorridos vistos, la hoja de Novedades de una versión o
+// novedades ya leídas), las novedades de hasta hoy cuentan como leídas y el
+// "?" solo cuenta las que lleguen después. Quien ya usaba la app conserva las
+// suyas sin leer (decisión del 26-nov-2026). Va a la lista de leídas, así el
+// panel de ayuda y la pantalla Ayuda dicen lo mismo que el contador.
+export const NEWS_SEEDED_KEY = 'fos_news_seeded'
+const PRIOR_USE_KEYS = ['fos_tours_seen', 'fos_release_seen', 'fos_news_read']
+
+const localDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+/** Ids de las novedades publicadas hasta `today` (inclusive). */
+export function newsUpTo(list, today = new Date()) {
+  const day = typeof today === 'string' ? today : localDay(today)
+  return list.filter(n => typeof n.date === 'string' && n.date <= day).map(n => n.id)
+}
+
+const hasPriorUse = (storage) => PRIOR_USE_KEYS.some(k => {
+  const v = storage.getItem(k)
+  return v != null && v !== '' && v !== '[]'
+})
+
+/**
+ * Una vez por cuenta y dispositivo. `markRead(ids)` guarda las leídas
+ * (helpCore.markNewsRead). Devuelve los ids marcados ([] si no hizo nada).
+ * @param {{ storage: Storage|null, markRead: (ids: string[]) => any, list?: any[], today?: Date|string }} o
+ */
+export function seedNewsOnFirstUse({ storage, markRead, list = NEWS, today = new Date() }) {
+  try {
+    if (!storage || storage.getItem(NEWS_SEEDED_KEY)) return []
+    const prior = hasPriorUse(storage)
+    storage.setItem(NEWS_SEEDED_KEY, '1')
+    if (prior) return []
+    const ids = newsUpTo(list, today)
+    if (ids.length) markRead(ids)
+    return ids
+  } catch { return [] }
+}
+
 export const newsKeys = (id) => ({ title: `help.news.${id}.title`, text: `help.news.${id}.text` })

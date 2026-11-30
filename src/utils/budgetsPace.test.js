@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { categoryState, monthElapsed, budgetPace, exceedsWithTolerance, CATEGORY_STATE_TONE } from './budgets.js'
+import { categoryState, monthElapsed, budgetPace, budgetPaceTag, exceedsWithTolerance, CATEGORY_STATE_TONE } from './budgets.js'
+import { es } from '../i18n/es.js'
+import { en } from '../i18n/en.js'
+import { pt } from '../i18n/pt.js'
+import { de } from '../i18n/de.js'
 
 describe('categoryState (UI-M5): estado en palabras por categoría', () => {
   it('sin límite = sin asignar', () => {
@@ -9,8 +13,15 @@ describe('categoryState (UI-M5): estado en palabras por categoría', () => {
   it('a tiempo, cerca del límite (desde el 80 %) y excedido (solo si supera)', () => {
     expect(categoryState(10, 100)).toBe('ok')
     expect(categoryState(80, 100)).toBe('near')
-    expect(categoryState(100, 100)).toBe('near')
+    expect(categoryState(99.99, 100)).toBe('near')
     expect(categoryState(100.01, 100)).toBe('over')
+  })
+  it('revisión 30-nov #6: gastado justo el límite dice "Al límite", no "Cerca del límite"', () => {
+    expect(categoryState(950000, 950000)).toBe('full')
+    expect(categoryState(100.004, 100)).toBe('full')
+    expect(CATEGORY_STATE_TONE.full).toBe('warn')
+    for (const d of [es, en, pt, de]) expect(typeof d['budgets.state.full']).toBe('string')
+    expect(es['budgets.state.full']).toBe('Al límite')
   })
 })
 
@@ -43,6 +54,33 @@ describe('budgetPace', () => {
   })
   it('sin presupuesto no hay ritmo', () => {
     expect(budgetPace({ spent: 10, total: 0, activeMonth: '2026-10', today }).pace).toBe(null)
+  })
+  it('revisión 30-nov #6: el último día no hay "por día" (sería el total); queda lastDay', () => {
+    const last = budgetPace({ spent: 900, total: 1000, activeMonth: '2026-11', today: new Date(2026, 10, 30) })
+    expect(last.daysLeft).toBe(1)
+    expect(last.perDay).toBe(0)
+    expect(last.lastDay).toBe(true)
+    expect(last.left).toBe(100)
+    expect(budgetPace({ spent: 600, total: 1000, activeMonth: '2026-10', today }).lastDay).toBe(false)
+    expect(budgetPace({ spent: 600, total: 1000, activeMonth: '2026-09', today }).lastDay).toBe(false)
+  })
+})
+
+describe('budgetPaceTag (revisión 30-nov #6): el ritmo no contradice a las categorías excedidas', () => {
+  const today = new Date(2026, 9, 21)
+  const ok = budgetPace({ spent: 600, total: 1000, activeMonth: '2026-10', today })
+  it('a buen ritmo sin excedidas: verde', () => {
+    expect(budgetPaceTag(ok, 0)).toEqual({ tone: 'ok', key: 'budgets.pace.ok' })
+  })
+  it('a buen ritmo con excedidas: advertencia que nombra cuántas', () => {
+    expect(budgetPaceTag(ok, 2)).toEqual({ tone: 'warn', key: 'budgets.pace.okButOver.many', n: 2 })
+    expect(budgetPaceTag(ok, 1).key).toBe('budgets.pace.okButOver.one')
+    expect(es['budgets.pace.okButOver.many'].replace('{n}', '2')).toBe('En total vas bien, pero 2 categorías se pasaron')
+  })
+  it('rápido o pasado del total, como antes', () => {
+    expect(budgetPaceTag(budgetPace({ spent: 800, total: 1000, activeMonth: '2026-10', today }), 3).tone).toBe('warn')
+    expect(budgetPaceTag(budgetPace({ spent: 1001, total: 1000, activeMonth: '2026-10', today }), 1)).toEqual({ tone: 'risk', key: 'budgets.state.over' })
+    expect(budgetPaceTag(budgetPace({ spent: 1, total: 0, activeMonth: '2026-10', today }), 0)).toBeNull()
   })
 })
 

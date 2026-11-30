@@ -167,7 +167,7 @@ function FormGasto({ onSave, onCancel, sym, projects = [], onImport, settings, i
 
       {onImport && (
         <button type="button" onClick={onImport}
-          style={{ background:'none', border:'none', padding:0, marginBottom:4, minHeight:44, fontSize:'var(--t-footnote)', fontFamily:'var(--sans)', color:'var(--accent)', cursor:'pointer', textAlign:'left', display:'flex', alignItems:'center' }}>
+          style={{ background:'none', border:'none', padding:0, marginBottom:4, minHeight:44, fontSize:'var(--t-footnote)', fontFamily:'var(--sans)', color:'var(--color-brand-text)', cursor:'pointer', textAlign:'left', display:'flex', alignItems:'center' }}>
           <InlineIcon kind="upload" size={13} />{t('common.importShortcut')}
         </button>
       )}
@@ -203,7 +203,7 @@ function FormGasto({ onSave, onCancel, sym, projects = [], onImport, settings, i
           </div>
         )}
         {pasteMsg && (
-          <div style={{ marginTop:8, fontSize:'var(--t-footnote)', color: pasteMsg.ok ? 'var(--grn)' : 'var(--red)', fontFamily: 'var(--sans)' }}>
+          <div style={{ marginTop:8, fontSize:'var(--t-footnote)', color: pasteMsg.ok ? 'var(--pos)' : 'var(--neg)', fontFamily: 'var(--sans)' }}>
             <InlineIcon kind={pasteMsg.ok ? 'ok' : 'alert'} size={13} />{pasteMsg.text}
           </div>
         )}
@@ -227,7 +227,7 @@ function FormGasto({ onSave, onCancel, sym, projects = [], onImport, settings, i
         {subcatOptions.length > 0 && (
           <div style={{ gridColumn:'1 / -1' }}>
             <label style={lbl}>
-              {t('mov.form.subcat')} <span style={{ color:'var(--accent)', fontSize:'var(--t-footnote)' }}>{t('mov.form.optional')}</span>
+              {t('mov.form.subcat')} <span style={{ color:'var(--tm)', fontSize:'var(--t-footnote)' }}>{t('mov.form.optional')}</span>
             </label>
             <div style={{ display:'flex', flexWrap:'wrap', gap:5 }}>
               {subcatOptions.map(sc => (
@@ -235,9 +235,9 @@ function FormGasto({ onSave, onCancel, sym, projects = [], onImport, settings, i
                   onClick={() => set('subcategory', f.subcategory === sc ? '' : sc)}
                   style={{
                     padding:'4px 10px', borderRadius:16, fontSize:'var(--t-caption)', cursor:'pointer',
-                    fontFamily:'var(--sans)', border:`.5px solid ${f.subcategory === sc ? 'var(--accent)' : 'var(--brd2)'}`,
-                    background: f.subcategory === sc ? 'var(--accent-bg)' : 'var(--sur2)',
-                    color: f.subcategory === sc ? 'var(--accent)' : 'var(--th)',
+                    fontFamily:'var(--sans)', border:`.5px solid ${f.subcategory === sc ? 'var(--color-brand-text)' : 'var(--brd2)'}`,
+                    background: f.subcategory === sc ? 'var(--color-brand-subtle)' : 'var(--sur2)',
+                    color: f.subcategory === sc ? 'var(--color-brand-text)' : 'var(--th)',
                     fontWeight: f.subcategory === sc ? 600 : 400,
                     transition:'.12s',
                   }}>
@@ -635,12 +635,12 @@ export default function Movements({ setPage }) {
           onClick={() => setShowSummary(v => !v)} data-tour="mov-kpis">
           <span className={ms.totalsMain}>
             <span className={ms.summaryItem}>
-              <span className="sr-only">{t('movl.type.income')}</span>
+              <span style={{ fontSize: 'var(--t-caption)', color: 'var(--tm)', marginRight: -2 }}>{t('mov.totals.in')}</span>
               <Amount className={`${ms.summaryTotal} ${ms.summaryIn}`} value={inLens(totals.income, lens)} sym={lsym} plus />
             </span>
             <span aria-hidden="true" className={ms.totalsSep}>·</span>
             <span className={ms.summaryItem}>
-              <span className="sr-only">{t('movl.type.expense')}</span>
+              <span style={{ fontSize: 'var(--t-caption)', color: 'var(--tm)', marginRight: -2 }}>{t('mov.totals.out')}</span>
               <Amount className={ms.summaryTotal} value={-inLens(totals.expense, lens)} sym={lsym} />
             </span>
           </span>

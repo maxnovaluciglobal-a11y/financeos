@@ -1,7 +1,7 @@
 // "What's ahead" strings, English. Same keys as strings.es.js.
 export default {
   'ahead.pace.over': "{amount} over",
-  'ahead.pace.under': "{amount} under",
+  'ahead.pace.under': "{amount} to spare",
   'ahead.paid': "Paid this month",
   'ahead.inst': "Installment {n} of {total}",
   'ahead.form.instTotal': "Number of installments (optional)",

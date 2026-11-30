@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { valueText, inspectLines, paceLine, weekdayName, shortDate } from './lupaText.js'
+import { valueText, inspectLines, paceLine, paceGap, repeatsLeft, weekdayName, shortDate } from './lupaText.js'
+import aheadEs from '../../../i18n/ahead/strings.es.js'
 import { interpolate } from '../../../i18n/translate.js'
 import { es } from '../../../i18n/es.js'
 import { de } from '../../../i18n/de.js'
@@ -46,16 +47,35 @@ describe('inspectLines / paceLine', () => {
   it('ritmo: delante, detrás o parejo (la misma cuenta que paceToday)', () => {
     const t = tOf(es)
     expect(paceLine({ gap: 100, even: false }, { t, fmt }).kind).toBe('ahead')
-    expect(paceLine({ gap: -100, even: false }, { t, fmt }).text).toBe('US$100.00 por encima del ritmo del mes')
+    expect(paceLine({ gap: -100, even: false }, { t, fmt }).text).toBe('Vas gastando US$100.00 más de lo previsto')
     expect(paceLine({ gap: 15, even: true }, { t, fmt }).kind).toBe('even')
     expect(paceLine(null, { t, fmt })).toBeNull()
   })
-  it('UX-N5: gastar de más se lee "por encima" y gastar de menos "por debajo", en los 4 idiomas', () => {
-    expect(paceLine({ gap: 100, even: false }, { t: tOf(es), fmt }).text).toBe('US$100.00 por debajo del ritmo del mes')
+  it('UX-N5: gastar de más y gastar de menos se leen sin ambigüedad, en los 4 idiomas', () => {
+    expect(paceLine({ gap: 100, even: false }, { t: tOf(es), fmt }).text).toBe('Vas gastando US$100.00 menos de lo previsto')
     const over = { gap: -100, even: false }
-    expect(paceLine(over, { t: tOf(en), fmt }).text).toBe("US$100.00 over this month's pace")
-    expect(paceLine(over, { t: tOf(pt), fmt }).text).toBe('US$100.00 acima do ritmo do mês')
-    expect(paceLine(over, { t: tOf(de), fmt }).text).toBe('US$100.00 über dem Monatstempo')
+    expect(paceLine(over, { t: tOf(en), fmt }).text).toBe('Spending US$100.00 more than planned so far')
+    expect(paceLine(over, { t: tOf(pt), fmt }).text).toBe('Gastando US$100.00 a mais que o previsto até agora')
+    expect(paceLine(over, { t: tOf(de), fmt }).text).toBe('Bisher US$100.00 mehr ausgegeben als vorgesehen')
+  })
+  it('"por debajo" ya no se usa para algo bueno (se leía como malo)', () => {
+    for (const k of ['home.lupa.pace.ahead', 'home.lupa.pace.behind']) expect(es[k]).not.toMatch(/por debajo|por encima/)
+    expect(aheadEs['ahead.pace.under']).not.toMatch(/por debajo/)
+  })
+  it('revisión 30-nov #2: el último día del mes la píldora y el rótulo no repiten "Te queda"', () => {
+    const t = tOf(es)
+    const last = { gap: 1852400, left: 1852400, even: false, today: 30, days: 30 }
+    expect(repeatsLeft(last)).toBe(true)
+    expect(paceLine(last, { t, fmt })).toBeNull()
+    expect(paceGap(last, { t: tOf(aheadEs), fmt })).toBeNull()
+    // Misma cifra por redondeo a mitad de mes: tampoco se repite.
+    expect(paceLine({ gap: 500.4, left: 500, even: false, today: 12, days: 30 }, { t, fmt })).toBeNull()
+    // A mitad de mes con cifras distintas, sí.
+    const mid = { gap: 300, left: 900, even: false, today: 12, days: 30 }
+    expect(paceLine(mid, { t, fmt }).kind).toBe('ahead')
+    expect(paceGap(mid, { t: tOf(aheadEs), fmt }).text).toBe('US$300.00 de margen')
+    // Los fijos que superan el ingreso se avisan aunque sea el último día.
+    expect(paceLine({ ...last, cause: 'fixed' }, { t, fmt }).kind).toBe('fixed')
   })
   it('fechas en el idioma de la interfaz', () => {
     expect(weekdayName('2026-11', 10, 'en-US')).toBe('Tuesday')

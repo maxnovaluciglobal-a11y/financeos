@@ -1,7 +1,7 @@
 // Texte zu „Was kommt", Deutsch. Gleiche Schlüssel wie strings.es.js.
 export default {
-  'ahead.pace.over': "{amount} darüber",
-  'ahead.pace.under': "{amount} darunter",
+  'ahead.pace.over': "{amount} zu viel",
+  'ahead.pace.under': "{amount} Spielraum",
   'ahead.paid': "Diesen Monat bezahlt",
   'ahead.inst': "Rate {n} von {total}",
   'ahead.form.instTotal': "Anzahl der Raten (optional)",

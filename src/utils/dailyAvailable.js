@@ -134,7 +134,9 @@ export function paceToday(series) {
   const v = paceVerdict({ income: series.income, spent: series.spentCum[d], setAside: series.setAside,
     pendingFixed: series.pendingFixedAll, fixedPaid: series.fixedPaid, today: d, days: series.days, mode: series.mode })
   if (!v) return null
-  return { gap: v.gap, over: v.over, even: v.even, level: v.level, cause: v.cause }
+  // `left`, `today` y `days` dejan a la píldora saber cuándo repetiría "Te queda"
+  // (el último día del mes gap === left por definición).
+  return { gap: v.gap, over: v.over, even: v.even, level: v.level, cause: v.cause, left: v.left, today: v.today, days: v.days }
 }
 
 // ── Geometría (unidades del viewBox) ────────────────────────────────────────

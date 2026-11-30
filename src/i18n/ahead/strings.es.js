@@ -3,8 +3,8 @@
 // mes" y vista por tarjeta. Fuera del diccionario principal para no sumar al
 // JS inicial (src/i18n/lazySection.js); mismas claves en strings.{en,pt,de}.js.
 export default {
-  'ahead.pace.over': "{amount} por encima",
-  'ahead.pace.under': "{amount} por debajo",
+  'ahead.pace.over': "{amount} de más",
+  'ahead.pace.under': "{amount} de margen",
   'ahead.paid': "Pagado este mes",
   'ahead.inst': "Cuota {n} de {total}",
   'ahead.form.instTotal': "Total de cuotas (opcional)",

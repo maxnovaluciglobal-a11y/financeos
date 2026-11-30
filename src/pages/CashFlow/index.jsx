@@ -153,7 +153,7 @@ export default function CashFlow({ setPage }) {
           </div>
           {setPage && (
             <button onClick={() => setPage('movements')}
-              style={{ background:'var(--accent)', color:'var(--bg)', border:'none', borderRadius:7, padding:'7px 14px', fontSize:'var(--t-footnote)', fontWeight:700, fontFamily: 'var(--num)', cursor:'pointer' }}>
+              style={{ background:'var(--btn-primary-bg)', color:'var(--btn-primary-fg)', border:'none', borderRadius:7, padding:'7px 14px', fontSize:'var(--t-footnote)', fontWeight:700, fontFamily: 'var(--num)', cursor:'pointer' }}>
               {t('cf.empty.btn')}
             </button>
           )}
@@ -169,7 +169,7 @@ export default function CashFlow({ setPage }) {
       {/* ── Proyección fin de mes ── */}
       {(curInc > 0 || curExp > 0) && (() => {
         const { today, daysInMonth, daysLeft, dailyExp, projInc, projExp, projBal, totalBudget, pctMonthElapsed, pctBudgetUsed, pace } = eomProjection
-        const paceColor = pace === null ? 'var(--th)' : pace > 0.08 ? 'var(--red)' : pace > 0 ? 'var(--amb)' : 'var(--accent)'
+        const paceColor = pace === null ? 'var(--th)' : pace > 0.08 ? 'var(--red)' : pace > 0 ? 'var(--amb)' : 'var(--pos)'
         const paceLabel = pace === null ? '—' : pace > 0.08 ? t('cf.pace.fast') : pace > 0 ? t('cf.pace.high') : t('cf.pace.ok')
         const barPct    = Math.min(pctMonthElapsed * 100, 100)
         const budgetBarPct = pctBudgetUsed !== null ? Math.min(pctBudgetUsed * 100, 100) : null
@@ -180,9 +180,9 @@ export default function CashFlow({ setPage }) {
               {[
                 { label: t('cf.eom.day'), value: t('cf.eom.dayValue', { d: today, n: daysInMonth }), sub: t('cf.eom.daysLeft', { n: daysLeft }), color: 'var(--tx)' },
                 { label: t('cf.eom.dailyExp'), value: fmtSignedMoney(dailyExp, sym), sub: t('cf.eom.avgToDate'), color: 'var(--red)' },
-                { label: t('cf.eom.projInc'), value: fmtSignedMoney(projInc, sym), sub: t('cf.eom.atPace'), color: 'var(--accent)' },
+                { label: t('cf.eom.projInc'), value: fmtSignedMoney(projInc, sym), sub: t('cf.eom.atPace'), color: 'var(--pos)' },
                 { label: t('cf.eom.projExp'), value: fmtSignedMoney(projExp, sym), sub: t('cf.eom.atPace'), color: 'var(--red)' },
-                { label: t('cf.eom.projBal'), value: fmtSignedMoney(projBal, sym), sub: projBal >= 0 ? t('cf.eom.positive') : t('cf.eom.deficit'), color: projBal >= 0 ? 'var(--accent)' : 'var(--red)' },
+                { label: t('cf.eom.projBal'), value: fmtSignedMoney(projBal, sym), sub: projBal >= 0 ? t('cf.eom.positive') : t('cf.eom.deficit'), color: projBal >= 0 ? 'var(--pos)' : 'var(--neg)' },
               ].map(k => (
                 <div key={k.label} style={{ background: 'var(--fill)', borderRadius: 8, padding: '10px 12px', border: 0 }}>
                   <div style={{ fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', fontWeight: 600, color: 'var(--th)', marginBottom: 4 }}>{k.label}</div>
@@ -200,7 +200,7 @@ export default function CashFlow({ setPage }) {
                   <span>{barPct.toFixed(0)}%</span>
                 </div>
                 <div style={{ height: 6, borderRadius: 3, background: 'var(--brd2)', overflow: 'hidden' }}>
-                  <div style={{ height: '100%', width: `${barPct}%`, background: 'var(--accent)', borderRadius: 3, transition: '.3s' }} />
+                  <div style={{ height: '100%', width: `${barPct}%`, background: 'var(--pos)', borderRadius: 3, transition: '.3s' }} />
                 </div>
               </div>
               {budgetBarPct !== null && (
@@ -226,7 +226,7 @@ export default function CashFlow({ setPage }) {
               </div>
             )}
             {pace !== null && pace <= 0 && curExp > 0 && (
-              <div style={{ marginTop: 12, padding: '8px 12px', background: 'var(--accent-bg)', border: 0, borderRadius: 8, fontSize: 'var(--t-footnote)', color: 'var(--accent)', fontFamily: 'var(--sans)' }}>
+              <div style={{ marginTop: 12, padding: '8px 12px', background: 'var(--pos-bg)', border: 0, borderRadius: 8, fontSize: 'var(--t-footnote)', color: 'var(--pos)', fontFamily: 'var(--sans)' }}>
                 {t('cf.alert.under', { pct: fmtPctPoints(Math.abs((pace * 100).toFixed(0))) })}
               </div>
             )}
@@ -314,14 +314,14 @@ export default function CashFlow({ setPage }) {
                         <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)' }}>{freqText(r, t)} · {catName(r.category, lang)}</div>
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                        <div style={{ fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', fontWeight: 600, color: 'var(--grn)' }}>+<Money>{t('cf.rec.perMonth', { v: fmtMoney(mensual, sym) })}</Money></div>
+                        <div style={{ fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', fontWeight: 600, color: 'var(--pos)' }}>+<Money>{t('cf.rec.perMonth', { v: fmtMoney(mensual, sym) })}</Money></div>
                         <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)' }}><Money>{t('cf.rec.original', { v: fmtMoney(amount, sym) })}</Money></div>
                       </div>
                     </div>
                 ))}
                 <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', fontSize: 'var(--t-footnote)', fontWeight: 600, borderTop: '0.5px solid var(--brd2)', marginTop: 2 }}>
                   <span>{t('cf.rec.totalMonthly')}</span>
-                  <span style={{ color: 'var(--grn)', fontFamily: 'var(--sans)' }}>+{fmtMoney(monthlyRecInc, sym)}</span>
+                  <span style={{ color: 'var(--pos)', fontFamily: 'var(--sans)' }}>+{fmtMoney(monthlyRecInc, sym)}</span>
                 </div>
               </div>
             )

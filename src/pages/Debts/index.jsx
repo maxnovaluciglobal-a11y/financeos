@@ -139,17 +139,17 @@ function DebtPayoffSimulator({ debts, sym }) {
         <div style={{padding:'12px 14px',borderRadius:8,background: 'var(--box-bg)', boxShadow: 'var(--box-sh)',border: 0}}>
           <div style={{fontSize: 'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)', fontWeight: 600,marginBottom:4}}>{t('debts.sim.freeIn')}</div>
           <div style={{fontSize:'var(--t-headline)',fontWeight:700,color:'var(--tx)',fontFamily: 'var(--num)'}}>{fmtMonths(withExtra.months)}</div>
-          {monthsSaved > 0 && <div style={{fontSize:'var(--t-footnote)',color:'var(--grn)',fontFamily: 'var(--sans)',marginTop:3}}>{t('debts.sim.earlier', { t: fmtMonths(monthsSaved) })}</div>}
+          {monthsSaved > 0 && <div style={{fontSize:'var(--t-footnote)',color:'var(--pos)',fontFamily: 'var(--sans)',marginTop:3}}>{t('debts.sim.earlier', { t: fmtMonths(monthsSaved) })}</div>}
         </div>
         <div style={{padding:'12px 14px',borderRadius:8,background: 'var(--box-bg)', boxShadow: 'var(--box-sh)',border: 0}}>
           <div style={{fontSize: 'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)', fontWeight: 600,marginBottom:4}}>{t('debts.sim.totalInterest')}</div>
           <div style={{fontSize:'var(--t-headline)',fontWeight:700,color:'var(--red)',fontFamily: 'var(--num)'}}><Money>{fmtMoney(withExtra.totalInterest,sym)}</Money></div>
-          {interestSaved > 0 && <div style={{fontSize:'var(--t-footnote)',color:'var(--grn)',fontFamily: 'var(--sans)',marginTop:3}}>{t('debts.sim.saved', { v: fmtMoney(interestSaved,sym) })}</div>}
+          {interestSaved > 0 && <div style={{fontSize:'var(--t-footnote)',color:'var(--pos)',fontFamily: 'var(--sans)',marginTop:3}}>{t('debts.sim.saved', { v: fmtMoney(interestSaved,sym) })}</div>}
         </div>
         {(Number(extra)||0) > 0 && monthsSaved > 0 && (
           <div style={{padding:'12px 14px',borderRadius:8,background:'rgba(10,92,62,.06)',border: 0}}>
-            <div style={{fontSize: 'var(--t-footnote)',color:'var(--grn)',fontFamily: 'var(--sans)', fontWeight: 600,marginBottom:4}}>{t('debts.sim.withExtra', { v: m(fmtMoneyRaw(Number(extra), sym)) })}</div>
-            <div style={{fontSize:'var(--t-subhead)',fontWeight:700,color:'var(--grn)',fontFamily: 'var(--num)'}}>{t('debts.sim.youSave', { v: fmtMoney(interestSaved,sym) })}</div>
+            <div style={{fontSize: 'var(--t-footnote)',color:'var(--pos)',fontFamily: 'var(--sans)', fontWeight: 600,marginBottom:4}}>{t('debts.sim.withExtra', { v: m(fmtMoneyRaw(Number(extra), sym)) })}</div>
+            <div style={{fontSize:'var(--t-subhead)',fontWeight:700,color:'var(--pos)',fontFamily: 'var(--num)'}}>{t('debts.sim.youSave', { v: fmtMoney(interestSaved,sym) })}</div>
             <div style={{fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)',marginTop:3}}>{t('debts.sim.inLess', { t: fmtMonths(monthsSaved) })}</div>
           </div>
         )}
@@ -158,7 +158,7 @@ function DebtPayoffSimulator({ debts, sym }) {
       {/* Orden de pago */}
       <div style={{marginTop:4}}>
         <div style={{fontSize: 'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)', fontWeight: 600,marginBottom:8}}>
-          {t('debts.sim.order', { m: method === 'avalanche' ? 'Avalanche' : 'Snowball' })}
+          {t('debts.sim.order', { m: method === 'avalanche' ? t('debts.sim.avalanche') : t('debts.sim.snowball') })}
         </div>
         {[...activeDebts]
           .sort((a,b) => method==='avalanche' ? (Number(b.rate)||0)-(Number(a.rate)||0) : Number(a.balance)-Number(b.balance))
@@ -196,7 +196,7 @@ export default function Debts() {
   const ufPreview = (v) => {
     const n = Number(v)
     if (!f.ufDebt || !ufValue || !n) return null
-    return <div style={{fontSize:'var(--t-footnote)',color:'var(--grn)',fontFamily: 'var(--sans)',marginTop:3}}>≈ ${Math.round(n*ufValue).toLocaleString(moneyLocale())} CLP</div>
+    return <div style={{fontSize:'var(--t-footnote)',color:'var(--tm)',fontFamily: 'var(--sans)',marginTop:3}}>≈ ${Math.round(n*ufValue).toLocaleString(moneyLocale())} CLP</div>
   }
   const sym = currencySymbol(settings.currency, settings.language)
   // Ocultar montos (T13): fmtMoney enmascara cuando settings.hideAmounts está activo.
@@ -310,7 +310,7 @@ export default function Debts() {
       ) : (<>
       <p style={{fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily:'var(--sans)',lineHeight:1.5,margin:0}}>{t('debts.intro')}</p>
       <div className="kpi-row" data-tour="debt-kpis">
-        <KPI label={t('debts.kpi.total')}       value={fmtMoney(totalBalance,sym)} color="red" />
+        <KPI label={t('debts.kpi.total')}       value={fmtMoney(totalBalance,sym)} />
         <KPI label={t('debts.kpi.minPay')} value={fmtMoney(totalMin,sym)} />
         <KPI label={t('debts.kpi.active')}    value={debts.length} />
         <KPI label={t('debts.kpi.paid')}      value={fmtMoney(totalPaid,sym)} color="green" />
@@ -344,7 +344,7 @@ export default function Debts() {
           </FormRow>
           <div style={{marginTop:8,marginBottom:8}}>
             <button type="button" onClick={() => setF(p=>({...p,_showExtra:!p._showExtra}))} aria-expanded={!!f._showExtra}
-              style={{background:'none',border:'none',color:'var(--grn)',fontSize:'var(--t-footnote)',fontFamily: 'var(--sans)',cursor:'pointer',padding:0}}>
+              style={{background:'none',border:'none',color:'var(--color-brand-text)',fontSize:'var(--t-footnote)',fontFamily: 'var(--sans)',cursor:'pointer',padding:0}}>
               {f._showExtra ? t('debts.form.less') : t('debts.form.more')}
             </button>
           </div>
@@ -425,7 +425,7 @@ export default function Debts() {
                     {t('debts.card.payBtn')}
                   </button>
                 )}
-                {d.balance <= 0 && <span style={{fontSize:'var(--t-caption)',padding:'2px 8px',borderRadius:4,background:'rgba(10,92,62,.1)',color:'var(--grn)',fontFamily: 'var(--sans)'}}>{t('debts.card.settled')}</span>}
+                {d.balance <= 0 && <span style={{fontSize:'var(--t-caption)',padding:'2px 8px',borderRadius:4,background:'var(--pos-bg)',color:'var(--pos)',fontFamily: 'var(--sans)'}}>{t('debts.card.settled')}</span>}
                 <button onClick={() => deleteWithUndo('debts', d, t('common.deleted'), t('common.undo'))} aria-label={t('debts.card.delete')} style={{background:'none',border:'none',color:'var(--th)',fontSize:'var(--t-subhead)',cursor:'pointer',minWidth:44,minHeight:44,display:'inline-flex',alignItems:'center',justifyContent:'center'}}>✕</button>
               </div>
             </div>
@@ -441,7 +441,7 @@ export default function Debts() {
               </div>
             )}
             {payMsg?.id === d.id && (
-              <div style={{fontSize:'var(--t-caption)',color:'var(--grn)',fontFamily: 'var(--sans)',marginBottom:6,padding:'4px 8px',background:'rgba(10,92,62,.06)',borderRadius:4}}>{payMsg.text}</div>
+              <div style={{fontSize:'var(--t-caption)',color:'var(--pos)',fontFamily: 'var(--sans)',marginBottom:6,padding:'4px 8px',background:'var(--pos-bg)',borderRadius:4}}>{payMsg.text}</div>
             )}
             {!(d.project||'').trim() && knownProjects.length > 0 && (
               linkingId === d.id ? (
@@ -483,10 +483,10 @@ export default function Debts() {
                   <span>{t('debts.card.installments')}</span><span>{paidInst}/{totalInst}</span>
                 </div>
                 <div style={{height:5,background:'var(--brd)',borderRadius:3,overflow:'hidden'}}>
-                  <div style={{height:'100%',width:`${Math.min(instProg*100,100)}%`,background:'var(--accent)',borderRadius:3,transition:'.3s'}}/>
+                  <div style={{height:'100%',width:`${Math.min(instProg*100,100)}%`,background:'var(--pos)',borderRadius:3,transition:'.3s'}}/>
                 </div>
                 <div style={{display:'flex',justifyContent:'space-between',marginTop:3,fontSize:'var(--t-footnote)',fontFamily: 'var(--sans)'}}>
-                  <span style={{color:'var(--accent)'}}>{t('debts.card.instPaid', { n: paidInst })}</span>
+                  <span style={{color:'var(--pos)'}}>{t('debts.card.instPaid', { n: paidInst })}</span>
                   <span style={{color:'var(--amb)'}}>{t('debts.card.instPending', { n: pendInst })}</span>
                 </div>
               </div>
@@ -494,8 +494,8 @@ export default function Debts() {
             {monthsLeft > 0 && (
               <div style={{marginTop:6,padding:'8px 10px',borderRadius:6,background:'var(--accent-bg)',border: 0,display:'flex',gap:16,flexWrap:'wrap'}}>
                 <div><div style={{fontSize: 'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)', fontWeight: 600,marginBottom:2}}>{t('debts.card.monthsLeft')}</div><div style={{fontSize:'var(--t-headline)',fontWeight:700,color:'var(--tx)',fontFamily: 'var(--num)'}}>{monthsLeft}</div></div>
-                {finDate && <div><div style={{fontSize: 'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)', fontWeight: 600,marginBottom:2}}>{t('debts.card.estEnd')}</div><div style={{fontSize:'var(--t-headline)',fontWeight:700,color:'var(--accent)',fontFamily: 'var(--num)'}}>📅 {finDate}</div></div>}
-                {d.minPayment > 0 && <div><div style={{fontSize: 'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)', fontWeight: 600,marginBottom:2}}>{t('debts.card.totalLeft')}</div><div style={{fontSize:'var(--t-headline)',fontWeight:700,color:'var(--red)',fontFamily: 'var(--num)'}}><Money>{fmtMoney(d.balance,sym)}</Money></div></div>}
+                {finDate && <div><div style={{fontSize: 'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)', fontWeight: 600,marginBottom:2}}>{t('debts.card.estEnd')}</div><div style={{fontSize:'var(--t-headline)',fontWeight:700,color:'var(--tx)',fontFamily: 'var(--num)'}}>📅 {finDate}</div></div>}
+                {d.minPayment > 0 && <div><div style={{fontSize: 'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)', fontWeight: 600,marginBottom:2}}>{t('debts.card.totalLeft')}</div><div style={{fontSize:'var(--t-headline)',fontWeight:700,color:'var(--tx)',fontFamily: 'var(--num)'}}><Money>{fmtMoney(d.balance,sym)}</Money></div></div>}
               </div>
             )}
           </Card>

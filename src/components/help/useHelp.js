@@ -12,7 +12,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   HELP_OPEN_EVENT, HELP_PROGRESS_EVENT, TOUR_REPLAY_EVENT, TOUR_PAGES,
-  takeTourReplay, setHelpDemo, readSeen, markSeen, readNewsRead, shouldOfferTour, isUiBusy,
+  takeTourReplay, setHelpDemo, readSeen, markSeen, readNewsRead, markNewsRead, shouldOfferTour, isUiBusy,
   helpSyncReady, markHelpSyncReady, initHelpDevice, setHelpUnread,
 } from './helpCore.js'
 import { logRejection } from '../../utils/errorLog.js'
@@ -87,8 +87,13 @@ export function useHelp(page, { isDemo = false, newsFilter } = {}) {
   // Contador de novedades sin leer (en reposo; se recalcula al leer).
   useEffect(() => {
     let alive = true
-    const count = () => import('./news.js').then(({ visibleNews, unreadCount }) => {
+    const count = () => import('./news.js').then(({ visibleNews, unreadCount, seedNewsOnFirstUse }) => {
       if (!alive) return
+      // Primer uso: lo publicado antes de instalar no cuenta como nuevo (#7).
+      // Misma tienda que helpCore: sessionStorage en el demo, localStorage fuera.
+      let storage = null
+      try { storage = (isDemo ? globalThis.sessionStorage : globalThis.localStorage) || null } catch { /* sin almacenamiento */ }
+      seedNewsOnFirstUse({ storage, markRead: (ids) => markNewsRead(ids, storage) })
       const n = unreadCount(visibleNews(newsFilter || {}), readNewsRead())
       setUnread(n)
       setHelpUnread(n)
@@ -100,7 +105,7 @@ export function useHelp(page, { isDemo = false, newsFilter } = {}) {
       window.removeEventListener(HELP_PROGRESS_EVENT, count)
       typeof cancelIdleCallback === 'function' ? cancelIdleCallback(id) : clearTimeout(id)
     }
-  }, [newsFilter])
+  }, [newsFilter, isDemo])
 
   const openPanel = useCallback(() => { setPrompt(null); setTour(null); setPanel(true) }, [])
   const closePanel = useCallback(() => setPanel(false), [])
