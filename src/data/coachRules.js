@@ -41,6 +41,10 @@ export const COACH_CONFIG = {
   },
 }
 
+// Plural real en vez de "meta(s)" / "mes(es)" (texto-ux P8, 30-nov-2026):
+// la clave base lleva .one o .many según n.
+export const pl = (key, n) => `${key}.${Number(n) === 1 ? 'one' : 'many'}`
+
 // ── REGLAS ────────────────────────────────────────────────────────────────────
 // Cada regla recibe `metrics` y retorna null si no aplica,
 // o un objeto { id, category, severity, title, msg, action } si aplica
@@ -138,7 +142,7 @@ export const COACH_RULES = [
     evaluate: (m, tr) => m.subscriptionCount > 0 && m.subscriptionRatio < COACH_CONFIG.thresholds.subscriptionRatioWarn ? {
       severity: 'info',
       title: tr('cr.subsInfo.title'),
-      msg: tr('cr.subsInfo.msg', { n: m.subscriptionCount, m: money(m, m.subscriptionMonthly), pct: pct(m.subscriptionRatio) }),
+      msg: tr(pl('cr.subsInfo.msg', m.subscriptionCount), { n: m.subscriptionCount, m: money(m, m.subscriptionMonthly), pct: pct(m.subscriptionRatio) }),
       action: null,
     } : null,
   },
@@ -149,8 +153,8 @@ export const COACH_RULES = [
     category: 'ccat.budgets',
     evaluate: (m, tr) => m.budgetsExceeded > 0 ? {
       severity: 'warning',
-      title: tr('cr.budExceeded.title', { n: m.budgetsExceeded }),
-      msg: tr('cr.budExceeded.msg', { n: m.budgetsExceeded }),
+      title: tr(pl('cr.budExceeded.title', m.budgetsExceeded), { n: m.budgetsExceeded }),
+      msg: tr(pl('cr.budExceeded.msg', m.budgetsExceeded), { n: m.budgetsExceeded }),
       action: tr('cr.budExceeded.action'),
     } : null,
   },
@@ -159,8 +163,8 @@ export const COACH_RULES = [
     category: 'ccat.budgets',
     evaluate: (m, tr) => m.budgetsNearLimit > 0 && m.budgetsExceeded === 0 ? {
       severity: 'attention',
-      title: tr('cr.budNear.title', { n: m.budgetsNearLimit }),
-      msg: tr('cr.budNear.msg', { n: m.budgetsNearLimit }),
+      title: tr(pl('cr.budNear.title', m.budgetsNearLimit), { n: m.budgetsNearLimit }),
+      msg: tr(pl('cr.budNear.msg', m.budgetsNearLimit), { n: m.budgetsNearLimit }),
       action: tr('cr.budNear.action'),
     } : null,
   },
@@ -204,7 +208,7 @@ export const COACH_RULES = [
     evaluate: (m, tr) => m.emergencyFundMonths > 0 && m.emergencyFundMonths < COACH_CONFIG.thresholds.emergencyFundMonthsGood ? {
       severity: 'attention',
       title: tr('cr.emWarn.title'),
-      msg: tr('cr.emWarn.msg', { n: fmtDecimal(m.emergencyFundMonths) }),
+      msg: tr(pl('cr.emWarn.msg', m.emergencyFundMonths), { n: fmtDecimal(m.emergencyFundMonths) }),
       action: tr('cr.emWarn.action'),
     } : null,
   },
@@ -225,8 +229,8 @@ export const COACH_RULES = [
     category: 'ccat.goals',
     evaluate: (m, tr) => m.goalsStalled > 0 ? {
       severity: 'attention',
-      title: tr('cr.goalsWarn.title', { n: m.goalsStalled }),
-      msg: tr('cr.goalsWarn.msg', { n: m.goalsStalled }),
+      title: tr(pl('cr.goalsWarn.title', m.goalsStalled), { n: m.goalsStalled }),
+      msg: tr(pl('cr.goalsWarn.msg', m.goalsStalled), { n: m.goalsStalled }),
       action: tr('cr.goalsWarn.action'),
     } : null,
   },
@@ -236,7 +240,7 @@ export const COACH_RULES = [
     evaluate: (m, tr) => m.goalsOnTrack > 0 && m.goalsStalled === 0 ? {
       severity: 'info',
       title: tr('cr.goalsGood.title'),
-      msg: tr('cr.goalsGood.msg', { n: m.goalsOnTrack }),
+      msg: tr(pl('cr.goalsGood.msg', m.goalsOnTrack), { n: m.goalsOnTrack }),
       action: null,
     } : null,
   },

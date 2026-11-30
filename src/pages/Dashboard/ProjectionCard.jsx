@@ -6,6 +6,7 @@ import { useT } from '../../i18n/useT.js'
 import { Card, CardHeader } from '../../components/ui/index.jsx'
 import { projectEndOfMonth } from '../../utils/projection.js'
 import { fmtPctPoints } from '../../utils/index.js'
+import HowCalc from '../Coach/HowCalc.jsx'
 
 export default function ProjectionCard({ incomes, expenses, activeMonth, pending, kpis, money, dualOn, toUSD, setPage }) {
   const { t } = useT()
@@ -38,15 +39,12 @@ export default function ProjectionCard({ incomes, expenses, activeMonth, pending
       <div style={{ height: 4, borderRadius: 2, background: 'var(--brd2)', overflow: 'hidden', marginBottom: 4 }}>
         <div style={{ height: '100%', width: '100%', transform: `scaleX(${pctMonth / 100})`, transformOrigin: 'left', background: over ? 'var(--red)' : 'var(--accent)', borderRadius: 2, transition: 'transform .3s' }} />
       </div>
-      {avgExp > 0 && avgExpMonths > 0 && (
-        <div style={{ fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', color: 'var(--th)', marginBottom: 4, opacity: .8 }}>
-          {t('dash.proj.basis', { cur: money(kpis.totalExp), med: money(medianDaily), left: daysLeft, avg: money(avgExp) })}
-        </div>
-      )}
-      {(pendingExp > 0 || pendingInc > 0) && (
-        <div style={{ fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', color: 'var(--th)', marginBottom: 4, opacity: .8 }}>
-          {t('dash.proj.pendingBasis', { exp: money(pendingExp), inc: money(pendingInc) })}
-        </div>
+      {/* Notas de cálculo plegadas (texto-ux P3, 30-nov-2026): a un toque. */}
+      {((avgExp > 0 && avgExpMonths > 0) || pendingExp > 0 || pendingInc > 0) && (
+        <HowCalc label={t('dash.proj.howCalc')}>
+          {avgExp > 0 && avgExpMonths > 0 && <p>{t('dash.proj.basis', { cur: money(kpis.totalExp), med: money(medianDaily), left: daysLeft, avg: money(avgExp) })}</p>}
+          {(pendingExp > 0 || pendingInc > 0) && <p>{t('dash.proj.pendingBasis', { exp: money(pendingExp), inc: money(pendingInc) })}</p>}
+        </HowCalc>
       )}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', color: 'var(--th)' }}>
         <span>{t('dash.proj.elapsed', { pct: fmtPctPoints(pctMonth) })}</span>

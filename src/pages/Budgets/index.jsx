@@ -140,7 +140,7 @@ export default function Budgets() {
   const readingText = useReadingText(sym)
   const conclusion = readingText(budgetsConclusion(budgetRows({ budgets, monthExpenses: mExpenses, limits: effectiveLimitByCat }), { closed: pace.closed }))
   const usedPct = fmtPct(pace.used, { decimals: 0 })
-  const paceTag = budgetPaceTag(pace, overBudget.length)
+  const paceTag = budgetPaceTag(pace, overBudget.length, { overStated: !!conclusion })
   const paceText = pace.closed
     ? t('budgets.pace.lineClosed', { used: usedPct })
     : t('budgets.pace.line', { used: usedPct, day: pace.day, days: pace.days })
@@ -208,7 +208,7 @@ export default function Budgets() {
 
   return (
     <div className="stack">
-      <PageHeader title={t('budgets.title')} sub={t('budgets.sub', { month: monthLabel(activeMonth) })} />
+      <PageHeader title={t('budgets.title')} sub={t('budgets.sub')} />
       <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
         <MonthSelector incomes={[]} expenses={expenses} />
         <button
@@ -289,7 +289,7 @@ export default function Budgets() {
               ))}
             </div>
             {pace.perDay > 0 && <div className={s.perDay}>{t('budgets.pace.perDay', { v: fmtMoney(pace.perDay, sym) })}</div>}
-            {pace.lastDay && pace.left > 0 && <div className={s.perDay}>{t('budgets.pace.today', { v: fmtMoney(pace.left, sym) })}</div>}
+            {/* El último día no hay "para hoy": es la misma cifra del titular (texto-ux, 30-nov). */}
             {/* Los 3 KPIs en una línea (poda P2); tocarla abre el detalle. */}
             <button type="button" className={s.kpiLine} aria-haspopup="dialog" aria-expanded={sheet === 'kpis'} onClick={() => setSheet('kpis')}>
               <StateTag tone={kl.tone} label={kpiText} />
@@ -313,7 +313,7 @@ export default function Budgets() {
 
       {/* Por categoría primero: es lo que se viene a mirar. Una línea por categoría. */}
       <section className={s.section} aria-labelledby="bud-list-title" data-tour="bud-summary">
-        <h2 id="bud-list-title" className={s.sectionTitle}>{t('budgets.byCat', { month: monthLabel(activeMonth) })}</h2>
+        <h2 id="bud-list-title" className={s.sectionTitle}>{t('budgets.byCat')}</h2>
         {rows.length === 0 ? (
           <p style={{fontSize:'var(--t-subhead)',color:'var(--th)',padding:'12px 0'}}>{t('budgets.summary.empty')}</p>
         ) : (
@@ -416,6 +416,8 @@ export default function Budgets() {
           <KPI label={t('budgets.kpi.total')} value={fmtMoney(totalBudget, sym)} />
         </div>
         {ingresoNeto > 0 && overIncome && <Alert type="danger">{t('budgets.alert.deficit', { total: fmtMoney(totalBudget,sym), inc: fmtMoney(ingresoNeto,sym), def: fmtMoney(totalBudget-ingresoNeto,sym) })}</Alert>}
+        {/* La regla de inversión salió del subtítulo (texto-ux, 30-nov): vive aquí. */}
+        <p className={s.sheetNote}>{t('budgets.invNote')}</p>
       </Sheet>
 
       {/* Nuevo límite: el formulario de una línea de siempre. */}

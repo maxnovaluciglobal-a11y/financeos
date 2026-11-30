@@ -68,7 +68,8 @@ export default function Panorama({ setPage }) {
           {/* Tus análisis: cada página completa a un toque, con su cifra. */}
           <AnalysisGrid d={d} setPage={setPage} />
 
-          {/* Para hacer hoy — señales del Diagnóstico + insights (Fase 05). */}
+          {/* Para hacer hoy — señales del Diagnóstico + insights (Fase 05), solo
+              los títulos y el enlace a Señales del mes. */}
           {todoItems.length > 0 && (
             <Card style={{ padding: '16px 18px' }}>
               <CardHeader
@@ -84,14 +85,13 @@ export default function Panorama({ setPage }) {
                 <button key={i} type="button" onClick={() => item.page && setPage?.(item.page)}
                   style={{ display: 'flex', alignItems: 'flex-start', gap: 10, width: '100%', minHeight: 44, textAlign: 'left',
                     background: 'none', border: 'none', cursor: item.page ? 'pointer' : 'default', padding: 0,
-                    marginBottom: i < Math.min(todoItems.length, 2) - 1 ? 12 : 0, font: 'inherit' }}>
-                  <span style={{ width: 22, height: 22, borderRadius: '50%', flexShrink: 0, marginTop: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    marginBottom: i < Math.min(todoItems.length, 2) - 1 ? 4 : 0, font: 'inherit' }}>
+                  <span style={{ width: 22, height: 22, borderRadius: '50%', flexShrink: 0, alignSelf: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center',
                     color: item.color, background: `color-mix(in srgb, ${item.color} 14%, transparent)` }}>{item.icon}</span>
-                  <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ display: 'block', fontSize: 'var(--t-subhead)', fontWeight: 600, color: 'var(--tx)', marginBottom: 2 }}>{item.title}</span>
-                    <span style={{ display: 'block', fontSize: 'var(--t-footnote)', color: 'var(--tm)', lineHeight: 1.5 }}>{item.sub}</span>
-                  </span>
-                  {item.page && <span aria-hidden="true" style={{ fontSize: 'var(--t-subhead)', color: item.color, flexShrink: 0 }}>→</span>}
+                  {/* Solo el título: el detalle de cada señal vive en Señales del mes
+                      (texto-ux, 30-nov-2026: Panorama no copia sus tarjetas). */}
+                  <span style={{ flex: 1, minWidth: 0, alignSelf: 'center', fontSize: 'var(--t-subhead)', fontWeight: 600, color: 'var(--tx)' }}>{item.title}</span>
+                  {item.page && <span aria-hidden="true" style={{ fontSize: 'var(--t-subhead)', color: item.color, flexShrink: 0, alignSelf: 'center' }}>→</span>}
                 </button>
               ))}
             </Card>

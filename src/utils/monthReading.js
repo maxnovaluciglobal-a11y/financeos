@@ -93,8 +93,11 @@ const deltaVars = (d, useUsd) => (d.usePct
  *   pending     pendingTotals: { count, expense, income }
  *   country     para la regla VE/AR
  *   rates       { cur, prev } tasa de cada período, o null
+ *   skipBudgetOver  true cuando la pantalla ya avisa de los presupuestos
+ *               pasados (los avisos del Inicio): la lectura no lo repite y dice
+ *               lo siguiente (texto-ux, 30-nov-2026: un dato, una vez).
  */
-export function monthReading({ activeMonth, now = new Date(), totals, expenses = [], rows = [], pending = null, country = '', rates = null }) {
+export function monthReading({ activeMonth, now = new Date(), totals, expenses = [], rows = [], pending = null, country = '', rates = null, skipBudgetOver = false }) {
   const pos = monthPosition(activeMonth, now)
   const { cur, prev, prevToDate, prevCutDay } = totals
   const moves = (cur.incCount || 0) + (cur.expCount || 0)
@@ -160,8 +163,10 @@ export function monthReading({ activeMonth, now = new Date(), totals, expenses =
       : line('reading.negative', { amount: money(-balance) }))
   }
 
-  if (over.length === 1) add(line('reading.overOne', { cat: cat(over[0].category), amount: money(over[0].spent - over[0].limit) }))
-  else if (over.length > 1) add(line('reading.overMany', { n: over.length, cat: cat(over[0].category) }))
+  // Con skipBudgetOver los avisos de arriba ya lo dicen: no se repite.
+  const overNow = skipBudgetOver ? [] : over
+  if (overNow.length === 1) add(line('reading.overOne', { cat: cat(over[0].category), amount: money(over[0].spent - over[0].limit) }))
+  else if (overNow.length > 1) add(line('reading.overMany', { n: over.length, cat: cat(over[0].category) }))
 
   // I-22: el veredicto del mes. `used` = gasto fuera de los fijos ya pagados;
   // `pool` = ingreso − apartado − fijos (pagados y por pagar).

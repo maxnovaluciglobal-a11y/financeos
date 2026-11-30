@@ -156,7 +156,8 @@ export function budgetPace({ spent, total, activeMonth, today = new Date() }) {
   const left = tot - s
   const pace = tot <= 0 ? null : cents(s) > cents(tot) ? 'over' : used - e.ratio <= 0.02 ? 'ok' : 'fast'
   // El último día "por día" es el total que queda (revisión 30-nov, #6):
-  // perDay va en 0 y `lastDay` deja a la página decir "para hoy".
+  // perDay va en 0. `lastDay` queda para quien lo necesite; Presupuestos ya no
+  // repite "te quedan X para hoy", que es la misma cifra del titular.
   const lastDay = !e.closed && e.daysLeft === 1
   const perDay = e.daysLeft > 1 && left > 0 ? left / e.daysLeft : 0
   return { ...e, used, left, pace, perDay, lastDay }
@@ -165,12 +166,15 @@ export function budgetPace({ spent, total, activeMonth, today = new Date() }) {
 // Etiqueta del ritmo junto al titular de Presupuestos. Con el total a buen
 // ritmo pero alguna categoría excedida, no puede decir solo "van a buen ritmo"
 // al lado de "2 categorías pasaron su presupuesto" (revisión 30-nov, #6).
+// `overStated`: el titular ya nombra las categorías excedidas; entonces la
+// etiqueta no lo repite y no se muestra (texto-ux, 30-nov: un dato, una vez).
 // @returns {{ tone: 'ok'|'warn'|'risk', key: string, n?: number } | null}
-export function budgetPaceTag(pace, overCount = 0) {
+export function budgetPaceTag(pace, overCount = 0, { overStated = false } = {}) {
   if (!pace || pace.pace == null) return null
   if (pace.pace === 'over') return { tone: 'risk', key: 'budgets.state.over' }
   if (pace.pace === 'fast') return { tone: 'warn', key: 'budgets.pace.fast' }
   const n = Math.max(0, Number(overCount) || 0)
+  if (n > 0 && overStated) return null
   if (n > 0) return { tone: 'warn', key: n === 1 ? 'budgets.pace.okButOver.one' : 'budgets.pace.okButOver.many', n }
   return { tone: 'ok', key: 'budgets.pace.ok' }
 }

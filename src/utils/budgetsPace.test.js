@@ -99,3 +99,16 @@ describe('ola A6 (H18, H19)', () => {
     expect(exceedsWithTolerance(102, 100)).toBe(true)
   })
 })
+
+describe('budgetPaceTag · overStated (texto-ux, 30-nov-2026)', () => {
+  const today = new Date(2026, 9, 21)
+  const ok = budgetPace({ spent: 600, total: 1000, activeMonth: '2026-10', today })
+  it('si el titular ya nombra las excedidas, la etiqueta no lo repite', () => {
+    expect(budgetPaceTag(ok, 2, { overStated: true })).toBeNull()
+    expect(budgetPaceTag(ok, 1, { overStated: true })).toBeNull()
+  })
+  it('sin excedidas o con el total pasado, igual que antes', () => {
+    expect(budgetPaceTag(ok, 0, { overStated: true })).toEqual({ tone: 'ok', key: 'budgets.pace.ok' })
+    expect(budgetPaceTag(budgetPace({ spent: 1001, total: 1000, activeMonth: '2026-10', today }), 1, { overStated: true }).tone).toBe('risk')
+  })
+})
