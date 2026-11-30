@@ -20,7 +20,8 @@
 // mismo (TrialStartButton → start_pro_trial) si la cuenta todavía puede. Comprar
 // va siempre a los Payment Links sin prueba, con la elección anual/mensual.
 
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { ProStripSlot } from './proStripSlot.js'
 import { usePlan } from '../../hooks/usePlan.js'
 import { useAccount } from '../../hooks/useAccount.js'
@@ -45,21 +46,25 @@ export const DEFAULT_PRO_BENEFITS = [
 ]
 
 // PRD-4 (20-oct-2026): el valor de Pro se ve antes de pagar.
-//  - Demo (todo abierto): una franja "Función Pro" arriba de la herramienta,
-//    para que quede claro qué parte del demo es de Pro.
+//  - Demo (todo abierto): una insignia "PRO" junto al título de la página
+//    (Texto-UX, 30-nov-2026: antes era una franja de 3 líneas en 4 pantallas).
+//    Al tocarla se despliega el texto completo (pro.demo.strip; en la app de
+//    tienda su variante @native, sin precio ni prueba: storePolicy.js).
 //  - Sin Pro: debajo de la tarjeta, una vista previa de la herramienta con
 //    los datos de la persona, desenfocada e inerte (no se lee ni se usa: el
 //    resultado queda bloqueado). preview={false} la apaga.
-function DemoProStrip({ t, days }) {
+export function DemoProChip({ t, days }) {
+  const [open, setOpen] = useState(false)
+  const noteId = useId()
   return (
-    <div role="note" style={{
-      display: 'flex', alignItems: 'center', gap: 10, margin: '0 0 12px', padding: '8px 12px',
-      background: 'var(--amb-bg)', border: 0, borderRadius: 'var(--r)',
-      fontSize: 'var(--t-subhead)', color: 'var(--tm)', lineHeight: 1.45,
-    }}>
-      <span style={{ fontFamily: 'var(--num)', fontSize: 'var(--t-footnote)', fontWeight: 700, letterSpacing: '.5px', color: 'var(--amb)', flexShrink: 0 }}>PRO</span>
-      <span>{t('pro.demo.strip', { days })}</span>
-    </div>
+    <>
+      <button type="button" className={styles.proChipBtn} aria-expanded={open} aria-controls={noteId}
+        onClick={() => setOpen(v => !v)}>
+        <span className={styles.proChip}>PRO<ChevronDown size={12} strokeWidth={2.2} aria-hidden="true" data-open={open || undefined} /></span>
+        <span className="sr-only">, {t('pro.demo.chipHint')}</span>
+      </button>
+      <p id={noteId} role="note" hidden={!open} className={styles.proChipNote}>{t('pro.demo.strip', { days })}</p>
+    </>
   )
 }
 
@@ -74,16 +79,21 @@ export default function ProGate({ children, feature, featureKey, benefits = DEFA
   // APP-N12: ?plan=annual|monthly de la landing (también tras confirmar el correo).
   const [period, setPeriod] = useState(() => (typeof window !== 'undefined' && planParam(initialSearch(window.location.search))) || DEFAULT_BILLING_PERIOD)
 
-  // I10: la franja del demo va debajo del encabezado de la página si lo hay
-  // (PageHead la reclama, components/ui/proStripSlot.js).
+  // I10: la insignia del demo va junto al título de la página si lo hay
+  // (PageHead la reclama, components/ui/proStripSlot.js); si no, arriba de la herramienta.
   const [stripClaimed, setStripClaimed] = useState(false)
   const stripSlot = useMemo(() => ({
-    strip: <DemoProStrip t={t} days={config.pricing.trialDays} />,
+    chip: <DemoProChip t={t} days={config.pricing.trialDays} />,
     claim: () => setStripClaimed(true),
   }), [t])
 
   const isDemo = typeof window !== 'undefined' && window.location.search.includes('demo=true')
-  if (isPro && isDemo) return <ProStripSlot.Provider value={stripSlot}>{!stripClaimed && stripSlot.strip}{children}</ProStripSlot.Provider>
+  if (isPro && isDemo) return (
+    <ProStripSlot.Provider value={stripSlot}>
+      {!stripClaimed && <div className={styles.proChipRow}>{stripSlot.chip}</div>}
+      {children}
+    </ProStripSlot.Provider>
+  )
   if (isPro) return children
 
   const featureName = featureKey ? t(featureKey) : (feature || t('pro.gate.featureDefault'))

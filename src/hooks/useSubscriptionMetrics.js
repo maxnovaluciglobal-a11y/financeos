@@ -66,7 +66,7 @@ export function generateAlerts(activeSubs, monthlyIncome, t = (k) => k) {
   // Sin fecha de próximo pago
   const sinFecha = activeSubs.filter(s => !s.nextPaymentDate)
   if (sinFecha.length > 0) {
-    alerts.push({ type: 'info', msg: t('subs.alert.missing', { n: sinFecha.length }) })
+    alerts.push({ type: 'info', msg: t(sinFecha.length === 1 ? 'subs.alert.missing.one' : 'subs.alert.missing.many', { n: sinFecha.length }) })
   }
   // % sobre ingresos alto
   if (monthlyIncome > 0) {

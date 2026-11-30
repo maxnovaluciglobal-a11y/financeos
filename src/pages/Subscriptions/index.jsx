@@ -94,7 +94,7 @@ export function generateAlerts(subs, monthlyIncome, t = null, lang = null) {
   if (noDate.length > 0) {
     alerts.push({
       type: 'missing',
-      msg: tr('subs.alert.missing', { n: noDate.length }, `${noDate.length} suscripción${noDate.length > 1 ? 'es' : ''} sin fecha de próximo pago registrada.`),
+      msg: tr(noDate.length === 1 ? 'subs.alert.missing.one' : 'subs.alert.missing.many', { n: noDate.length }, `${noDate.length} suscripción${noDate.length > 1 ? 'es' : ''} sin fecha de próximo pago registrada.`),
     })
   }
 

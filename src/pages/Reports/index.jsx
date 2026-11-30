@@ -362,7 +362,7 @@ export default function Reports({ setPage }) {
               {subMetrics.byCategory.map(([cat,data])=>(
                 <div key={cat} style={{display:'flex',justifyContent:'space-between',padding:'4px 0',borderBottom:'.5px solid var(--brd)',fontSize:'var(--t-footnote)'}}>
                   <span style={{color:'var(--tm)'}}>{subLabel(cat, lang)}</span>
-                  <span style={{fontFamily: 'var(--sans)',color:'var(--tx)'}}>{t('reports.subs.perMonthCount', { v: fmtMoney(data.monthly,sym), n: data.count })}</span>
+                  <span style={{fontFamily: 'var(--sans)',color:'var(--tx)'}}>{t(data.count === 1 ? 'reports.subs.perMonthCount.one' : 'reports.subs.perMonthCount.many', { v: fmtMoney(data.monthly,sym), n: data.count })}</span>
                 </div>
               ))}
             </div>

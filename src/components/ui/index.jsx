@@ -278,14 +278,14 @@ export function SectionTitle({ children }) {
 // (LargeTitle, con su barra compacta al hacer scroll en móvil) y UN subtítulo.
 // La barra superior ya no repite el nombre de la página.
 // Con UI_FLAGS.pageScene el título va sobre la escena morada (PageScene).
-// Dentro de una puerta Pro del demo, la franja "Función Pro" va DEBAJO del
-// título (proStripSlot.js, QA I10): la escena es lo primero de la pantalla.
+// Dentro de una puerta Pro del demo, la insignia "PRO" va JUNTO al título
+// (proStripSlot.js, QA I10 y Texto-UX 30-nov-2026): la escena es lo primero.
 export function PageHead({ title, sub }) {
   const [scene] = useState(pageSceneHere)
   const slot = useContext(ProStripSlot)
   useLayoutEffect(() => { slot?.claim() }, [slot])
-  const head = scene ? <PageScene><LargeTitle title={title} sub={sub} /></PageScene> : <LargeTitle title={title} sub={sub} />
-  return slot ? <>{head}{slot.strip}</> : head
+  const badge = slot?.chip
+  return scene ? <PageScene><LargeTitle title={title} sub={sub} badge={badge} /></PageScene> : <LargeTitle title={title} sub={sub} badge={badge} />
 }
 export const PageHeader = PageHead
 

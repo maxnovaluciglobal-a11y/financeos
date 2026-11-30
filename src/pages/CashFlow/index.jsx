@@ -162,7 +162,7 @@ export default function CashFlow({ setPage }) {
 
       {hasData && (monthlyEstimate.partial || monthlyEstimate.monthsUsed < 2) && (
         <Alert type="warn">
-          {t('cf.partial.text', { src: monthlyEstimate.partial ? t('cf.partial.currentOnly') : t('cf.partial.nMonths', { n: monthlyEstimate.monthsUsed }) })}
+          {t('cf.partial.text', { src: monthlyEstimate.partial ? t('cf.partial.currentOnly') : t(monthlyEstimate.monthsUsed === 1 ? 'cf.partial.nMonths.one' : 'cf.partial.nMonths.many', { n: monthlyEstimate.monthsUsed }) })}
         </Alert>
       )}
 

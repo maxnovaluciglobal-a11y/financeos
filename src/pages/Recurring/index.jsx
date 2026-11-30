@@ -186,7 +186,8 @@ function RuleRow({ rule, sym, today, plan, onEdit, onTogglePause, onEnd, onDelet
       <div className={s.body}>
         <div className={s.name}>{rule.description}</div>
         <div className={s.meta}>
-          <span>{t(sourceKey(rule.source, isIncome))}</span>
+          {/* "Pago fijo"/"Ingreso fijo" no se repite en la pantalla Pagos fijos (Texto-UX P7). */}
+          {(rule.source || 'manual') !== 'manual' && <span>{t(sourceKey(rule.source, isIncome))}</span>}
           <span>{freqText(rule, t)}</span>
           {rule.paused && <span style={{ color: 'var(--warn)', fontWeight: 600 }}>{t('rec.rule.paused')}</span>}
           {ended && <span>{t('rec.rule.ended')}</span>}
@@ -297,7 +298,7 @@ export default function Recurring({ setPage }) {
               </div>
             )}
             <ul className={s.rows}>
-              {plan.map(o => <OccurrenceRow key={o.key} occ={o} sym={sym} onConfirm={confirm} onSkip={skip} onUnskip={unskip} />)}
+              {plan.map(o => <OccurrenceRow key={o.key} occ={o} sym={sym} onConfirm={confirm} onSkip={skip} onUnskip={unskip} hideFixedTag />)}
             </ul>
             {due.length > 1 && (
               <div style={{ marginTop: 12 }}>

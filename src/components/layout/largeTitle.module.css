@@ -7,6 +7,10 @@
    en vez de salirse por debajo de los botones de la barra o del borde. */
 .pageHeader h1, .pageHeader p { overflow-wrap: anywhere; hyphens: manual; }
 .pageHeader p  { font-size: var(--t-subhead); color: var(--th); font-family: var(--sans); margin-top: 5px; line-height: 1.5; }
+/* Título con insignia (PRO del demo): la nota que abre la insignia baja a su
+   propia línea (flex-basis 100 %). */
+.titleRow { display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; }
+.titleRow h1 { min-width: 0; }
 .sentinel { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; pointer-events: none; }
 
 /* Título grande estilo iOS (34), solo en el ancho móvil. El relleno a la derecha

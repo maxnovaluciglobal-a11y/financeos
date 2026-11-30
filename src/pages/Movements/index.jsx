@@ -718,7 +718,7 @@ export default function Movements({ setPage }) {
                   <strong style={{ color:'var(--amb)' }}>{t('mov.banner.perMonth', { v: fmtL(totalSubs) })}</strong>
                   {' → '}
                   <strong style={{ color:'var(--tx)' }}>{t('mov.banner.perYear', { v: fmtL(totalAnnual) })}</strong>
-                  {t('mov.banner.inServices', { n: activeSubs.length })}
+                  {t(activeSubs.length === 1 ? 'mov.banner.inServices.one' : 'mov.banner.inServices.many', { n: activeSubs.length })}
                 </div>
               </div>
             </Alert>

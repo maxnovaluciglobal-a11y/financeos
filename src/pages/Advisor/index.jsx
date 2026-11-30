@@ -93,7 +93,7 @@ function calcTrafficLight(metrics, t) {
   if (overBudget === 0 && metrics.budgets.length > 0) {
     signals.push({ id: 'budgets', label: t('adv.tl.budgets'), status: 'green',  value: t('adv.tl.budgets.ok'), note: t('adv.tl.budgets.okNote') })
   } else if (overBudget > 0) {
-    signals.push({ id: 'budgets', label: t('adv.tl.budgets'), status: overBudget >= 2 ? 'red' : 'yellow', value: t('adv.tl.budgets.over', { n: overBudget }), note: t('adv.tl.budgets.overNote', { n: overBudget }) })
+    signals.push({ id: 'budgets', label: t('adv.tl.budgets'), status: overBudget >= 2 ? 'red' : 'yellow', value: t('adv.tl.budgets.over', { n: overBudget }), note: t(overBudget === 1 ? 'adv.tl.budgets.overNote.one' : 'adv.tl.budgets.overNote.many', { n: overBudget }) })
   }
 
   return signals
@@ -111,7 +111,7 @@ function calcAlerts(metrics, t) {
 
   const highRateDebt = metrics.debts.filter(d => d.rate > 15)
   if (highRateDebt.length > 0)
-    alerts.push({ type: 'warn', text: t('adv.alert.highRate', { n: highRateDebt.length, names: highRateDebt.map(d => d.creditor).join(', ') }) })
+    alerts.push({ type: 'warn', text: t(highRateDebt.length === 1 ? 'adv.alert.highRate.one' : 'adv.alert.highRate.many', { n: highRateDebt.length, names: highRateDebt.map(d => d.creditor).join(', ') }) })
 
   if (metrics.overBudgetCount >= 2)
     alerts.push({ type: 'warn', text: t('adv.alert.overBudget', { n: metrics.overBudgetCount }) })
@@ -128,9 +128,9 @@ function calcAlerts(metrics, t) {
   const overdue = dueList.filter(i => i.overdue)
   const soon = dueList.filter(i => !i.overdue)
   if (overdue.length > 0)
-    alerts.push({ type: 'danger', text: t('adv.alert.overdue', { n: overdue.length, names: overdue.map(i => i.name).join(', ') }) })
+    alerts.push({ type: 'danger', text: t(overdue.length === 1 ? 'adv.alert.overdue.one' : 'adv.alert.overdue.many', { n: overdue.length, names: overdue.map(i => i.name).join(', ') }) })
   if (soon.length > 0)
-    alerts.push({ type: 'warn', text: t('adv.alert.dueSoon', { n: soon.length, names: soon.map(i => i.name).join(', ') }) })
+    alerts.push({ type: 'warn', text: t(soon.length === 1 ? 'adv.alert.dueSoon.one' : 'adv.alert.dueSoon.many', { n: soon.length, names: soon.map(i => i.name).join(', ') }) })
 
   const emergencyGoal = findEmergencyGoal(metrics.goals)
   if (!emergencyGoal)

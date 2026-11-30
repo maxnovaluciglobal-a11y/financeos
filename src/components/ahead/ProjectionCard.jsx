@@ -67,7 +67,9 @@ export default function ProjectionCard({ rules, debts, incomes, expenses, sym, m
   const uid = useId()
   const data = useMemo(() => projectCommitments({ rules, debts, incomes, expenses, today, months }), [rules, debts, incomes, expenses, today, months])
   const sum = useMemo(() => projectionSummary(data), [data])
-  const [open, setOpen] = useState(() => data[0]?.ym || null)
+  // Texto-UX (30-nov-2026): todos los meses cerrados. El mes en curso ya está
+  // arriba, en "Previstos de {mes}": abierto acá se leía dos veces.
+  const [open, setOpen] = useState(null)
   if (!ready) return null
 
   const max = Math.max(1, ...data.map(x => x.total))
