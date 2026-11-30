@@ -3,9 +3,10 @@
 // (12, 26, 9) en SVG debajo (Invest: renderDrawerBody + drwRsiSvg/drwMacdSvg).
 // El canvas lleva una descripción con las cifras del rango para lector de
 // pantalla; las capas son decorativas y su lectura va en texto.
-// Vista esencial (simple): solo los rangos y una línea con el cierre de cada
-// día (LineChart.jsx); velas, medias, Bollinger, volumen, RSI y MACD quedan en
-// Vista completa.
+// Desde el 30-nov-2026 (Walter) la ficha usa siempre las velas: medias y
+// volumen se ven siempre, y Bollinger, RSI y MACD se agregan con un toque
+// (layers.bb/rsi/macd). La línea simple (simple, LineChart.jsx) queda para
+// quien la pida explícitamente.
 import { lazy, Suspense, useMemo } from 'react'
 import { ASSET_RANGES, chartData, rangeSummary } from '../../../utils/investAsset.js'
 import { rsiZone } from '../../../utils/investIndicators.js'
@@ -55,12 +56,14 @@ export default function ChartPanel({ ticker, ccy, rows, phase, range, onRange, l
   const r = ASSET_RANGES.find(x => x.key === range) || ASSET_RANGES[2]
   const data = useMemo(() => (rows ? chartData(rows, r.n) : null), [rows, r.n])
   const lines = useMemo(() => (data ? [
-    { key: 'bbU', data: data.bbUpper, color: LINE_TOKENS.bb, dashed: true, width: 1 },
-    { key: 'bbL', data: data.bbLower, color: LINE_TOKENS.bb, dashed: true, width: 1 },
+    ...(layers?.bb ? [
+      { key: 'bbU', data: data.bbUpper, color: LINE_TOKENS.bb, dashed: true, width: 1 },
+      { key: 'bbL', data: data.bbLower, color: LINE_TOKENS.bb, dashed: true, width: 1 },
+    ] : []),
     { key: 'sma20', data: data.sma20, color: LINE_TOKENS.sma20 },
     { key: 'sma50', data: data.sma50, color: LINE_TOKENS.sma50 },
     { key: 'sma200', data: data.sma200, color: LINE_TOKENS.sma200 },
-  ] : []), [data])
+  ] : []), [data, layers?.bb])
   const sum = data ? rangeSummary(data.candles) : null
   const rangeLong = t(`asset.range.long.${r.key}`)
   const label = sum
@@ -117,6 +120,7 @@ export default function ChartPanel({ ticker, ccy, rows, phase, range, onRange, l
           ))}
         </div>
         <div role="group" aria-label={t('asset.layer.group')} className={s.chips}>
+          <button type="button" className={s.chip} aria-pressed={!!layers.bb} onClick={() => onLayer('bb')}>{t('asset.layer.bb')}</button>
           <button type="button" className={s.chip} aria-pressed={!!layers.rsi} onClick={() => onLayer('rsi')}>{t('asset.layer.rsi')}</button>
           <button type="button" className={s.chip} aria-pressed={!!layers.macd} onClick={() => onLayer('macd')}>{t('asset.layer.macd')}</button>
         </div>
@@ -144,10 +148,11 @@ export default function ChartPanel({ ticker, ccy, rows, phase, range, onRange, l
             <li><i className={s.key} style={{ background: `var(${LINE_TOKENS.sma20})` }} aria-hidden="true" />{t('asset.legend.sma20')}</li>
             <li><i className={s.key} style={{ background: `var(${LINE_TOKENS.sma50})` }} aria-hidden="true" />{t('asset.legend.sma50')}</li>
             {data.has200 && <li><i className={s.key} style={{ background: `var(${LINE_TOKENS.sma200})` }} aria-hidden="true" />{t('asset.legend.sma200')}</li>}
-            <li><i className={`${s.key} ${s.keyDash}`} style={{ borderColor: `var(${LINE_TOKENS.bb})` }} aria-hidden="true" />{t('asset.legend.bb')}</li>
+            {layers.bb && <li><i className={`${s.key} ${s.keyDash}`} style={{ borderColor: `var(${LINE_TOKENS.bb})` }} aria-hidden="true" />{t('asset.legend.bb')}</li>}
             {data.volume.length > 0 && <li><i className={s.keyBar} aria-hidden="true" />{t('asset.legend.vol')}</li>}
           </ul>
           {!data.has200 && <p className={s.note}>{t('asset.legend.no200')}</p>}
+          {!layers.bb && !layers.rsi && !layers.macd && <p className={s.note}>{t('asset.layer.hint')}</p>}
 
           {layers.rsi && (
             <div className={s.sub}>

@@ -51,6 +51,7 @@ const longWord = (s) => /\p{L}{4,}/u.test(strip(s))
 const SAME_OK = {
   en: new Set([
     'asset.layer.macd', 'asset.rd.macd.label', 'fl.col.macd', // MACD (12, 26, 9)
+    'asset.layer.bb', // Bollinger (nombre propio del indicador)
     'asset.fund.m.beta', // Beta
     'asset.ex.b3', // B3 (São Paulo)
     'fl.rsi.mid', 'invest.hoy.ctx.vix.normal', 'invest.mkt.vix.normal', // "neutral", "normal"
@@ -65,7 +66,7 @@ const SAME_OK = {
     'pf.csv.preset.fintual', 'pf.csv.preset.racional', // Fintual, Racional (nombres propios)
   ]),
   de: new Set([
-    'asset.ex.b3', 'fl.col.macd',
+    'asset.ex.b3', 'fl.col.macd', 'asset.layer.bb', // Bollinger (nombre propio)
     'fl.col.vol', // Volumen
     'fl.rsi.mid', 'invest.hoy.ctx.vix.normal', 'invest.mkt.vix.normal',
     'fl.disc.list.chile', 'invest.hoy.pvh.cmp.ECH',

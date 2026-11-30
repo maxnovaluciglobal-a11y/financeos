@@ -19,8 +19,10 @@
 // Orden (propuesta 2 del 26-nov-2026): precio y bolsa, tu posición en una
 // línea, gráfico, acciones, pestañas, "Esta empresa en 30 segundos" recortado
 // y al pie el interruptor "Vista completa" y el aviso educativo.
-// Vista esencial (por defecto, utils/investView.js): una línea simple de
-// precio y sin la pestaña Indicadores ni el stop; "Vista completa" devuelve todo.
+// Gráfico (Walter, 30-nov-2026): en las dos vistas, velas con medias de 20, 50 y
+// 200 días y volumen; Bollinger, RSI y MACD son indicadores que la persona
+// agrega con un toque y que se recuerdan (utils/investChartLayers.js). La Vista
+// esencial (utils/investView.js) sigue sin la pestaña Indicadores ni el stop.
 // El ticker vive en la entrada del historial (utils/investNav.js); la pestaña y
 // el rango también. Nada de la posición ni del ticker se guarda en el
 // dispositivo. Textos: ./asset/strings.<idioma>.js (cargados con la ficha).
@@ -35,6 +37,7 @@ import { ASSET_EVENT, assetView, currentAssetTicker, queueFollow, rememberAssetV
 import { investAlerts } from '../../core/investAlerts.js'
 import { useInvestAccess } from '../../hooks/useInvestAccess.js'
 import { investFullHere } from '../../utils/uiFlags.js'
+import { readChartLayers, writeChartLayers } from '../../utils/investChartLayers.js'
 import { fmtPct } from '../../utils/index.js'
 import { assetRates, currencyOf, rateOf } from '../../utils/investValuation.js'
 import { DEFAULT_RANGE, compareWith, historyRangeFor, pickTab, positionLine, rangeOf, scoreAsset, shareParts, visibleTabs } from '../../utils/investAsset.js'
@@ -114,7 +117,7 @@ function InvestAssetPage({ setPage }) {
   const full = shows(mode, 'indicators')
   // tab null = nadie pidió una: se elige con la posición (pickTab).
   const [view, setView] = useState(() => ({ tab: assetView().tab, range: assetView().range || DEFAULT_RANGE }))
-  const [layers, setLayers] = useState({ rsi: false, macd: false })
+  const [layers, setLayers] = useState(readChartLayers)
   const [sheet, setSheet] = useState(null) // 'pos' | 'trade' | 'cmp' | 'more'
   const [editLot, setEditLot] = useState(null) // lote que se edita (varios lotes)
   const [delLot, setDelLot] = useState(null) // lote que se va a eliminar
@@ -130,7 +133,7 @@ function InvestAssetPage({ setPage }) {
   useEffect(() => {
     const v = assetView()
     setView({ tab: v.tab, range: v.range || DEFAULT_RANGE })
-    setLayers({ rsi: false, macd: false }); setSheet(null); setCloseAsk(false); setAlertSheet(false); setEditLot(null); setDelLot(null)
+    setSheet(null); setCloseAsk(false); setAlertSheet(false); setEditLot(null); setDelLot(null)
     setBench({ phase: 'idle', rows: null, t: null })
   }, [ticker])
   useEffect(() => { rememberAssetView(view) }, [view])
@@ -449,8 +452,8 @@ function InvestAssetPage({ setPage }) {
       )}
 
       <ChartPanel ticker={ticker} ccy={ccy} rows={chartRows} phase={chartPhase} range={range.key}
-        onRange={(k) => setView(v => ({ ...v, range: k }))} layers={layers} onLayer={(k) => setLayers(l => ({ ...l, [k]: !l[k] }))} demo={chartSample}
-        onRetry={() => d.retryHistory(long)} simple={!full} demoNoted={quoteSample} />
+        onRange={(k) => setView(v => ({ ...v, range: k }))} layers={layers} onLayer={(k) => setLayers(l => { const n = { ...l, [k]: !l[k] }; writeChartLayers(n); return n })} demo={chartSample}
+        onRetry={() => d.retryHistory(long)} demoNoted={quoteSample} />
 
       <section aria-labelledby={actsId}>
         <h2 id={actsId} className="sr-only">{t('asset.act.group', { t: ticker })}</h2>
