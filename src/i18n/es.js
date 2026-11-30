@@ -3017,7 +3017,7 @@ export const es = {
     "panorama.month.title": "Este mes",
     "panorama.detail.title": "En detalle",
     "panorama.grid.title": "Tus análisis",
-    "panorama.grid.viewDiagnosis": "Ver diagnóstico",
+    "panorama.grid.viewDiagnosis": "Ver señales del mes",
     "panorama.grid.signals.one": "1 señal para revisar",
     "panorama.grid.signals.many": "{n} señales para revisar",
     "panorama.grid.signals.none": "Todo en orden",
