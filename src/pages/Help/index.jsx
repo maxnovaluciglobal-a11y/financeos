@@ -3,7 +3,7 @@
 // novedades y el contacto con soporte. Se abre desde Más y desde el panel de
 // ayuda de cualquier pantalla. Pantalla diferida (App.jsx, DemoShell.jsx).
 import { useEffect, useId, useMemo, useState } from 'react'
-import { X } from 'lucide-react'
+import { X, ChevronDown } from 'lucide-react'
 import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
 import { PageHeader } from '../../components/ui/index.jsx'
@@ -17,37 +17,50 @@ import { SUPPORT_MAILTO, helpUrl } from '../../utils/landingUrls.js'
 import { isNativeApp } from '../../native/platform.js'
 import s from '../../components/help/help.module.css'
 
+// Texto-UX (30-nov-2026): la tarjeta entera abre la guía (un solo botón con el
+// nombre de la guía; el resumen lo describe). "Mostrarme en la pantalla" y
+// "Abrir la pantalla" viven dentro de la guía abierta, no repetidos en cada
+// tarjeta cerrada.
 function Guide({ id, t, onTour, onOpen }) {
   const [open, setOpen] = useState(false)
   const k = guideKeys(id)
   const bodyId = useId()
+  const sumId = useId()
   const hasTour = !!PAGE_TOURS[id]
   return (
     <li className={s.guide}>
-      <h3 className={s.guideName}>{t(k.name)}</h3>
-      <p className={s.summary}>{t(k.summary)}</p>
-      {open && (
-        <div id={bodyId}>
-          <h4 className={s.h4}>{t('help.panel.steps')}</h4>
-          <ol className={s.steps}>{k.steps.map(x => <li key={x}>{t(x)}</li>)}</ol>
-          {k.tips.length > 0 && (
-            <>
-              <h4 className={s.h4}>{t('help.panel.tips')}</h4>
-              <ul className={s.tips}>{k.tips.map(x => <li key={x}>{t(x)}</li>)}</ul>
-            </>
-          )}
-        </div>
-      )}
-      <div className={s.guideActions}>
-        <button type="button" className="fos-link" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(v => !v)}>
-          {t(open ? 'help.center.less' : 'help.center.more')}
-        </button>
-        {hasTour && <button type="button" className="fos-link" onClick={() => onTour(id)}>{t('help.panel.tour')}</button>}
-        {!hasTour && id !== 'country' && <button type="button" className="fos-link" onClick={() => onOpen(id)}>{t('help.center.open')}</button>}
+      <div className={s.guideHead}>
+        <h3 className={s.guideName}>
+          <button type="button" className={s.guideBtn} aria-expanded={open} aria-controls={bodyId}
+            aria-describedby={sumId} onClick={() => setOpen(v => !v)}>
+            {t(k.name)}
+          </button>
+        </h3>
+        <ChevronDown size={18} strokeWidth={1.8} aria-hidden="true" className={s.guideChev} data-open={open || undefined} />
+        <p id={sumId} className={s.summary}>{t(k.summary)}</p>
+      </div>
+      <div id={bodyId} hidden={!open} className={s.guideBody}>
+        <h4 className={s.h4}>{t('help.panel.steps')}</h4>
+        <ol className={s.steps}>{k.steps.map(x => <li key={x}>{t(x)}</li>)}</ol>
+        {k.tips.length > 0 && (
+          <>
+            <h4 className={s.h4}>{t('help.panel.tips')}</h4>
+            <ul className={s.tips}>{k.tips.map(x => <li key={x}>{t(x)}</li>)}</ul>
+          </>
+        )}
+        {(hasTour || id !== 'country') && (
+          <div className={s.guideActions}>
+            {hasTour && <button type="button" className="fos-link" onClick={() => onTour(id)}>{t('help.panel.tour')}</button>}
+            {!hasTour && <button type="button" className="fos-link" onClick={() => onOpen(id)}>{t('help.center.open')}</button>}
+          </div>
+        )}
       </div>
     </li>
   )
 }
+
+// Novedades del centro de ayuda: las 3 últimas a la vista; el resto, en "Ver todas".
+const NEWS_SHOWN = 3
 
 function HelpCenter({ setPage }) {
   const { settings = {} } = useApp() || {}
@@ -58,6 +71,7 @@ function HelpCenter({ setPage }) {
   const shown = useMemo(() => searchGuides(all, q, t), [all, q, t])
   const news = useMemo(() => visibleNews({ investments: investmentsVisible(country, settings) }), [country, settings])
   const [readAtOpen] = useState(readNewsRead)
+  const [allNews, setAllNews] = useState(false)
   // Abrir el centro de ayuda es leer las novedades: el contador del "?" se apaga.
   useEffect(() => { markNewsRead(news.map(n => n.id)) }, [news])
   const seen = readSeen()
@@ -95,7 +109,12 @@ function HelpCenter({ setPage }) {
 
       <section aria-labelledby="fos-help-news-center">
         <h2 id="fos-help-news-center" className={s.section}>{t('help.news.title')}</h2>
-        <NewsList items={news} read={readAtOpen} onGo={(p) => setPage?.(p)} here="help" />
+        <NewsList items={allNews ? news : news.slice(0, NEWS_SHOWN)} read={readAtOpen} onGo={(p) => setPage?.(p)} here="help" />
+        {news.length > NEWS_SHOWN && (
+          <button type="button" className={`fos-link ${s.moreNews}`} aria-expanded={allNews} onClick={() => setAllNews(v => !v)}>
+            {allNews ? t('help.news.fewer') : t('help.news.more', { n: news.length })}
+          </button>
+        )}
       </section>
 
       <section aria-labelledby="fos-help-support" className={s.guide}>

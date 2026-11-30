@@ -102,6 +102,20 @@
 .guides { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .guide { padding: 14px 16px; border-radius: var(--r); background: var(--box-bg); box-shadow: var(--box-sh); }
 .guideName { margin: 0 0 4px; font: 600 var(--t-headline)/1.3 var(--sans); color: var(--tx); }
+/* La tarjeta entera se toca (Texto-UX P7): el botón del nombre se estira a toda
+   la cabecera con un ::after, así el foco y el nombre accesible son uno solo. */
+.guideHead { position: relative; padding-right: 28px; }
+.guideBtn {
+  padding: 0; margin: 0; border: 0; background: none; color: inherit; font: inherit;
+  text-align: left; cursor: pointer;
+}
+.guideBtn::after { content: ''; position: absolute; inset: -14px -16px -8px; border-radius: var(--r); min-height: 44px; }
+.guideBtn:focus-visible { outline: none; }
+.guideBtn:focus-visible::after { outline: 2px solid var(--color-focus); outline-offset: 0; }
+.guideChev { position: absolute; top: 2px; right: 0; color: var(--th); transition: transform var(--dur) var(--ease); }
+.guideChev[data-open] { transform: rotate(180deg); }
+.guideBody { margin-top: 4px; }
+.moreNews { min-height: 44px; align-self: flex-start; }
 .guideActions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 6px; }
 .section { margin: 8px 0 0; font: 700 var(--t-title-3, var(--t-headline))/1.25 var(--display); color: var(--tx); }
 
@@ -110,4 +124,5 @@
 @keyframes rise { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) {
   .panel, .scrim, .prompt { animation: none; }
+  .guideChev { transition: none; }
 }

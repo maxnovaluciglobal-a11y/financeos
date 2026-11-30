@@ -178,3 +178,25 @@
 .choicePreview[data-preview="dark"] { background: var(--gray-900); }
 .choicePreview[data-preview="system"] { background: linear-gradient(135deg, var(--gray-0) 50%, var(--gray-900) 50%); }
 @media (prefers-reduced-motion: reduce) { .choice { transition: none; } .progFill { animation: none; } }
+
+/* Insignia "PRO" del demo (ProGate.jsx, Texto-UX 30-nov-2026). El botón mide
+   44 × 44 como mínimo; la píldora visible es más chica. Al tocarla se abre la
+   nota con el texto completo en su propia línea. */
+.proChipRow { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 8px; }
+.proChipBtn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 44px; padding: 0 4px; margin: 0;
+  border: 0; background: none; cursor: pointer; border-radius: var(--r);
+}
+.proChip {
+  display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px;
+  border-radius: var(--r-pill); background: var(--amb-bg); color: var(--amb);
+  font: 700 var(--t-footnote)/1.2 var(--num); letter-spacing: .5px;
+}
+.proChip svg[data-open] { transform: rotate(180deg); }
+.proChipBtn + .proChipNote {
+  flex: 1 1 100%; margin: 4px 0 0; padding: 8px 12px; border-radius: var(--r);
+  background: var(--amb-bg); color: var(--tm);
+  font: 400 var(--t-subhead)/1.45 var(--sans);
+}
+.proChipBtn + .proChipNote[hidden] { display: none; }

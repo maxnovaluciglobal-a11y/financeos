@@ -14,7 +14,8 @@ import styles from './largeTitle.module.css'
 
 const COMPACT_ATTR = 'titleCompact'
 
-export default function LargeTitle({ title, sub }) {
+// badge (opcional): insignia junto al título, p. ej. "PRO" en el demo (ProGate.jsx).
+export default function LargeTitle({ title, sub, badge }) {
   const sentinelRef = useRef(null)
   const [slot, setSlot] = useState(null)
 
@@ -33,7 +34,7 @@ export default function LargeTitle({ title, sub }) {
   return (
     <div className={styles.pageHeader}>
       {slot && createPortal(title, slot)}
-      <h1>{title}</h1>
+      {badge ? <div className={styles.titleRow}><h1>{title}</h1>{badge}</div> : <h1>{title}</h1>}
       {sub && <p>{sub}</p>}
       <div ref={sentinelRef} className={styles.sentinel} />
     </div>

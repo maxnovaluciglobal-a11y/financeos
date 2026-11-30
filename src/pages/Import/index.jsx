@@ -4,6 +4,7 @@
 
 import { isNativeApp } from '../../native/platform.js'
 import { useState, useMemo } from 'react'
+import { ChevronDown } from 'lucide-react'
 import SignalIcon, { InlineIcon } from '../../components/icons/SignalIcon.jsx'
 import { useApp } from '../../context/AppContext.jsx'
 import { markLocalChange } from '../../core/sync.js'
@@ -49,12 +50,6 @@ const s = {
     borderRadius: 8, padding: '10px 12px', marginTop: 12,
     fontSize: 'var(--t-footnote)', color: 'var(--accent)', fontFamily: 'var(--sans)', lineHeight: 1.5,
   },
-  hint: {
-    display: 'flex', alignItems: 'flex-start', gap: 8,
-    background: 'var(--fill)', border: 0,
-    borderRadius: 8, padding: '10px 12px', marginTop: 8,
-    fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', lineHeight: 1.5,
-  },
   select: { width: '100%', background: 'var(--sur2)', border: '.5px solid var(--brd2)', borderRadius: 6, padding: '7px 10px', color: 'var(--tx)', fontSize: 'var(--t-subhead)', fontFamily: 'var(--sans)' },
   label: { fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', fontWeight: 600, marginBottom: 4},
   table: { width: '100%', borderCollapse: 'collapse', fontSize: 'var(--t-footnote)' },
@@ -80,9 +75,35 @@ const s = {
 // keys de traducción
 const STEPS = ['imp.step.upload', 'imp.step.map', 'imp.step.review', 'imp.step.import']
 
+function BankGroup({ group }) {
+  return (
+    <div style={{ marginBottom: 14 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', fontWeight: 600, color: 'var(--th)', marginBottom: 8 }}>
+        <CountryBadge code={group.code} size={14} title={group.label} />{group.label}
+      </div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+        {group.banks.map(b => (
+          <div key={b.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 'var(--rs)', background: 'var(--fill)', border: 0, fontSize: 'var(--t-footnote)', color: 'var(--tx)', fontFamily: 'var(--sans)' }}>
+            <span>{b.name}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export default function ImportMovements({ setPage } = {}) {
   const { settings, rehydrate } = useApp()
   const { t, lang } = useT()
+  const [showOtherBanks, setShowOtherBanks] = useState(false)
+  const bankGroups = useMemo(() => [...new Set(BANK_TEMPLATES.map(b => b.country))].map(code => ({
+    code,
+    label: t(`country.${code}`),
+    banks: BANK_TEMPLATES.filter(b => b.country === code),
+  })), [t])
+  const myCountry = (settings?.country || '').toUpperCase()
+  const ownBanks = bankGroups.filter(g => g.code === myCountry)
+  const otherBanks = bankGroups.filter(g => g.code !== myCountry)
   const sym = currencySymbol(settings?.currency, settings?.language)
   const isDemo = !!settings?.isDemo
   const categoriesExpense = useMemo(() => getCategoriesExpense(settings), [settings])
@@ -307,10 +328,6 @@ export default function ImportMovements({ setPage } = {}) {
               <SignalIcon kind="lock" size={13} />
               <span>{t('imp.upload.privacy')}</span>
             </div>
-            <div style={s.hint}>
-              <span>→</span>
-              <span>{t('imp.upload.hint')}</span>
-            </div>
           </div>
 
           {/* Panel bancos soportados */}
@@ -320,25 +337,23 @@ export default function ImportMovements({ setPage } = {}) {
               {t('imp.banks.sub')}
             </p>
             {/* Un grupo por país con plantilla. El país se marca con CountryBadge
-                (D5: nada de emoji de bandera, en Windows se ven como "CL"). */}
-            {[...new Set(BANK_TEMPLATES.map(b => b.country))].map(code => ({
-              code,
-              label: t(`country.${code}`),
-              banks: BANK_TEMPLATES.filter(b => b.country === code),
-            })).map(group => (
-              <div key={group.code} style={{ marginBottom: 14 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', fontWeight: 600, color: 'var(--th)', marginBottom: 8 }}>
-                  <CountryBadge code={group.code} size={14} title={group.label} />{group.label}
+                (D5: nada de emoji de bandera, en Windows se ven como "CL").
+                Texto-UX (30-nov-2026): primero el país de la cuenta; el resto,
+                plegado en "Otros países". */}
+            {ownBanks.map(group => <BankGroup key={group.code} group={group} />)}
+            {otherBanks.length > 0 && (
+              <>
+                <button type="button" className="fos-link" aria-expanded={showOtherBanks} aria-controls="fos-imp-other-banks"
+                  onClick={() => setShowOtherBanks(v => !v)}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 4, minHeight: 44, marginBottom: 4 }}>
+                  {t(ownBanks.length ? 'imp.banks.others' : 'imp.banks.byCountry')}
+                  <ChevronDown size={16} strokeWidth={1.8} aria-hidden="true" style={{ transform: showOtherBanks ? 'rotate(180deg)' : 'none' }} />
+                </button>
+                <div id="fos-imp-other-banks" hidden={!showOtherBanks}>
+                  {otherBanks.map(group => <BankGroup key={group.code} group={group} />)}
                 </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                  {group.banks.map(b => (
-                    <div key={b.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 'var(--rs)', background: 'var(--fill)', border: 0, fontSize: 'var(--t-footnote)', color: 'var(--tx)', fontFamily: 'var(--sans)' }}>
-                      <span>{b.name}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
+              </>
+            )}
             <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', marginTop: 4 }}>
               {t('imp.banks.notListed')}
             </div>
@@ -369,11 +384,8 @@ export default function ImportMovements({ setPage } = {}) {
             </div>
           )}
 
-          {history.length === 0 && (
-            <div style={{ textAlign: 'center', padding: 32, color: 'var(--th)', fontSize: 'var(--t-subhead)', fontFamily: 'var(--sans)' }}>
-              {t('imp.history.empty')}
-            </div>
-          )}
+          {/* Sin historial no hay nada que decir: la caja de subida ya está arriba
+              (Texto-UX, 30-nov-2026, se quitó imp.history.empty). */}
         </>
       )}
 
@@ -566,7 +578,7 @@ export default function ImportMovements({ setPage } = {}) {
             <button style={{ ...s.btn, ...s.btnSecondary }} onClick={() => setStep(1)}>{t('imp.back')}</button>
             <button style={{ ...s.btn, ...s.btnPrimary, opacity: importing ? .6 : 1 }}
               disabled={importing || stats.toImport === 0} onClick={handleImport}>
-              {importing ? t('imp.review.importing') : t('imp.review.importN', { n: stats.toImport })}
+              {importing ? t('imp.review.importing') : t(stats.toImport === 1 ? 'imp.review.importN.one' : 'imp.review.importN.many', { n: stats.toImport })}
             </button>
           </div>
           <div style={s.disclaimer}>{t('imp.review.disclaimer')}</div>
@@ -586,7 +598,7 @@ export default function ImportMovements({ setPage } = {}) {
             <div style={{ textAlign: 'center', padding: 24 }}>
               <div style={{ fontSize: 'var(--t-title)', marginBottom: 12, color: 'var(--accent)' }}>✓</div>
               <div style={{ fontSize: 'var(--t-headline)', fontWeight: 700, color: 'var(--tx)', marginBottom: 8 }}>
-                {t('imp.done.imported', { n: result?.importedRows })}
+                {t(result?.importedRows === 1 ? 'imp.done.imported.one' : 'imp.done.imported.many', { n: result?.importedRows })}
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, margin: '20px auto', maxWidth: 400 }}>
                 <div style={s.summaryItem}><div style={s.summaryLabel}>{t('imp.history.income')}</div><div style={{ ...s.summaryVal, color: 'var(--accent)', fontSize: 'var(--t-body)' }}><Money>{fmtMoney(result?.totalIncome, sym)}</Money></div></div>

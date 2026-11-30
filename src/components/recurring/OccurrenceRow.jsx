@@ -20,7 +20,11 @@ export function dateParts(dateStr, lang) {
   return { day: d, mon, full }
 }
 
-export default function OccurrenceRow({ occ, sym, onConfirm, onSkip, onUnskip, compact = false }) {
+// hideFixedTag: en la pantalla Pagos fijos, "Pago fijo"/"Ingreso fijo" en cada
+// fila repite el nombre de la pantalla (Texto-UX P7, 30-nov-2026); ahí solo se
+// muestra el origen cuando dice algo más (Suscripción, Cuota de deuda).
+// En Movimientos y en la hoja del mes se mantiene.
+export default function OccurrenceRow({ occ, sym, onConfirm, onSkip, onUnskip, compact = false, hideFixedTag = false }) {
   const { t, lang } = useT()
   const [editing, setEditing] = useState(false)
   const [amount, setAmount] = useState('')
@@ -33,6 +37,7 @@ export default function OccurrenceRow({ occ, sym, onConfirm, onSkip, onUnskip, c
   // UX-N12: un previsto con fecha pasada se marca "Vencido" con color de atención.
   const overdue = isOverdue(occ, localDateStr())
   const pendingLabel = t(overdue ? 'rec.status.overdue' : 'rec.status.pending')
+  const showSource = !(hideFixedTag && (occ.rule.source || 'manual') === 'manual')
   const signed = (v) => `${isIncome ? '+' : '−'}${fmtMoney(v, sym)}`
 
   function submitEdit(e) {
@@ -63,7 +68,7 @@ export default function OccurrenceRow({ occ, sym, onConfirm, onSkip, onUnskip, c
               la acción va como descripción. */}
           <span id={`${uidEdit}-hint`} className="sr-only">{t('rec.action.moreAria', { name })}</span>
           <span className={s.meta}>
-            <span className={s.tag}>{t(sourceKey(occ.rule.source, isIncome))}</span>
+            {showSource && <span className={s.tag}>{t(sourceKey(occ.rule.source, isIncome))}</span>}
             <span className={`${s.tag} ${overdue ? s.overdue : ''}`}>{pendingLabel}
               <ChevronDown size={14} strokeWidth={1.7} aria-hidden="true" style={{ transform: editing ? 'rotate(180deg)' : 'none' }} /></span>
           </span>
@@ -72,7 +77,7 @@ export default function OccurrenceRow({ occ, sym, onConfirm, onSkip, onUnskip, c
         <div className={s.body}>
           <div className={s.name}>{name}</div>
           <div className={s.meta}>
-            <span className={s.tag}>{t(sourceKey(occ.rule.source, isIncome))}</span>
+            {showSource && <span className={s.tag}>{t(sourceKey(occ.rule.source, isIncome))}</span>}
             {occ.status === 'confirmed' && <span className={s.done}>{t(occ.matched ? 'rec.status.matched' : 'rec.status.confirmed')}</span>}
             {occ.status === 'skipped' && <span>{t('rec.status.skipped')}</span>}
             {pending && <span className={overdue ? s.overdue : undefined}>{pendingLabel}</span>}
