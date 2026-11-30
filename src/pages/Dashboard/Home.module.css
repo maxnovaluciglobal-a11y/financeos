@@ -223,7 +223,7 @@ button.pairItem:hover, button.pairItem:active { background: var(--fill); }
 /* ── Patrimonio ────────────────────────────────────────────────────────── */
 .nw { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .nwBody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.nwValue { font-size: var(--t-title); line-height: 1.1; color: var(--tx); overflow-wrap: break-word; hyphens: auto; }
+.nwValue { font-size: var(--t-title); line-height: 1.1; color: var(--tx); overflow-wrap: break-word; hyphens: manual; }
 .nwSplit { font-size: var(--t-footnote); color: var(--th); }
 .btnSecondary {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -342,7 +342,7 @@ button.pairItem:hover, button.pairItem:active { background: var(--fill); }
 }
 .refTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; }
 .refEquiv { font-size: var(--t-headline); font-weight: 600; color: var(--tx); }
-.refMeta { font-size: var(--t-footnote); line-height: 1.45; color: var(--th); overflow-wrap: break-word; hyphens: auto; }
+.refMeta { font-size: var(--t-footnote); line-height: 1.45; color: var(--th); overflow-wrap: break-word; hyphens: manual; }
 .refStale { color: var(--warn); font-weight: 600; }
 .refActions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
 /* B2: "Convertir" a la izquierda: a la derecha lo tapaba el "+" en pantallas bajas (667 px). */
@@ -380,7 +380,7 @@ button.pairItem:hover, button.pairItem:active { background: var(--fill); }
 
 /* B1: "Hay una tasa más reciente: X. Usar" — texto y enlace, sin caja. */
 .freshRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: var(--t-footnote); line-height: 1.45; color: var(--tm); }
-.freshText { flex: 1 1 180px; overflow-wrap: break-word; hyphens: auto; }
+.freshText { flex: 1 1 180px; overflow-wrap: break-word; hyphens: manual; }
 
 /* Hoja "Tasa de referencia" */
 .rateField { display: flex; flex-direction: column; gap: 6px; }

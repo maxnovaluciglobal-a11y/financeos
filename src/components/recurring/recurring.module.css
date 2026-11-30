@@ -25,7 +25,7 @@
 .day { font-family: var(--num); font-size: var(--t-headline); font-weight: 600; color: var(--tx); font-variant-numeric: tabular-nums; }
 .mon { font-size: var(--t-footnote); color: var(--th); text-transform: lowercase; }
 .body { min-width: 0; }
-.name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; hyphens: auto; font-size: var(--t-headline); font-weight: 600; line-height: 1.3; color: var(--tx); }
+.name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; hyphens: manual; font-size: var(--t-headline); font-weight: 600; line-height: 1.3; color: var(--tx); }
 .bodyBtn { display: block; width: 100%; min-height: 44px; padding: 2px 0; margin: 0; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: inherit; border-radius: var(--rs); }
 .bodyBtn:hover .name { text-decoration: underline; text-decoration-color: var(--brd2); text-underline-offset: 3px; }
 .editLabel { font-size: var(--t-footnote); font-weight: 600; color: var(--tm); }

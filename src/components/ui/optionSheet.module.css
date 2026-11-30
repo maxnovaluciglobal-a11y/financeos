@@ -13,6 +13,6 @@
 .row:disabled { color: var(--th); cursor: not-allowed; }
 .row[aria-current="true"] { font-weight: 600; }
 .row:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
-.label { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+.label { min-width: 0; overflow-wrap: break-word; hyphens: manual; }
 .check { flex-shrink: 0; color: var(--tx); }
 @media (prefers-reduced-motion: reduce) { .row { transition: none; } }

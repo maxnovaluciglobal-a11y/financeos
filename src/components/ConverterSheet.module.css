@@ -7,7 +7,7 @@
 .sub { margin: 0 0 16px; font-size: var(--t-body); line-height: 1.5; color: var(--tm); }
 
 .metaRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-.meta { flex: 1 1 auto; font-size: var(--t-footnote); line-height: 1.45; color: var(--th); overflow-wrap: break-word; hyphens: auto; }
+.meta { flex: 1 1 auto; font-size: var(--t-footnote); line-height: 1.45; color: var(--th); overflow-wrap: break-word; hyphens: manual; }
 .metaRow .link { flex-shrink: 0; }
 .stale { color: var(--warn); font-weight: 600; }
 .link {
@@ -26,7 +26,7 @@
   font-size: var(--t-title-2); font-weight: 600; color: var(--tx);
 }
 .input:focus { outline: none; border-color: var(--color-focus); box-shadow: 0 0 0 1px var(--color-focus); }
-.output { display: flex; align-items: center; background: var(--fill); border: 0; overflow-wrap: break-word; hyphens: auto; }
+.output { display: flex; align-items: center; background: var(--fill); border: 0; overflow-wrap: break-word; hyphens: manual; }
 .help { margin-top: 6px; min-height: 18px; font-size: var(--t-footnote); line-height: 1.45; color: var(--th); }
 .error { margin-top: 6px; min-height: 18px; font-size: var(--t-footnote); line-height: 1.45; color: var(--neg); }
 

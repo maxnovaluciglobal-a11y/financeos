@@ -48,7 +48,7 @@ export default function NetWorth() {
               <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', fontWeight: 600, marginBottom: 6 }}>
                 {t('networth.headline')}
               </div>
-              <div className="num" style={{ fontSize: 'var(--t-large-title)', fontWeight: 700, color: netWorth >= 0 ? 'var(--grn)' : 'var(--neg)' }}>
+              <div className="num" style={{ fontSize: 'var(--t-large-title)', fontWeight: 700, color: netWorth >= 0 ? 'var(--pos)' : 'var(--neg)' }}>
                 {netWorth >= 0 ? '' : '−'}<Money><CountUp value={Math.abs(netWorth)} format={(v) => fmtMoneyRaw(v, sym)} duration={750} /></Money>
               </div>
               <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', marginTop: 4 }}>
@@ -60,10 +60,10 @@ export default function NetWorth() {
           <div data-tour="nw-split" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 12 }}>
             <Card>
               <CardHeader title={t('networth.assets')} />
-              <Row label={t('networth.savedInGoals')} value={savedInGoals} sym={sym} color="var(--grn)" />
-              <Row label={t('networth.propsValue')} value={propsValueTotal} sym={sym} color="var(--grn)" />
-              <Row label={t('networth.propsPositive')} value={Math.max(0, propertiesNet)} sym={sym} color="var(--grn)" />
-              <Row label={t('networth.receivables')} value={receivablesPending} sym={sym} color="var(--grn)" />
+              <Row label={t('networth.savedInGoals')} value={savedInGoals} sym={sym} color="var(--pos)" />
+              <Row label={t('networth.propsValue')} value={propsValueTotal} sym={sym} color="var(--pos)" />
+              <Row label={t('networth.propsPositive')} value={Math.max(0, propertiesNet)} sym={sym} color="var(--pos)" />
+              <Row label={t('networth.receivables')} value={receivablesPending} sym={sym} color="var(--pos)" />
               {inv && <InvestLine inv={inv} sym={sym} />}
               {/* I-17: metas y portafolio suman al mismo total; hasta las metas vinculadas (F9), se dice. */}
               {netWorthOverlapNote({ savedInGoals }, inv) && (
@@ -73,7 +73,7 @@ export default function NetWorth() {
               )}
               <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 10, marginTop: 6, borderTop: '.5px solid var(--brd)' }}>
                 <span style={{ fontSize: 'var(--t-footnote)', fontWeight: 600, color: 'var(--tx)' }}>{t('networth.totalAssets')}</span>
-                <span style={{ fontSize: 'var(--t-subhead)', fontWeight: 700, fontFamily: 'var(--num)', color: 'var(--grn)' }}><Money>{fmtMoney(totalActivos, sym)}</Money></span>
+                <span style={{ fontSize: 'var(--t-subhead)', fontWeight: 700, fontFamily: 'var(--num)', color: 'var(--pos)' }}><Money>{fmtMoney(totalActivos, sym)}</Money></span>
               </div>
             </Card>
 

@@ -170,11 +170,11 @@
 
 /* Detalle (Sheet) */
 .sheetAmt { font-size: var(--t-large-title); line-height: 1.1; color: var(--tx); margin: 4px 0 2px; }
-.sheetName { margin: 0 0 14px; font-family: var(--display); font-size: var(--t-title-2); font-weight: 600; letter-spacing: -0.01em; color: var(--tx); overflow-wrap: break-word; hyphens: auto; }
+.sheetName { margin: 0 0 14px; font-family: var(--display); font-size: var(--t-title-2); font-weight: 600; letter-spacing: -0.01em; color: var(--tx); overflow-wrap: break-word; hyphens: manual; }
 .facts { margin: 0 0 16px; padding: 0; border-top: 0.5px solid var(--brd); }
 .facts > div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 0.5px solid var(--brd); font-family: var(--sans); font-size: var(--t-body); }
 .facts dt { color: var(--tm); }
-.facts dd { margin: 0; color: var(--tx); text-align: right; min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+.facts dd { margin: 0; color: var(--tx); text-align: right; min-width: 0; overflow-wrap: break-word; hyphens: manual; }
 .actions { display: flex; gap: 8px; }
 .actions > * { flex: 1; }
 .editGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }

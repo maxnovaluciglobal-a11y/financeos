@@ -79,9 +79,15 @@ function useTabLabelsFit(pillRef, deps) {
     const recheck = () => { if (alive) check() }
     fonts?.ready?.then(recheck).catch(logRejection('TabBar:fonts'))
     fonts?.addEventListener?.('loadingdone', recheck)
-    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(check)
+    // Red de seguridad (letra al 130 % en el teléfono): la WebView aplica su
+    // zoom de texto y la fuente con un desfase que no siempre dispara los
+    // eventos de arriba; se mide también cada etiqueta y un par de veces más
+    // en los primeros segundos.
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(recheck)
     ro?.observe(pill)
-    return () => { alive = false; ro?.disconnect(); fonts?.removeEventListener?.('loadingdone', recheck) }
+    pill.querySelectorAll('[data-tab-label]').forEach(l => ro?.observe(l))
+    const timers = [250, 1000, 2500].map(ms => setTimeout(recheck, ms))
+    return () => { alive = false; ro?.disconnect(); timers.forEach(clearTimeout); fonts?.removeEventListener?.('loadingdone', recheck) }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- deps = textos de las pestañas
   }, deps)
   return compact
