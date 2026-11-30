@@ -92,7 +92,7 @@ export const TEMPLATES = [
 
   {
     id: 'pyme',
-    color: '#9A5B00',
+    color: '#B45309',
     name: 'Pyme o negocio pequeño',
     tagline: 'tpl.pyme.tagline',
     description: 'tpl.pyme.description',

@@ -94,7 +94,7 @@ const config = {
     Servicios:       '#0E7A50',   // green-700
     Ropa:            '#F5A524',   // amber-500
     Tecnología:      '#8169C6',   // purple-400
-    Mascota:         '#9A5B00',   // amber-700
+    Mascota:         '#B45309',   // amber-700
     Propiedad:       '#6045AE',   // purple-500
     Otros:           '#3F4249',   // gray-700
     Salario:         '#3C2282',

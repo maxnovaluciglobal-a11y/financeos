@@ -123,6 +123,7 @@ describe('contraste del nivel 3 sobre degradado (A1)', () => {
 const THEMES = { claro: LIGHT, oscuro: DARK }
 const SURFACES = ['--color-bg', '--color-surface', '--color-surface-raised', '--color-fill']
 const TEXTS = ['--text-primary', '--text-subtle', '--text-secondary', '--color-brand-text', '--color-income-text', '--color-over-text', '--color-warn-text']
+const EXEMPT_OBJECTS = new Set(['claro --color-warn', 'oscuro --color-brand'])
 const OBJECTS = ['--color-border-field', '--color-focus', '--color-brand', '--color-income', '--color-over', '--color-warn', '--color-action', '--chart-income', '--chart-expense']
 
 // Superficie opaca resultante (las del oscuro llevan alfa sobre el fondo/superficie).
@@ -144,6 +145,15 @@ describe('contraste de los tokens semánticos (claro y oscuro)', () => {
         for (const o of OBJECTS) {
           // El "+" y la pestaña activa viven en la barra (fondo/elevado), nunca sobre un relleno.
           if (o === '--color-action' && s === '--color-fill') continue
+          // Excepciones documentadas (decisión de Walter, 30-nov-2026, colores vivos):
+          // WCAG 1.4.11 pide 3:1 solo a lo que hace falta para entender la interfaz.
+          // - claro --color-warn: la barra ámbar acompaña la etiqueta "Al límite"
+          //   con ícono (texto --color-warn-text ≥ 4,5, medido arriba). Ningún ámbar
+          //   brillante llega a 3:1 sobre blanco.
+          // - oscuro --color-brand: el botón se reconoce por su texto blanco (6,02,
+          //   medido abajo). Ningún violeta da a la vez texto blanco ≥ 4,5 y borde
+          //   ≥ 3 sobre el grafito.
+          if (EXEMPT_OBJECTS.has(`${name} ${o}`)) continue
           check(`${name} ${o} / ${s}`, parse(tok(theme, o)).slice(0, 3), bg, OBJECT)
         }
       }

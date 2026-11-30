@@ -23,7 +23,8 @@ export const LEGACY_COLOR_MAP = Object.freeze({
   // Latón → ámbar (sigue siendo el tono cálido de la paleta)
   '#B8863B': '#B07414',   // laton → amber-600
   '#E3C592': '#F5A524',   // laton-300 → amber-500
-  '#8A6329': '#9A5B00',   // laton-700 → amber-700
+  '#8A6329': '#B45309',   // laton-700 → amber-700
+  '#9A5B00': '#B45309',   // amber-700 anterior (ocre, hasta el 30-nov-2026) → amber-700 actual
   '#CC9A52': '#A897DA',   // accent-dark → purple-300
   '#E3B36B': '#F5A524',   // accent-dark-hover → amber-500
   // Verde
@@ -37,7 +38,7 @@ export const LEGACY_COLOR_MAP = Object.freeze({
   '#888780': '#878B93',   // gris de respaldo de config → gray-500
   // Aviso, error, info
   '#C97A3D': '#F5A524',   // warning → amber-500
-  '#8A4A14': '#9A5B00',   // warning-800 → amber-700
+  '#8A4A14': '#B45309',   // warning-800 → amber-700
   '#E0975A': '#F5A524',   // warning-dark → amber-500
   '#A23E2E': '#E5484D',   // error → red-500
   '#E59580': '#F07A7E',   // error-dark → red-400

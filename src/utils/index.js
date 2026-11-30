@@ -303,7 +303,7 @@ export const CAT_COLORS = {
   Otros: '#3F4249',          // categorías de GASTO usan plural (ver CATS_EXPENSE)
   Salario: '#3C2282',        // purple-700
   Freelance: '#6045AE',      // purple-500
-  Inversión: '#9A5B00',      // amber-700
+  Inversión: '#B45309',      // amber-700
   Arriendo: '#B07414',       // amber-600
   Bono: '#1FB57A',           // green-500
   Tecnología: '#8169C6',     // purple-400
@@ -313,7 +313,7 @@ export const CAT_COLORS = {
   Música: '#A3A7AE',         // gray-400
   Software: '#8169C6',       // purple-400
   Gimnasio: '#0E7A50',       // green-700
-  Seguro: '#9A5B00',         // amber-700
+  Seguro: '#B45309',         // amber-700
   Cloud: '#F5A524',          // amber-500
   Delivery: '#F5A524',       // amber-500
   Suscripción: '#6045AE',    // purple-500
