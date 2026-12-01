@@ -95,7 +95,7 @@ export function dailyAvailable({ incomes = [], expenses = [], setAsides = [], ac
   const pool = ref == null ? 0 : Math.max(0, ref - asideCum - paid - pendFixedAll)
   const ideal = ref == null ? null : spentCum.map((_, d) => round2(paid + pool * d / days))
   const projEnd = pos.mode === 'current' && lastDay < days
-    ? Math.max(spentCum[lastDay], projectEndOfMonth({ incomes, expenses, activeMonth, pending, now }).projExp)
+    ? Math.max(spentCum[lastDay], projectEndOfMonth({ incomes, expenses, activeMonth, pending, plan, now }).projExp)
     : null
   return {
     mode: pos.mode, days, lastDay, income: ref, pendingFixed: fixed,

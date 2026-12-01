@@ -23,7 +23,7 @@ import { useOccurrenceActions } from '../../components/recurring/useOccurrenceAc
 import s from '../../components/recurring/recurring.module.css'
 import { freqText } from '../../components/recurring/labels.js'
 import {
-  monthPlan, pendingTotals, amountAt, monthOf, nextOccurrenceOf, withAmountFrom, isActiveRule, FREQS, addDays,
+  monthPlan, pendingTotals, amountAt, monthOf, nextOpenOccurrence, withAmountFrom, isActiveRule, FREQS, addDays,
 } from '../../utils/recurring.js'
 import {
   fmtMoney, currencySymbol, currentMonth, localDateStr, getCategoriesExpense, getCategoriesIncome, catLabel, METHODS, methodLabel, monthYearLabel,
@@ -196,7 +196,7 @@ function RuleRow({ rule, sym, today, plan, onEdit, onEditSub, onTogglePause, onE
   const { t, lang } = useT()
   const [open, setOpen] = useState(false)
   const ended = rule.endDate && rule.endDate < today
-  const next = !rule.paused && !ended ? nextOccurrenceOf(rule, today) : null
+  const next = !rule.paused && !ended ? nextOpenOccurrence(rule, today, plan) : null
   const amt = amountAt(rule, currentMonth())
   const isIncome = rule.kind === 'income'
   const history = [...(rule.amounts || [])].sort((a, b) => String(b.from).localeCompare(String(a.from)))

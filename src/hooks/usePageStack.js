@@ -6,12 +6,17 @@
 // del navegador/Android y el gesto de iOS. La lógica de qué apilar vive pura
 // en components/layout/pageStack.js (con tests).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { navAction, bootEntries, backAction, backTarget, isStackState, isRootPage, nativeBackAction, resolveEntry, PAGE_STATE_EVENT } from '../components/layout/pageStack.js'
+import { navAction, bootEntries, backAction, backTarget, isStackState, isRootPage, nativeBackAction, resolveEntry, needsPageStateEvent, PAGE_STATE_EVENT } from '../components/layout/pageStack.js'
 import { TAB_IDS, resolvePage } from '../components/layout/navConfig.js'
 import { setBackNavigator } from '../native/backStack.js'
 import { runViewTransition } from '../components/layout/viewTransition.js'
 import { tabMotion } from '../components/layout/navConfig.js'
 import { UI_FLAGS } from '../utils/uiFlags.js'
+
+// Avisa a la página abierta que cambió el estado de su entrada (la pestaña).
+function emitPageState(detail) {
+  try { window.dispatchEvent(new CustomEvent(PAGE_STATE_EVENT, { detail })) } catch { /* sin window */ }
+}
 
 // Contenedor que scrollea (main del Shell). Se guarda su scroll por entrada
 // para que volver no te deje arriba de todo.
@@ -60,6 +65,7 @@ export function usePageStack(page, setPageState) {
       const cur = resolveEntry(raw)
       if (cur !== raw) history.replaceState(cur, '')
       if (cur.fosPage !== pageRef.current) setPageState(cur.fosPage)
+      else if (cur !== raw && needsPageStateEvent(cur, pageRef.current)) emitPageState(cur)
       setStackState(cur)
     } else {
       const entries = bootEntries(pageRef.current)
@@ -83,7 +89,10 @@ export function usePageStack(page, setPageState) {
       if (st !== e.state) history.replaceState(st, '')
       const fromButton = inAppBack.current
       inAppBack.current = false
-      const apply = () => { setPageState(st.fosPage); setStackState(st) }
+      // Misma página (p. ej. Pagos fijos → alias Suscripciones): no se
+      // remonta, así que se le avisa para que lea su pestaña de la entrada.
+      const same = needsPageStateEvent(st, pageRef.current)
+      const apply = () => { setPageState(st.fosPage); setStackState(st); if (same) emitPageState(st) }
       setNavDir('pop')
       // El gesto del navegador ya anima; el "‹" propio usa la transición.
       pendingScroll.current = Number(st.fosScroll) || 0
@@ -106,7 +115,7 @@ export function usePageStack(page, setPageState) {
       if (extra) {
         history.replaceState({ ...(history.state || {}), ...extra }, '')
         setStackState(history.state)
-        try { window.dispatchEvent(new CustomEvent(PAGE_STATE_EVENT, { detail: extra })) } catch { /* sin window */ }
+        emitPageState(extra)
       }
       return
     }

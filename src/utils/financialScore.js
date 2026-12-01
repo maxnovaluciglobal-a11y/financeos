@@ -23,7 +23,7 @@ function esFallback(key) { return es?.[key] ?? key }
 
 export function calcFinancialScore({
   savingRate, expenses, debts, goals, incomes, activeMonth,
-  syncEnabled, lastSyncAt, now, pending,
+  syncEnabled, lastSyncAt, now, pending, plan,
 }, t) {
   const tr = t || esFallback
   let score = 0
@@ -39,7 +39,7 @@ export function calcFinancialScore({
   // no lo registrado hasta hoy. El día 2 ya no da colchón "de 50 meses" ni
   // flujo del 98 %. Un mes cerrado usa su resultado real.
   const ref = activeMonth
-    ? projectEndOfMonth({ incomes: incArr, expenses: expArr, activeMonth, pending, now: nowMs })
+    ? projectEndOfMonth({ incomes: incArr, expenses: expArr, activeMonth, pending, plan, now: nowMs })
     : { projInc: 0, projExp: 0 }
   const monthlyExpense = ref.projExp
   const monthlyIncome = ref.projInc

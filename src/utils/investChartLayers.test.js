@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { readChartLayers, writeChartLayers, LAYERS_KEY } from './investChartLayers.js'
+import { readChartLayers, writeChartLayers, LAYERS_KEY, chartLayersStorage } from './investChartLayers.js'
 
 const mem = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) } }
 
@@ -18,5 +18,24 @@ describe('indicadores del gráfico de la ficha', () => {
     s.setItem(LAYERS_KEY, 'no-json')
     expect(readChartLayers(s)).toEqual({ bb: false, rsi: false, macd: false })
     expect(readChartLayers(null)).toEqual({ bb: false, rsi: false, macd: false })
+  })
+})
+
+// B6 (ronda 3): lo elegido en el demo no pasa a la cuenta real.
+describe('chartLayersStorage: el demo usa su propia tienda', () => {
+  it('demo → sessionStorage; cuenta real → localStorage; lo del demo no aparece en la real', () => {
+    const local = mem(), session = mem()
+    const prevL = globalThis.localStorage, prevS = globalThis.sessionStorage
+    globalThis.localStorage = local; globalThis.sessionStorage = session
+    try {
+      expect(chartLayersStorage(true)).toBe(session)
+      expect(chartLayersStorage(false)).toBe(local)
+      writeChartLayers({ rsi: true, macd: true }, chartLayersStorage(true))
+      expect(readChartLayers(chartLayersStorage(true))).toEqual({ bb: false, rsi: true, macd: true })
+      expect(readChartLayers(chartLayersStorage(false))).toEqual({ bb: false, rsi: false, macd: false })
+      expect(local.getItem(LAYERS_KEY)).toBe(null)
+    } finally {
+      globalThis.localStorage = prevL; globalThis.sessionStorage = prevS
+    }
   })
 })

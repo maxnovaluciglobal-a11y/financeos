@@ -22,7 +22,7 @@ import { loadTasaVE, defaultFuenteVE, DEFAULT_FUENTE_VE } from '../../utils/tasa
 import Money, { useMoney } from '../../components/Money.jsx'
 import { fmtRef, fmtDay, rateSourceText, FreshRate } from '../Dashboard/RefCurrency.jsx'
 import { SOURCE_LABEL, resolveRefRate, rateOptions, fresherRate, ratePatch } from '../../utils/refRate.js'
-import { canPrefillFrom, dataCurrencyOf } from '../../utils/toolPrefill.js'
+import { canPrefillFrom, dataCurrencyOf, offerableFreshRate } from '../../utils/toolPrefill.js'
 import { fmtPctPoints, currencySymbol } from '../../utils/index.js'
 import { CountryToolsStringsGate } from '../../i18n/countryTools/index.js'
 
@@ -69,11 +69,12 @@ function MultimonedaScreen() {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- una consulta al abrir
   }, [config])
 
-  const fresh = useMemo(() => (live ? fresherRate(ref, rateOptions(settings, { ve: live }), 'VE') : null),
+  // "Usar" guarda la tasa en la cuenta: solo si la cuenta está en Bs (M3).
+  const fresh = useMemo(() => (live ? offerableFreshRate(fresherRate(ref, rateOptions(settings, { ve: live }), 'VE'), settings, 'VES') : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [live, ref])
+    [live, ref, settings.currency])
   function usarFresh() {
-    const patch = ratePatch(fresh)
+    const patch = offerableFreshRate(fresh, settings, 'VES') && ratePatch(fresh)
     if (!patch) return
     updateSettings?.({ ...settings, ...patch })
     setTasa(fresh.rate)

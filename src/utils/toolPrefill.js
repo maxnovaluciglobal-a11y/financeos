@@ -43,6 +43,22 @@ export function canPrefillFrom(dataCurrency, toolCurrency) {
 }
 
 /**
+ * La tasa de referencia guardada (`usdRate`) son "unidades de la moneda
+ * principal por 1 US$". Una herramienta en `toolCurrency` (Multimoneda en VES,
+ * Multidólar en ARS) solo puede GUARDAR su tasa nueva ("Usar") si la moneda de
+ * la cuenta es esa: en una cuenta COP, guardar Bs por US$ haría que el Inicio
+ * convierta pesos con la tasa del bolívar (M3 de la ronda 3, 1-dic-2026).
+ */
+export function canSaveToolRate(settings, toolCurrency) {
+  return canPrefillFrom(dataCurrencyOf(settings), toolCurrency)
+}
+
+/** La opción de tasa nueva que la herramienta puede ofrecer ("Usar"), o null. */
+export function offerableFreshRate(fresh, settings, toolCurrency) {
+  return fresh && canSaveToolRate(settings, toolCurrency) ? fresh : null
+}
+
+/**
  * Registros (ingresos o gastos) que una herramienta puede usar para precargar.
  * Moneda distinta → lista vacía. Un registro con su propia `currency` distinta
  * de la herramienta también queda afuera.

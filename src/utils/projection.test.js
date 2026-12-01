@@ -10,7 +10,8 @@
 // y lo mezclara en el promedio histórico de 3 meses — inflando o deflactando
 // silenciosamente avgInc/avgExp según cuánto llevara gastado ese día.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { projectEndOfMonth } from './projection.js'
+import { projectEndOfMonth, isFixedExpense, fixedRecordIds } from './projection.js'
+import { monthPlan, pendingTotals } from './recurring.js'
 
 describe('projectEndOfMonth — mes activo no debe contaminar el promedio histórico', () => {
   const originalTZ = process.env.TZ
@@ -104,5 +105,89 @@ describe('projectEndOfMonth — fijos pendientes y meses cerrados (FIN-1, FIN-9)
     expect(r.mode).toBe('future')
     expect(r.projInc).toBe(1000)
     expect(r.projExp).toBe(300)
+  })
+})
+
+// Ronda 3 (1-dic-2026): el ritmo diario sale solo del gasto VARIABLE. Antes el
+// alquiler pagado el día 1 era la mediana del único día del mes y se
+// proyectaba × 30 (−$25,8 M en el demo, IQ 80 → 50, fondo "0,0 meses").
+describe('projectEndOfMonth — fijos fuera del ritmo diario (ronda 3)', () => {
+  const RENT = 950000, SALARY = 4000000
+  const VAR = { 2: 40000, 3: 85000, 6: 30000, 9: 60000, 12: 45000, 15: 90000, 18: 35000, 21: 70000, 24: 40000, 27: 55000, 30: 50000 }
+  const varTotal = Object.values(VAR).reduce((s, v) => s + v, 0)
+  const pad = (n) => String(n).padStart(2, '0')
+  // 3 meses completos de historia con el mismo patrón; el alquiler, a mano y sin marca.
+  const history = () => {
+    const inc = [], exp = []
+    for (const m of ['2026-09', '2026-10', '2026-11']) {
+      inc.push({ id: `s-${m}`, date: `${m}-05`, source: 'Sueldo', amount: SALARY })
+      exp.push({ id: `r-${m}`, date: `${m}-01`, description: 'Alquiler depto', amount: RENT })
+      for (const [d, a] of Object.entries(VAR)) exp.push({ id: `v-${m}-${d}`, date: `${m}-${pad(d)}`, description: 'Mercado', amount: a })
+    }
+    return { inc, exp }
+  }
+  const rules = [
+    { id: 'rent', kind: 'expense', description: 'Alquiler depto', amounts: [{ from: '2026-09', amount: RENT }], schedule: { freq: 'monthly', day: 1 }, startDate: '2026-09-01' },
+    { id: 'sal', kind: 'income', description: 'Sueldo', amounts: [{ from: '2026-09', amount: SALARY }], schedule: { freq: 'monthly', day: 5 }, startDate: '2026-09-01' },
+  ]
+
+  it('cada día 1..31 de diciembre: la proyección no es absurda y el día 1 no se desploma', () => {
+    const results = []
+    for (let day = 1; day <= 31; day++) {
+      const { inc, exp } = history()
+      exp.push({ id: 'r-dic', date: '2026-12-01', description: 'Alquiler depto', amount: RENT })
+      if (day >= 5) inc.push({ id: 's-dic', date: '2026-12-05', source: 'Sueldo', amount: SALARY })
+      for (const [d, a] of Object.entries(VAR)) if (Number(d) <= day) exp.push({ id: `v-dic-${d}`, date: `2026-12-${pad(d)}`, description: 'Mercado', amount: a })
+      const today = `2026-12-${pad(day)}`
+      const plan = monthPlan(rules, '2026-12', { incomes: inc, expenses: exp, today })
+      const r = projectEndOfMonth({ incomes: inc, expenses: exp, activeMonth: '2026-12', pending: pendingTotals(plan), plan, now: new Date(2026, 11, day, 12) })
+      // El alquiler (cargado a mano, conciliado por el plan) nunca entra en el ritmo.
+      expect(r.curFixed, `día ${day}`).toBe(RENT)
+      // Piso razonable: ingreso − fijos − lo variable de un mes con el doble de gasto diario.
+      const floor = SALARY - RENT - 2 * varTotal
+      expect(r.projBal, `día ${day}`).toBeGreaterThanOrEqual(floor)
+      // Techo: nunca más que el ingreso (no inventa plata).
+      expect(r.projBal, `día ${day}`).toBeLessThanOrEqual(SALARY - RENT)
+      results.push(r)
+    }
+    // Los primeros días usan el promedio de meses anteriores.
+    expect(results[0].paceBasis).toBe('history')
+    expect(results[5].paceBasis).toBe('history')
+    expect(results[6].paceBasis).toBe('month')
+    // El día 1 da lo mismo que un mes normal (ingreso − alquiler − variable), con margen del 10 %.
+    const normal = SALARY - RENT - varTotal
+    expect(Math.abs(results[0].projBal - normal)).toBeLessThanOrEqual(0.1 * normal)
+    expect(results[0].dailyExp).toBe(0) // el día 1 no hubo gasto variable
+  })
+
+  it('sin plan: lo marcado como recurrente, una regla (recurringId) o una cuota de deuda no son gasto diario', () => {
+    const now = new Date(2026, 11, 2, 12)
+    const expenses = [
+      { date: '2026-12-01', amount: 950000, recurrence: 'Mensual' },
+      { date: '2026-12-01', amount: 320000, category: 'Deudas' },
+      { date: '2026-12-02', amount: 79000, recurringId: 'r-net' },
+      { date: '2026-12-02', amount: 20000, recurrence: 'Único' },
+    ]
+    const r = projectEndOfMonth({ incomes: [], expenses, activeMonth: '2026-12', now })
+    expect(r.curFixed).toBe(950000 + 320000 + 79000)
+    expect(r.curVar).toBe(20000)
+    expect(r.dailyExp).toBe(10000)
+    // Sin historia: la mediana de lo variable (0 el día 1, 20.000 el día 2).
+    expect(r.medianDaily).toBe(10000)
+    expect(r.projExp).toBe(1369000 + 10000 * 29)
+  })
+
+  it('isFixedExpense y fixedRecordIds', () => {
+    const plan = [
+      { kind: 'expense', status: 'confirmed', record: { id: 'a' } },
+      { kind: 'expense', status: 'pending' },
+      { kind: 'income', status: 'confirmed', record: { id: 'b' } },
+    ]
+    const ids = fixedRecordIds(plan)
+    expect([...ids]).toEqual(['a'])
+    expect(isFixedExpense({ id: 'a' }, ids)).toBe(true)
+    expect(isFixedExpense({ id: 'c' }, ids)).toBe(false)
+    expect(isFixedExpense({ id: 'c', recurrence: 'Quincenal' })).toBe(true)
+    expect(isFixedExpense({ id: 'c', recurrence: 'Único' })).toBe(false)
   })
 })

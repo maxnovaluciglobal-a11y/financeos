@@ -142,9 +142,9 @@ export function useHomeData() {
   // ── Señales del Diagnóstico ──────────────────────────────────────────────
   const topSignals = useMemo(() => {
     if (kpis.incCount === 0 && kpis.expCount === 0) return []
-    const metrics = calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings })
+    const metrics = calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings, plan })
     return evaluateCoach(metrics, t).slice(0, 2)
-  }, [incomes, expenses, budgets, debts, goals, subs, settings, kpis.incCount, kpis.expCount, t])
+  }, [incomes, expenses, budgets, debts, goals, subs, settings, plan, kpis.incCount, kpis.expCount, t])
 
   // ── IQ Score — una sola cuenta para Inicio, Panorama, Diagnóstico y Modo
   // Asesor (hooks/useIqScore.js; QA pre-tiendas I4).

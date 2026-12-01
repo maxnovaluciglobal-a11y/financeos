@@ -82,17 +82,18 @@ export default function CashFlow({ setPage }) {
   // realmente tenía disponible ese mes.
   const effLimits = useMemo(() => effectiveBudgetLimits({ budgets, expenses, activeMonth, settings }), [budgets, expenses, activeMonth, settings])
   const todayIso = localDateStr()
-  const pendingSum = useMemo(
-    () => pendingTotals(monthPlan(recurring || [], activeMonth, { incomes: _incAll || [], expenses: _expAll || [], today: todayIso })),
+  const monthPlanCur = useMemo(
+    () => monthPlan(recurring || [], activeMonth, { incomes: _incAll || [], expenses: _expAll || [], today: todayIso }),
     [recurring, activeMonth, _incAll, _expAll, todayIso])
+  const pendingSum = useMemo(() => pendingTotals(monthPlanCur), [monthPlanCur])
   const eomProjection = useMemo(() => {
     // Núcleo compartido con el Dashboard (mismos números en ambas vistas)
-    const core = projectEndOfMonth({ incomes, expenses, activeMonth, pending: pendingSum })
+    const core = projectEndOfMonth({ incomes, expenses, activeMonth, pending: pendingSum, plan: monthPlanCur })
     const totalBudget = budgets.reduce((s, b) => s + (effLimits[b.category] || 0), 0)
     const pctBudgetUsed = totalBudget > 0 ? core.curExp / totalBudget : null
     const pace = pctBudgetUsed !== null ? pctBudgetUsed - core.pctElapsed : null
     return { ...core, pctMonthElapsed: core.pctElapsed, totalBudget, pctBudgetUsed, pace }
-  }, [incomes, expenses, activeMonth, budgets, effLimits, pendingSum])
+  }, [incomes, expenses, activeMonth, budgets, effLimits, pendingSum, monthPlanCur])
 
   // ── Proyección 6 meses hacia adelante ────────────────────────────────────
   // FIN-10 (auditoría 360): el mes activo cierra en su saldo PROYECTADO (con lo

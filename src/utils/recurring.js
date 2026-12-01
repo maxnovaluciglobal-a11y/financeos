@@ -159,6 +159,22 @@ export function nextOccurrenceOf(rule, fromDate) {
   return null
 }
 
+// Siguiente ocurrencia >= fromDate que todavía falta: salta las que el plan del
+// mes ya da por confirmadas u omitidas (un cobro registrado antes de fecha no
+// sigue figurando como "Próximo" en su fecha de este mes). `plan` = monthPlan().
+export function nextOpenOccurrence(rule, fromDate, plan = null) {
+  const closed = new Set((Array.isArray(plan) ? plan : [])
+    .filter(o => o && o.ruleId === rule?.id && (o.status === 'confirmed' || o.status === 'skipped'))
+    .map(o => o.date))
+  let from = fromDate
+  for (let i = 0; i < 400; i++) {
+    const hit = nextOccurrenceOf(rule, from)
+    if (!hit || !closed.has(hit)) return hit
+    from = addDays(hit, 1)
+  }
+  return null
+}
+
 // Equivalente mensual (para proyección y totales): quincenal 2×, cada 14 días
 // 26/12, semanal 52/12, anual 1/12.
 export const FREQ_PER_MONTH = { monthly: 1, semimonthly: 2, biweekly: 26 / 12, weekly: 52 / 12, yearly: 1 / 12 }

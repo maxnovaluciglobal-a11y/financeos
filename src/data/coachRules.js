@@ -10,6 +10,7 @@ import { personalDebtRatio } from '../utils/personal.js'
 import { findEmergencyGoal } from '../utils/emergencyGoal.js'
 import { maskMoney } from '../utils/money.js'
 import { projectEndOfMonth } from '../utils/projection.js'
+import { pendingTotals } from '../utils/recurring.js'
 import { monthSavingRate } from '../utils/monthLeft.js'
 // Motor de reglas del FinanceOS Coach
 // Configurable sin tocar componentes React
@@ -311,7 +312,7 @@ export function evaluateCoach(metrics, t) {
 }
 
 // ── CALCULADOR DE MÉTRICAS PARA EL COACH ─────────────────────────────────────
-export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings }) {
+export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings, plan = null }) {
   const activeMonth = settings?.activeMonth || currentMonth()
   const sym = currencySymbol(settings?.currency, settings?.language)
 
@@ -323,7 +324,10 @@ export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, sub
   // que el IQ Score). La TASA DE AHORRO es la de toda la app (monthSavingRate,
   // QA pre-tiendas I3): lo registrado, igual que Inicio, Panorama, Reportes y
   // Modo Asesor, para que la cifra cuadre con los ingresos y gastos a la vista.
-  const ref = projectEndOfMonth({ incomes, expenses, activeMonth })
+  // Ronda 3 (1-dic-2026): con el plan del mes (monthPlan), los fijos pendientes
+  // y los ya pagados entran como en el IQ Score; sin él, el día 1 el alquiler
+  // se extrapolaba al mes entero y el fondo de emergencia daba "0,0 meses".
+  const ref = projectEndOfMonth({ incomes, expenses, activeMonth, plan, pending: plan ? pendingTotals(plan) : null })
   const refIncome  = ref.projInc
   const refExpense = ref.projExp
   const savingsRate    = monthSavingRate({ incomes, expenses, month: activeMonth })

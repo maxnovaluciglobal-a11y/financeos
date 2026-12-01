@@ -15,10 +15,11 @@ import { US_PERSONA } from './personas/us.js'
 import { DE_PERSONA } from './personas/de.js'
 import { VE_PERSONA } from './personas/ve.js'
 
-import { d, M0, M1, M2, M3, M4, M5, day, nextMonthDate, nextYearDate } from './demoDates.js'
+import { d, M0, M1, M2, M3, M4, M5, day, nextDueDate, nextYearDate } from './demoDates.js'
 import { demoRecurringRules } from './demoRecurring.js'
 import { seedDemoReview } from '../utils/review.js'
 import { suggestMatch } from '../utils/categoryRules.js'
+import { monthPlan } from '../utils/recurring.js'
 
 // ── SETTINGS ──────────────────────────────────────────────────────────────────
 export const DEMO_SETTINGS = {
@@ -147,8 +148,8 @@ export const DEMO_BUDGETS = [
 // ── DEUDAS ────────────────────────────────────────────────────────────────────
 // Dos deudas con tasas altas → simulador Avalanche muestra ahorro real
 export const DEMO_DEBTS = [
-  { id: d('d1'), debtType: 'Tarjeta', creditor: 'Tarjeta de crédito',   initial: 4_200_000,  balance: 3_800_000,  minPayment: 190_000, dueDate: nextMonthDate(15), rate: 24.0, notes: 'Tasa efectiva anual 24%', creditLimit: 6_000_000, statementAmount: 1_450_000 },
-  { id: d('d2'), debtType: 'Crédito', creditor: 'Crédito de consumo',    initial: 8_500_000,  balance: 7_200_000,  minPayment: 320_000, dueDate: nextMonthDate(5),  rate: 18.5, notes: 'Préstamo a 36 meses', totalInstallments: 36, paidInstallments: 9 },
+  { id: d('d1'), debtType: 'Tarjeta', creditor: 'Tarjeta de crédito',   initial: 4_200_000,  balance: 3_800_000,  minPayment: 190_000, dueDate: nextDueDate(15), rate: 24.0, notes: 'Tasa efectiva anual 24%', creditLimit: 6_000_000, statementAmount: 1_450_000 },
+  { id: d('d2'), debtType: 'Crédito', creditor: 'Crédito de consumo',    initial: 8_500_000,  balance: 7_200_000,  minPayment: 320_000, dueDate: nextDueDate(5),  rate: 18.5, notes: 'Préstamo a 36 meses', totalInstallments: 36, paidInstallments: 9 },
 ]
 
 // ── METAS ─────────────────────────────────────────────────────────────────────
@@ -239,16 +240,30 @@ export function onlyUntilToday(rows, today = new Date()) {
 // mes según el día en que se abriera el demo. En el escenario bueno (`front`),
 // los ingresos del mes que todavía no llegan se muestran como cobrados hoy: el
 // mes bueno es el de quien ya cobró. El difícil no se toca (cobra a su fecha).
-export function incomesUntilToday(rows, today = new Date(), { front = false } = {}) {
+// Ronda 3 (1-dic-2026): un ingreso adelantado que es la ocurrencia de una
+// regla de Pagos fijos (`rules`) se adelanta JUNTO con su ocurrencia: queda
+// vinculado a ella (recurringId + occurrenceDate), como un cobro confirmado
+// antes de fecha. Antes quedaba suelto y la regla lo mostraba "Ya registrado"
+// en una fecha futura y a la vez como próximo cobro.
+export function incomesUntilToday(rows, today = new Date(), { front = false, rules = null } = {}) {
   const shown = onlyUntilToday(rows, today)
   if (!front) return shown
   const pad = (n) => String(n).padStart(2, '0')
   const ym = `${today.getFullYear()}-${pad(today.getMonth() + 1)}`
   const iso = `${ym}-${pad(today.getDate())}`
-  const early = rows
-    .filter(r => { const dt = String(r.date || '').slice(0, 10); return dt.startsWith(ym) && dt > iso })
-    .map(r => ({ ...r, date: iso }))
-  return early.length ? [...early, ...shown] : shown
+  const future = rows.filter(r => { const dt = String(r.date || '').slice(0, 10); return dt.startsWith(ym) && dt > iso })
+  if (!future.length) return shown
+  // Ocurrencia de cada ingreso del mes, con el mes entero ya cobrado.
+  const occOf = new Map()
+  const incomeRules = (Array.isArray(rules) ? rules : []).filter(r => r?.kind === 'income')
+  if (incomeRules.length) {
+    const lastDay = `${ym}-${pad(new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate())}`
+    for (const o of monthPlan(incomeRules, ym, { incomes: rows, expenses: [], today: lastDay })) {
+      if (o.status === 'confirmed' && o.record?.id != null) occOf.set(o.record.id, { recurringId: o.ruleId, occurrenceDate: o.date })
+    }
+  }
+  const early = future.map(r => ({ ...r, date: iso, ...(occOf.get(r.id) || {}) }))
+  return [...early, ...shown]
 }
 
 // Reglas de categoría del demo (24-nov-2026): las 2 palabras de comercio que
@@ -272,7 +287,7 @@ export function buildDemoState(personaId, language = detectLanguage(), scenario 
   const p = DEMO_PERSONAS[personaId] || SOFIA_PERSONA
   return {
     personaId: p.id,
-    incomes:       incomesUntilToday(scenario === 'exitoso' ? p.incomesGood : p.incomesHard, new Date(), { front: scenario === 'exitoso' }),
+    incomes:       scenarioIncomes(p.id, scenario),
     // "Por revisar": 3 gastos del mes marcados, sin cambiar montos.
     expenses:      seedDemoReview(onlyUntilToday(p.expenses), M0),
     budgets:       p.budgets,
@@ -287,7 +302,8 @@ export function buildDemoState(personaId, language = detectLanguage(), scenario 
 // Ingresos de un escenario hasta hoy (lo usa el selector de escenario del demo).
 export function scenarioIncomes(personaId, scenario, today = new Date()) {
   const p = DEMO_PERSONAS[personaId] || SOFIA_PERSONA
-  return incomesUntilToday(scenario === 'exitoso' ? p.incomesGood : p.incomesHard, today, { front: scenario === 'exitoso' })
+  const good = scenario === 'exitoso'
+  return incomesUntilToday(good ? p.incomesGood : p.incomesHard, today, { front: good, rules: good ? demoRecurringRules(p) : null })
 }
 
 export const demoPersona = (personaId) => DEMO_PERSONAS[personaId] || SOFIA_PERSONA

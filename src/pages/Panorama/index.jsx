@@ -138,7 +138,7 @@ export default function Panorama({ setPage }) {
             )
           })()}
 
-          <ProjectionCard incomes={d.incomes} expenses={d.expenses} activeMonth={activeMonth} pending={d.pendingSum}
+          <ProjectionCard incomes={d.incomes} expenses={d.expenses} activeMonth={activeMonth} pending={d.pendingSum} plan={d.plan}
             kpis={kpis} money={money} dualOn={dualOn} toUSD={toUSD} setPage={setPage} />
 
           <ChartCard title={<ConclusionTitle plain={t('dash.chart.cat.title')} conclusion={catTitle} />} subtitle={monthLabel(activeMonth)} minHeight={160}>

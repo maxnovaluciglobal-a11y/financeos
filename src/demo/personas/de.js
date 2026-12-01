@@ -8,7 +8,7 @@
 // particulares; "mes difícil" = solo el sueldo. En el mes actual llegan la
 // liquidación anual de gastos comunes (Nebenkostennachzahlung) y un arreglo
 // del auto para la ITV (TÜV) — en el mes difícil el saldo queda negativo.
-import { d, M0, M1, M2, M3, M4, M5, day, nextMonthDate, nextYearDate } from '../demoDates.js'
+import { d, M0, M1, M2, M3, M4, M5, day, nextDueDate, nextYearDate } from '../demoDates.js'
 
 export const DE_PERSONA_META = { id: 'de', name: 'Aylin Demir', country: 'DE', currency: 'EUR' }
 
@@ -88,8 +88,8 @@ export const DE_BUDGETS = [
 ]
 
 export const DE_DEBTS = [
-  { id: d('de-d1'), type: 'Auto', debtType: 'Auto',    creditor: 'Ratenkredit Auto',        initial: 12_000.00, balance: 6_480.00, minPayment: 215.00, dueDate: nextMonthDate(1),  rate: 5.9, notes: '60 Monate', totalInstallments: 60, paidInstallments: 28 },
-  { id: d('de-d2'), type: 'Crédito', debtType: 'Crédito', creditor: 'Ratenkauf Küche (0 %)',    initial:  1_800.00, balance:   900.00, minPayment:  75.00, dueDate: nextMonthDate(15), rate: 0,   notes: '24 Raten', totalInstallments: 24, paidInstallments: 12 },
+  { id: d('de-d1'), type: 'Auto', debtType: 'Auto',    creditor: 'Ratenkredit Auto',        initial: 12_000.00, balance: 6_480.00, minPayment: 215.00, dueDate: nextDueDate(1),  rate: 5.9, notes: '60 Monate', totalInstallments: 60, paidInstallments: 28 },
+  { id: d('de-d2'), type: 'Crédito', debtType: 'Crédito', creditor: 'Ratenkauf Küche (0 %)',    initial:  1_800.00, balance:   900.00, minPayment:  75.00, dueDate: nextDueDate(15), rate: 0,   notes: '24 Raten', totalInstallments: 24, paidInstallments: 12 },
 ]
 
 // "Notgroschen" lo reconoce isEmergencyGoalName (IQ Score / Coach).

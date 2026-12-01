@@ -28,4 +28,16 @@ export const nextMonthDate = (dd) => {
   const dt = new Date(y0, m0, dd)
   return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`
 }
+// Vencimiento de una deuda que se paga el día `dd` de cada mes: la próxima vez
+// que cae ese día (este mes si todavía no pasó, si no el que viene), con el
+// día recortado al largo del mes. Es la misma fecha que muestra Pagos fijos
+// (la regla de la cuota, nextOccurrenceOf), así la tarjeta, la ficha y los
+// avisos dicen el mismo día (ronda 3, 1-dic-2026: la ficha decía "15 ene" y la
+// tarjeta "15 de diciembre").
+export const nextDueDate = (dd) => {
+  const clamp = (y, m) => Math.min(dd, new Date(y, m, 0).getDate())
+  let y = y0, m = m0
+  if (clamp(y, m) < now.getDate()) { m += 1; if (m > 12) { m = 1; y += 1 } }
+  return `${y}-${pad(m)}-${pad(clamp(y, m))}`
+}
 export const nextYearDate = (month, dd) => `${y0 + 1}-${pad(month)}-${pad(dd)}`

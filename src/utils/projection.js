@@ -12,12 +12,61 @@
 //
 // Fijos pendientes (auditoría 360, FIN-1): `pending` = pendingTotals(monthPlan)
 // del mes activo. Lo que la app ya sabe que falta (arriendo, sueldo, cuotas)
-// se suma a lo registrado; la mediana diaria excluye los registros de fijos
-// (recurringId) para no contarlos dos veces.
+// se suma a lo registrado; la mediana diaria excluye los fijos (ver abajo)
+// para no contarlos dos veces.
 // Mes cerrado (FIN-9): la proyección es el resultado real. Mes futuro: solo lo
 // registrado más lo previsto, sin ritmo ni promedio.
+//
+// Gasto VARIABLE (ronda 3, 1-dic-2026): el "día típico" se mide solo con lo
+// variable. Antes la mediana del día 1 era el alquiler pagado ese día y la
+// proyección daba alquiler × 31 (−$25,8 M en el demo, colchón "0,0 meses",
+// IQ 80 → 50) mientras el Inicio decía "vas bien". Fijo = viene de una regla
+// de Pagos fijos (`recurringId`), está marcado como recurrente (`recurrence`
+// distinto de 'Único'), es una cuota de deuda (categoría 'Deudas') o el plan
+// del mes lo concilió con una regla (ocurrencia `confirmed` de `plan`, que
+// cubre el alquiler cargado a mano). Los fijos ya pagados quedan en lo gastado
+// y los que faltan entran por `pending`: nunca se extrapolan.
+// Pocos días (menos de MIN_PACE_DAYS): el ritmo del mes todavía no dice nada;
+// se usa el gasto variable diario de los meses anteriores y, sin historia, la
+// mediana de lo variable del mes.
 
-export function projectEndOfMonth({ incomes, expenses, activeMonth, pending = null, now: nowArg = null }) {
+import { monthPlan } from './recurring.js'
+
+export const MIN_PACE_DAYS = 7
+
+// Ids de los gastos que el plan del mes concilió con una regla de Pagos fijos.
+/** @param {any} plan */
+export function fixedRecordIds(plan) {
+  const ids = new Set()
+  for (const o of Array.isArray(plan) ? plan : []) {
+    if (o && o.kind === 'expense' && o.status === 'confirmed' && o.record?.id != null) ids.add(o.record.id)
+  }
+  return ids
+}
+
+// Reglas de gasto del plan, para reconocer sus pagos en los meses anteriores
+// (el alquiler cargado a mano antes de crear la regla): sin inicio, fin ni
+// omitidas, solo para conciliar la historia.
+/** @param {any} plan */
+function historyRules(plan) {
+  const byId = new Map()
+  for (const o of Array.isArray(plan) ? plan : []) {
+    if (o && o.kind === 'expense' && o.rule?.id && !byId.has(o.rule.id)) byId.set(o.rule.id, { ...o.rule, startDate: null, endDate: null, skipped: [], paused: false })
+  }
+  return [...byId.values()]
+}
+
+// ¿Es un gasto fijo (no entra en el ritmo diario)?
+/** @param {any} r @param {Set<any> | null} [fixedIds] */
+export function isFixedExpense(r, fixedIds = null) {
+  if (!r) return false
+  if (r.recurringId) return true
+  if (r.recurrence && r.recurrence !== 'Único') return true
+  if (r.category === 'Deudas') return true
+  return !!(fixedIds && r.id != null && fixedIds.has(r.id))
+}
+
+export function projectEndOfMonth({ incomes, expenses, activeMonth, pending = null, plan = null, now: nowArg = null }) {
   const now = nowArg == null ? new Date() : new Date(nowArg)
   const [y, mo] = activeMonth.split('-').map(Number)
   const daysInMonth = new Date(y, mo, 0).getDate()
@@ -54,12 +103,24 @@ export function projectEndOfMonth({ incomes, expenses, activeMonth, pending = nu
   const avgExp = avg(expMonths.map(m => sumMonth(expenses, m)))
   const avgExpMonths = expMonths.filter(m => m < nowMonth).length
 
-  const dailyExp = today > 0 ? curExp / today : 0
+  // Lo variable: sin fijos (registros de reglas, recurrentes, cuotas de deuda,
+  // conciliados por el plan). Promedio histórico solo de meses completos.
+  const fixedIds = fixedRecordIds(plan)
+  const sumVar = (m, ids) => (expenses || []).filter(r => r?.date?.startsWith(m) && !isFixedExpense(r, ids)).reduce((s, r) => s + (Number(r.amount) || 0), 0)
+  const prevExpMonths = expMonths.filter(m => m < nowMonth)
+  const histRules = historyRules(plan)
+  const avgVarExp = avg(prevExpMonths.map(m => sumVar(m, histRules.length ? fixedRecordIds(monthPlan(histRules, m, { expenses })) : null)))
+  const curVar = sumVar(activeMonth, fixedIds)
+  const curFixed = curExp - curVar
+
+  // "Gasto diario · promedio hasta hoy": solo lo variable (el alquiler del día 1
+  // no es un gasto diario).
+  const dailyExp = today > 0 ? curVar / today : 0
 
   if (mode !== 'current') {
     const projInc = curInc + pendInc
     const projExp = Math.round(curExp + pendExp)
-    return { mode, today, daysInMonth, daysLeft, pctElapsed, dailyExp, medianDaily: 0, curInc, curExp, avgInc, avgExp, avgExpMonths, pendingInc: pendInc, pendingExp: pendExp, projInc, projExp, projBal: projInc - projExp }
+    return { mode, today, daysInMonth, daysLeft, pctElapsed, dailyExp, medianDaily: 0, paceBasis: 'none', curInc, curExp, curVar, curFixed, avgInc, avgExp, avgVarExp, avgExpMonths, pendingInc: pendInc, pendingExp: pendExp, projInc, projExp, projBal: projInc - projExp }
   }
 
   // Día típico (MEDIANA de los totales diarios del mes en curso, incluyendo días
@@ -68,7 +129,7 @@ export function projectEndOfMonth({ incomes, expenses, activeMonth, pending = nu
   // repitieran; la mediana representa un día normal (supermercado, transporte).
   const byDay = {}
   ;(expenses || []).forEach(r => {
-    if (!r?.date?.startsWith(activeMonth) || r.recurringId) return
+    if (!r?.date?.startsWith(activeMonth) || isFixedExpense(r, fixedIds)) return
     const d = Number(r.date.slice(8, 10))
     if (d >= 1 && d <= today) byDay[d] = (byDay[d] || 0) + (Number(r.amount) || 0)
   })
@@ -76,12 +137,16 @@ export function projectEndOfMonth({ incomes, expenses, activeMonth, pending = nu
   for (let d = 1; d <= today; d++) dailyTotals.push(byDay[d] || 0)
   dailyTotals.sort((a, b) => a - b)
   const mid = Math.floor(dailyTotals.length / 2)
-  const medianDaily = dailyTotals.length === 0 ? 0
+  const monthMedian = dailyTotals.length === 0 ? 0
     : dailyTotals.length % 2 ? dailyTotals[mid]
     : (dailyTotals[mid - 1] + dailyTotals[mid]) / 2
+  // Con menos de una semana, el día típico sale de los meses anteriores.
+  const useHistory = today < MIN_PACE_DAYS && prevExpMonths.length > 0
+  const medianDaily = useHistory ? avgVarExp / daysInMonth : monthMedian
+  const paceBasis = useHistory ? 'history' : 'month'
 
   // Proyección de gasto = el MAYOR de:
-  //  (a) lo ya gastado + día típico × días restantes + fijos pendientes
+  //  (a) lo ya gastado + día típico VARIABLE × días restantes + fijos pendientes
   //  (b) promedio histórico mensual                   (cuentas grandes aún pendientes)
   //  (c) lo ya gastado                                 (piso lógico)
   const paceTypical = curExp + medianDaily * daysLeft + pendExp
@@ -89,5 +154,5 @@ export function projectEndOfMonth({ incomes, expenses, activeMonth, pending = nu
   const projInc  = Math.max(curInc + pendInc, avgInc || 0)
   const projBal  = projInc - projExp
 
-  return { mode, today, daysInMonth, daysLeft, pctElapsed, dailyExp, medianDaily, curInc, curExp, avgInc, avgExp, avgExpMonths, pendingInc: pendInc, pendingExp: pendExp, projInc, projExp, projBal }
+  return { mode, today, daysInMonth, daysLeft, pctElapsed, dailyExp, medianDaily, paceBasis, curInc, curExp, curVar, curFixed, avgInc, avgExp, avgVarExp, avgExpMonths, pendingInc: pendInc, pendingExp: pendExp, projInc, projExp, projBal }
 }

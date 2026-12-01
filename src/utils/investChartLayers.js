@@ -6,6 +6,13 @@ export const LAYERS_KEY = 'fos_invest_chart_layers'
 export const LAYER_IDS = ['bb', 'rsi', 'macd']
 const EMPTY = Object.freeze({ bb: false, rsi: false, macd: false })
 
+// El demo guarda en sessionStorage, como el resto del demo: lo que se toca en
+// el demo no pasa a la cuenta real (B6 de la ronda 3, 1-dic-2026; antes los
+// dos escribían la misma clave de localStorage).
+export function chartLayersStorage(isDemo = false) {
+  try { return isDemo ? globalThis.sessionStorage : globalThis.localStorage } catch { return null }
+}
+
 export function readChartLayers(storage = globalThis.localStorage) {
   try {
     const v = JSON.parse(storage?.getItem(LAYERS_KEY) || 'null')

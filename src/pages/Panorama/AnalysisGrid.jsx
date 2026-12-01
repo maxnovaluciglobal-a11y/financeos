@@ -29,8 +29,8 @@ export default function AnalysisGrid({ d, setPage }) {
   const { inv, nw } = useNetWorth()
 
   const hasMonth = kpis.totalInc > 0 || kpis.totalExp > 0
-  const proj = useMemo(() => (hasMonth ? projectEndOfMonth({ incomes: d.incomes, expenses: d.expenses, activeMonth, pending: d.pendingSum }) : null),
-    [hasMonth, d.incomes, d.expenses, activeMonth, d.pendingSum])
+  const proj = useMemo(() => (hasMonth ? projectEndOfMonth({ incomes: d.incomes, expenses: d.expenses, activeMonth, pending: d.pendingSum, plan: d.plan }) : null),
+    [hasMonth, d.incomes, d.expenses, activeMonth, d.pendingSum, d.plan])
 
   // Cifra clave y tono de cada análisis. tone: 'pos' | 'neg' | 'muted'.
   const figure = {

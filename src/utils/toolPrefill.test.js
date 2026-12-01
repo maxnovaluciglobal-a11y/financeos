@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  COUNTRY_CURRENCY, toolCurrencyFor, dataCurrencyOf, canPrefillFrom, prefillRecords, safePct,
+  COUNTRY_CURRENCY, toolCurrencyFor, dataCurrencyOf, canPrefillFrom, prefillRecords, safePct, canSaveToolRate, offerableFreshRate,
 } from './toolPrefill.js'
 import { annualIncomeEstimate } from './annualIncome.js'
 import { autofillGastos, getDeduccionesConfig } from './deduccionesEngine.js'
@@ -92,5 +92,30 @@ describe('safePct', () => {
     expect(safePct(5, 'x')).toBe(0)
     expect(safePct(undefined, 10)).toBe(0)
     expect(safePct(Infinity, 10)).toBe(0)
+  })
+})
+
+// M3 (ronda 3, 1-dic-2026): "Usar" de Multimoneda/Multidólar guardaba Bs o ARS
+// por US$ como tasa de una cuenta en otra moneda.
+describe('tasa nueva de las herramientas VE/AR: solo se ofrece y guarda con la misma moneda', () => {
+  const fresh = { rate: 120, source: 'bcv', at: '2026-12-01' }
+  it('cuenta en VES: Multimoneda ofrece y guarda; Multidólar (ARS) no', () => {
+    const s = { currency: 'VES', country: 'VE' }
+    expect(canSaveToolRate(s, 'VES')).toBe(true)
+    expect(offerableFreshRate(fresh, s, 'VES')).toBe(fresh)
+    expect(offerableFreshRate(fresh, s, 'ARS')).toBe(null)
+  })
+  it('cuenta en COP con el país en VE o AR: no se ofrece ni se guarda', () => {
+    for (const country of ['VE', 'AR']) {
+      const s = { currency: 'COP', country }
+      expect(canSaveToolRate(s, 'VES')).toBe(false)
+      expect(canSaveToolRate(s, 'ARS')).toBe(false)
+      expect(offerableFreshRate(fresh, s, 'VES')).toBe(null)
+      expect(offerableFreshRate(fresh, s, 'ARS')).toBe(null)
+    }
+  })
+  it('cuenta en USD: tampoco (la tasa sería Bs por US$ en una cuenta en dólares)', () => {
+    expect(offerableFreshRate(fresh, { currency: 'USD', country: 'VE' }, 'VES')).toBe(null)
+    expect(offerableFreshRate(null, { currency: 'VES' }, 'VES')).toBe(null)
   })
 })

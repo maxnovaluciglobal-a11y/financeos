@@ -37,7 +37,7 @@ import { ASSET_EVENT, assetView, currentAssetTicker, queueFollow, rememberAssetV
 import { investAlerts } from '../../core/investAlerts.js'
 import { useInvestAccess } from '../../hooks/useInvestAccess.js'
 import { investFullHere } from '../../utils/uiFlags.js'
-import { readChartLayers, writeChartLayers } from '../../utils/investChartLayers.js'
+import { readChartLayers, writeChartLayers, chartLayersStorage } from '../../utils/investChartLayers.js'
 import { fmtPct } from '../../utils/index.js'
 import { assetRates, currencyOf, rateOf } from '../../utils/investValuation.js'
 import { DEFAULT_RANGE, compareWith, historyRangeFor, pickTab, positionLine, rangeOf, scoreAsset, shareParts, visibleTabs } from '../../utils/investAsset.js'
@@ -118,7 +118,7 @@ function InvestAssetPage({ setPage }) {
   const full = shows(mode, 'indicators')
   // tab null = nadie pidió una: se elige con la posición (pickTab).
   const [view, setView] = useState(() => ({ tab: assetView().tab, range: assetView().range || DEFAULT_RANGE }))
-  const [layers, setLayers] = useState(readChartLayers)
+  const [layers, setLayers] = useState(() => readChartLayers(chartLayersStorage(demo)))
   const [sheet, setSheet] = useState(null) // 'pos' | 'trade' | 'cmp' | 'more'
   const [editLot, setEditLot] = useState(null) // lote que se edita (varios lotes)
   const [delLot, setDelLot] = useState(null) // lote que se va a eliminar
@@ -453,7 +453,7 @@ function InvestAssetPage({ setPage }) {
       )}
 
       <ChartPanel ticker={ticker} ccy={ccy} rows={chartRows} phase={chartPhase} range={range.key}
-        onRange={(k) => setView(v => ({ ...v, range: k }))} layers={layers} onLayer={(k) => setLayers(l => { const n = { ...l, [k]: !l[k] }; writeChartLayers(n); return n })} demo={chartSample}
+        onRange={(k) => setView(v => ({ ...v, range: k }))} layers={layers} onLayer={(k) => setLayers(l => { const n = { ...l, [k]: !l[k] }; writeChartLayers(n, chartLayersStorage(demo)); return n })} demo={chartSample}
         onRetry={() => d.retryHistory(long)} demoNoted={quoteSample} />
 
       <section aria-labelledby={actsId}>

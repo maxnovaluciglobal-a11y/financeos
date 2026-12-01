@@ -93,6 +93,15 @@ export function resolveEntry(state) {
   return extra || page !== state.fosPage ? { ...state, ...(extra || {}), fosPage: page } : state
 }
 
+// ¿Hay que avisar a la página abierta (PAGE_STATE_EVENT) que cambió el estado
+// de su entrada? Pasa al volver/avanzar (o al recargar sobre un alias) entre
+// dos entradas de la MISMA página: React no la remonta, así que Pagos fijos no
+// vería que la entrada pide la pestaña Suscripciones (alias 'subscriptions',
+// M4 de la ronda 3). `st` = la entrada ya resuelta (resolveEntry).
+export function needsPageStateEvent(st, currentPage) {
+  return isStackState(st) && st.fosPage === currentPage
+}
+
 // Qué hace "‹ Atrás": si hay una entrada propia debajo, history.back() (así
 // queda igual que el botón del navegador); si no (estado perdido), reemplaza
 // por la raíz de la página.

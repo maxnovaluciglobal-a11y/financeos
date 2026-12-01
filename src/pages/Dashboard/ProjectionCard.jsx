@@ -8,11 +8,11 @@ import { projectEndOfMonth } from '../../utils/projection.js'
 import { fmtPctPoints } from '../../utils/index.js'
 import HowCalc from '../Coach/HowCalc.jsx'
 
-export default function ProjectionCard({ incomes, expenses, activeMonth, pending, kpis, money, dualOn, toUSD, setPage }) {
+export default function ProjectionCard({ incomes, expenses, activeMonth, pending, plan, kpis, money, dualOn, toUSD, setPage }) {
   const { t } = useT()
   if (!(kpis.totalInc > 0 || kpis.totalExp > 0)) return null
   const { today, daysInMonth, daysLeft, dailyExp, medianDaily, projExp, projBal, avgExp, avgExpMonths, pendingExp, pendingInc } =
-    projectEndOfMonth({ incomes, expenses, activeMonth, pending })
+    projectEndOfMonth({ incomes, expenses, activeMonth, pending, plan })
   const pctMonth = (today / daysInMonth * 100).toFixed(0)
   const over = projBal < 0
   return (

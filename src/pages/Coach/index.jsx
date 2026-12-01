@@ -12,7 +12,8 @@ import { scoreLevel, SCORE_LEVELS } from '../../utils/financialScore.js'
 import { useIqScore } from '../../hooks/useIqScore.js'
 import { ScoreState, ScoreStateIcon } from '../../components/ScoreState.jsx'
 import SignalIcon, { InlineIcon } from '../../components/icons/SignalIcon.jsx'
-import { fmtPct, fmtDecimal } from '../../utils/index.js'
+import { fmtPct, fmtDecimal, currentMonth, localDateStr } from '../../utils/index.js'
+import { monthPlan } from '../../utils/recurring.js'
 import { PageHeader } from '../../components/ui/index.jsx'
 import { monthLabel } from '../shared/constants.js'
 import { ChevronRight } from 'lucide-react'
@@ -116,17 +117,27 @@ function KpiBar({ label, value, pct, level }) {
   )
 }
 
+// Plan del mes activo (Pagos fijos): fijos pendientes y ya pagados para la
+// proyección de las señales, igual que el IQ Score (hooks/useIqScore.js).
+function useCoachPlan(recurring, incAll, expAll, settings) {
+  const activeMonth = settings?.activeMonth || currentMonth()
+  const today = localDateStr()
+  return useMemo(() => monthPlan(recurring || [], activeMonth, { incomes: incAll || [], expenses: expAll || [], today }),
+    [recurring, activeMonth, incAll, expAll, today])
+}
+
 // ── COMPONENTE PRINCIPAL ───────────────────────────────────────────────────
 export default function Coach() {
   const { t } = useT()
-  const { incomes: _incAll, expenses: _expAll, budgets, debts, goals, settings } = useApp()
+  const { incomes: _incAll, expenses: _expAll, budgets, debts, goals, settings, recurring } = useApp()
   const incomes = (_incAll || []).filter(r => !r?.inv)   // panorama personal: excluye inversión
   const expenses = (_expAll || []).filter(r => !r?.inv)
   const { subs } = useSubscriptionMetrics()
+  const plan = useCoachPlan(recurring, _incAll, _expAll, settings)
 
   const metrics = useMemo(() =>
-    calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings }),
-    [incomes, expenses, budgets, debts, goals, subs, settings]
+    calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings, plan }),
+    [incomes, expenses, budgets, debts, goals, subs, settings, plan]
   )
 
   const signals = useMemo(() => evaluateCoach(metrics, t), [metrics, t])
@@ -317,13 +328,14 @@ export default function Coach() {
 // ── EXPORT HOOK PARA INTEGRACIÓN ──────────────────────────────────────────
 export function useCoachSignals() {
   const { t } = useT()
-  const { incomes: _incAll, expenses: _expAll, budgets, debts, goals, settings } = useApp()
+  const { incomes: _incAll, expenses: _expAll, budgets, debts, goals, settings, recurring } = useApp()
   const incomes = (_incAll || []).filter(r => !r?.inv)   // panorama personal: excluye inversión
   const expenses = (_expAll || []).filter(r => !r?.inv)
   const { subs } = useSubscriptionMetrics()
+  const plan = useCoachPlan(recurring, _incAll, _expAll, settings)
   const metrics = useMemo(() =>
-    calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings }),
-    [incomes, expenses, budgets, debts, goals, subs, settings]
+    calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings, plan }),
+    [incomes, expenses, budgets, debts, goals, subs, settings, plan]
   )
   const signals = useMemo(() => evaluateCoach(metrics, t), [metrics, t])
   return { signals, metrics }

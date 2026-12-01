@@ -467,7 +467,7 @@ export default function Dashboard({ setPage }) {
                 settings={settings} sym={sym} setPage={setPage} />
             )}
             {cardOn('projection') && (
-              <ProjectionCard incomes={incomes} expenses={expenses} activeMonth={activeMonth} pending={pendingSum}
+              <ProjectionCard incomes={incomes} expenses={expenses} activeMonth={activeMonth} pending={pendingSum} plan={plan}
                 kpis={kpis} money={money} dualOn={dualOn} toUSD={toUSD} setPage={setPage} />
             )}
           </div>

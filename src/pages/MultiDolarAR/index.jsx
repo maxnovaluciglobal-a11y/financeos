@@ -19,7 +19,7 @@ import { calcRendimiento, TNA_DEFAULTS } from '../../utils/rendimientosAR.js'
 import { fmtFixed, fmtPctPoints, fmtMoney, currencySymbol } from '../../utils/index.js'
 import { fmtDay, rateSourceText, FreshRate } from '../Dashboard/RefCurrency.jsx'
 import { resolveRefRate, rateOptions, fresherRate, ratePatch } from '../../utils/refRate.js'
-import { canPrefillFrom, dataCurrencyOf } from '../../utils/toolPrefill.js'
+import { canPrefillFrom, dataCurrencyOf, offerableFreshRate } from '../../utils/toolPrefill.js'
 
 const fmtARS = (n) => fmtFixed(n, 'es-AR')
 const fmtUSD = (n) => `US$${(Number(n) || 0).toLocaleString('es-AR', { maximumFractionDigits: 2 })}`
@@ -65,11 +65,12 @@ function MultiDolarARBody() {
   const [live, setLive] = useState(null)
   useEffect(() => { loadTasaAR().then(setLive) }, [])
   const sym = currencySymbol('ARS', lang)
-  const fresh = useMemo(() => (live ? fresherRate(ref, rateOptions(settings, { ar: live }), 'AR') : null),
+  // "Usar" guarda la tasa en la cuenta: solo si la cuenta está en ARS (M3).
+  const fresh = useMemo(() => (live ? offerableFreshRate(fresherRate(ref, rateOptions(settings, { ar: live }), 'AR'), settings, 'ARS') : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [live, ref])
+    [live, ref, settings.currency])
   function usarFresh() {
-    const patch = ratePatch(fresh)
+    const patch = offerableFreshRate(fresh, settings, 'ARS') && ratePatch(fresh)
     if (!patch) return
     updateSettings?.({ ...settings, ...patch })
     showToast?.(t('refcur.saved'))

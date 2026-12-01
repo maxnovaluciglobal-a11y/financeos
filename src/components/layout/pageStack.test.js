@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { tabPress, chromeFor, navAction, bootEntries, backAction, backTarget, isRootPage, isStackState, resolveEntry, nativeBackAction } from './pageStack.js'
+import { tabPress, chromeFor, navAction, bootEntries, backAction, backTarget, isRootPage, isStackState, resolveEntry, nativeBackAction, needsPageStateEvent } from './pageStack.js'
 import { pageFromSearch } from '../../utils/deepLink.js'
 import { ALL_ITEMS, TAB_IDS } from './navConfig.js'
 
@@ -148,5 +148,28 @@ describe("alias 'subscriptions' → Pagos fijos, pestaña Suscripciones", () => 
   it('la pestaña no es una subpantalla: atrás de Android sale de Pagos fijos como de cualquier pantalla empujada', () => {
     expect(nativeBackAction({ fosPage: 'recurring', fosDepth: 1, fosRecTab: 'subs' }, 'recurring')).toBe('history')
     expect(nativeBackAction({ fosPage: 'recurring', fosDepth: 0, fosRecTab: 'subs' }, 'recurring')).toBe('parent')
+  })
+})
+
+// Ronda 3 (M4): atrás/adelante (o recarga) a una entrada 'subscriptions' con
+// Pagos fijos ya abierto no remonta la página: hay que avisarle para que lea
+// la pestaña de la entrada.
+describe('needsPageStateEvent: alias con la página ya abierta', () => {
+  it('pop a una entrada del alias con Pagos fijos abierto avisa y la entrada pide la pestaña Suscripciones', async () => {
+    const { tabFromState } = await import('../../pages/Recurring/recTabs.js')
+    const st = resolveEntry({ fosPage: 'subscriptions', fosDepth: 1 })
+    expect(st.fosPage).toBe('recurring')
+    expect(needsPageStateEvent(st, 'recurring')).toBe(true)
+    expect(tabFromState(st)).toBe('subs')
+  })
+  it('pop a una entrada de Pagos fijos sin pestaña avisa y vuelve a "Pagos fijos"', async () => {
+    const { tabFromState } = await import('../../pages/Recurring/recTabs.js')
+    const st = resolveEntry({ fosPage: 'recurring', fosDepth: 1 })
+    expect(needsPageStateEvent(st, 'recurring')).toBe(true)
+    expect(tabFromState(st)).toBe('fixed')
+  })
+  it('a otra página no avisa (la página nueva se monta y lee su entrada)', () => {
+    expect(needsPageStateEvent(resolveEntry({ fosPage: 'subscriptions', fosDepth: 1 }), 'more')).toBe(false)
+    expect(needsPageStateEvent(null, 'recurring')).toBe(false)
   })
 })
