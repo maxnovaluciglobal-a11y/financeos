@@ -21,6 +21,7 @@ import SheetSelect from '../../components/ui/SheetSelect.jsx'
 import { saveBlob } from '../../native/saveFile.js'
 import { logRejection } from '../../utils/errorLog.js'
 import { CountryToolsStringsGate } from '../../i18n/countryTools/index.js'
+import { prefillRecords, safePct } from '../../utils/toolPrefill.js'
 
 const fmtEUR = (n) => `€${(Number(n) || 0).toLocaleString('de-DE', { maximumFractionDigits: 0 })}`
 
@@ -163,8 +164,10 @@ function WerbungskostenCard({ expenses, settings }) {
   const activeMonth = settings.activeMonth || currentMonth()
   const year = activeMonth.slice(0, 4)
 
-  // Autofill gastos desde registros del año actual
-  const autofilled = useMemo(() => autofillGastos(config, expenses, year), [config, expenses, year])
+  // Autofill gastos desde registros del año actual, solo si están en EUR: con
+  // otra moneda arranca vacía (utils/toolPrefill.js).
+  const ownExpenses = useMemo(() => prefillRecords(expenses, settings, config.moneda), [expenses, settings, config.moneda])
+  const autofilled = useMemo(() => autofillGastos(config, ownExpenses, year), [config, ownExpenses, year])
   const [gastos, setGastos] = useState(autofilled)
   const [ingreso, setIngreso] = useState('')
 
@@ -195,7 +198,7 @@ function WerbungskostenCard({ expenses, settings }) {
       pausch: PAUSCH,
       totalGastos: Math.round(totalGastos),
       // No es un tope: pasar de 100% es justamente el objetivo.
-      topePct: totalGastos > 0 ? (totalGastos / PAUSCH) * 100 : 0,
+      topePct: safePct(totalGastos, PAUSCH),
       superaPauschale,
       tasa,
       desglose: [

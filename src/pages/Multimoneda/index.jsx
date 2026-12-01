@@ -22,6 +22,7 @@ import { loadTasaVE, defaultFuenteVE, DEFAULT_FUENTE_VE } from '../../utils/tasa
 import Money, { useMoney } from '../../components/Money.jsx'
 import { fmtRef, fmtDay, rateSourceText, FreshRate } from '../Dashboard/RefCurrency.jsx'
 import { SOURCE_LABEL, resolveRefRate, rateOptions, fresherRate, ratePatch } from '../../utils/refRate.js'
+import { canPrefillFrom, dataCurrencyOf } from '../../utils/toolPrefill.js'
 import { fmtPctPoints, currencySymbol } from '../../utils/index.js'
 import { CountryToolsStringsGate } from '../../i18n/countryTools/index.js'
 
@@ -39,7 +40,11 @@ function MultimonedaScreen() {
   const country = (settings.country || 'CL').toUpperCase()
   const config = CONFIGS[country]
   // Tasa de referencia del usuario (la misma que el Inicio y Ajustes).
-  const ref = useMemo(() => resolveRefRate(settings, (k) => { try { return localStorage.getItem(k) } catch { return null } }),
+  // La tasa guardada es "unidades de la moneda principal por 1 US$": solo sirve
+  // acá si la moneda principal es VES (utils/toolPrefill.js).
+  const ref = useMemo(() => (canPrefillFrom(dataCurrencyOf(settings), 'VES')
+    ? resolveRefRate(settings, (k) => { try { return localStorage.getItem(k) } catch { return null } })
+    : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo los campos de la tasa
     [settings.usdRate, settings.usdRateAt, settings.usdRateSource, settings.country, settings.currency])
   const refFuente = ref?.source === 'paralelo' ? 'paralelo' : ref?.source === 'bcv' ? 'oficial' : null
