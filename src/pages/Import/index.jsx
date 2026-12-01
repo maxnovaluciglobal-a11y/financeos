@@ -392,13 +392,15 @@ export default function ImportMovements({ setPage } = {}) {
       {/* STEP 1 — Mapear columnas */}
       {step === 1 && parsed && (
         <div style={s.card}>
-          {/* Banner detección banco */}
+          {/* Banner detección banco. La pista técnica del formato (detectedBank.hint:
+              separador, signo del monto) no se muestra: era jerga y solo en español
+              (barrido de hojas, 30-nov-2026); sigue en bankTemplates.js. */}
           {detectedBank ? (
             <div style={{display:'flex',alignItems:'center',gap:12,padding:'12px 14px',background:'rgba(10,92,62,.07)',border: 0,borderRadius:8,marginBottom:16}}>
               <div style={{flexShrink:0,lineHeight:0,color:'var(--grn)'}}><CountryBadge code={detectedBank.country} size={22} title={t(`country.${detectedBank.country}`)} /></div>
               <div style={{flex:1}}>
                 <div style={{fontSize:'var(--t-footnote)',fontWeight:600,color:'var(--grn)',marginBottom:2}}>{t('imp.map.detected', { bank: detectedBank.name })}</div>
-                <div style={{fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily:'var(--sans)'}}>{detectedBank.hint} · {t('imp.map.autoMapped')}</div>
+                <div style={{fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily:'var(--sans)'}}>{t('imp.map.autoMapped')}</div>
               </div>
               <div style={{fontSize:'var(--t-caption)',padding:'3px 8px',borderRadius:4,background:'rgba(10,92,62,.1)',color:'var(--grn)',fontFamily: 'var(--sans)',flexShrink:0}}>{t('imp.map.auto')}</div>
             </div>

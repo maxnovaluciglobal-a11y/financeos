@@ -72,7 +72,7 @@ export function generateAlerts(subs, monthlyIncome, t = null, lang = null) {
     if (items.length >= 2) {
       alerts.push({
         type: 'duplicate',
-        msg: tr('subs.alert.duplicate', { n: items.length, cat: lang ? subLabel(cat, lang) : cat }, `Tienes ${items.length} suscripciones en "${cat}". Revisa si todas son necesarias.`),
+        msg: tr('subs.alert.duplicate', { n: items.length, cat: lang ? subLabel(cat, lang) : cat }, `${items.length} suscripciones en "${cat}". ¿Usas todas?`),
       })
     }
   })
