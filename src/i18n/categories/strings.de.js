@@ -33,7 +33,7 @@ export default {
     'cats.saved': "Kategorie aktualisiert",
     'cats.done': "Fertig",
     'cats.back': "Zurück zu Ihren Kategorien",
-    'crules.sub': "Wenn die Beschreibung einer Buchung einen Text enthält, bekommt sie die gewählte Kategorie. Das gilt beim Erfassen, beim Import, mit Apple Pay und beim Diktat.",
+    'crules.sub': "Enthält die Beschreibung einer Buchung einen Text, bekommt sie die gewählte Kategorie. Gilt beim Erfassen, Import, mit Apple Pay und Diktat.",
     'crules.local': "Regeln werden nur auf diesem Gerät gespeichert und sind in Ihrer Sicherung enthalten.",
     'crules.empty': "Sie haben noch keine Regeln. Legen Sie hier eine an oder bei einer Buchung mit Immer anwenden.",
     'crules.new': "Neue Regel",

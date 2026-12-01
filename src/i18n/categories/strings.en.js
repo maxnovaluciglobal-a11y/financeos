@@ -33,7 +33,7 @@ export default {
     'cats.saved': "Category updated",
     'cats.done': "Done",
     'cats.back': "Back to your categories",
-    'crules.sub': "When a transaction's description contains some text, it gets the category you chose. It works when logging, importing, with Apple Pay and with dictation.",
+    'crules.sub': "If a transaction's description contains some text, it gets the category you chose. Works when logging, importing, with Apple Pay and dictation.",
     'crules.local': "Rules are stored only on this device and travel in your backup.",
     'crules.empty': "You have no rules yet. Create one here or from a transaction with Always apply.",
     'crules.new': "New rule",

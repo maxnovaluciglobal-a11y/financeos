@@ -39,7 +39,7 @@ export default function ResetPassword({ onDone }) {
         </div>
 
         <label htmlFor="reset-password" style={{ fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', fontWeight: 600, color: 'var(--tm)', display: 'block', marginBottom: 4 }}>
-          {t('authGate.passwordPlaceholderSignup')}
+          {t('authGate.passwordLabel')}
         </label>
         <input
           id="reset-password"
@@ -47,12 +47,14 @@ export default function ResetPassword({ onDone }) {
           value={password}
           onChange={e => setPassword(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && handleSubmit()}
-          placeholder={t('authGate.passwordPlaceholderSignup')}
+          aria-describedby="reset-password-hint"
           autoComplete="new-password"
           // eslint-disable-next-line jsx-a11y/no-autofocus -- the user arrived from the reset link to set a new password; focus moves into that field
           autoFocus
-          style={{ width: '100%', padding: '12px 14px', border: 0, borderRadius: 8, fontSize: 'var(--t-callout)', fontFamily: 'var(--sans)', background: 'var(--bg)', color: 'var(--tx)', marginBottom: 10, boxSizing: 'border-box' }}
+          style={{ width: '100%', padding: '12px 14px', border: 0, borderRadius: 8, fontSize: 'var(--t-callout)', fontFamily: 'var(--sans)', background: 'var(--bg)', color: 'var(--tx)', marginBottom: 4, boxSizing: 'border-box' }}
         />
+        {/* Barrido 30-nov: la etiqueta dice qué es el campo; el mínimo, una sola vez debajo. */}
+        <p id="reset-password-hint" style={{ fontSize: 'var(--t-footnote)', color: 'var(--tm)', margin: '0 0 10px' }}>{t('authGate.passwordPlaceholderSignup')}</p>
 
         {error && (
           <div role="alert" style={{ fontSize: 'var(--t-footnote)', color: 'var(--red)', marginBottom: 10, marginTop: -2, fontFamily: 'var(--sans)', padding: '8px 12px', background: 'var(--red-bg)', borderRadius: 7, lineHeight: 1.5 }}>

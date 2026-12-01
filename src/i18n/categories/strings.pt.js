@@ -33,7 +33,7 @@ export default {
     'cats.saved': "Categoria atualizada",
     'cats.done': "Pronto",
     'cats.back': "Voltar às suas categorias",
-    'crules.sub': "Quando a descrição de um lançamento contém um texto, ele recebe a categoria que você escolheu. Vale ao registrar, ao importar, com Apple Pay e com o ditado.",
+    'crules.sub': "Se a descrição de um lançamento contém um texto, ele recebe a categoria escolhida. Vale ao registrar, importar, com Apple Pay e no ditado.",
     'crules.local': "As regras ficam só neste dispositivo e vão no seu backup.",
     'crules.empty': "Você ainda não tem regras. Crie aqui ou a partir de um lançamento com Aplicar sempre.",
     'crules.new': "Nova regra",

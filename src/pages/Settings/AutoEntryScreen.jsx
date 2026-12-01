@@ -7,6 +7,7 @@ import { useT } from '../../i18n/useT.js'
 import { speechSupported } from '../../hooks/useSpeechEntry.js'
 import { slbl, ssub, Setting } from './settingsUi.jsx'
 import { nativePlatform } from '../../native/platform.js'
+import NoteFold from '../../components/ui/NoteFold.jsx'
 
 // TODO(Walter): enlace de iCloud del Atajo ya armado. Pasos en
 // docs/registro-automatico.md ("Atajo para compartir"). Vacío = "Pronto".
@@ -46,7 +47,9 @@ export default function AutoEntryScreen() {
 
       {!native && <div style={box} role="note">
         <div style={{ fontWeight: 600, marginBottom: 2 }}>{t('auto.honest.title')}</div>
-        {t('auto.honest.body')}
+        {t('auto.honest.lead')}
+        {/* Barrido 30-nov: la consecuencia queda visible; el detalle, plegado. */}
+        <NoteFold label={t('auto.honest.more')} testId="auto-honest-fold">{t('auto.honest.body')}</NoteFold>
       </div>}
 
       <section aria-labelledby="auto-steps">
@@ -63,7 +66,9 @@ export default function AutoEntryScreen() {
           {url}
         </code>
         <button type="button" className="fos-btn-secondary" onClick={copy} style={{ marginTop: 8, minHeight: 44 }}>{t('auto.url.copy')}</button>
-        <p style={{ ...ssub, fontSize: 12, lineHeight: 1.5, margin: '8px 0 0' }}>{t('auto.url.note')}</p>
+        <NoteFold label={t('auto.url.more')} testId="auto-url-fold">
+          <p style={{ ...ssub, fontSize: 12, lineHeight: 1.5, margin: 0 }}>{t('auto.url.note')}</p>
+        </NoteFold>
       </div>
 
       {(SHORTCUT_ICLOUD_URL || !native) && <div style={box}>
