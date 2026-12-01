@@ -23,7 +23,7 @@ export default {
   'la.banner.dismiss': 'Hinweis ausblenden: {title}',
   'la.settings.title': 'Hinweise zu Ihren Finanzen',
   'la.settings.sub': 'moyiq berechnet sie auf diesem Gerät mit Ihren Daten. Nichts verlässt es, und sie kommen um 9:00 Uhr, nie nachts.',
-  'la.settings.webNote': 'Im Web erscheinen sie auf der Startseite und, wenn Sie Mitteilungen erlauben, auch als Mitteilung, solange moyiq geöffnet ist.',
+  'la.settings.webNote': "Im Web erscheinen sie auf der Startseite und, wenn Sie Mitteilungen erlauben, als Mitteilung bei geöffnetem moyiq.",
   'la.settings.channel': 'Hinweise auf diesem Telefon',
   'la.settings.state.on': 'Aktiviert',
   'la.settings.state.off': 'Deaktiviert',
@@ -61,7 +61,7 @@ export default {
   'la.ex.price.body': 'AAPL ist auf 212,40 USD gestiegen. Ihr Wert: 210 USD.',
 
   'glass.label': 'Transparenz',
-  'glass.sub': 'Tableiste und Blätter mit Glaseffekt. Ausgeschaltet gibt es feste Hintergründe und mehr Kontrast.',
+  'glass.sub': "Leisten und Blätter mit Glaseffekt. Ausgeschaltet gibt es mehr Kontrast.",
   'glass.systemOff': 'Auf Ihrem Gerät ist „Transparenz reduzieren“ aktiv: moyiq nutzt feste Hintergründe.',
 
   'invite.label': 'Jemanden einladen',

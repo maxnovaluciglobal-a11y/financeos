@@ -28,7 +28,7 @@ export default {
   'la.banner.dismiss': 'Descartar el aviso: {title}',
   'la.settings.title': 'Avisos de tus finanzas',
   'la.settings.sub': 'moyiq los calcula en este dispositivo con tus datos. Nada sale de aquí y llegan a las 9:00, nunca de noche.',
-  'la.settings.webNote': 'En la web aparecen en el Inicio y, si permites los avisos, también como notificación mientras moyiq está abierto.',
+  'la.settings.webNote': "En la web aparecen en el Inicio y, si permites los avisos, como notificación con moyiq abierto.",
   'la.settings.channel': 'Avisos en este teléfono',
   'la.settings.state.on': 'Activados',
   'la.settings.state.off': 'Desactivados',
@@ -68,7 +68,7 @@ export default {
 
   // ── Transparencias (material de vidrio) ──
   'glass.label': 'Transparencias',
-  'glass.sub': 'Barra de pestañas y hojas con efecto de vidrio. Apágalo para fondos sólidos y más contraste.',
+  'glass.sub': "Barras y hojas con efecto de vidrio. Apágalo para más contraste.",
   'glass.systemOff': 'Tu dispositivo tiene activado Reducir transparencia: moyiq usa fondos sólidos.',
 
   // ── Invita a alguien ──

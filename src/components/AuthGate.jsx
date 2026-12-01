@@ -518,7 +518,8 @@ export default function AuthGate({ onAuthenticated }) {
             id="authgate-password"
             style={{ ...s.input, paddingRight: 52 }}
             type={showPassword ? 'text' : 'password'}
-            placeholder={tab === 'signup' ? t('authGate.passwordPlaceholderSignup') : ''}
+            // El mínimo se dice una vez, en la pista de abajo (barrido 30-nov).
+            placeholder=""
             aria-describedby={tab === 'signup' ? 'authgate-password-hint' : undefined}
             value={password}
             onChange={e => setPassword(e.target.value)}

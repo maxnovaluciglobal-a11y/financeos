@@ -23,7 +23,7 @@ export default {
   'la.banner.dismiss': 'Dismiss the alert: {title}',
   'la.settings.title': 'Alerts about your finances',
   'la.settings.sub': 'moyiq works them out on this device with your data. Nothing leaves it, and they arrive at 9:00, never at night.',
-  'la.settings.webNote': 'On the web they show up on Home and, if you allow notifications, also as a notification while moyiq is open.',
+  'la.settings.webNote': "On the web they show up on Home and, if you allow notifications, as a notification while moyiq is open.",
   'la.settings.channel': 'Alerts on this phone',
   'la.settings.state.on': 'On',
   'la.settings.state.off': 'Off',
@@ -61,7 +61,7 @@ export default {
   'la.ex.price.body': 'AAPL rose to 212.40 USD. Your level: 210 USD.',
 
   'glass.label': 'Transparency',
-  'glass.sub': 'Tab bar and sheets with a glass effect. Turn it off for solid backgrounds and more contrast.',
+  'glass.sub': "Bars and sheets with a glass effect. Turn it off for more contrast.",
   'glass.systemOff': 'Reduce Transparency is on in your device: moyiq uses solid backgrounds.',
 
   'invite.label': 'Invite someone',

@@ -33,7 +33,7 @@ export default {
     'cats.saved': "Categoría actualizada",
     'cats.done': "Listo",
     'cats.back': "Volver a tus categorías",
-    'crules.sub': "Cuando el detalle de un movimiento contiene un texto, se le pone la categoría que elegiste. Sirve al registrar, al importar, con Apple Pay y con el dictado.",
+    'crules.sub': "Si el detalle de un movimiento contiene un texto, recibe la categoría que elegiste. Vale al registrar, al importar, con Apple Pay y al dictar.",
     'crules.local': "Las reglas se guardan solo en este dispositivo y viajan en tu respaldo.",
     'crules.empty': "Todavía no tienes reglas. Créalas aquí o desde un movimiento con Aplicar siempre.",
     'crules.new': "Nueva regla",

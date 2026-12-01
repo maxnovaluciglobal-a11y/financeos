@@ -23,7 +23,7 @@ export default {
   'la.banner.dismiss': 'Dispensar o aviso: {title}',
   'la.settings.title': 'Avisos das suas finanças',
   'la.settings.sub': 'O moyiq calcula tudo neste dispositivo com os seus dados. Nada sai daqui, e eles chegam às 9:00, nunca à noite.',
-  'la.settings.webNote': 'Na web eles aparecem no Início e, se você permitir os avisos, também como notificação enquanto o moyiq está aberto.',
+  'la.settings.webNote': "Na web aparecem no Início e, se você permitir os avisos, como notificação com o moyiq aberto.",
   'la.settings.channel': 'Avisos neste celular',
   'la.settings.state.on': 'Ativados',
   'la.settings.state.off': 'Desativados',
@@ -61,7 +61,7 @@ export default {
   'la.ex.price.body': 'AAPL subiu para 212,40 USD. Seu nível: 210 USD.',
 
   'glass.label': 'Transparências',
-  'glass.sub': 'Barra de abas e painéis com efeito de vidro. Desligue para fundos sólidos e mais contraste.',
+  'glass.sub': "Barras e painéis com efeito de vidro. Desligue para mais contraste.",
   'glass.systemOff': 'Reduzir transparência está ativado no seu dispositivo: o moyiq usa fundos sólidos.',
 
   'invite.label': 'Convide alguém',
