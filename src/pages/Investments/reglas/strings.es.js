@@ -58,7 +58,7 @@ export default {
   'rul.mkt.spy.between': 'el S&P 500 (SPY) está entre sus medias de 50 y 200 días',
   'rul.mkt.spy.above50': 'el S&P 500 (SPY) está sobre su media de 50 días',
   'rul.mkt.spy.below50': 'el S&P 500 (SPY) está bajo su media de 50 días',
-  'rul.mkt.vix': 'VIX en {v}, {zone}',
+  'rul.mkt.vix': 'Volatilidad esperada (VIX) en {v}, {zone}',
   'rul.mkt.note': 'Datos, no recomendaciones.',
   'rul.edu': 'Información educativa, no es una recomendación de inversión. Es tu propia regla aplicada a datos públicos con posible retraso.',
 

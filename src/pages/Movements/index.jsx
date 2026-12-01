@@ -875,13 +875,14 @@ export default function Movements({ setPage }) {
       <div data-tour="mov-fixed" style={{ background: 'var(--box-bg)', boxShadow: 'var(--box-sh)', border: 0,
         borderRadius:'var(--r)', overflow:'hidden' }}>
         <div style={{ padding:'10px 14px', borderBottom:'.5px solid var(--brd)',
-          display:'flex', alignItems:'center', justifyContent:'space-between', gap:8 }}>
-          <div style={{ fontSize: 'var(--t-footnote)', fontWeight:600, color:'var(--amb)',
+          display:'flex', flexWrap:'wrap', alignItems:'center', justifyContent:'space-between', columnGap:8, rowGap:4 }}>
+          {/* Título neutro: el ámbar quedó para los avisos (ronda 3). */}
+          <div style={{ fontSize: 'var(--t-footnote)', fontWeight:600, color:'var(--tm)',
             fontFamily: 'var(--sans)'}}>
             {t('rec.mov.title', { n: fixedExp.length })}
           </div>
           {setPage && (
-            <button type="button" className="fos-link" style={{ fontSize:'var(--t-footnote)' }} onClick={() => setPage('recurring')}>{t('rec.sheet.goList')} →</button>
+            <button type="button" className="fos-link" style={{ fontSize:'var(--t-footnote)', whiteSpace:'nowrap' }} onClick={() => setPage('recurring')}>{t('rec.sheet.goList')}{'\u00A0→'}</button>
           )}
         </div>
         {/* Sin caja con scroll propio (M6, 30-nov-2026): con letra grande los

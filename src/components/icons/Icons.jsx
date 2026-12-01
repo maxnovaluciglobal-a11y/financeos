@@ -11,7 +11,7 @@
 // (acento de marca en lugar de Latón, dato de ingreso/exceso en lugar de
 // Verde/Error). Set nuevo con la regla de la lupa: pendiente (D8, Entrega 2).
 
-import { Repeat, Receipt, PiggyBank, TrendingUp, Coins, CalendarClock, ChartPie, ChartLine } from 'lucide-react'
+import { Repeat, Receipt, PiggyBank, TrendingUp, Coins, CalendarClock, ChartPie, ChartLine, House, ArrowDownLeft, ArrowLeftRight, Upload, Wallet, CreditCard, Target, Building2, Scale, Activity, ChartColumn, CalendarCheck, Briefcase, Settings } from 'lucide-react'
 
 const base = { width: 24, height: 24, viewBox: '0 0 24 24' }
 
@@ -220,4 +220,25 @@ export const NAV_ICONS = {
   cashflow:   IconInversion,
   advisor:    IconAsesor,
   settings:   IconConfiguracion,
+}
+
+// Filas y tarjetas (Más, Panorama): una sola familia, lucide (ronda 3). La
+// familia de marca de arriba, dibujada a 18 px junto a íconos lucide, parecía
+// rota ("ǂ", "◠", un reloj por Ajustes); queda para la barra lateral.
+export const ROW_ICONS = {
+  ...NAV_ICONS,
+  dashboard:  navLucide(House),
+  income:     navLucide(ArrowDownLeft),
+  movements:  navLucide(ArrowLeftRight),
+  import:     navLucide(Upload),
+  budgets:    navLucide(Wallet),
+  debts:      navLucide(CreditCard),
+  goals:      navLucide(Target),
+  projects:   navLucide(Building2),
+  networth:   navLucide(Scale),
+  coach:      navLucide(Activity),
+  reports:    navLucide(ChartColumn),
+  cashflow:   navLucide(CalendarCheck),
+  advisor:    navLucide(Briefcase),
+  settings:   navLucide(Settings),
 }

@@ -85,7 +85,7 @@ function calcTrafficLight(metrics, t) {
   } else if (goalsOk >= goalsTotal * 0.5) {
     signals.push({ id: 'goals', label: t('adv.tl.goals'), status: 'green',  value: `${goalsOk}/${goalsTotal}`, note: t('adv.tl.goals.okNote', { ok: goalsOk, total: goalsTotal }) })
   } else {
-    signals.push({ id: 'goals', label: t('adv.tl.goals'), status: 'yellow', value: `${goalsOk}/${goalsTotal}`, note: t('adv.tl.goals.lowNote', { ok: goalsOk, total: goalsTotal }) })
+    signals.push({ id: 'goals', label: t('adv.tl.goals'), status: 'yellow', value: `${goalsOk}/${goalsTotal}`, note: t(`adv.tl.goals.lowNote.${goalsOk === 0 ? 'zero' : goalsOk === 1 ? 'one' : 'many'}`, { ok: goalsOk, total: goalsTotal }) })
   }
 
   // 5. Presupuestos excedidos

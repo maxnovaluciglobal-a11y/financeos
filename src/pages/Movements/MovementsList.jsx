@@ -47,10 +47,15 @@ function MovementRowBody({ e, type = 'all', sym, lens, onOpen, onEdit, onDelete 
       <span className={s.rowText}>
         <span className={s.rowName}>{e.inv && <InlineIcon kind="investment" size={12} />}{name}</span>
         <span className={s.rowMeta}>
-          {income && type === 'all' && <><ArrowDownLeft size={12} strokeWidth={1.8} aria-hidden="true" />{t('movl.kind.income')}<span aria-hidden="true">·</span></>}
+          {/* Bloque con íconos en línea (no flex): así la elipsis corta al final
+              y los íconos no se encogen a 0 (M1, ronda 3). Un ingreso fijo dice
+              "Ingreso fijo" una sola vez, delante, para que lo que se corte sea
+              la categoría y no la etiqueta. */}
+          {income && type === 'all' && <><ArrowDownLeft size={12} strokeWidth={1.8} aria-hidden="true" />{isFixed(e) ? t('movl.tag.fixedIncome') : t('movl.kind.income')}<span className={s.metaSep} aria-hidden="true">·</span></>}
+          {income && type !== 'all' && isFixed(e) && <><Repeat size={12} strokeWidth={1.7} aria-hidden="true" />{t('movl.tag.fixedIncome')}<span className={s.metaSep} aria-hidden="true">·</span></>}
           {uncat && <span className={s.uncatDot} aria-hidden="true" />}
           {uncat ? <>{t('movl.uncat')}</> : catNameOf(e.category)}{e.subcategory ? ` › ${expSubcatLabel(e.subcategory, lang)}` : ''}
-          {isFixed(e) && <><span aria-hidden="true">·</span><Repeat size={12} strokeWidth={1.7} aria-hidden="true" />{t(income ? 'movl.tag.fixedIncome' : 'movl.tag.fixed')}</>}
+          {!income && isFixed(e) && <><span className={s.metaSep} aria-hidden="true">·</span><Repeat size={12} strokeWidth={1.7} aria-hidden="true" />{t('movl.tag.fixed')}</>}
           <span className="sr-only">{`, ${fmtDayMonth(e.date)}`}</span>
         </span>
       </span>

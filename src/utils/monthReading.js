@@ -189,13 +189,18 @@ export function monthReading({ activeMonth, now = new Date(), totals, expenses =
   // negativo ya lo dice reading.negative.
   if (verdict?.cause === 'fixed' && balance >= 0) add(line('reading.fixedExceed'))
 
-  if (near[0]) add(line('reading.near', { cat: cat(near[0].category), used: pct(near[0].ratio), left: lf }))
+  // "Quedan N días" una sola vez por párrafo (ronda 3): si ya lo dijo una
+  // frase anterior, esta va sin la cola.
+  const saidLeft = () => facts.some(f => f.vars && 'left' in f.vars)
+  if (near[0]) add(saidLeft()
+    ? line('reading.near.short', { cat: cat(near[0].category), used: pct(near[0].ratio) })
+    : line('reading.near', { cat: cat(near[0].category), used: pct(near[0].ratio), left: lf }))
   if (pendCount > 0 && pendExp > 0) add(line(pendCount === 1 ? 'reading.pendingOne' : 'reading.pendingMany', { n: pendCount, amount: money(pendExp) }))
   if (topCat) add(line(`reading.cat.${topCat.dir}`, { cat: cat(topCat.category), ...deltaVars(topCat, useUsd), month: month(prevKey) }))
   // #12: el dato por día, solo si no fue ya la frase principal (VE/AR).
   if (paceSentence && !amountOnly && daily > fits) add(line('reading.perDay', { daily: money(daily), diff: money(daily - fits) }))
   if (totalDelta && totalDelta.dir !== 'flat' && !few) add(line(`reading.spent.${totalDelta.dir}`, { ...deltaVars(totalDelta, useUsd), month: month(prevKey) }))
-  if (verdict?.level === 'ok' && balance >= 0 && !few) add(line('reading.pace.ok', { left: lf }))
+  if (verdict?.level === 'ok' && balance >= 0 && !few) add(saidLeft() ? line('reading.pace.ok.short') : line('reading.pace.ok', { left: lf }))
   return finish(few ? 'early' : 'current')
 }
 

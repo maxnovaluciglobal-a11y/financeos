@@ -274,7 +274,9 @@ function SubsSummary({ subscriptions, sym, onView }) {
     <p className={s.subsLine}>
       <Repeat size={15} strokeWidth={1.7} aria-hidden="true" className={s.subsIcon} />
       {t(n === 1 ? 'rec.subsLine.one' : 'rec.subsLine.many', { n, v: m(fmtMoney(monthly, sym)) })}
-      <span aria-hidden="true">{'\u00a0· '}</span>
+      {/* Espacios que no cortan a los dos lados del punto: "Ver" nunca queda solo
+          en su renglón (ronda 3); si no entra, baja con la cifra. */}
+      <span aria-hidden="true">{'\u00a0·\u00a0'}</span>
       <button type="button" className={s.subsLink} onClick={onView} aria-label={t('rec.page.viewSubs')}>{t('rec.subsLine.view')}</button>
     </p>
   )

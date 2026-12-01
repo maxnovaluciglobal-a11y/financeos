@@ -10,7 +10,7 @@ import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
 import { KPI, Card, CardHeader, Alert, Empty, ProgressBar, PageHeader } from '../../components/ui/index.jsx'
 import ProGate from '../../components/ui/ProGate.jsx'
-import { fmtMoney, fmtSignedMoney, fmtAxis, fmtPct, currentMonth, monthShortName, catName, currencySymbol, localDateStr, fmtPctPoints } from '../../utils/index.js'
+import { fmtMoney, fmtSignedMoney, fmtAxis, fmtPct, currentMonth, monthShortName, catName, currencySymbol, localDateStr, fmtPctPoints, monthYearLongLabel } from '../../utils/index.js'
 import { projectEndOfMonth } from '../../utils/projection.js'
 import { recurringMonthlyTotals, monthPlan, pendingTotals } from '../../utils/recurring.js'
 import { freqText } from '../../components/recurring/labels.js'
@@ -176,7 +176,7 @@ export default function CashFlow({ setPage }) {
         const budgetBarPct = pctBudgetUsed !== null ? Math.min(pctBudgetUsed * 100, 100) : null
         return (
           <Card data-tour="cf-eom">
-            <CardHeader title={t('cf.eom.title', { month: activeMonth })} />
+            <CardHeader title={t('cf.eom.title', { month: monthYearLongLabel(activeMonth) })} />
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10, marginBottom: 16 }}>
               {[
                 { label: t('cf.eom.day'), value: t('cf.eom.dayValue', { d: today, n: daysInMonth }), sub: t('cf.eom.daysLeft', { n: daysLeft }), color: 'var(--tx)' },
@@ -187,7 +187,8 @@ export default function CashFlow({ setPage }) {
               ].map(k => (
                 <div key={k.label} style={{ background: 'var(--fill)', borderRadius: 8, padding: '10px 12px', border: 0 }}>
                   <div style={{ fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', fontWeight: 600, color: 'var(--th)', marginBottom: 4 }}>{k.label}</div>
-                  <div style={{ fontSize: 'var(--t-headline)', fontWeight: 700, fontFamily: 'var(--num)', color: k.color, marginBottom: 2 }}>{k.value}</div>
+                  {/* nowrap: con letra grande el "−" quedaba solo en un renglón (ronda 3). */}
+                  <div style={{ fontSize: 'var(--t-headline)', fontWeight: 700, fontFamily: 'var(--num)', color: k.color, marginBottom: 2, whiteSpace: 'nowrap' }}>{k.value}</div>
                   <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)' }}>{k.sub}</div>
                 </div>
               ))}

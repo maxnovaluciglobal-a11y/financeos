@@ -5,7 +5,7 @@
 import { useMemo } from 'react'
 import { ChevronRight } from 'lucide-react'
 import Money from '../../components/Money.jsx'
-import { NAV_ICONS } from '../../components/icons/Icons.jsx'
+import { ROW_ICONS } from '../../components/icons/Icons.jsx'
 import { useT } from '../../i18n/useT.js'
 import { useNetWorth } from '../../hooks/useNetWorth.js'
 import { ALL_ITEMS, PANORAMA_PAGES, showProChip } from '../../components/layout/navConfig.js'
@@ -60,7 +60,7 @@ export default function AnalysisGrid({ d, setPage }) {
       <h2 id="pano-grid-title" className={s.title}>{t('panorama.grid.title')}</h2>
       <div className={s.grid}>
         {items.map((it) => {
-          const Ic = NAV_ICONS[it.id]
+          const Ic = ROW_ICONS[it.id]
           const f = figure[it.id] || { text: '', tone: 'muted' }
           const money = f.money || f.tone === 'pos' || f.tone === 'neg'
           return (

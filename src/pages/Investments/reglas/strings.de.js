@@ -53,7 +53,7 @@ export default {
   'rul.mkt.spy.between': 'der S&P 500 (SPY) liegt zwischen seinen 50- und 200-Tage-Durchschnitten',
   'rul.mkt.spy.above50': 'der S&P 500 (SPY) liegt über seinem 50-Tage-Durchschnitt',
   'rul.mkt.spy.below50': 'der S&P 500 (SPY) liegt unter seinem 50-Tage-Durchschnitt',
-  'rul.mkt.vix': 'VIX bei {v}, {zone}',
+  'rul.mkt.vix': 'Erwartete Schwankung (VIX) bei {v}, {zone}',
   'rul.mkt.note': 'Daten, keine Empfehlungen.',
   'rul.edu': 'Bildungsinformation, keine Anlageempfehlung. Es ist Ihre eigene Regel, angewendet auf öffentliche Daten, die verzögert sein können.',
 

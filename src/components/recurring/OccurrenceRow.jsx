@@ -51,7 +51,7 @@ export default function OccurrenceRow({ occ, sym, onConfirm, onSkip, onUnskip, c
     setEditing(false)
   }
 
-  // Móvil primero: a la derecha solo el monto y ✓ (la acción principal). Tocar
+  // Móvil primero: a la derecha el monto y, debajo, "Confirmar" (la acción principal). Tocar
   // el nombre despliega cambiar monto / omitir — tres íconos de 44px dejaban
   // el nombre en "Federal…" a 375px.
   const expandable = pending && !compact
@@ -92,9 +92,13 @@ export default function OccurrenceRow({ occ, sym, onConfirm, onSkip, onUnskip, c
           <Money>{signed(occ.status === 'skipped' ? occ.expected : occ.amount)}</Money>
         </span>
         {expandable && (
-          <button type="button" className={`${s.iconBtn} ${s.confirmBtn}`} onClick={() => onConfirm?.(occ)}
-            aria-label={t('rec.action.confirmAria', { name })} title={t('rec.action.confirm')}>
-            <Check size={20} strokeWidth={2} aria-hidden="true" />
+          // Con la palabra a la vista (ronda 3): un ✓ verde solo se leía como
+          // "ya pagado". Mismo lenguaje que "Por revisar"; el toque sigue
+          // confirmando en un paso.
+          <button type="button" className={s.confirmBtn} onClick={() => onConfirm?.(occ)}
+            aria-label={t('rec.action.confirmAria', { name })}>
+            <Check size={15} strokeWidth={2.2} aria-hidden="true" />
+            <span>{t('rec.action.confirm')}</span>
           </button>
         )}
         {occ.status === 'skipped' && onUnskip && !compact && (

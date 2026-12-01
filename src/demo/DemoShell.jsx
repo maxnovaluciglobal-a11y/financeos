@@ -175,7 +175,7 @@ function DemoInner() {
       case 'budgets':       return <Budgets />
       case 'debts':         return <Debts />
       case 'goals':         return <Goals />
-      case 'projects':      return <Projects />
+      case 'projects':      return <Projects setPage={setPage}/>
       case 'networth':      return <NetWorth />
       case 'cashflow':      return <CashFlow setPage={setPage}/>
       case 'reports':       return <Reports setPage={setPage}/>

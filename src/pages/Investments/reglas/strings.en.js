@@ -53,7 +53,7 @@ export default {
   'rul.mkt.spy.between': 'the S&P 500 (SPY) is between its 50- and 200-day averages',
   'rul.mkt.spy.above50': 'the S&P 500 (SPY) is above its 50-day average',
   'rul.mkt.spy.below50': 'the S&P 500 (SPY) is below its 50-day average',
-  'rul.mkt.vix': 'VIX at {v}, {zone}',
+  'rul.mkt.vix': 'Expected volatility (VIX) at {v}, {zone}',
   'rul.mkt.note': 'Data, not recommendations.',
   'rul.edu': 'Educational information, not an investment recommendation. It is your own rule applied to public data that may be delayed.',
 

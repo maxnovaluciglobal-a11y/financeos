@@ -172,6 +172,12 @@ describe('contraste de los tokens semánticos (claro y oscuro)', () => {
         check(`${name} texto principal / tinte ${k}`, hex(tok(theme, '--text-primary')), tint, TEXT)
         check(`${name} texto secundario / tinte ${k}`, hex(tok(theme, '--text-secondary')), tint, TEXT)
       }
+      // Medidor (M2, ronda 3): el relleno se lee contra su riel (--sur3, el
+      // relleno pulsado) sobre cada superficie, no solo contra el fondo.
+      for (const s of SURFACES) {
+        const track = over(parse(tok(theme, '--color-fill-pressed')), surfaceRgb(theme, s))
+        check(`${name} medidor / riel sobre ${s}`, parse(tok(theme, '--meter-fill')).slice(0, 3), track, OBJECT)
+      }
       // Chip elegido de marca (morado 100/22 %) con texto de marca.
       check(`${name} marca / chip elegido`, hex(tok(theme, '--color-brand-text')), surfaceRgb(theme, '--color-brand-muted'), TEXT)
       expect(fails).toEqual([])

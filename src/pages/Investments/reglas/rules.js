@@ -76,7 +76,7 @@ export function classifyAsset(t, reading, { ladder = DEFAULT_LADDER, rsiRule = D
 export function summarizeRules(items, opts = {}) {
   const seen = new Set()
   const rows = []
-  let met = 0, total = 0, read = 0, none = 0, loading = 0, date = null
+  let met = 0, total = 0, read = 0, none = 0, loading = 0, date = null, cryptoDate = null
   for (const it of items || []) {
     if (!it || seen.has(it.t)) continue
     seen.add(it.t)
@@ -91,9 +91,13 @@ export function summarizeRules(items, opts = {}) {
     met += r.met
     total += r.counted
     const last = it.rows && it.rows.length ? it.rows[it.rows.length - 1]?.date : null
-    if (last && (!date || last > date)) date = last
+    // La cripto cotiza todo el día: su última vela es la de hoy aunque la
+    // bolsa no haya abierto ("Cierre del 1 dic" a la 01:51, ronda 3). La fecha
+    // de cierre sale de los activos con horario; la cripto solo si no hay otros.
+    if (last && it.crypto) { if (!cryptoDate || last > cryptoDate) cryptoDate = last }
+    else if (last && (!date || last > date)) date = last
   }
-  return { rows, met, total, read, none, loading, date }
+  return { rows, met, total, read, none, loading, date: date || cryptoDate }
 }
 
 /**

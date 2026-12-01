@@ -8,11 +8,12 @@ import { useMemo, useState } from 'react'
 import { InlineIcon } from '../../components/icons/SignalIcon.jsx'
 import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
-import { Card, PageHeader, Empty } from '../../components/ui/index.jsx'
+import { Card, PageHeader, EmptyState } from '../../components/ui/index.jsx'
+import { Building2 } from 'lucide-react'
 import ProGate from '../../components/ui/ProGate.jsx'
 import { fmtMoney, currencySymbol } from '../../utils/index.js'
 
-export default function Projects() {
+export default function Projects({ setPage }) {
   const { incomes, expenses, debts, settings, updateSettings } = useApp()
   const { t } = useT()
   const sym = currencySymbol(settings.currency, settings.language)
@@ -66,12 +67,10 @@ export default function Projects() {
       <PageHeader title={t('projects.title')} sub={t('projects.sub')} />
 
       {groups.length === 0 ? (
-        <Card>
-          <Empty text={t('projects.empty')} />
-          <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', lineHeight: 1.7, marginTop: 8 }}>
-            {t('projects.emptyHint')}
-          </div>
-        </Card>
+        // Estado vacío con salida (ronda 3): ícono, título, la explicación y el
+        // botón que lleva a registrar un ingreso con su propiedad.
+        <EmptyState icon={Building2} title={t('projects.empty')} text={t('projects.emptyHint')}
+          cta={setPage ? t('projects.emptyCta') : null} onCta={setPage ? () => setPage('income') : null} />
       ) : (
         <>
           <Card data-tour="proj-total">

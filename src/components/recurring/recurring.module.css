@@ -54,8 +54,19 @@
   transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 .iconBtn:hover { background: var(--sur2); color: var(--tx); }
-.confirmBtn { color: var(--pos); }
-.confirmBtn:hover { background: var(--pos-bg); color: var(--pos); }
+/* "Confirmar" bajo el monto: píldora en el tinte de marca con la palabra a la
+   vista (ronda 3). 32 px visibles; el margen negativo y el relleno llevan el
+   área táctil a 44 px sin agrandar la fila. */
+.right:has(.confirmBtn) { flex-direction: column; align-items: flex-end; gap: 4px; }
+.confirmBtn {
+  position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px;
+  border: 0; border-radius: var(--r-pill); background: var(--color-brand-subtle); color: var(--color-brand-text);
+  font-family: var(--sans); font-size: var(--t-footnote); font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.confirmBtn::after { content: ''; position: absolute; inset: -6px -2px; }
+.confirmBtn:hover { background: var(--color-brand-muted); }
+.confirmBtn:active { opacity: .7; }
+.confirmBtn:focus-visible { outline: 2px solid var(--color-focus, var(--tx)); outline-offset: 2px; }
 
 .edit { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 10px; margin-top: 4px; border-radius: var(--r); background: var(--sur2); border: 0.5px solid var(--brd); }
 .edit input[type="number"] { width: 140px; min-height: 40px; font-family: var(--num); }
@@ -91,7 +102,7 @@
 /* Pagos fijos › resumen de suscripciones (1-dic-2026): "Incluye 4
    suscripciones por $X/mes · Ver". "Ver" lleva a la pestaña Suscripciones;
    enlace en --blu y objetivo de 44 px. */
-.subsLine { margin: 0; font-size: var(--t-subhead); line-height: 1.45; color: var(--tm); }
+.subsLine { margin: 0; font-size: var(--t-subhead); line-height: 1.45; color: var(--tm); text-wrap: pretty; }
 /* Texto corrido (no flex): con letra grande se parte como una frase y el
    ícono, el punto y "Ver" no quedan sueltos en su propia línea. */
 .subsIcon { color: var(--th); vertical-align: -2px; margin-right: 6px; }
