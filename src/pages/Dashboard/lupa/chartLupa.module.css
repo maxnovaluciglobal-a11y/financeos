@@ -84,8 +84,8 @@
   white-space: normal; overflow-wrap: anywhere;
   transition: opacity .15s;
 }
-.gapLabel[data-side="right"] { transform: translate(28px, -50%); }
-.gapLabel[data-side="left"]  { transform: translate(calc(-100% - 28px), -50%); }
+.gapLabel[data-side="right"] { transform: translate(var(--gap-clear, 35px), -50%); }
+.gapLabel[data-side="left"]  { transform: translate(calc(-100% - var(--gap-clear, 35px)), -50%); }
 .gapLabelOver  { background: var(--red-700); color: var(--gray-0); }
 .gapLabelUnder { background: var(--on-grad-accent); color: var(--text-on-accent); }
 .chart[data-mode="active"] .gapLabel { opacity: 0; }

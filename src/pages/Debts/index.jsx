@@ -464,8 +464,8 @@ export default function Debts() {
             )}
             <div style={{fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)',marginBottom:8}}>
               {Number(d.ufBalance) > 0
-                ? <>{t('debts.uf.balance', { uf: m(d.ufBalance.toLocaleString(moneyLocale(), { maximumFractionDigits: 2 })), clp: fmtMoney(d.balance,sym) })}{d.ufMinPayment > 0 ? t('debts.uf.installment', { uf: m(d.ufMinPayment.toLocaleString(moneyLocale(), { maximumFractionDigits: 2 })), clp: fmtMoney(d.minPayment,sym) }) : ''}{d.dueDate ? t('debts.card.due', { d: fmtDayMonth(d.dueDate) }) : ''}</>
-                : <>{t('debts.card.balance', { v: fmtMoney(d.balance,sym) })}{d.minPayment ? t('debts.card.installment', { v: fmtMoney(d.minPayment,sym) }) : ''}{d.dueDate ? t('debts.card.due', { d: fmtDayMonth(d.dueDate) }) : ''}</>
+                ? <>{t('debts.uf.balance', { uf: m(d.ufBalance.toLocaleString(moneyLocale(), { maximumFractionDigits: 2 })), clp: fmtMoney(d.balance,sym) })}{d.ufMinPayment > 0 ? t('debts.uf.installment', { uf: m(d.ufMinPayment.toLocaleString(moneyLocale(), { maximumFractionDigits: 2 })), clp: fmtMoney(d.minPayment,sym) }) : ''}{d.dueDate ? t('debts.card.due', { d: fmtDayMonth(d.dueDate).replace(/ /g, '\u00a0') }) : ''}</>
+                : <>{t('debts.card.balance', { v: fmtMoney(d.balance,sym) })}{d.minPayment ? t('debts.card.installment', { v: fmtMoney(d.minPayment,sym) }) : ''}{d.dueDate ? t('debts.card.due', { d: fmtDayMonth(d.dueDate).replace(/ /g, '\u00a0') }) : ''}</>
               }
             </div>
             <div style={{marginBottom:8}}>

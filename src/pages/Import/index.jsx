@@ -32,7 +32,7 @@ const s = {
   cardTitle: { fontSize: 'var(--t-subhead)', fontWeight: 600, color: 'var(--tx)', marginBottom: 12 },
   steps: { display: 'flex', gap: 6, marginBottom: 28 },
   step: (active, done) => ({
-    flex: '1 1 0', minWidth: 0, overflowWrap: 'break-word', hyphens: 'auto', textAlign: 'center', padding: '8px 4px', borderRadius: 8,
+    flex: '1 1 0', minWidth: 0, overflowWrap: 'break-word', textAlign: 'center', padding: '8px 4px', borderRadius: 8,
     fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)',
     background: done ? 'var(--grn-bg)' : active ? 'var(--accent-bg)' : 'var(--sur)',
     color: done ? 'var(--grn)' : active ? 'var(--accent)' : 'var(--th)',

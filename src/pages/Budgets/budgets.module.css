@@ -43,7 +43,9 @@
 .rowBtn:hover { background: var(--sur2); }
 .rowBtn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
 .rowMain { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.rowTop { display: flex; align-items: center; gap: 8px; min-width: 0; }
+/* Con letra grande la etiqueta de estado baja bajo el nombre en vez de
+   cortarlo ("Aliment…", M6 de la ronda 3). */
+.rowTop { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; }
 .rowLine { font-size: var(--t-subhead); line-height: var(--t-subhead-lh); color: var(--tm); overflow-wrap: break-word; }
 .rowNum { color: var(--tx); font-weight: 600; }
 .rowItem .meter { margin: 4px 0 0 42px; }
@@ -103,7 +105,7 @@
 .sectionTitle { margin: 0 0 4px; font-family: var(--sans); font-size: var(--t-headline); font-weight: 600; color: var(--tx); }
 .list { list-style: none; margin: 0; padding: 0; }
 .icon { grid-row: 1; grid-column: 1; }
-.name { flex: 1; min-width: 0; font-size: var(--t-headline); font-weight: 600; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.name { flex: 1 1 auto; min-width: 0; font-size: var(--t-headline); font-weight: 600; color: var(--tx); overflow-wrap: break-word; }
 .meter { grid-column: 2; }
 .carry { grid-column: 2; font-size: var(--t-footnote); color: var(--th); }
 

@@ -132,11 +132,12 @@ describe('fmtMoneyCompact (listas de gráficos)', () => {
   it('CLP: mismo umbral de siempre (1 000)', () => {
     setMoneyLocale('CLP', 'es')
     expect(fmtMoneyCompact(950, '$')).toBe('$950')
-    expect(fmtMoneyCompact(42_500, '$')).toBe('$43K')
+    expect(fmtMoneyCompact(42_500, '$')).toBe('$43\u00a0mil')
+    expect(fmtMoneyCompact(1_100_000, '$')).toBe('$1,1\u00a0M')
   })
   it('EUR en alemán: símbolo detrás también compacto', () => {
     setMoneyLocale('EUR', 'de')
-    expect(fmtMoneyCompact(12_500, '€')).toBe('12,5K €')
+    expect(fmtMoneyCompact(12_500, '€')).toBe('12,5\u00a0Tsd.\u00a0€')
   })
 })
 

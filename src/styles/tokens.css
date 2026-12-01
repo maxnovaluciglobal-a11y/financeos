@@ -385,6 +385,10 @@
 }
 [data-theme="dark"] {
   --logo-fg: var(--gray-0);
+  /* Medidor en oscuro (M2, ronda 3): el violeta de marca daba 1,60:1 contra el
+     riel (relleno pulsado sobre la tarjeta). El lavanda 300 da 3,71 y es de la
+     misma familia; el botón y el "+" no cambian (contrast.test.js §2). */
+  --meter-fill: var(--purple-300);
   --action-shadow: 0 10px 22px -10px rgb(0 0 0 / .6);
   --tabbar-fg-active: var(--purple-200);   /* etiqueta activa: 8,10 sobre #2A2C31 */
   --tabbar-label-active: var(--purple-200);

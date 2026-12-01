@@ -451,6 +451,12 @@
   .backBtn:active { background: var(--sur2); transform: scale(.97); }
   .backBtn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
   .backLbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Con el título compacto a la vista el atrás queda solo con el chevron (como
+     iOS cuando no entran los dos): con letra grande el rótulo "Movimientos"
+     dejaba el título en "Pagos fi…" (ronda 3). El nombre accesible sigue en
+     el aria-label. */
+  :global(:root[data-title-compact="1"]) .backBtn { max-width: 44px; padding-right: 4px; }
+  :global(:root[data-title-compact="1"]) .backLbl { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .backBtn { transition: none; } .backBtn:active { transform: none; } }
 @media (max-width: 700px) {

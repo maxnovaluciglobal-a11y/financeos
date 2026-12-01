@@ -114,6 +114,14 @@ export function monthYearLabel(ym, locale = _dateLocale) {
   return `${monthShortName(Number(mo) - 1, locale)} ${y}`
 }
 
+// "diciembre de 2026" / "December 2026" a partir de 'YYYY-MM' (títulos: el mes
+// en palabras, nunca "2026-12").
+export function monthYearLongLabel(ym, locale = _dateLocale) {
+  if (!ym) return ''
+  const [y, mo] = String(ym).split('-').map(Number)
+  try { return new Date(y, mo - 1, 1).toLocaleDateString(locale, { month: 'long', year: 'numeric' }) } catch { return monthYearLabel(ym, locale) }
+}
+
 // Formateo de moneda con locale/símbolo FIJOS, para las calculadoras fiscales
 // por país (AhorroFiscal, HipotecaUF, ResicoMX, IRSPortugal, IRPFEspana,
 // MultiDolarAR, Multimoneda...) — a diferencia de fmtMoney/_moneyLocale, acá
@@ -186,13 +194,23 @@ export function fmtMoneyFor(n, currency, language) {
 // tiene: en USD/EUR el umbral es 10 000 (un "$1K" por $1,250.00 esconde
 // demasiado); en CLP/COP sigue en 1 000 como siempre (ahí 1 000 es poco).
 // Valor absoluto, como fmtMoney.
+const COMPACT_UNITS = {
+  en: ['K', 'M'],
+  es: ['\u00a0mil', '\u00a0M'],
+  pt: ['\u00a0mil', '\u00a0mi'],
+  de: ['\u00a0Tsd.', '\u00a0Mio.'],
+}
 export function fmtMoneyCompact(n, symbol = '$') {
   const a = Math.abs(Number(n) || 0)
   const threshold = _moneyDecimals > 0 ? 10_000 : 1000
   if (a < threshold) return fmtMoney(a, symbol)
-  const [v, unit] = a >= 1_000_000 ? [a / 1_000_000, 'M'] : [a / 1000, 'K']
-  const maxFrac = unit === 'M' || _moneyDecimals > 0 ? 1 : 0
-  const num = v.toLocaleString(_moneyLocale, { maximumFractionDigits: maxFrac }) + unit
+  const mill = a >= 1_000_000
+  const v = mill ? a / 1_000_000 : a / 1000
+  const maxFrac = mill || _moneyDecimals > 0 ? 1 : 0
+  // La abreviatura que se usa en cada idioma (ronda 3): "62 mil" en español y
+  // portugués, "62 Tsd." en alemán; la "K" queda solo en inglés.
+  const [k, m] = COMPACT_UNITS[_moneyLang] || COMPACT_UNITS.en
+  const num = v.toLocaleString(_moneyLocale, { maximumFractionDigits: maxFrac }) + (mill ? m : k)
   return symbolAfter(symbol) ? `${num}\u00a0${symbol}` : symbol + num
 }
 

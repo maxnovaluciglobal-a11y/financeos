@@ -217,7 +217,7 @@ export default function Budgets() {
           role="switch"
           aria-checked={rolloverOn}
           style={{
-            marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6,
+            marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, textAlign: 'left',
             background: 'none', border: 0,
             borderRadius: 'var(--r-pill)', padding: '5px 4px', cursor: 'pointer', minHeight: 44,
             fontSize: 'var(--t-subhead)', fontFamily: 'var(--sans)',
@@ -225,16 +225,18 @@ export default function Budgets() {
           }}
         >
           <span style={{
-            width: 28, height: 14, borderRadius: 7, position: 'relative', flexShrink: 0,
-            background: rolloverOn ? 'var(--color-brand-text)' : 'var(--fill-2)', transition: '.2s',
+            width: 36, height: 20, borderRadius: 10, position: 'relative', flexShrink: 0, order: 2,
+            background: rolloverOn ? 'var(--color-brand-text)' : 'color-mix(in srgb, var(--th) 45%, transparent)', transition: '.2s',
             display: 'inline-block',
           }}>
             <span style={{
-              position: 'absolute', top: 2, left: rolloverOn ? 16 : 2,
-              width: 10, height: 10, borderRadius: '50%', background: '#FFF', transition: '.2s',
+              position: 'absolute', top: 2, left: rolloverOn ? 18 : 2,
+              width: 16, height: 16, borderRadius: '50%', background: '#FFF', transition: '.2s',
             }} />
           </span>
-          {rolloverOn ? t('budgets.rollover.on') : t('budgets.rollover.off')}
+          {/* Sí/no lo dice el interruptor (role="switch"); con letra grande el
+              ": no" quedaba solo en su renglón (ronda 3). */}
+          <span style={{ textWrap: 'pretty' }}>{t('budgets.rollover.label')}</span>
         </button>
       </div>
       {budgets.length === 0 && copyCandidates.length > 0 && (

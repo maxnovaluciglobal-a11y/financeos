@@ -339,7 +339,7 @@ describe('TusReglasHoy: estructura y accesibilidad', () => {
     // La fila es un botón con nombre completo: activo, estado y dato.
     expect(html).toMatch(/aria-label="VOO: Lejos, 28,1\s?% sobre su media de 20 días\. Abrir Tus tramos"/)
     expect(html).toContain('el S&amp;P 500 (SPY) está sobre sus medias de 50 y 200 días')
-    expect(html).toContain('VIX en 26,6, elevada')
+    expect(html).toContain('Volatilidad esperada (VIX) en 26,6, elevada')
     expect(html).toContain('Datos, no recomendaciones.')
     expect(html).toContain('no es una recomendación de inversión')
     expect(html).toContain(es['rul.al.all'])

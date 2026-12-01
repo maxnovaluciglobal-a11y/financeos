@@ -100,13 +100,20 @@ const Plot = memo(function Plot({ g, size, dots, gid, gapKind }) {
 // Rótulo del exceso/margen junto al tramo de hoy: a la izquierda si hoy está
 // en la mitad derecha del gráfico, si no a la derecha; nunca bajo el aro de la
 // lupa en reposo (radio 22 px + borde).
+// El aro en reposo no se centra en hoy cuando hoy está pegado a un borde:
+// lensPlacement lo sujeta a R − 6 px del borde (el día 1 queda a ~38 px aunque
+// el punto esté en 4). El rótulo se mide desde ese centro real, no desde hoy:
+// así "$85.819 de margen" no queda debajo del aro (ronda 3).
+const REST_EDGE = R - 6
+const REST_CLEAR = Math.round(R * 0.5 + 7 + 6)   // radio en reposo + borde del aro + aire
 function GapLabel({ seg, gap }) {
   const left = seg.x / CHART_W * 100
   const mid = Math.min(88, Math.max(12, ((seg.y1 + seg.y2) / 2) / CHART_H * 100))
   const toLeft = left > 55
+  const pos = toLeft ? `min(calc(100% - ${REST_EDGE}px), ${left.toFixed(2)}%)` : `max(${REST_EDGE}px, ${left.toFixed(2)}%)`
   return (
     <span className={`num ${c.gapLabel} ${gap.kind === 'over' ? c.gapLabelOver : c.gapLabelUnder}`} aria-hidden="true"
-      data-side={toLeft ? 'left' : 'right'} style={{ left: `${left.toFixed(2)}%`, top: `${mid.toFixed(2)}%` }}>{gap.text}</span>
+      data-side={toLeft ? 'left' : 'right'} style={{ left: pos, top: `${mid.toFixed(2)}%`, '--gap-clear': `${REST_CLEAR}px` }}>{gap.text}</span>
   )
 }
 

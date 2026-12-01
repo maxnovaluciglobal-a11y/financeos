@@ -161,7 +161,9 @@
 .row:active { background: var(--grn-bg); }
 .rowText { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .rowName { font-size: var(--t-headline); font-weight: 600; line-height: var(--t-headline-lh); overflow: hidden; overflow-wrap: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.rowMeta { font-size: var(--t-subhead); line-height: 1.3; color: var(--th); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+.rowMeta { display: block; font-size: var(--t-subhead); line-height: 1.3; color: var(--th); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rowMeta svg { display: inline-block; vertical-align: -1px; margin-right: 3px; flex-shrink: 0; }
+.metaSep { margin: 0 4px; }
 .rowAmt { font-size: var(--t-headline); font-weight: 600; color: var(--tx); text-align: right; }
 .rowAmtIn { color: var(--pos); }
 
@@ -188,4 +190,4 @@
 
 /* Punto en lo que todavía no tiene categoría (24-nov-2026). El texto
    "Sin categoría" va al lado: el punto solo refuerza, no es la única señal. */
-.uncatDot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-right: 2px; }
+.uncatDot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-right: 4px; vertical-align: 1px; }

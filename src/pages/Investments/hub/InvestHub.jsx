@@ -25,6 +25,28 @@ import { EduNotice, ViewToggle } from '../esencial/ViewToggle.jsx'
 import { useInvestView } from '../esencial/useInvestView.js'
 import s from './hub.module.css'
 
+// Pestañas que no entran (letra grande, 360 px): fundido en el borde que tiene
+// más, para que "Planificar M" no parezca cortado sin aviso (ronda 3).
+function useTabsFade() {
+  const ref = useRef(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return undefined
+    const upd = () => {
+      const more = el.scrollWidth - el.clientWidth > 1
+      const atStart = el.scrollLeft <= 1
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1
+      el.dataset.fade = !more ? 'none' : atStart ? 'end' : atEnd ? 'start' : 'both'
+    }
+    upd()
+    el.addEventListener('scroll', upd, { passive: true })
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(upd) : null
+    ro?.observe(el)
+    return () => { el.removeEventListener('scroll', upd); ro?.disconnect() }
+  }, [])
+  return ref
+}
+
 // Resumen (F2) y Mercado (F6) en su propio chunk: solo se bajan al abrir la pestaña.
 const Hoy = lazy(() => import('../hoy/Hoy.jsx'))
 const Market = lazy(() => import('../market/Market.jsx'))
@@ -99,7 +121,7 @@ export default function InvestHub({ setPage, demo = false }) {
 
   return (
     <div className={s.hub}>
-      <div role="tablist" aria-label={t('invest.hub.tabsLabel')} className={s.tabs} data-tour="inv-tabs">
+      <div role="tablist" aria-label={t('invest.hub.tabsLabel')} className={s.tabs} data-tour="inv-tabs" ref={useTabsFade()}>
         {INVEST_TABS.map(k => (
           <button key={k} ref={el => { refs.current[k] = el }} type="button" role="tab" id={`invest-tab-${k}`}
             aria-selected={tab === k} aria-controls={`invest-panel-${k}`} tabIndex={tab === k ? 0 : -1}

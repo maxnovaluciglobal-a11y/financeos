@@ -165,7 +165,7 @@ describe('<Hoy>', () => {
     // M12 (QA): Chile (ECH) solo para quien vive en Chile.
     expect(out).not.toContain('Chile (ECH)')
     expect(text(render(sampleData(), { currency: 'CLP', language: 'es', country: 'CL' }))).toContain('Chile (ECH)')
-    for (const r of ['1S', '1M', '3M', 'YTD', '1A', 'Todo']) expect(out).toContain(r)
+    for (const r of ['1S', '1M', '3M', 'En el año', '1A', 'Todo']) expect(out).toContain(r)
     // En la Vista completa, el resultado sobre el costo va aparte de la ganancia frente a lo depositado.
     expect(out).toContain('Resultado sobre lo pagado')
     expect(out).toContain('Datos para revisar, no instrucciones de compra o venta.')

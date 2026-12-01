@@ -14,7 +14,7 @@ import { appHelpHref } from '../../utils/landingUrls.js'
 import { PageHeader } from '../../components/ui/index.jsx'
 import { moreSections, showProChip } from '../../components/layout/navConfig.js'
 import { requestSettingsSub } from '../Settings/settingsIndex.js'
-import { NAV_ICONS } from '../../components/icons/Icons.jsx'
+import { ROW_ICONS } from '../../components/icons/Icons.jsx'
 import CountryBadge from '../../components/CountryBadge.jsx'
 import Sheet from '../../components/ui/Sheet.jsx'
 import { getSession, signOutAuth } from '../../core/auth.js'
@@ -88,7 +88,7 @@ function RowIcon({ it }) {
   if (it.id === 'countryTools' || it.id === 'moreTools') return <Wrench size={18} strokeWidth={1.7} />
   if (it.id === 'modules') return <Sparkles size={18} strokeWidth={1.7} />
   if (SHOW_FIRMA && it.cc) return <CountryBadge code={it.cc} />
-  const Ic = NAV_ICONS[it.id]
+  const Ic = ROW_ICONS[it.id]
   return Ic ? <Ic size={18} /> : (it.ic || null)
 }
 
