@@ -11,6 +11,7 @@ import ProGate from '../../components/ui/ProGate.jsx'
 import { getAporteConfig, calcAporte } from '../../utils/aporteEngine.js'
 import { fmtFixed, currentMonth, fmtPctPoints } from '../../utils/index.js'
 import { annualIncomeEstimate } from '../../utils/annualIncome.js'
+import { prefillRecords } from '../../utils/toolPrefill.js'
 import {
   compararRothTraditional, calcHSA, tasaMarginalDesdeBruto,
   limite401k, limiteIRA, limiteHSA, LIMITES_2026,
@@ -38,7 +39,12 @@ function AhorroFiscalScreen() {
   // queda en blanco. Referencia de estructura correcta: pages/Steuer/index.jsx.
   // QA pre-tiendas I9: el ingreso ANUAL estimado (promedio de los meses con
   // datos de los últimos 12, × 12), no la suma de lo que va del año.
-  const est = useMemo(() => annualIncomeEstimate(incomes, activeMonth), [incomes, activeMonth])
+  // Solo con ingresos en la moneda de la herramienta (config.moneda): con otra
+  // moneda el campo arranca vacío (utils/toolPrefill.js).
+  const est = useMemo(
+    () => annualIncomeEstimate(prefillRecords(incomes, settings, config?.moneda), activeMonth),
+    [incomes, settings, config?.moneda, activeMonth]
+  )
   const ingresoEstimado = est.amount
 
   const [ingreso, setIngreso] = useState(ingresoEstimado || '')

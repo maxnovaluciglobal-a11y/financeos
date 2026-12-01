@@ -22,6 +22,17 @@ const SERIE = [
 const MESES = SERIE.map(([ym]) => ym)
 const ULTIMO = MESES[MESES.length - 1]
 const PRIMERO = MESES[0]
+
+// Fecha de vigencia del aviso ('may-2026'): sale del último mes de SERIE, no se
+// escribe a mano. Antes el aviso decía "Serie hasta dic-2025" y a la vez "Datos
+// hasta may-2026" porque al agregar meses solo se actualizó uno de los dos.
+const MES_ABBR = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+export function mesVigencia(ym) {
+  const [y, m] = String(ym || '').split('-').map(Number)
+  if (!y || !(m >= 1 && m <= 12)) return ''
+  return `${MES_ABBR[m - 1]}-${y}`
+}
+const VIGENCIA = mesVigencia(ULTIMO)
 const END = {}
 const START = {}
 ;(() => {
@@ -49,11 +60,11 @@ export default {
   nombre: 'Argentina',
   moneda: 'ARS',
   sym: '$',
-  vigencia: 'may-2026',
+  vigencia: VIGENCIA,
   fuente: 'INDEC',
   titulo: 'Ajuste por inflación',
   subtitulo: 'Cuánto vale hoy el dinero de antes',
-  disclaimer: 'Estimación educativa con datos del IPC nacional (INDEC). No es asesoría financiera. Serie hasta dic-2025; los meses nuevos se agregan cuando INDEC publica.',
+  disclaimer: `Estimación educativa con datos del IPC nacional (INDEC). No es asesoría financiera. Serie hasta ${VIGENCIA}; los meses nuevos se agregan cuando INDEC publica.`,
   meses: MESES,
   primero: PRIMERO,
   ultimo: ULTIMO,

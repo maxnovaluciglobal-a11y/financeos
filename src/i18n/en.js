@@ -553,6 +553,7 @@ export const en = {
     'tools.howCalc': "How is it calculated?",
     'tools.limits': "What are the limits?",
     'tools.detail': "See details",
+    'tools.exampleNote': "Example figures in {cur}.",
     'cf.incognitoWarning': "Don't use incognito or private browsing here — your data is erased as soon as you close that window.",
     'cf.proGateFeature': "The cash flow projection",
     'coach.sev.info': "Info",

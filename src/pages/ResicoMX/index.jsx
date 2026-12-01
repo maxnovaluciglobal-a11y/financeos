@@ -14,6 +14,7 @@ import ProGate from '../../components/ui/ProGate.jsx'
 import { calcResico, TRAMOS_RESICO, TOPE_ANUAL_RESICO, RETENCION_PERSONA_MORAL } from '../../utils/resicoMX.js'
 import { fmtFixed, currentMonth, fmtPctPoints } from '../../utils/index.js'
 import { CountryToolsStringsGate } from '../../i18n/countryTools/index.js'
+import { prefillRecords } from '../../utils/toolPrefill.js'
 
 const fmtMXN = (n) => fmtFixed(n, 'es-MX')
 
@@ -40,15 +41,18 @@ function ResicoMXScreen() {
   const activeYear = activeMonth.slice(0, 4)
 
   // Ingreso facturable del mes activo — solo categorías que tributan por RESICO.
-  const ingresoEstimado = useMemo(() => Math.round((incomes || [])
+  // Solo ingresos en MXN: con otra moneda no se precarga ni se acumula contra
+  // el tope (utils/toolPrefill.js).
+  const ownIncomes = useMemo(() => prefillRecords(incomes, settings, 'MXN'), [incomes, settings])
+  const ingresoEstimado = useMemo(() => Math.round(ownIncomes
     .filter(r => String(r?.date || '').startsWith(activeMonth) && esIngresoResico(r))
-    .reduce((s, r) => s + (Number(r.amount) || 0), 0)), [incomes, activeMonth])
+    .reduce((s, r) => s + (Number(r.amount) || 0), 0)), [ownIncomes, activeMonth])
 
   // Ingresos RESICO acumulados del ejercicio en curso — esta es la base real
   // contra la que el SAT mide el tope de $3.5M, no una proyección de un mes.
-  const ingresoAcumuladoAnual = useMemo(() => Math.round((incomes || [])
+  const ingresoAcumuladoAnual = useMemo(() => Math.round(ownIncomes
     .filter(r => String(r?.date || '').startsWith(activeYear) && esIngresoResico(r))
-    .reduce((s, r) => s + (Number(r.amount) || 0), 0)), [incomes, activeYear])
+    .reduce((s, r) => s + (Number(r.amount) || 0), 0)), [ownIncomes, activeYear])
 
   const [ingreso, setIngreso] = useState('')
   // Marca si el usuario editó el ingreso a mano (para no pisarlo con el auto-relleno).

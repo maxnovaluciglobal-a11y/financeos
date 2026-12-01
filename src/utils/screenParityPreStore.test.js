@@ -247,7 +247,8 @@ describe('I9: Ahorro fiscal EE. UU. en el idioma de la interfaz', async () => {
   })
   it('la pantalla precarga el ingreso anual estimado, no la suma del año', () => {
     const s = src('pages/AhorroFiscal/index.jsx')
-    expect(s).toContain('annualIncomeEstimate(incomes, activeMonth)')
+    // Desde el 30-nov-2026 solo con ingresos en la moneda de la herramienta (utils/toolPrefill.js).
+    expect(s).toContain('annualIncomeEstimate(prefillRecords(incomes, settings, config?.moneda), activeMonth)')
     expect(s).not.toMatch(/startsWith\(year\)\)\s*\n\s*\.reduce/)
   })
 })

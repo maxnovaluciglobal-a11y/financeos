@@ -553,6 +553,7 @@ export const es = {
     'tools.howCalc': "¿Cómo se calcula?",
     'tools.limits': "¿Cuáles son los límites?",
     'tools.detail': "Ver detalle",
+    'tools.exampleNote': "Cifras de ejemplo en {cur}.",
     'cf.incognitoWarning': "No uses el modo incógnito o privado del navegador aquí — tus datos se borran apenas cierras esa ventana.",
     'cf.proGateFeature': "La proyección de flujo de caja",
     'coach.sev.info': "Información",

@@ -97,6 +97,8 @@ function PPRPageScreen() {
     <div className="stack">
       <PageHeader title={t('ppr.title')} sub={t('ppr.sub')} />
       <Alert type="info">{t('ppr.disclaimer')}</Alert>
+      {/* Demo: los montos precargados son un ejemplo propio en EUR, no los datos de la persona. */}
+      {isDemo && <div style={{fontSize:'var(--t-footnote)',fontFamily:'var(--sans)',color:'var(--th)'}}>{t('tools.exampleNote', { cur: 'EUR' })}</div>}
       <NoteFold label={t('tools.howCalc')}>
         <p>{t('ppr.intro')}</p>
       </NoteFold>

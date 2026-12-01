@@ -14,6 +14,7 @@ import ProGate from '../../components/ui/ProGate.jsx'
 import CountryBadge from '../../components/CountryBadge.jsx'
 import { ApvStringsGate } from './strings.js'
 import { currentMonth, fmtPctPoints } from '../../utils/index.js'
+import { prefillRecords, safePct } from '../../utils/toolPrefill.js'
 import SheetSelect from '../../components/ui/SheetSelect.jsx'
 import NoteFold from '../../components/ui/NoteFold.jsx'
 
@@ -50,7 +51,8 @@ function APVScreen() {
   // Estima el sueldo bruto desde el ingreso líquido del mes (previsional + impuesto único de 2ª cat.)
   // Solo categorías de renta del trabajo (ver CATEGORIAS_TRABAJO arriba)
   const sueldoBrutoCalculado = useMemo(() => {
-    const work = (incomes || []).filter(r =>
+    // Solo ingresos en CLP: con otra moneda no se estima el bruto (utils/toolPrefill.js).
+    const work = prefillRecords(incomes, settings, 'CLP').filter(r =>
       CATEGORIAS_TRABAJO.some(c => (r.category || '').toLowerCase().includes(c.toLowerCase()))
     )
     if (!work.length) return 0
@@ -66,7 +68,7 @@ function APVScreen() {
     }
     return neto > 0 ? calcBrutoDesdeLiquido(neto) : 0
     // eslint-disable-next-line react-hooks/exhaustive-deps -- indInfo is the recompute trigger on purpose: calcBrutoDesdeLiquido() uses the UF/UTM values that setIndicadores() mutates in module state when the indicators load
-  }, [incomes, activeMonth, indInfo])
+  }, [incomes, settings, activeMonth, indInfo])
   const [apvF, setApvF] = useState({
     monthlyContribution: isDemo ? '150000' : '',
     currentBalance:      isDemo ? '2000000' : '',
@@ -143,6 +145,8 @@ function APVScreen() {
           )}
         </div>
 
+        {/* Demo: los montos precargados son un ejemplo propio en CLP, no los datos de la persona. */}
+        {isDemo && <div style={{fontSize:'var(--t-footnote)',fontFamily:'var(--sans)',color:'var(--th)',marginBottom:10}}>{t('tools.exampleNote', { cur: 'CLP' })}</div>}
         {/* ── PASO 1: Situación actual ── */}
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',gap:16,marginBottom:16,alignItems:'start'}}>
           <div style={{padding:'14px',background: 'var(--fill)',borderRadius:8,border: 0}}>
@@ -330,8 +334,8 @@ function APVScreen() {
                         <span style={{fontSize:'var(--t-footnote)',color:'var(--grn)',fontFamily: 'var(--num)',fontWeight:600}}>{pt.today>=1000000?'$'+(pt.today/1000000).toFixed(1)+'M':money(pt.today)}</span>
                       </div>
                       <div style={{position:'relative',height:8,background:'var(--brd)',borderRadius:4,overflow:'hidden'}}>
-                        <div style={{position:'absolute',height:'100%',width:Math.min(100,pt.in5years/apvResult.projectionToday*100)+'%',background:'rgba(10,92,62,.2)',borderRadius:4}}/>
-                        <div style={{position:'absolute',height:'100%',width:Math.min(100,pt.today/apvResult.projectionToday*100)+'%',background:'var(--grn)',borderRadius:4,opacity:.85}}/>
+                        <div style={{position:'absolute',height:'100%',width:Math.min(100,safePct(pt.in5years,apvResult.projectionToday))+'%',background:'rgba(10,92,62,.2)',borderRadius:4}}/>
+                        <div style={{position:'absolute',height:'100%',width:Math.min(100,safePct(pt.today,apvResult.projectionToday))+'%',background:'var(--grn)',borderRadius:4,opacity:.85}}/>
                       </div>
                     </div>
                   ))}

@@ -11,6 +11,7 @@ import ProGate from '../../components/ui/ProGate.jsx'
 import { getDeduccionesConfig, autofillGastos, calcDeducciones } from '../../utils/deduccionesEngine.js'
 import { currentMonth, fmtPctPoints } from '../../utils/index.js'
 import SheetSelect from '../../components/ui/SheetSelect.jsx'
+import { prefillRecords } from '../../utils/toolPrefill.js'
 
 export default function Deducciones() {
   const { settings, expenses, incomes } = useApp()
@@ -25,19 +26,24 @@ export default function Deducciones() {
   // return hace que React renderice menos hooks de los esperados y la pantalla
   // queda en blanco. Referencia de estructura correcta: pages/Steuer/index.jsx.
 
+  // Precarga solo con datos en la moneda de la herramienta (PEN/USD): con otra
+  // moneda arranca vacía (utils/toolPrefill.js).
+  const ownExpenses = useMemo(() => prefillRecords(expenses, settings, config?.moneda), [expenses, settings, config?.moneda])
+  const ownIncomes = useMemo(() => prefillRecords(incomes, settings, config?.moneda), [incomes, settings, config?.moneda])
+
   // Autollenado de gastos del año desde lo ya registrado
   const autofilled = useMemo(
-    () => (config ? autofillGastos(config, expenses, year) : {}),
-    [config, expenses, year]
+    () => (config ? autofillGastos(config, ownExpenses, year) : {}),
+    [config, ownExpenses, year]
   )
 
   // Ingreso anual estimado desde ingresos del año (si el config lo necesita)
   const ingresoEstimado = useMemo(() => {
     if (!config?.needsIngreso) return 0
-    return Math.round((incomes || [])
+    return Math.round(ownIncomes
       .filter(r => String(r?.date || '').startsWith(year))
       .reduce((s, r) => s + (Number(r.amount) || 0), 0))
-  }, [incomes, year, config?.needsIngreso])
+  }, [ownIncomes, year, config?.needsIngreso])
 
   const [gastos, setGastos] = useState(autofilled)
   const [ingreso, setIngreso] = useState(ingresoEstimado || '')

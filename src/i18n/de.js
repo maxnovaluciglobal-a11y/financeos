@@ -553,6 +553,7 @@ export const de = {
     'tools.howCalc': "Wie wird das berechnet?",
     'tools.limits': "Welche Grenzen gelten?",
     'tools.detail': "Details ansehen",
+    'tools.exampleNote': "Beispielwerte in {cur}.",
     'cf.incognitoWarning': "Nutzen Sie hier keinen Inkognito- oder privaten Modus — Ihre Daten werden gelöscht, sobald Sie dieses Fenster schließen.",
     'cf.proGateFeature': "Die Cashflow-Prognose",
     'coach.sev.info': "Information",

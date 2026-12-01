@@ -19,6 +19,7 @@ import { calcRendimiento, TNA_DEFAULTS } from '../../utils/rendimientosAR.js'
 import { fmtFixed, fmtPctPoints, fmtMoney, currencySymbol } from '../../utils/index.js'
 import { fmtDay, rateSourceText, FreshRate } from '../Dashboard/RefCurrency.jsx'
 import { resolveRefRate, rateOptions, fresherRate, ratePatch } from '../../utils/refRate.js'
+import { canPrefillFrom, dataCurrencyOf } from '../../utils/toolPrefill.js'
 
 const fmtARS = (n) => fmtFixed(n, 'es-AR')
 const fmtUSD = (n) => `US$${(Number(n) || 0).toLocaleString('es-AR', { maximumFractionDigits: 2 })}`
@@ -53,7 +54,11 @@ export default function MultiDolarAR() {
 function MultiDolarARBody() {
   const { t, lang } = useT()
   const { settings, updateSettings, showToast } = useApp()
-  const ref = useMemo(() => resolveRefRate(settings, (k) => { try { return localStorage.getItem(k) } catch { return null } }),
+  // La tasa guardada es "unidades de la moneda principal por 1 US$": solo sirve
+  // acá si la moneda principal es ARS (utils/toolPrefill.js).
+  const ref = useMemo(() => (canPrefillFrom(dataCurrencyOf(settings), 'ARS')
+    ? resolveRefRate(settings, (k) => { try { return localStorage.getItem(k) } catch { return null } })
+    : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo los campos de la tasa
     [settings.usdRate, settings.usdRateAt, settings.usdRateSource, settings.country, settings.currency])
 
