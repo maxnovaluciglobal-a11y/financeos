@@ -53,7 +53,7 @@ export default {
   vigencia: 2026,
   fuente: 'DIAN',
   titulo: 'Ahorro fiscal por aportes a AFC / Pensión Voluntaria',
-  subtitulo: 'Estima cuánto baja tu renta gravable aportando a cuentas con beneficio fiscal',
+  subtitulo: 'Cuánto impuesto ahorras con aportes voluntarios',
   disclaimer: 'Estimación educativa, no asesoría tributaria. Aplica los dos límites: 30 % / 3.800 UVT del aporte (Art. 126-1 y 126-4 ET) y el global de 40 % / 1.340 UVT (Art. 336 ET), compartido con la renta exenta del 25 %. No incluye dependientes ni la permanencia mínima. Consulta a un contador o a la DIAN.',
   ingresoLabel: 'Ingreso laboral anual (COP)',
   aporteLabel: 'Aporte anual planeado a AFC/Pensión Voluntaria (COP)',
@@ -70,6 +70,7 @@ export default {
       hint: 'Intereses de vivienda, medicina prepagada y similares. Comparten el límite global del 40 %.',
     },
   ],
+  glosario: 'AFC: cuenta de Ahorro para el Fomento a la Construcción. UVT: Unidad de Valor Tributario, el valor de referencia que fija la DIAN cada año.',
   resumenTope: 'Límites: el aporte exento es el menor entre 30 % del ingreso y 3.800 UVT (' + fmtCOP(TOPE_UVT_PENSION * UVT) + '); todas las rentas exentas y deducciones juntas, incluido el 25 %, no pasan del 40 % del ingreso neto ni de 1.340 UVT (' + fmtCOP(TOPE_UVT_GLOBAL * UVT) + ').',
 
   calcular({ ingresoAnual = 0, aporteAnual = 0, aportesObligatorios, otrasDeducciones = 0 }) {

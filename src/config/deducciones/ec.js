@@ -28,7 +28,7 @@ export default {
   vigencia: 2026,
   fuente: 'SRI',
   titulo: 'Rebaja por gastos personales',
-  subtitulo: 'Estima cuánto reduces tu Impuesto a la Renta con tus gastos deducibles',
+  subtitulo: 'Cuánto baja tu Impuesto a la Renta',
   disclaimer: 'Estimación educativa, no asesoría tributaria. La rebaja real depende de tu situación y del Anexo de Gastos Personales del SRI.',
   categorias: CATEGORIAS,
   needsIngreso: false,

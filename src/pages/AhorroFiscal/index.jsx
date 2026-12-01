@@ -17,6 +17,7 @@ import {
 } from '../../utils/taxCalcUS.js'
 import SheetSelect from '../../components/ui/SheetSelect.jsx'
 import { CountryToolsStringsGate } from '../../i18n/countryTools/index.js'
+import NoteFold from '../../components/ui/NoteFold.jsx'
 
 // Textos fuera del diccionario principal (i18n/countryTools): se cargan con esta pantalla.
 export default function AhorroFiscal(props) {
@@ -142,9 +143,11 @@ function AhorroFiscalScreen() {
               )}
             </div>
           )}
-          <div style={{ fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', color: 'var(--th)', marginTop: 6 }}>
-            {tx('resumenTope')}
-          </div>
+          {/* Barrido 30-nov: la explicación de los límites y la jerga (AFC, UVT) se pliegan. */}
+          <NoteFold label={t('tools.limits')}>
+            <p>{tx('resumenTope')}</p>
+            {config.glosario && <p>{config.glosario}</p>}
+          </NoteFold>
           {esUS && <LimitesUSA edad={edad} fmt={fmt} t={t} />}
         </Card>
 
@@ -156,9 +159,12 @@ function AhorroFiscalScreen() {
                 {fmt(result.ahorro)}
               </div>
               <div style={{ fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', color: 'var(--th)', marginTop: 6 }}>
-                {t('ahorroFiscal.summarySub', { resumen: tx('resumen', result.resumen), pct: fmtPctPoints(Math.round(result.marginal * 100)) })}
+                {t('ahorroFiscal.marginal', { pct: fmtPctPoints(Math.round(result.marginal * 100)) })}
               </div>
             </div>
+            <NoteFold label={t('tools.howCalc')}>
+              <p>{tx('resumen', result.resumen)}</p>
+            </NoteFold>
 
             {esUS && result.gravable != null && (
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--t-footnote)', color: 'var(--tm)', marginBottom: 12 }}>
@@ -263,9 +269,6 @@ function RothHSACard({ fmt, ingresoAnual, edad, t }) {
     <>
       <Card>
         <CardHeader title={t('ahorroFiscal.card.rothVsTraditional')} />
-        <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--tm)', lineHeight: 1.6, marginBottom: 14 }}>
-          {t('ahorroFiscal.rothVsTradIntro')}
-        </div>
         <FormRow>
           <FormGroup label={t('ahorroFiscal.form.annualContribUSD')}>
             <input type="number" inputMode="decimal" min="0" value={aporte} onChange={e => setAporte(e.target.value)} />
@@ -307,9 +310,11 @@ function RothHSACard({ fmt, ingresoAnual, edad, t }) {
         <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--tm)', marginTop: 10, lineHeight: 1.5 }}>
           {t(rothVsTrad.convieneTraditional ? 'ahorroFiscal.traditionalWins' : 'ahorroFiscal.rothWins', { diff: fmt(rothVsTrad.diferencia) })}
         </div>
-        <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', lineHeight: 1.6, marginTop: 12, padding: '10px 12px', background: 'var(--fill)', borderRadius: 8, border: 0 }}>
-          {t('ahorroFiscal.assumesReinvest', { amt: fmt(rothVsTrad.ahorroFiscalHoy) })}
-        </div>
+        {/* Barrido 30-nov: el método de la comparación se pliega (mismo texto). */}
+        <NoteFold label={t('tools.howCalc')}>
+          <p>{t('ahorroFiscal.rothVsTradIntro')}</p>
+          <p>{t('ahorroFiscal.assumesReinvest', { amt: fmt(rothVsTrad.ahorroFiscalHoy) })}</p>
+        </NoteFold>
       </Card>
 
       <Card>

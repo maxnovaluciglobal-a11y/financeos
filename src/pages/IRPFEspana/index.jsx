@@ -6,6 +6,7 @@
 // empleado (retención en nómina) y autónomo (Modelo 130 trimestral).
 // Solo visible si settings.country === 'ES'.
 
+import NoteFold from '../../components/ui/NoteFold.jsx'
 import { useState, useMemo } from 'react'
 import SignalIcon, { InlineIcon } from '../../components/icons/SignalIcon.jsx'
 import { useApp } from '../../context/AppContext.jsx'
@@ -129,9 +130,11 @@ function EmpleadoCard() {
               <span style={{ fontFamily: 'var(--sans)' }}>{fmtEUR(result.baseLiquidable)}</span>
             </div>
           </div>
-          <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', lineHeight: 1.6, marginTop: 14, padding: '10px 12px', background: 'var(--fill)', borderRadius: 8, border: 0 }}>
-            {t('irpfes.empleado.footnote', { ss: fmtEUR(result.seguridadSocial), minimo: fmtEUR(result.minimoPersonalFamiliar) })}
-          </div>
+          <NoteFold label={t('tools.howCalc')}>
+            <p>
+              {t('irpfes.empleado.footnote', { ss: fmtEUR(result.seguridadSocial), minimo: fmtEUR(result.minimoPersonalFamiliar) })}
+            </p>
+          </NoteFold>
         </>
       )}
     </Card>
@@ -174,11 +177,14 @@ function AutonomoCard() {
           <span style={{ fontFamily: 'var(--sans)' }}>{fmtEUR(result.gastosDificilJust)}</span>
         </div>
       </div>
-      <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', lineHeight: 1.6, marginTop: 14, padding: '10px 12px', background: 'var(--fill)', borderRadius: 8, border: 0 }}>
-        {t('irpfes.autonomo.footnote1')}
-        <br /><br />
-        {t('irpfes.autonomo.footnote2')}
-      </div>
+      <NoteFold label={t('tools.detail')}>
+        <p>
+          {t('irpfes.autonomo.footnote1')}
+        </p>
+        <p>
+          {t('irpfes.autonomo.footnote2')}
+        </p>
+      </NoteFold>
     </Card>
   )
 }

@@ -16,6 +16,7 @@
 //   - Resgate em condições legais: IRS reduzido (~8% sobre o rendimento).
 //   - Resgate fora das condições: devolução das deduções usufruídas +10%/ano.
 
+import NoteFold from '../../components/ui/NoteFold.jsx'
 import { useState, useMemo } from 'react'
 import SignalIcon, { InlineIcon } from '../../components/icons/SignalIcon.jsx'
 import { useT } from '../../i18n/useT.js'
@@ -96,9 +97,9 @@ function PPRPageScreen() {
     <div className="stack">
       <PageHeader title={t('ppr.title')} sub={t('ppr.sub')} />
       <Alert type="info">{t('ppr.disclaimer')}</Alert>
-      <p style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', marginTop: -4, marginBottom: 8, lineHeight: 1.6 }}>
-        {t('ppr.intro')}
-      </p>
+      <NoteFold label={t('tools.howCalc')}>
+        <p>{t('ppr.intro')}</p>
+      </NoteFold>
 
       <Card>
         <CardHeader title={t('ppr.card.yourData')} />

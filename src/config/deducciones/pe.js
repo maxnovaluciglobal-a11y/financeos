@@ -40,7 +40,7 @@ export default {
   vigencia: 2026,
   fuente: 'SUNAT/MEF',
   titulo: 'Devolución por gastos deducibles',
-  subtitulo: 'Estima cuánto recuperas de Impuesto a la Renta con tus gastos sustentados (hasta 3 UIT)',
+  subtitulo: 'Cuánto recuperas del Impuesto a la Renta',
   disclaimer: 'Estimación educativa, no asesoría tributaria. Requiere comprobante electrónico con tu DNI y bancarización en pagos > S/2.000. No sustituye tu declaración en SUNAT.',
   categorias: CATEGORIAS,
   needsIngreso: true,
@@ -102,7 +102,7 @@ export default {
       totalGastos: Math.round(desglose.reduce((s, d) => s + d.monto, 0)),
       desglose,
       tituloResultado: 'Devolución estimada de Impuesto a la Renta',
-      resumen: `Deducción adicional de hasta 3 UIT (S/${TOPE_ADICIONAL.toLocaleString('es-PE')}). El ahorro es el impuesto con la deducción vs. sin ella.`,
+      resumen: `Deducción adicional de hasta 3 UIT (Unidad Impositiva Tributaria; 3 UIT = S/${TOPE_ADICIONAL.toLocaleString('es-PE')}). El ahorro es el impuesto con la deducción vs. sin ella.`,
     }
   },
 }

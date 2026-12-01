@@ -3,6 +3,7 @@
 // Agrupa ingresos y egresos que tengan un `project` asignado. NO depende del flag
 // de inversión: muestra el panorama económico de cada propiedad/proyecto por separado.
 
+import NoteFold from '../../components/ui/NoteFold.jsx'
 import { useMemo, useState } from 'react'
 import { InlineIcon } from '../../components/icons/SignalIcon.jsx'
 import { useApp } from '../../context/AppContext.jsx'
@@ -149,9 +150,9 @@ export default function Projects() {
             ))}
           </div>
 
-          <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', lineHeight: 1.6, padding: '0 4px' }}>
-            {t('projects.disclaimer')}
-          </div>
+          <NoteFold label={t('tools.howCalc')}>
+            <p>{t('projects.disclaimer')}</p>
+          </NoteFold>
         </>
       )}
     </div>

@@ -4,6 +4,7 @@
 // RESICO lo usa cada freelancer, arrendador y profesionista independiente
 // que declara). Solo visible si settings.country === 'MX'.
 
+import NoteFold from '../../components/ui/NoteFold.jsx'
 import { useState, useMemo, useEffect } from 'react'
 import SignalIcon, { InlineIcon } from '../../components/icons/SignalIcon.jsx'
 import { useApp } from '../../context/AppContext.jsx'
@@ -110,11 +111,11 @@ function ResicoMXScreen() {
               style={{ width: 16, height: 16, flexShrink: 0, marginTop: 1 }} />
             <span style={{ fontSize: 'var(--t-footnote)', color: 'var(--tx)', lineHeight: 1.5 }}>
               {t('resicomx.personaMoral.label')}
-              <span style={{ display: 'block', fontSize: 'var(--t-footnote)', color: 'var(--th)', marginTop: 2 }}>
-                {t('resicomx.personaMoral.hint', { pct: fmtPctPoints(RETENCION_PERSONA_MORAL * 100, 2) })}
-              </span>
             </span>
           </label>
+          <NoteFold label={t('resicomx.personaMoral.fold')}>
+            <p>{t('resicomx.personaMoral.hint', { pct: fmtPctPoints(RETENCION_PERSONA_MORAL * 100, 2) })}</p>
+          </NoteFold>
         </Card>
 
         {result && (
