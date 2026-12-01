@@ -7,6 +7,7 @@
 // referencia del usuario (la misma del Inicio, con fuente y fecha); si la
 // consulta trae una más reciente, se ofrece con "Usar" y nunca la reemplaza sola.
 
+import NoteFold from '../../components/ui/NoteFold.jsx'
 import { useState, useMemo, useEffect } from 'react'
 import SignalIcon, { InlineIcon } from '../../components/icons/SignalIcon.jsx'
 import { useApp } from '../../context/AppContext.jsx'
@@ -163,11 +164,12 @@ function RendimientosCard({ blue }) {
         ))}
       </div>
 
-      <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', lineHeight: 1.6, marginTop: 14, padding: '10px 12px', background: 'var(--fill)', borderRadius: 8, border: 0 }}>
-        {t('multidolarar.rendimientos.explainer1')}
-        <br /><br />
-        {t('multidolarar.rendimientos.explainer2')}
-      </div>
+      {/* Barrido 30-nov: la explicación del cálculo y la jerga (TNA/TEA) se pliegan. */}
+      <NoteFold label={t('tools.howCalc')}>
+        <p>{t('multidolarar.rendimientos.glossary')}</p>
+        <p>{t('multidolarar.rendimientos.explainer1')}</p>
+        <p>{t('multidolarar.rendimientos.explainer2')}</p>
+      </NoteFold>
     </Card>
   )
 }

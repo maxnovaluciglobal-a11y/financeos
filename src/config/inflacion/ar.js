@@ -52,7 +52,7 @@ export default {
   vigencia: 'may-2026',
   fuente: 'INDEC',
   titulo: 'Ajuste por inflación',
-  subtitulo: 'Cuánto vale hoy el dinero de antes — y si tu sueldo le ganó a la inflación',
+  subtitulo: 'Cuánto vale hoy el dinero de antes',
   disclaimer: 'Estimación educativa con datos del IPC nacional (INDEC). No es asesoría financiera. Serie hasta dic-2025; los meses nuevos se agregan cuando INDEC publica.',
   meses: MESES,
   primero: PRIMERO,

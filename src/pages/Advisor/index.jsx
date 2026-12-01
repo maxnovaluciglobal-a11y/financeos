@@ -640,18 +640,7 @@ export default function Advisor() {
             <div style={{fontSize:'var(--t-footnote)',fontWeight:700,color:'var(--tx)',letterSpacing:.5}}>{t('adv.pdf.preview')}</div>
             <div style={{fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)'}}>moyiq Pro</div>
           </div>
-          <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:8,marginBottom:12}}>
-            {[
-              {l:t('adv.pdf.income'),    v:fmtMoney(mIncome, sym), c:'var(--pos)'},
-              {l:t('adv.pdf.expense'),      v:fmtMoney(mExpense, sym), c:'var(--neg)'},
-              {l:t('adv.pdf.savingRate'),  v:fmtPct(mIncome>0?(mIncome-mExpense)/mIncome:0), c:'var(--pos)'},
-            ].map((item,i) => (
-              <div key={i} style={{background:'var(--sur2)',borderRadius:6,padding:'8px 10px',minWidth:0,overflow:'hidden'}}>
-                <div style={{fontSize:'var(--t-footnote)',fontWeight:600,color:'var(--th)',marginBottom:2}}>{item.l}</div>
-                <div style={{fontSize: String(item.v).length>11?11:13,fontWeight:700,color:item.c,fontFamily:'monospace',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{item.v}</div>
-              </div>
-            ))}
-          </div>
+          {/* Barrido 30-nov: ingresos, gastos y tasa de ahorro ya están en los indicadores de arriba; la vista previa solo lista qué incluye el PDF. */}
           <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
             {t('adv.pdf.chips').split('|').map((chip,i) => (
               <span key={i} style={{fontSize:'var(--t-caption)',padding:'2px 8px',borderRadius:10,background:'var(--pos-bg)',color:'var(--pos)',fontFamily:'var(--sans)'}}>{chip}</span>

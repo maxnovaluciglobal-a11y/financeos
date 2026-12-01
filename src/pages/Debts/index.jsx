@@ -21,6 +21,7 @@ import { logRejection } from '../../utils/errorLog.js'
 import { Building2 } from 'lucide-react'
 import { monthsAheadFirstDay } from '../../utils/monthMath.js'
 import SheetSelect from '../../components/ui/SheetSelect.jsx'
+import NoteFold from '../../components/ui/NoteFold.jsx'
 
 // Vista por tarjeta de crédito (24-nov-2026): su propio trozo, con sus textos.
 const CardsView = lazy(() => import('../../components/ahead/CardsView.jsx'))
@@ -308,7 +309,6 @@ export default function Debts() {
         <Receivables receivables={receivables} incomes={incomes} addDebt={addDebt} updateDebt={updateDebt} addIncome={addIncome}
           deleteWithUndo={deleteWithUndo} settings={settings} sym={sym} />
       ) : (<>
-      <p style={{fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily:'var(--sans)',lineHeight:1.5,margin:0}}>{t('debts.intro')}</p>
       <div className="kpi-row" data-tour="debt-kpis">
         <KPI label={t('debts.kpi.total')}       value={fmtMoney(totalBalance,sym)} />
         <KPI label={t('debts.kpi.minPay')} value={fmtMoney(totalMin,sym)} />
@@ -495,14 +495,14 @@ export default function Debts() {
               <div style={{marginTop:6,padding:'8px 10px',borderRadius:6,background:'var(--accent-bg)',border: 0,display:'flex',gap:16,flexWrap:'wrap'}}>
                 <div><div style={{fontSize: 'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)', fontWeight: 600,marginBottom:2}}>{t('debts.card.monthsLeft')}</div><div style={{fontSize:'var(--t-headline)',fontWeight:700,color:'var(--tx)',fontFamily: 'var(--num)'}}>{monthsLeft}</div></div>
                 {finDate && <div><div style={{fontSize: 'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)', fontWeight: 600,marginBottom:2}}>{t('debts.card.estEnd')}</div><div style={{fontSize:'var(--t-headline)',fontWeight:700,color:'var(--tx)',fontFamily: 'var(--num)'}}>📅 {finDate}</div></div>}
-                {d.minPayment > 0 && <div><div style={{fontSize: 'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)', fontWeight: 600,marginBottom:2}}>{t('debts.card.totalLeft')}</div><div style={{fontSize:'var(--t-headline)',fontWeight:700,color:'var(--tx)',fontFamily: 'var(--num)'}}><Money>{fmtMoney(d.balance,sym)}</Money></div></div>}
               </div>
             )}
           </Card>
         )
       })}
       {debts.length > 0 && <ProGate featureKey="debts.sim.proFeature"><DebtPayoffSimulator debts={debts} sym={sym} /></ProGate>}
-      {debts.length > 0 && <DebtProgressList debts={debts} sym={sym} />}
+      {/* Barrido 30-nov: el resumen repite las cifras de las tarjetas de arriba; queda plegado. */}
+      {debts.length > 0 && <NoteFold label={t('debts.progressFold')}><DebtProgressList debts={debts} sym={sym} /></NoteFold>}
       </>)}
     </div>
   )

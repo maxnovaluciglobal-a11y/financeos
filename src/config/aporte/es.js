@@ -30,7 +30,7 @@ export default {
   vigencia: 2026,
   fuente: 'AEAT',
   titulo: 'Ahorro fiscal por aportación a plan de pensiones',
-  subtitulo: 'Estima cuánto IRPF ahorras reduciendo tu base imponible con tu plan de pensiones',
+  subtitulo: 'Cuánto IRPF ahorras con tu plan de pensiones',
   disclaimer: 'Estimación educativa, no asesoramiento fiscal. El tipo marginal real depende de tu comunidad autónoma. Tope general 1.500€/año en planes individuales; sube hasta 10.000€ conjuntos si tu empresa aporta a un plan de empleo. Consulta un asesor o la AEAT.',
   ingresoLabel: 'Base imponible anual (EUR)',
   aporteLabel: 'Aportación anual planeada al plan de pensiones (EUR)',

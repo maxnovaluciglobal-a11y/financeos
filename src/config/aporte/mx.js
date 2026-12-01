@@ -31,7 +31,7 @@ export default {
   vigencia: 2026,
   fuente: 'SAT/INEGI',
   titulo: 'Ahorro fiscal por aportación voluntaria al retiro',
-  subtitulo: 'Estima cuánto ISR ahorras aportando a tu Afore (ahorro voluntario)',
+  subtitulo: 'Cuánto ISR ahorras con aportes a tu Afore',
   disclaimer: 'Estimación educativa, no asesoría fiscal. El beneficio real depende de tu declaración anual y tus demás deducciones. Consulta a un contador o al SAT.',
   ingresoLabel: 'Ingreso anual gravable (MXN)',
   aporteLabel: 'Aportación voluntaria anual planeada (MXN)',

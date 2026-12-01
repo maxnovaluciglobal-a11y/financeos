@@ -5,6 +5,7 @@
 // (página PPR existente) se mantiene intacto como segundo item de nav.
 // Solo visible si settings.country === 'PT'.
 
+import NoteFold from '../../components/ui/NoteFold.jsx'
 import { useState, useMemo } from 'react'
 import SignalIcon, { InlineIcon } from '../../components/icons/SignalIcon.jsx'
 import { useApp } from '../../context/AppContext.jsx'
@@ -131,12 +132,14 @@ function EmpregadoCard({ t }) {
               <span style={{ fontFamily: 'var(--sans)' }}>{fmtEUR(result.rendimentoColetavel)}</span>
             </div>
           </div>
-          <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', lineHeight: 1.6, marginTop: 14, padding: '10px 12px', background: 'var(--fill)', borderRadius: 8, border: 0 }}>
-            {t('irsPT.empregadoNote', {
-              min: fmtEUR(MINIMO_EXISTENCIA),
-              ssNote: result.deducaoPorSS ? t('irsPT.ssNoteYes') : t('irsPT.ssNoteNo'),
-            })}
-          </div>
+          <NoteFold label={t('tools.howCalc')}>
+            <p>
+              {t('irsPT.empregadoNote', {
+                min: fmtEUR(MINIMO_EXISTENCIA),
+                ssNote: result.deducaoPorSS ? t('irsPT.ssNoteYes') : t('irsPT.ssNoteNo'),
+              })}
+            </p>
+          </NoteFold>
         </>
       )}
     </Card>
@@ -194,9 +197,11 @@ function RecibosVerdesCard({ t }) {
               <span style={{ fontFamily: 'var(--num)', fontWeight: 600 }}>{fmtEUR(result.liquidoMensal)}</span>
             </div>
           </div>
-          <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', lineHeight: 1.6, marginTop: 14, padding: '10px 12px', background: 'var(--fill)', borderRadius: 8, border: 0 }}>
-            {t('irsPT.verdesNote')}
-          </div>
+          <NoteFold label={t('tools.howCalc')}>
+            <p>
+              {t('irsPT.verdesNote')}
+            </p>
+          </NoteFold>
         </>
       )}
     </Card>

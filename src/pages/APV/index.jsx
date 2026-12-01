@@ -15,6 +15,7 @@ import CountryBadge from '../../components/CountryBadge.jsx'
 import { ApvStringsGate } from './strings.js'
 import { currentMonth, fmtPctPoints } from '../../utils/index.js'
 import SheetSelect from '../../components/ui/SheetSelect.jsx'
+import NoteFold from '../../components/ui/NoteFold.jsx'
 
 const money = n => '$' + (Number(n) || 0).toLocaleString()
 
@@ -183,10 +184,12 @@ function APVScreen() {
                     <div style={{fontSize:'var(--t-caption)',fontFamily: 'var(--sans)',color:'var(--th)',background:'var(--bg)',padding:'4px 8px',borderRadius:4}}>{t('apv.chip.afpFee', {v: money(desc.comision)})}</div>
                     <div style={{fontSize:'var(--t-caption)',fontFamily: 'var(--sans)',color:'var(--th)',background:'var(--bg)',padding:'4px 8px',borderRadius:4}}>{t('apv.chip.bracket', {tramo: imp.tramo, pct: fmtPctPoints(imp.tasaMarginal*100, 0)})}</div>
                   </div>
-                  <div style={{fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)',marginTop:6,lineHeight:1.5}}>
-                    {t('apv.deductionsNote1', {pct: fmtPctPoints(params.comisionAfpPct)})}{' '}
-                    {t('apv.deductionsNote2Pre')}<strong>{t('apv.deductionsNote2Bold')}</strong>{t('apv.deductionsNote2Post')}
-                  </div>
+                  <NoteFold label={t('tools.howCalc')}>
+                    <p>
+                      {t('apv.deductionsNote1', {pct: fmtPctPoints(params.comisionAfpPct)})}{' '}
+                      {t('apv.deductionsNote2Pre')}<strong>{t('apv.deductionsNote2Bold')}</strong>{t('apv.deductionsNote2Post')}
+                    </p>
+                  </NoteFold>
                 </div>
               )
             })()}
@@ -282,11 +285,17 @@ function APVScreen() {
                       {taxResult.bonoLimitadoPor10x && <> <strong>{t('apv.stateContribution.limitedNote')}</strong></>}
                     </div>
                   </div>
-                  <div style={{marginTop:10,fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)',lineHeight:1.5}}>
-                    {t('apv.tax.footnote1', {at: params.anioTributario, ac: params.anioComercial})}
-                    {t('apv.tax.footnoteUTMref', {v: money(taxResult.UTMref)})}
-                    {taxResult.utaEsAproximada && <>{t('apv.tax.footnoteApproxPre')}<strong>{t('apv.tax.footnoteApproxBold')}</strong>{t('apv.tax.footnoteApproxPost')}</>}
-                    {t('apv.tax.footnote2', {pct: fmtPctPoints(params.comisionAfpPct)})}
+                  {/* Barrido 30-nov: el detalle del cálculo se pliega; el aviso legal queda visible. */}
+                  <NoteFold label={t('tools.howCalc')}>
+                    <p>
+                      {t('apv.tax.footnote1', {at: params.anioTributario, ac: params.anioComercial})}
+                      {t('apv.tax.footnoteUTMref', {v: money(taxResult.UTMref)})}
+                      {taxResult.utaEsAproximada && <>{t('apv.tax.footnoteApproxPre')}<strong>{t('apv.tax.footnoteApproxBold')}</strong>{t('apv.tax.footnoteApproxPost')}</>}
+                      {t('apv.tax.footnote2Calc', {pct: fmtPctPoints(params.comisionAfpPct)})}
+                    </p>
+                  </NoteFold>
+                  <div style={{fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)',lineHeight:1.5}}>
+                    {t('apv.tax.footnoteLegal')}
                   </div>
                 </div>
               )}
@@ -346,6 +355,8 @@ function APVScreen() {
             {taxResult && (
               <div style={{background: 'var(--fill)',borderRadius:10,padding:'16px',border: 0}}>
                 <div style={{fontSize: 'var(--t-footnote)',fontWeight:600,color:'var(--tx)',marginBottom:4,fontFamily: 'var(--sans)'}}>{t('apv.taxEstimate.title')}</div>
+                {/* Barrido 30-nov: la tabla repite las cifras del paso ①; queda plegada. El aviso legal sigue visible. */}
+                <NoteFold label={t('apv.taxEstimate.fold')}>
                 <div style={{fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)',marginBottom:12,lineHeight:1.5,padding:'6px 10px',background:'rgba(0,0,0,.03)',borderRadius:4}}>{t('apv.taxEstimate.subtitle', { v: money(apvF.monthlyContribution), v2: money(Number(apvF.monthlyContribution)*12) })}</div>
                 <div style={{display:'flex',flexDirection:'column',gap:0,border: 0,borderRadius:8,overflow:'hidden',marginBottom:12}}>
                   <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',background: 'var(--fill)'}}>
@@ -396,7 +407,10 @@ function APVScreen() {
                   {t('apv.taxEstimate.footnote1', {at: params.anioTributario, ac: params.anioComercial})}
                   {t('apv.taxEstimate.footnote2', {v: money(taxResult.UTMref), pct: fmtPctPoints(params.comisionAfpPct)})}
                   {t('apv.taxEstimate.footnote3')}
-                  {t('apv.taxEstimate.footnote4')}
+                </div>
+                </NoteFold>
+                <div style={{marginTop:8,fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)',lineHeight:1.6}}>
+                  {t('apv.taxEstimate.footnote4').trim()}
                 </div>
               </div>
             )}
@@ -449,8 +463,11 @@ function APVScreen() {
                     <div style={{fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)',marginTop:2}}>{t('apv.arb.estimatedNote')}</div>
                   </div>
                 </div>
-                <div style={{marginTop:8,fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)',lineHeight:1.5}}>
-                  {t('apv.arb.footnote')}
+                <NoteFold label={t('apv.arb.fold')}>
+                  <p>{t('apv.arb.explain')}</p>
+                </NoteFold>
+                <div style={{fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)',lineHeight:1.5}}>
+                  {t('apv.arb.estimate')}
                 </div>
               </div>
             )}
