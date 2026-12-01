@@ -10,20 +10,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { investData, newOperationUid, RULE_DEFAULTS } from '../../../core/investData.js'
 import { investApi } from '../../../core/investApi.js'
-import { createDemoInvestStore, demoInvestFx } from '../../../demo/demoInvestBook.js'
+import { sharedDemoInvestStore, demoInvestFx } from '../../../demo/demoInvestBook.js'
 import { demoMarketApi, isSample, keepRealQuotes, mergePrices } from '../../../demo/demoMarketApi.js'
 import { assetRates, currencyOf, readArsKind, toUsd } from '../../../utils/investValuation.js'
 import { positionRows, quoteLists } from '../../../utils/investPositions.js'
 import { book } from '../../../utils/investLedger.js'
 import { planTrade, localToday } from '../../../utils/investTrade.js'
 
-let demoStore = null
-const demoStoreOnce = () => (demoStore = demoStore || createDemoInvestStore())
-
 const readKey = (k) => { try { return localStorage.getItem(k) } catch { return null } }
 
 export function usePortfolioBook({ demo = false, demoApi = demoMarketApi } = {}) {
-  const store = demo ? demoStoreOnce() : investData
+  const store = demo ? sharedDemoInvestStore() : investData
   const api = demo ? demoApi : investApi
   const [st, setSt] = useState({ phase: 'loading', holdings: [], ops: [], opsState: 'loading', capital: null, rule: RULE_DEFAULTS, error: null })
   const [mkt, setMkt] = useState({ phase: 'loading', quotes: {}, latam: null, ars: null, at: null })

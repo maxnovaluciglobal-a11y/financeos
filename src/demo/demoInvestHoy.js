@@ -6,30 +6,28 @@
 // fuente ni hora de precios. Las series son deterministas (misma semilla por
 // símbolo) y terminan EXACTAMENTE en el precio de ejemplo, así el gráfico
 // acaba en la cifra de arriba. Nada se pide a la red ni se guarda.
-import { demoInvestRows } from './demoInvest.js'
-import { demoInvestOps } from './demoInvestBook.js'
-import { RULE_DEFAULTS } from '../core/investData.js'
+import { DEMO_CAPITAL, demoInvestRows } from './demoInvest.js'
+import { demoInvestHoldings, demoInvestOps, sharedDemoInvestStore } from './demoInvestBook.js'
+import { DEMO_BAR, demoMonth } from './demoMarket.js'
 
-// Stops de ejemplo: dos posiciones con stop y dos sin (la columna existe).
-const DEMO_STOPS = { VOO: 510, MSFT: 330 }
-export const DEMO_CAPITAL = 20000
+export { DEMO_CAPITAL }
 export const DEMO_WATCH = ['NVDA', 'QQQ']
-export const DEMO_VIX = 16.4
 
+// Las MISMAS posiciones (y stops) que Portafolio: demoInvestHoldings.
 export function demoHoldings() {
-  return demoInvestRows().map((r, i) => ({ id: `demo-${i + 1}`, t: r.t, type: r.type, sh: r.sh, cost: r.avgCost, fxCost: null, stop: DEMO_STOPS[r.t] ?? null, note: '' }))
+  return demoInvestHoldings()
 }
 
-// Las posiciones de ejemplo con la forma de core/investData.js (solo lectura):
-// el demo de Hoy usa el mismo camino que la app y precios reales.
-export function demoHoyStore() {
-  const ok = (data) => Promise.resolve({ ok: true, data })
+// Posiciones, capital, regla y libro: la tienda del demo que también usa
+// Portafolio (sharedDemoInvestStore), con la forma de core/investData.js. Solo
+// la lista de seguimiento de Hoy es propia. Precios reales, como la app.
+export function demoHoyStore(store = sharedDemoInvestStore()) {
   return {
-    listHoldings: () => ok(demoHoldings()),
-    listWatchlist: () => ok([...DEMO_WATCH]),
-    getProfile: () => ok({ capital: DEMO_CAPITAL, rule: RULE_DEFAULTS }),
-    listOperations: () => ok(demoOperations()),
-    columns: () => ({ stop: true, fx: true }),
+    listHoldings: (o) => store.listHoldings(o),
+    listWatchlist: () => Promise.resolve({ ok: true, data: [...DEMO_WATCH] }),
+    getProfile: () => store.getProfile(),
+    listOperations: () => store.listOperations(),
+    columns: () => store.columns(),
   }
 }
 
@@ -100,18 +98,13 @@ export function demoHistory(sym, range = '1y', end = todayUtc()) {
   return demoCloses(sym, { days, end })
 }
 
-// Cinta de ejemplo: valores redondos y sus 22 cierres del último mes.
-const STRIP = [
-  ['^GSPC', 6000, 0.004], ['^DJI', 44000, 0.002], ['^IXIC', 19500, 0.006], ['^RUT', 2300, -0.003],
-  ['CL=F', 70, -0.011], ['GC=F', 2650, 0.003], ['SI=F', 31, 0.005], ['EURUSD=X', 1.08, -0.001],
-  ['^TNX', 4.3, 0.002], ['BTC-USD', 84000, 0.012],
-]
-export function demoMarket(end = todayUtc()) {
+// Cinta de ejemplo: la MISMA que Mercado (demo/demoMarket.js, DEMO_BAR), con
+// sus cierres del último mes (demoMonth, terminan en el precio de la cinta).
+// Antes Hoy tenía su propia cinta redonda (petróleo US$70, oro US$2.650, VIX
+// 16,4) y Mercado otra (US$61,24, US$4.052,30, VIX 17,8) — 30-nov-2026.
+export function demoMarket() {
   return {
-    items: [
-      ...STRIP.map(([sym, price, changePct]) => ({ sym, price, changePct, spark: demoCloses(sym, { days: 31, end, last: price }).map(r => r.close) })),
-      { sym: '^VIX', price: DEMO_VIX, changePct: -0.02, spark: [] },
-    ],
+    items: DEMO_BAR.map(it => ({ ...it, spark: it.sym === '^VIX' ? [] : demoMonth(it.sym) })),
     sample: true,
   }
 }

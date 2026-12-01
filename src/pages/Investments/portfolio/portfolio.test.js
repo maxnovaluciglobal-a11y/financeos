@@ -234,12 +234,12 @@ vi.mock('../../../components/Money.jsx', () => ({ default: ({ children }) => chi
 const { default: Positions } = await import('./Positions.jsx')
 const { makeFmt } = await import('./format.js')
 
-function fakeBook({ demo = false } = {}) {
-  const holdings = [
+function fakeBook({ demo = false, holdings: hs = null, quotes: qs = null } = {}) {
+  const holdings = hs || [
     { id: 1, t: 'AAPL', type: 'Stock', sh: 10, cost: 100, stop: 90, fxCost: null, note: '' },
     { id: 2, t: 'BTC-USD', type: 'Crypto', sh: 0.1, cost: 50000, stop: null, fxCost: null, note: '' },
   ]
-  const quotes = { AAPL: { price: 120, changePct: 0.01 }, 'BTC-USD': { price: 60000, changePct: 0 } }
+  const quotes = qs || { AAPL: { price: 120, changePct: 0.01 }, 'BTC-USD': { price: 60000, changePct: 0 } }
   return {
     phase: 'ready', holdings, ops: [], opsState: 'ready', capital: null, rule: { risk: 2, limit: 25 },
     market: { phase: 'ready', quotes, latam: null, ars: null, at: 1 }, rates: { rates: {}, ars: null }, arsKind: 'MEP',
@@ -308,6 +308,45 @@ describe('pantalla Posiciones', () => {
     expect(ES['pf.sampleShort'].length).toBeLessThan(40)
     const tab = readFileSync(join(DIR, 'PortfolioTab.jsx'), 'utf8')
     expect(tab.match(/className=\{s\.sample(Short)?\}/g)).toHaveLength(1)
+  })
+})
+
+describe('Posiciones: la frase de concentración en sus casos límite (30-nov-2026)', () => {
+  const band = (opts, lang = 'es') => {
+    const { t } = ptFor(lang)
+    const pb = fakeBook(opts)
+    const fmt = makeFmt({ disp: { ccy: 'USD', rate: 1 }, currency: 'USD', language: lang })
+    const html = renderToStaticMarkup(h(Positions, { pb, fmt, disp: { ccy: 'USD', rate: 1 }, demo: false, t, actions, targets: null, view: 'completa' }))
+    return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+  }
+  const stock = (t, sh, cost) => ({ id: t, t, type: 'Stock', sh, cost, stop: null, fxCost: null, note: '' })
+  it('nunca "Con 0 unidades … 0,0 %" (cripto: fracción; si no cabe ni una: lo dice)', () => {
+    const btc = band({})
+    expect(btc).not.toMatch(/Con 0 unidades/)
+    expect(btc).toContain('Con 0,03 unidades quedaría en 25,0 %')
+    // Una acción cara: ni una unidad entera cabe dentro del límite.
+    const none = band({ holdings: [stock('BRK-A', 1, 700000), stock('AAPL', 10, 100)], quotes: { 'BRK-A': { price: 700000 }, AAPL: { price: 100 } } })
+    expect(none).toContain('Supera tu límite de 25 %')
+    expect(none).toContain('A este precio no cabe ni una unidad dentro del límite.')
+    expect(none).not.toMatch(/Con 0 unidades|quedaría en 0,0/)
+  })
+  it('exactamente 1 unidad: singular', () => {
+    const one = band({ holdings: [stock('AAA', 3, 2000), stock('BBB', 40, 100)], quotes: { AAA: { price: 2000 }, BBB: { price: 100 } } })
+    expect(one).toContain('Con 1 unidad quedaría en 20,0 %')
+  })
+  it('sin precio de hoy, la posición vale su costo y la frase usa ese precio', () => {
+    const np = band({ holdings: [stock('NOPX', 3, 2000), stock('BBB', 40, 100)], quotes: { BBB: { price: 100 } } })
+    expect(np).toContain('Con 1 unidad quedaría en 20,0 %')
+  })
+  it('dentro del límite: ni aviso ni frase', () => {
+    const ok = band({ holdings: [stock('AAA', 1, 100), stock('BBB', 1, 100), stock('CCC', 1, 100), stock('DDD', 1, 100), stock('EEE', 1, 100)], quotes: {} })
+    expect(ok).not.toMatch(/supera tu límite|quedaría en|no cabe ni una/)
+  })
+  it('los 4 idiomas tienen la frase de "no cabe ninguna"', () => {
+    const o = { holdings: [stock('BRK-A', 1, 700000), stock('AAPL', 10, 100)], quotes: { 'BRK-A': { price: 700000 }, AAPL: { price: 100 } } }
+    expect(band(o, 'en')).toContain('not even one unit fits within the limit')
+    expect(band(o, 'pt')).toContain('nem uma unidade cabe dentro do limite')
+    expect(band(o, 'de')).toContain('passt nicht einmal ein Stück in die Grenze')
   })
 })
 

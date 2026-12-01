@@ -47,6 +47,10 @@ describe('computeSizing (igual que Invest)', () => {
     expect(r.concentration.maxUnits).toBe(10)
     expect(Math.round(r.concentration.weightAtMax * 100)).toBe(23)
     expect(concentrationAlternative(100, 1, 10000)).toBeNull()
+    // Cripto: el tope sale en fracción (4 decimales), no en "ni una unidad entera".
+    const c = concentrationAlternative(84000, 0.1, 20000, 0.25, { fractional: true })
+    expect(c.maxUnits).toBeCloseTo(0.0595, 10)
+    expect(concentrationAlternative(84000, 0.1, 20000, 0.25).maxUnits).toBe(0)
   })
   it('errores de entrada', () => {
     expect(computeSizing({ capital: 0, riskPct: 2, entry: 100 }).error).toBe('no-capital')

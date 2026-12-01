@@ -47,11 +47,14 @@ export const LIMIT_MAX = 100
 // ── Calculadora ─────────────────────────────────────────────────────────────
 // Si la posición supera el límite de concentración sobre el capital: cuántas
 // unidades enteras caben dentro del límite y el peso resultante. null si no.
-export function concentrationAlternative(price, units, capital, limit = DEFAULT_CONCENTRATION_LIMIT) {
+// fractional (cripto): hasta 4 decimales, como las unidades de la calculadora
+// (antes un BTC caro daba siempre "ni una unidad entera").
+export function concentrationAlternative(price, units, capital, limit = DEFAULT_CONCENTRATION_LIMIT, { fractional = false } = {}) {
   if (!(price > 0) || !(capital > 0)) return null
   const weight = (price * units) / capital
   if (weight <= limit) return null
-  const maxUnits = Math.floor((capital * limit) / price)
+  const raw = (capital * limit) / price
+  const maxUnits = fractional ? Math.floor(raw * 1e4 + 1e-9) / 1e4 : Math.floor(raw + 1e-9)
   return { weight, maxUnits, weightAtMax: (maxUnits * price) / capital, limit }
 }
 
@@ -85,7 +88,7 @@ export function computeSizing(opts = {}) {
     entry, stop, stopIsEstimate, perUnitRisk: perUnit, riskBudget, units,
     exposure, exposurePct: exposure / capital, lossAtStop, lossPct: lossAtStop / capital,
     dropPct: perUnit / entry,
-    concentration: concentrationAlternative(entry, units, capital, limit),
+    concentration: concentrationAlternative(entry, units, capital, limit, { fractional: !!opts.fractional }),
     rTable: rMultiples(entry, stop, units),
   }
 }

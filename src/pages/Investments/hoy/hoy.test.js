@@ -174,6 +174,11 @@ describe('<Hoy>', () => {
   it('el riesgo usa los stops guardados y el límite de la regla', () => {
     const out = text(render(sampleData({ rule: { risk: 2, limit: 60 } })))
     expect(out).toContain('2 posiciones sin stop: no se cuentan en este total')
+    // Mismas cifras que la banda de Portafolio (30-nov-2026): VOO (550 − 500) × 12
+    // + MSFT (350 − 330) × 4 = 680, y "Posición más grande" con un decimal.
+    expect(out).toMatch(/Tu riesgo hoy Ver en Portafolio −US\$680,00/)
+    expect(out).toContain('3,4 % de tu capital')
+    expect(out).toContain('Posición más grande: VOO, 52,8 % del portafolio')
     expect(out).toContain('tu límite es 60')
     const est = text(render(sampleData({ stopColumn: false })))
     expect(est).toContain('se estima con −8 %')

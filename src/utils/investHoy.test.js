@@ -3,10 +3,10 @@
 // agrupados (Invest hacía ~50 en una visita con 20 posiciones).
 import { describe, it, expect } from 'vitest'
 import {
-  quoteFreshness, summarizeFreshness, computeRiskAtStop, heaviest, scoreCloses, reviewToday,
+  quoteFreshness, summarizeFreshness, scoreCloses, reviewToday,
   dayKey, buildSeries, withLivePoint, sliceRange, rebase, change, niceStep, axisTicks, cursorKey,
   regimeOf, vixLevel, historySymbol, fxSymbol, historyPlan, runLimited, topPositions,
-  validateAporte, aporteUsd, aportePending, stripFormat, STRIP_SYMS, DEFAULT_STOP_PCT, PVH_RANGES, assetSpark, fetchRangeOf,
+  validateAporte, aporteUsd, aportePending, stripFormat, STRIP_SYMS, PVH_RANGES, assetSpark, fetchRangeOf,
 } from './investHoy.js'
 import { normalizeQuote } from '../core/investApi.js'
 
@@ -40,39 +40,6 @@ describe('frescura de precios (readings.js)', () => {
     expect(summarizeFreshness([qs[2]], now).state).toBe('closed')
     expect(summarizeFreshness([], now).state).toBe('loading')
     expect(summarizeFreshness(qs, now, true)).toMatchObject({ state: 'offline', time: now - 2 * MIN })
-  })
-})
-
-describe('Tu riesgo hoy (risk.js)', () => {
-  const port = [
-    { id: 'a', t: 'AAA', sh: 10, cur: 100, stop: 90 },
-    { id: 'b', t: 'BBB', sh: 5, cur: 200, stop: null },
-    { id: 'c', t: 'CCC', sh: 1, cur: 1000, stop: 1200 },
-  ]
-  it('sin columna stop: −8 % estimado y un stop sobre el precio se ignora', () => {
-    const r = computeRiskAtStop(port, 0)
-    expect(r.rows[0]).toMatchObject({ stop: 90, stopIsDefault: false, riskAtStop: 100 })
-    expect(r.rows[1].stopIsDefault).toBe(true)
-    expect(r.rows[1].riskAtStop).toBeCloseTo(5 * 200 * DEFAULT_STOP_PCT)
-    expect(r.rows[2].stopIsDefault).toBe(true)
-    expect(r.totalRisk).toBeCloseTo(100 + 80 + 80)
-    expect(r.base).toBe('portfolio')
-    expect(r.totalRiskPct).toBeCloseTo(260 / 3000)
-  })
-  it('con columna stop: sin stop no suma y un stop sobre el precio da 0', () => {
-    const r = computeRiskAtStop(port, 6000, 0.25, { estimateMissing: false })
-    expect(r.noStopCount).toBe(1)
-    expect(r.rows[1]).toMatchObject({ noStop: true, riskAtStop: null })
-    expect(r.rows[2].riskAtStop).toBe(0)
-    expect(r.totalRisk).toBe(100)
-    expect(r.base).toBe('capital')
-    expect(r.totalRiskPct).toBeCloseTo(100 / 6000)
-  })
-  it('límite de concentración: por defecto 25 % y el de la regla de la persona', () => {
-    const r = computeRiskAtStop(port, 0)
-    expect(heaviest(r).t).toBe('AAA')
-    expect(r.rows.map(x => x.overLimit)).toEqual([true, true, true])
-    expect(computeRiskAtStop(port, 0, 0.4).rows.map(x => x.overLimit)).toEqual([false, false, false])
   })
 })
 

@@ -83,6 +83,7 @@ export const en = {
   'pf.band.overLimit': "above your {limit} % per-position limit",
   'pf.band.alt': "With {units} units it would be {p}.",
   'pf.band.alt.one': "With 1 unit it would be {p}.",
+  'pf.band.altNone': "At this price, not even one unit fits within the limit.",
   'pf.band.limit': 'Your limit is {limit} %',
 
   'pf.note.noFx.one': '1 holding without an exchange rate ({ccy}): not counted in these totals.',

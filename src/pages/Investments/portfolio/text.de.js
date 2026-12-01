@@ -83,6 +83,7 @@ export const de = {
   'pf.band.overLimit': "über Ihrem Limit von {limit} % pro Position",
   'pf.band.alt': "Mit {units} Stück wären es {p}.",
   'pf.band.alt.one': "Mit 1 Stück wären es {p}.",
+  'pf.band.altNone': "Bei diesem Preis passt nicht einmal ein Stück in die Grenze.",
   'pf.band.limit': 'Ihr Limit ist {limit} %',
 
   'pf.note.noFx.one': '1 Position ohne Wechselkurs ({ccy}): zählt nicht zu diesen Summen.',

@@ -2,7 +2,7 @@
 // cambio de compra, un solo resultado realizado, dividendos con meses reales,
 // objetivos con sus reglas y CSV sin fórmulas ni monedas mezcladas.
 import { describe, it, expect } from 'vitest'
-import { positionRows, concentrationAlternative, allocation, quoteLists } from './investPositions.js'
+import { positionRows, concentrationAlternative, allocation, quoteLists, riskSummary } from './investPositions.js'
 import { portfolioTotals, toUsd, currencyOf } from './investValuation.js'
 import { realizedSells, tradeStats, costTable, dividendsReceived, mergeLots, sortOpsDesc, filterOps, nextSeq, applyTrade } from './investLedger.js'
 import { projectDividends, scheduleFor, freqFromCount } from './investDividends.js'
@@ -78,7 +78,7 @@ describe('Posiciones: las filas suman el total (tipo de cambio de compra)', () =
     expect(positionRows([{ t: 'X', sh: 1, cost: 1, stop: 50 }], { X: { price: 40 } }, {}).totals.risk).toBe(0)
   })
   it('alternativa de concentración y reparto por tipo', () => {
-    expect(concentrationAlternative(100, 50, 10000, 25)).toEqual({ units: 25, weight: 0.25 })
+    expect(concentrationAlternative(100, 50, 10000, 25)).toEqual({ units: 25, weight: 0.25, none: false })
     expect(concentrationAlternative(100, 10, 10000, 25)).toBeNull()
     const al = allocation([{ type: 'ETF', valueUsd: 3 }, { type: 'Bond', valueUsd: 1 }, { type: 'Stock', valueUsd: null }])
     expect(al.map(a => a.type)).toEqual(['ETF', 'Otro'])
@@ -325,5 +325,87 @@ describe('CSV y copia de seguridad', () => {
   })
   it('nombre del archivo con fecha local', () => {
     expect(exportName('moyiq-posiciones', new Date(2026, 0, 5))).toBe('moyiq-posiciones-2026-01-05')
+  })
+})
+
+describe('Concentración: casos límite de "Con N unidades quedaría en X %" (30-nov-2026)', () => {
+  it('no cabe ni una unidad entera: none, nunca "0 unidades … 0,0 %"', () => {
+    // 1 acción de 9.000 en un portafolio de 10.000 con límite 25 %: tope 2.500.
+    expect(concentrationAlternative(9000, 1, 10000, 25)).toEqual({ units: 0, weight: 0, none: true })
+    expect(concentrationAlternative(2600, 3, 10000, 25)).toEqual({ units: 0, weight: 0, none: true })
+  })
+  it('exactamente 1 unidad cabe', () => {
+    const a = concentrationAlternative(2000, 3, 10000, 25)
+    expect(a).toEqual({ units: 1, weight: 0.2, none: false })
+  })
+  it('cripto (fraccionable): hasta 4 decimales en vez de 0 unidades', () => {
+    // BTC 0,1 a 60.000 en 7.200: el tope es 1.800 → 0,03 BTC.
+    const a = concentrationAlternative(60000, 0.1, 7200, 25, { fractional: true })
+    expect(a.none).toBe(false)
+    expect(a.units).toBeCloseTo(0.03, 10)
+    expect(a.weight).toBeCloseTo(0.25, 10)
+    // Sin fraccionar, la misma posición no admite ni una unidad.
+    expect(concentrationAlternative(60000, 0.1, 7200, 25).none).toBe(true)
+    // Ni 0,0001 cabe: none también en cripto.
+    expect(concentrationAlternative(1e9, 0.5, 1000, 25, { fractional: true }).none).toBe(true)
+  })
+  it('justo en el límite: cabe (null); el redondeo no quita una unidad', () => {
+    expect(concentrationAlternative(100, 25, 10000, 25)).toBeNull()
+    // 1,2 × 25 % / 0,1 da 2,9999999999999996 en coma flotante: son 3 unidades.
+    expect(concentrationAlternative(0.1, 5, 1.2, 25).units).toBe(3)
+  })
+  it('precio, total, límite o unidades desconocidos: sin frase', () => {
+    expect(concentrationAlternative(null, 5, 10000, 25)).toBeNull()
+    expect(concentrationAlternative(0, 5, 10000, 25)).toBeNull()
+    expect(concentrationAlternative(100, 5, 0, 25)).toBeNull()
+    expect(concentrationAlternative(100, 5, 10000, 0)).toBeNull()
+    expect(concentrationAlternative(100, 0, 10000, 25)).toBeNull()
+  })
+})
+
+describe('Riesgo al stop: Resumen y Portafolio, un solo cálculo (30-nov-2026)', () => {
+  const holdings = [
+    { id: 'a', t: 'AAA', type: 'Stock', sh: 10, cost: 100, stop: 90 },
+    { id: 'b', t: 'BBB', type: 'Stock', sh: 5, cost: 200, stop: null },
+    { id: 'c', t: 'CCC', type: 'Stock', sh: 1, cost: 1000, stop: 1200 },
+    { id: 'd', t: 'AAA', type: 'Stock', sh: 10, cost: 100, stop: null }, // segundo lote
+    { id: 'e', t: 'ZZZ', type: 'Stock', sh: 0, cost: 50, stop: null }, // posición en 0
+    { id: 'f', t: 'XYZ.ZZ', type: 'Stock', sh: 3, cost: 10, stop: null }, // sin tasa: fuera
+  ]
+  const quotes = { AAA: { price: 100 }, BBB: { price: 200 }, CCC: { price: 1000 }, ZZZ: { price: 50 } }
+  it('mismo total, mismas posiciones sin stop y la misma base que la banda de Portafolio', () => {
+    const p = positionRows(holdings, quotes, {}, { limit: 25 })
+    const rs = riskSummary(p, 6000)
+    expect(rs.totalRisk).toBe(p.totals.risk)
+    expect(rs.totalRisk).toBeCloseTo(100) // AAA (100 − 90) × 10; CCC stop sobre el precio: 0
+    expect(rs.noStopCount).toBe(p.totals.noStop)
+    expect(rs.noStopCount).toBe(2) // BBB y el 2.º lote de AAA; la de 0 unidades y la sin tasa no cuentan
+    expect(rs.base).toBe('capital')
+    expect(rs.totalRiskPct).toBeCloseTo(100 / 6000)
+    expect(riskSummary(p, 0).base).toBe('portfolio')
+    expect(riskSummary(p, 0).totalRiskPct).toBeCloseTo(100 / p.totals.value)
+  })
+  it('"Mayor peso" por ticker (lotes sumados), igual que "Posición más grande"', () => {
+    const p = positionRows(holdings, quotes, {}, { limit: 25 })
+    const rs = riskSummary(p, 0)
+    expect(rs.top.t).toBe(p.totals.top.t)
+    expect(rs.top.weight).toBe(p.totals.top.weight)
+    expect(rs.top.t).toBe('AAA') // 2.000 de 4.000 (dos lotes de 1.000)
+    expect(rs.top.overLimit).toBe(true)
+    expect(riskSummary(positionRows(holdings, quotes, {}, { limit: 60 }), 0).top.overLimit).toBe(false)
+  })
+  it('por posición: riesgo, sin stop y estimado, como la fila de Portafolio', () => {
+    const p = positionRows(holdings, quotes, {}, { limit: 25 })
+    const byId = Object.fromEntries(riskSummary(p, 0).rows.map(r => [r.id, r]))
+    expect(byId.a).toMatchObject({ noStop: false, riskAtStop: 100, stopIsDefault: false })
+    expect(byId.b).toMatchObject({ noStop: true, riskAtStop: null })
+    expect(byId.f).toBeUndefined()
+    const est = riskSummary(positionRows(holdings, quotes, {}, { estimate: true }), 0)
+    expect(est.noStopCount).toBe(0)
+    expect(est.estimated).toBe(true)
+    expect(est.rows.find(r => r.id === 'b')).toMatchObject({ noStop: false, stopIsDefault: true })
+  })
+  it('sin datos: null', () => {
+    expect(riskSummary(null)).toBeNull()
   })
 })

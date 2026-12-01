@@ -16,6 +16,7 @@ import Money from '../../../components/Money.jsx'
 import SheetSelect from '../../../components/ui/SheetSelect.jsx'
 import { DISPLAY_CCY } from '../../../utils/investValuation.js'
 import { allocation, concentrationAlternative } from '../../../utils/investPositions.js'
+import { isFractional } from '../../../utils/investPlan.js'
 import { driftHint, rebalanceBase } from '../../../utils/investRebalance.js'
 import { capitalLine, priceSources, riskShare } from './view.js'
 import { parseInput, toneOf } from './format.js'
@@ -118,7 +119,8 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
   const foreign = rows.some(r => r.ccy && r.ccy !== 'USD')
   const top = totals.top
   const topRow = top ? rows.find(r => r.t === top.t) : null
-  const alt = topRow && top.weight * 100 > totals.limit ? concentrationAlternative(topRow.priceUsd, rows.filter(r => r.t === top.t).reduce((a, r) => a + r.sh, 0), totals.value, totals.limit) : null
+  const alt = topRow && top.weight * 100 > totals.limit ? concentrationAlternative(topRow.priceUsd, rows.filter(r => r.t === top.t).reduce((a, r) => a + r.sh, 0), totals.value, totals.limit, { fractional: isFractional(top.t) || topRow.type === 'Crypto' }) : null
+  const altText = !alt ? '' : alt.none ? t('pf.band.altNone') : t(unitKey('pf.band.alt', alt.units), { units: fmt.units(alt.units), p: fmt.pct(alt.weight, { decimals: 1 }) })
   const busy = pb.phase === 'loading' || pb.market.phase === 'loading' || pb.market.phase === 'refreshing' || pb.phase === 'refreshing'
 
   if (pb.phase === 'loading') return <p className={s.note} role="status">{t('pf.loading')}</p>
@@ -215,7 +217,7 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
             <span className={s.statValue}>{top.t} · {fmt.pct(top.weight, { decimals: 1 })}</span>
             <span className={s.statSub}>
               {top.weight * 100 > totals.limit
-                ? <><span className={s.tag}>{t('pf.band.overLimit', { limit: totals.limit })}</span>{alt ? ` ${t(unitKey('pf.band.alt', alt.units), { units: fmt.units(alt.units), p: fmt.pct(alt.weight, { decimals: 1 }) })}` : ''}</>
+                ? <><span className={s.tag}>{t('pf.band.overLimit', { limit: totals.limit })}</span>{altText ? ` ${altText}` : ''}</>
                 : t('pf.band.limit', { limit: totals.limit })}
             </span>
           </div>

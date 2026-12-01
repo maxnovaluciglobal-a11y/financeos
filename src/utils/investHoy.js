@@ -3,7 +3,6 @@
 // Copias en ES modules de invest-web para que las dos apps den la misma cifra:
 //  · quoteFreshness / summarizeFreshness: app/lib/readings.js (sin el texto:
 //    la pantalla arma la frase en el idioma de la persona).
-//  · computeRiskAtStop: app/lib/risk.js (−8 % estimado sin stop, límite 25 %).
 //  · buildSeries, sliceRange, rebase, change, dayKey: app/lib/portfolio-history.js.
 //  · niceStep: pvhNice de app/index.html.
 //  · regimeOf, vixLevel: deGetRegime / deGetVIX de app/index.html.
@@ -54,43 +53,10 @@ export function summarizeFreshness(quotes, now = Date.now(), failed = false) {
   return worst || closed || unknown || { state: 'loading', minutes: null, time: null }
 }
 
-// ── Riesgo al stop (risk.js) ──────────────────────────────────────
+// ── Riesgo al stop ────────────────────────────────────────────────
+// Resumen usa riskSummary(positionRows(...)) de utils/investPositions.js, el
+// mismo cálculo que Portafolio (30-nov-2026); aquí queda solo la constante.
 export const DEFAULT_STOP_PCT = 0.08
-export const DEFAULT_CONCENTRATION_LIMIT = 0.25
-
-// portfolio: [{ t, sh, cur, stop? }] en USD. capital: base del % (si > 0).
-// estimateMissing (true por defecto): sin stop propio se estima con −8 % y la
-// fila va marcada stopIsDefault; un stop sobre el precio se ignora. Con
-// estimateMissing=false (la columna stop existe), sin stop la fila queda
-// noStop, no suma al total y cuenta en noStopCount; un stop sobre el precio se
-// respeta y da pérdida 0.
-export function computeRiskAtStop(portfolio, capital, limit = DEFAULT_CONCENTRATION_LIMIT, { estimateMissing = true } = {}) {
-  const list = portfolio || []
-  const totalValue = list.reduce((s, h) => s + (h.sh || 0) * (h.cur || 0), 0)
-  const base = capital > 0 ? capital : totalValue
-  let totalRisk = 0, noStopCount = 0
-  const rows = list.map((h) => {
-    const value = (h.sh || 0) * (h.cur || 0)
-    const weight = totalValue > 0 ? value / totalValue : 0
-    const ownStop = h.stop != null && h.stop > 0 && (!estimateMissing || h.stop < h.cur)
-    if (!ownStop && !estimateMissing) {
-      noStopCount++
-      return { id: h.id ?? null, t: h.t, value, weight, stop: null, stopIsDefault: false, noStop: true, riskAtStop: null, riskPctCapital: null, overLimit: weight > limit }
-    }
-    const stop = ownStop ? h.stop : h.cur * (1 - DEFAULT_STOP_PCT)
-    const risk = Math.max(0, (h.cur - stop) * (h.sh || 0))
-    totalRisk += risk
-    return { id: h.id ?? null, t: h.t, value, weight, stop, stopIsDefault: !ownStop, noStop: false, riskAtStop: risk, riskPctCapital: base > 0 ? risk / base : 0, overLimit: weight > limit }
-  })
-  return { rows, totalValue, totalRisk, totalRiskPct: base > 0 ? totalRisk / base : 0, noStopCount, limit, base: capital > 0 ? 'capital' : 'portfolio' }
-}
-
-// La fila de mayor peso (para "Mayor peso: X con Y %").
-export function heaviest(rs) {
-  let top = null
-  for (const r of rs?.rows || []) if (!top || r.weight > top.weight) top = r
-  return top
-}
 
 // ── Para revisar hoy ──────────────────────────────────────────────
 export const RSI_HIGH = 70

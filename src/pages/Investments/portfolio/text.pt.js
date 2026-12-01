@@ -83,6 +83,7 @@ export const pt = {
   'pf.band.overLimit': "passa do seu limite de {limit} % por posição",
   'pf.band.alt': "Com {units} unidades ficaria em {p}.",
   'pf.band.alt.one': "Com 1 unidade ficaria em {p}.",
+  'pf.band.altNone': "A este preço, nem uma unidade cabe dentro do limite.",
   'pf.band.limit': 'Seu limite é {limit} %',
 
   'pf.note.noFx.one': '1 posição sem câmbio ({ccy}): não entra nestes totais.',

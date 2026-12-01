@@ -17,7 +17,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { investApi } from '../../../core/investApi.js'
 import { investData } from '../../../core/investData.js'
 import { fetchPortfolioDetail } from '../../../core/investBridge.js'
-import { demoInvestRows } from '../../../demo/demoInvest.js'
+import { sharedDemoInvestStore } from '../../../demo/demoInvestBook.js'
+import { positionRows, quoteLists } from '../../../utils/investPositions.js'
 import { DEMO_WATCH, sampleEarnings, sampleNews } from '../../../demo/demoInvestAsset.js'
 import { demoMarketApi, isSample, mergePrices } from '../../../demo/demoMarketApi.js'
 import { RULE_DEFAULTS } from '../../../core/investData.js'
@@ -27,8 +28,12 @@ const READY = (data) => ({ phase: 'ready', data, sample: isSample(data) })
 const LOADING = { phase: 'loading', data: null }
 const IDLE = { phase: 'idle', data: null }
 
-function demoLots(ticker) {
-  return demoInvestRows().filter(r => r.t === ticker).map(r => ({ id: `demo-${r.t}`, t: r.t, type: r.type, sh: r.sh, cost: r.avgCost, stop: null, fxCost: null, note: '' }))
+// Demo: las posiciones (con su stop) de la misma tienda que Portafolio y
+// Resumen (sharedDemoInvestStore). Antes salían de demoInvestRows sin stop y la
+// ficha de VOO decía "Sin stop" mientras Portafolio contaba su stop (30-nov-2026).
+async function demoLots(ticker) {
+  const r = await sharedDemoInvestStore().listHoldings()
+  return r.ok ? r.data.filter(h => h.t === ticker) : []
 }
 
 export function useAssetData(ticker, { demo = false, demoApi = demoMarketApi } = {}) {
@@ -48,8 +53,12 @@ export function useAssetData(ticker, { demo = false, demoApi = demoMarketApi } =
 
   const loadLots = useCallback(async (force = false) => {
     if (!ticker) return
-    if (demo) { setLots(READY(demoLots(ticker))); return }
     const gen = alive.current
+    if (demo) {
+      const data = await demoLots(ticker)
+      if (gen === alive.current) setLots(READY(data))
+      return
+    }
     const r = await investData.listHoldings({ force })
     if (gen !== alive.current) return
     if (!r.ok) { setLots({ phase: 'error', data: [], error: r.error }); return }
@@ -119,23 +128,25 @@ export function useAssetData(ticker, { demo = false, demoApi = demoMarketApi } =
   const needMine = useCallback(() => {
     if (!ticker || weight.phase !== 'idle') return
     if (demo) {
-      // Peso con los mismos precios que el resto del demo (reales o, si no
-      // responden, los de ejemplo de demoInvestRows).
-      const rows = demoInvestRows()
+      // Peso con las mismas posiciones, precios y regla que Portafolio
+      // (positionRows sobre la tienda del demo; precios reales o, si no
+      // responden, los de ejemplo).
+      const store = sharedDemoInvestStore()
       setWeight(LOADING)
-      setProfile(READY({ limit: RULE_DEFAULTS.limit }))
+      setProfile(LOADING)
       const gen = alive.current
-      Promise.all([
-        api.quotes(rows.filter(r => r.type !== 'Crypto').map(r => r.t)),
-        api.crypto(rows.filter(r => r.type === 'Crypto').map(r => r.t)),
-      ]).then(([a, b]) => {
+      Promise.all([store.listHoldings(), store.getProfile()]).then(async ([h, p]) => {
+        const holdings = h.ok ? h.data : []
+        const limit = p.ok ? p.data.rule.limit : RULE_DEFAULTS.limit
+        const { stocks, crypto } = quoteLists(holdings)
+        const [a, b] = await Promise.all([stocks.length ? api.quotes(stocks) : {}, crypto.length ? api.crypto(crypto) : {}])
         if (gen !== alive.current) return
-        const q = mergePrices(a, b)
-        const val = (r) => r.sh * (q[r.t]?.price > 0 ? q[r.t].price : r.price)
-        const total = rows.reduce((s, r) => s + val(r), 0)
-        const row = rows.find(r => r.t === ticker)
-        setWeight(READY(row && total > 0 ? { weight: val(row) / total, valueUsd: val(row), fxEffectUsd: 0, nofx: false } : null))
-      })
+        const mine = positionRows(holdings, mergePrices(a, b), {}, { limit }).rows.filter(r => r.t === ticker)
+        const w = mine.reduce((s, r) => s + (r.weight || 0), 0)
+        const usd = mine.reduce((s, r) => s + (r.valueUsd || 0), 0)
+        setWeight(READY(mine.length ? { weight: w, valueUsd: usd, fxEffectUsd: 0, nofx: false } : null))
+        setProfile(READY({ limit }))
+      }).catch(() => { if (gen === alive.current) setWeight({ phase: 'error', data: null }) })
       return
     }
     const gen = alive.current

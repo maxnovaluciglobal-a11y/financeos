@@ -15,7 +15,7 @@ import { investStringsReady, loadInvestStrings } from './investStrings.js'
 // demo/demoInvestSnapshot.js: lo carga con import() dinámico el hook del
 // patrimonio (useInvestPortfolio) y no pinta textos; usa demoMarketApi solo
 // para cotizaciones y tipos de cambio.
-const ONLY_INVEST = ['demo/demoInvestSnapshot.js', 'utils/investMarket.js', 'demo/demoMarket.js', 'demo/demoMarketApi.js', 'components/charts/CandleChart.jsx', 'pages/Panorama/InvestCard.jsx']
+const ONLY_INVEST = ['demo/demoInvestSnapshot.js', 'demo/demoInvestHoy.js', 'utils/investMarket.js', 'demo/demoMarket.js', 'demo/demoMarketApi.js', 'components/charts/CandleChart.jsx', 'pages/Panorama/InvestCard.jsx']
 const SRC = fileURLToPath(new URL('../../..', import.meta.url))
 function walk(dir, out = []) {
   for (const f of readdirSync(dir)) {

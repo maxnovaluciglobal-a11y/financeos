@@ -8,9 +8,8 @@
 // Panorama: valor 12.500, costo 11.000, hoy +50) y el libro es coherente con
 // ellas: un depósito, las cuatro compras, una venta parcial de MSFT y
 // dividendos trimestrales de VOO y AAPL.
-import { demoInvestRows } from './demoInvest.js'
+import { DEMO_CAPITAL, DEMO_STOPS, demoInvestRows } from './demoInvest.js'
 import { DEFAULT_USD_RATES } from '../pages/shared/constants.js'
-import { DEMO_CAPITAL } from './demoInvestHoy.js'
 import { RULE_DEFAULTS, validateRiskRule } from '../core/investData.js'
 import { applyPlanChange, validatePlans } from '../utils/investPlan.js'
 
@@ -24,7 +23,7 @@ function monthsAgo(now, m, day = 15) {
 }
 
 export function demoInvestHoldings() {
-  return demoInvestRows().map((r, i) => ({ id: `demo-${i + 1}`, t: r.t, type: r.type, sh: r.sh, cost: r.avgCost, stop: r.t === 'VOO' ? 500 : null, fxCost: null, note: '' }))
+  return demoInvestRows().map((r, i) => ({ id: `demo-${i + 1}`, t: r.t, type: r.type, sh: r.sh, cost: r.avgCost, stop: DEMO_STOPS[r.t] ?? null, fxCost: null, note: '' }))
 }
 
 export function demoInvestQuotes() {
@@ -135,4 +134,13 @@ export function createDemoInvestStore({ now = Date.now } = {}) {
     },
     clear() { holdings = demoInvestHoldings(); ops = demoInvestOps(now()); capital = DEMO_CAPITAL; rule = { ...RULE_DEFAULTS }; plans = demoInvestPlans(now()) },
   }
+}
+
+// La tienda del demo, una sola por página: Portafolio (usePortfolioBook) y
+// Resumen (demoHoyStore) leen las mismas posiciones, stops, capital y libro, así
+// que un stop cambiado en la ficha también cambia el riesgo de Resumen.
+let shared = null
+export function sharedDemoInvestStore() {
+  shared = shared || createDemoInvestStore()
+  return shared
 }

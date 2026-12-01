@@ -85,6 +85,72 @@ describe('I1/I2: Inversiones del demo, una sola cifra y un solo "Depositado"', a
   })
 })
 
+describe('I5/I6: Inversiones del demo, mismo riesgo al stop y misma cinta en cada pantalla (30-nov-2026)', async () => {
+  const { demoInvestHoldings, demoInvestQuotes, sharedDemoInvestStore } = await import('../demo/demoInvestBook.js')
+  const { demoHoldings, demoHoyStore, demoMarket, demoQuotes, DEMO_CAPITAL } = await import('../demo/demoInvestHoy.js')
+  const { demoMarketBar } = await import('../demo/demoMarket.js')
+  const { createHoySampleApi, createSampleMarketApi } = await import('../demo/demoMarketApi.js')
+  const { positionRows, riskSummary } = await import('./investPositions.js')
+  const { STRIP_SYMS, VIX_SYM } = await import('./investHoy.js')
+
+  it('Resumen y Portafolio leen las mismas posiciones y stops (antes VOO 510 + MSFT 330 frente a VOO 500)', () => {
+    expect(demoHoldings()).toEqual(demoInvestHoldings())
+    expect(demoQuotes()).toEqual(demoInvestQuotes())
+  })
+
+  it('mismo total, mismo "sin stop" y mismo % sobre el capital', () => {
+    const p = positionRows(demoHoldings(), demoQuotes(), {}, { limit: 25 })
+    const rs = riskSummary(p, DEMO_CAPITAL)
+    // VOO (550 − 500) × 12 + MSFT (350 − 330) × 4 = 680; AAPL y BTC sin stop.
+    expect(rs.totalRisk).toBeCloseTo(680, 6)
+    expect(p.totals.risk).toBeCloseTo(680, 6)
+    expect(rs.noStopCount).toBe(2)
+    expect(p.totals.noStop).toBe(2)
+    expect(rs.totalRiskPct).toBeCloseTo(680 / 20000, 9)
+    expect(rs.top).toMatchObject({ t: p.totals.top.t, weight: p.totals.top.weight })
+  })
+
+  it('la tienda de Resumen es la de Portafolio: un stop cambiado se ve en las dos', async () => {
+    const store = sharedDemoInvestStore()
+    const hoy = demoHoyStore(store)
+    const before = (await hoy.listHoldings()).data
+    expect(before).toEqual((await store.listHoldings()).data)
+    const aapl = before.find(x => x.t === 'AAPL')
+    await store.setStop(aapl, 180)
+    try {
+      expect((await hoy.listHoldings()).data.find(x => x.t === 'AAPL').stop).toBe(180)
+      expect((await hoy.getProfile()).data.capital).toBe((await store.getProfile()).data.capital)
+    } finally {
+      await store.setStop(aapl, null)
+    }
+  })
+
+  it('cinta de ejemplo: Resumen y Mercado muestran las mismas cifras (petróleo, oro, VIX…)', () => {
+    const hoy = Object.fromEntries(demoMarket().items.map(it => [it.sym, it]))
+    const mkt = Object.fromEntries(demoMarketBar().items.map(it => [it.sym, it]))
+    for (const sym of [...STRIP_SYMS, VIX_SYM]) {
+      expect(hoy[sym]?.price, sym).toBe(mkt[sym]?.price)
+      expect(hoy[sym]?.changePct, sym).toBe(mkt[sym]?.changePct)
+    }
+    // El minigráfico termina en el precio de la cinta.
+    for (const sym of STRIP_SYMS) expect(hoy[sym].spark.at(-1), sym).toBeCloseTo(hoy[sym].price, 6)
+    // Y el respaldo de cada pantalla cuando la API no responde da lo mismo.
+    const a = createHoySampleApi().marketbar().items
+    const b = createSampleMarketApi().marketbar().items
+    expect(a.map(x => [x.sym, x.price])).toEqual(b.map(x => [x.sym, x.price]))
+  })
+
+  it('con datos reales las dos pantallas piden la cinta al mismo cliente (una respuesta)', () => {
+    expect(src('pages/Investments/hoy/useHoyData.js')).toMatch(/api\.marketbar\(\)/)
+    expect(src('pages/Investments/market/useMarket.js')).toMatch(/api\.marketbar\(\)/)
+    expect(src('demo/demoMarketApi.js')).toContain("marketbar: one('marketbar'")
+    // Resumen ya no tiene un cálculo de riesgo propio.
+    const hoySrc = src('pages/Investments/hoy/Hoy.jsx')
+    expect(hoySrc).toContain('riskSummary(positions')
+    expect(hoySrc).not.toMatch(/computeRiskAtStop|heaviest\(/)
+  })
+})
+
 describe('I3/I4: una tasa de ahorro y un IQ Score para el mismo mes', async () => {
   const { homeMonthTotals } = await import('../pages/Dashboard/dashboardModel.js')
   const { calcCoachMetrics } = await import('../data/coachRules.js')

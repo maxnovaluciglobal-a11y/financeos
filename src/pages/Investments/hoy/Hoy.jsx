@@ -39,11 +39,12 @@ import { useT } from '../../../i18n/useT.js'
 import { INVEST_ORIGIN } from '../../../core/investBridge.js'
 import { cashBook } from '../../../utils/investCash.js'
 import {
-  VIX_SYM, STRIP_SYMS, aportePending, assetSpark, historySymbol, aporteUsd, buildSeries, computeRiskAtStop, fetchRangeOf, fxSymbol, heaviest,
+  VIX_SYM, STRIP_SYMS, aportePending, assetSpark, historySymbol, aporteUsd, buildSeries, fetchRangeOf, fxSymbol,
   rebase, regimeOf, reviewToday, scoreCloses, sliceRange, stripFadeOf, stripFormat, summarizeFreshness, topPositions,
   vixLevel, withLivePoint, PVH_CMP, PVH_RANGES, pvhCmpFor, REVIEW_MAX_CHIPS,
 } from '../../../utils/investHoy.js'
 import { convertHoldings, currencyOf, holdingRows, portfolioTotals, toUsd } from '../../../utils/investValuation.js'
+import { positionRows, riskSummary } from '../../../utils/investPositions.js'
 import { monthContributions, resolveUserRate } from '../../../utils/investNetWorth.js'
 import { currencySymbol, currentMonth, dateLocale, fmtAmount, fmtMoney, fmtPct, moneyLocale } from '../../../utils/index.js'
 import { putAndGain } from '../../../utils/investEsencial.js'
@@ -216,7 +217,7 @@ function ValueBand({ T, local, money, priced, showResult = true, links = null })
 // ── Tu riesgo hoy ─────────────────────────────────────────────────
 function RiskCard({ rs, limit, real, money, onTab }) {
   const { t } = useT()
-  const top = heaviest(rs)
+  const top = rs.top
   const lim = fmtPct(limit, { decimals: 0 })
   return (
     <section className={s.card} aria-labelledby="hoy-risk-title">
@@ -232,7 +233,7 @@ function RiskCard({ rs, limit, real, money, onTab }) {
           : t('invest.hoy.risk.estimated')}</li>
         {top && (
           <li>
-            {t('invest.hoy.risk.top', { t: top.t, pct: fmtPct(top.weight, { decimals: 0 }) })}{' '}
+            {t('invest.hoy.risk.top', { t: top.t, pct: fmtPct(top.weight, { decimals: 1 }) })}{' '}
             {top.overLimit
               ? <span className={s.warnTag}><AlertTriangle size={12} strokeWidth={2.4} aria-hidden="true" />{t('invest.hoy.risk.over', { lim })}</span>
               : <span className={s.muted}>{t('invest.hoy.risk.limit', { lim })}</span>}
@@ -507,9 +508,13 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view }) {
   const T = useMemo(() => portfolioTotals(d.holdings, tk => d.quotes[tk] || null, ccyOf, d.rates), [d.holdings, d.quotes, ccyOf, d.rates])
   const rows = useMemo(() => holdingRows(d.holdings, d.quotes, d.rates), [d.holdings, d.quotes, d.rates])
   const conv = useMemo(() => convertHoldings(d.holdings.map(h => ({ ...h, cur: d.quotes[h.t]?.price > 0 ? d.quotes[h.t].price : h.cost })), ccyOf, d.rates), [d.holdings, d.quotes, ccyOf, d.rates])
-  const limit = (d.rule?.limit ?? 25) / 100
+  const limitPct = d.rule?.limit ?? 25
+  const limit = limitPct / 100
   const realStops = d.stopColumn !== false
-  const rs = useMemo(() => computeRiskAtStop(conv.rows.map(h => ({ id: h.id, t: h.t, sh: h.sh, cur: h.cur, stop: h.stop })), d.capital > 0 ? d.capital : 0, limit, { estimateMissing: !realStops }), [conv.rows, d.capital, limit, realStops])
+  // Riesgo al stop y mayor peso: las MISMAS filas y el mismo cálculo que
+  // Portafolio (positionRows → riskSummary), no uno propio (30-nov-2026).
+  const positions = useMemo(() => positionRows(d.holdings, d.quotes, d.rates, { limit: limitPct, estimate: !realStops }), [d.holdings, d.quotes, d.rates, limitPct, realStops])
+  const rs = useMemo(() => riskSummary(positions, d.capital > 0 ? d.capital : 0), [positions, d.capital])
   const top = useMemo(() => topPositions(rows, rs), [rows, rs])
 
   // ── Frescura ──

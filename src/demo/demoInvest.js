@@ -2,6 +2,15 @@
 // demo: no hay sesión ni servidor. Cifras redondas y fijas, ficticias a la vista.
 import { DEFAULT_USD_RATES } from '../pages/shared/constants.js'
 
+// Una sola fuente para Resumen, Portafolio, la ficha y Planificar (30-nov-2026):
+// antes Resumen tenía sus propios stops (VOO 510, MSFT 330) y Portafolio los
+// suyos (solo VOO 500), y el riesgo al stop decía −US$560 en una pantalla y
+// ≈ −US$600 en la otra. Dos posiciones con stop y dos sin (la columna existe);
+// VOO 500 es el stop del plan de ejemplo de Planificar (demoInvestPlans).
+export const DEMO_STOPS = { VOO: 500, MSFT: 330 }
+// Capital de referencia del demo (Resumen, Portafolio y Planificar).
+export const DEMO_CAPITAL = 20000
+
 export function demoInvestSnapshot(now = Date.now()) {
   return {
     v: 1,
