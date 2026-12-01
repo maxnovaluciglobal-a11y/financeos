@@ -82,7 +82,7 @@ const SAME_OK = {
 const ES_ONLY = /(?<![\p{L}-])(que|los|las|para|con|una|del|tus|está|están|también|según|todavía|aquí|cuando|puedes|tienes|ningún|ninguna|hasta|desde)(?![\p{L}])|[ñ¿¡]/iu
 const ES_NOT_PT = /(?<![\p{L}-])(y|tú|usted|puedes|tienes|aquí|todavía|cuando|también|según|hasta|ningún|ninguna|los|las|el|del|una|tus|muy)(?![\p{L}])|[ñ¿¡]/iu
 const LEFTOVER_OK = new Set([
-  'de:asset.mine.lots', // "Los" es sustantivo alemán (lote)
+  'de:asset.mine.lots', 'de:asset.mine.lot', // "Los" es sustantivo alemán (lote)
 ])
 const VOSEO = /(?<![\p{L}])(vos|sos|tenés|podés|querés|sabés|venís|decís|elegí|tocá|mirá|buscá|agregá|escribí|probá|hacé|usá|guardá|revisá|activá|creá|volvé|descargá|completá|iniciá|empezá|seguí|pasá|dejá|poné|fijate|andá|intentá|borrá|cargá|exportá|importá|cambiá|compará|confirmá|registrá|abrí|cerrá|esperá|necesitás|tenés)(?![\p{L}])/iu
 

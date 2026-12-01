@@ -22,7 +22,7 @@ export default {
 
   'opp.cap.amount': 'Valor a distribuir (US$)',
   'opp.cap.err.amount': 'Digite um valor maior que 0.',
-  'opp.cap.fromFree': 'Não investido {v}',
+  'opp.cap.fromFree': "Livre do seu capital {v}",
   'opp.cap.fromCash': 'Caixa {v}',
   'opp.cap.arrived': 'Valor trazido do Resumo: {v}.',
   'opp.cap.lumpNote': 'É uma distribuição única de dinheiro que você já tem: o que espera fica sem investir até o preço chegar à média. Com um aporte mensal isso pesa menos, porque no mês seguinte entra dinheiro de qualquer forma.',
@@ -78,7 +78,7 @@ export default {
   'opp.math.step3Rsi': '3. Uma faixa cumpre hoje se o preço de hoje é menor ou igual à média e o RSI está entre 30 e 45.',
   'opp.math.cents': 'Os centavos do arredondamento vão para a parte com maior resto: a soma é exata.',
 
-  'opp.cap.fromFreeAria': 'Usar seu capital não investido ({v})',
+  'opp.cap.fromFreeAria': "Usar o que está livre do seu capital de referência ({v})",
   'opp.cap.fromCashAria': 'Usar seu dinheiro em caixa ({v})',
   'opp.set.m.targets': 'Rumo às suas metas',
   'opp.set.m.equal': 'Igual entre ativos',
@@ -132,6 +132,6 @@ export default {
   'opp.teaser.chip': '{t} · média de {n}',
   'opp.teaser.chipAria': '{t}: na média de {n} dias ou abaixo, {tramos}',
   'opp.teaser.see': 'Ver suas faixas',
-  'opp.teaser.split': 'Distribuir seus {v} não investidos',
+  'opp.teaser.split': "Distribuir {v} livres do seu capital",
   'opp.teaser.splitAny': 'Distribuir um valor',
 }

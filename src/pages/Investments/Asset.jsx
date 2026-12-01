@@ -63,6 +63,7 @@ import { pushResultText, usePushOffer } from './follow/shared.js'
 import hub from './hub/hub.module.css'
 import s from './asset/asset.module.css'
 import InvestLimitSheet from './InvestLimitSheet.jsx'
+import { unitKey } from './units.js'
 
 // Qué muestra la ficha: 'ready' con un ticker y acceso, 'loading' mientras se
 // revisa la cuenta (antes decía por un instante "No hay un activo elegido") y
@@ -437,7 +438,7 @@ function InvestAssetPage({ setPage }) {
 
       {line && (
         <section className={s.posLine} aria-label={t('asset.posLine.label', { t: ticker })}>
-          <span><Money>{t('asset.posLine.units', { n: fmtUnits(line.sh) })}</Money></span>
+          <span><Money>{t(unitKey('asset.posLine.units', line.sh), { n: fmtUnits(line.sh) })}</Money></span>
           <span aria-hidden="true">·</span>
           <strong className={s.num}><Money>{fmtPx(line.value, ccy, { decimals: 0 })}</Money></strong>
           {line.plPct != null && <>

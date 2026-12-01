@@ -259,7 +259,7 @@ describe('pantalla Posiciones', () => {
   it('vista esencial: sin "Depositado frente a ganancia" (queda en Resumen), sin riesgo al stop ni capital de referencia', () => {
     const html = render(false, 'esencial')
     expect(html).not.toMatch(/Depositado|Pagado por tus posiciones/)
-    expect(html).not.toContain('Riesgo al stop')
+    expect(html).not.toContain('Pérdida si se activan tus stops')
     expect(html).toContain('Supera tu límite de 25 %') // el peso sigue: no es jerga
     // El resultado no se pierde: lo dice el total de la lista.
     expect(html).toContain('Resultado (si vendieras hoy)')
@@ -285,7 +285,7 @@ describe('pantalla Posiciones', () => {
     expect(html).toContain('aria-label="Abrir la ficha de AAPL"')
     expect(html).toContain('aria-label="Abrir la ficha de BTC-USD"')
     expect(html).toContain('lucide-chevron-right')
-    expect(html).not.toContain('aria-expanded')
+    expect(html.slice(html.indexOf('<ul'), html.indexOf('</ul>')), 'las filas no se despliegan').not.toContain('aria-expanded')
     expect(html).not.toContain('Ver ficha')
     // Editar, Eliminar y el stop pasaron a la ficha.
     expect(html).not.toMatch(/>Editar posición<|>Eliminar<|Quitar stop/)
@@ -295,7 +295,7 @@ describe('pantalla Posiciones', () => {
   })
   it('banda, filas con flecha y texto, fuentes con atribución de CoinGecko', () => {
     const html = render(false)
-    expect(html).toContain('Riesgo al stop')
+    expect(html).toContain('Pérdida si se activan tus stops')
     expect(html).toContain('Precios: Yahoo Finance, CoinGecko')
     expect(html).toContain('Powered by CoinGecko API')
     expect(html).toContain('Datos y licencias')

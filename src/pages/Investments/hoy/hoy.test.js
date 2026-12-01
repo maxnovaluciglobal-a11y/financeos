@@ -87,7 +87,7 @@ describe('<Hoy> en la vista esencial (por defecto)', () => {
     // La banda de valor de siempre no se repite debajo.
     expect(out.split('Valor de tu portafolio')).toHaveLength(2)
     expect(out).not.toMatch(/Pusiste|El mercado (sumó|restó)/)
-    for (const k of ['Dow 30', 'Tu riesgo hoy', 'Para revisar hoy', 'Riesgo al stop', 'Resultado sobre el costo']) expect(out, k).not.toContain(k)
+    for (const k of ['Dow 30', 'Tu riesgo hoy', 'Para revisar hoy', 'Si toca el stop', 'Resultado sobre lo pagado']) expect(out, k).not.toContain(k)
     // Lo demás sigue: gráfico de valor y posiciones; el efectivo, en la cabecera.
     for (const k of ['Valor en el tiempo', 'Tus posiciones', 'US$1.062,00 sin invertir']) expect(out, k).toContain(k)
   })
@@ -139,7 +139,7 @@ describe('<Hoy> en la vista esencial (por defecto)', () => {
   })
   it('cada posición trae su minigráfico en el período del gráfico de valor', () => {
     const html = render(sampleData(), { currency: 'USD', language: 'es' }, 'esencial')
-    expect(text(html)).toContain('Minigráficos: Último año')
+    expect(text(html)).toContain('Líneas de precio: Último año')
     expect(html).toMatch(/role="img" aria-label="Precio, Último año: [+−-]/)
   })
   it('en otra moneda pregunta si le ganó al dólar; en US$ no (no hay inflación en dólares para comparar)', () => {
@@ -167,7 +167,7 @@ describe('<Hoy>', () => {
     expect(text(render(sampleData(), { currency: 'CLP', language: 'es', country: 'CL' }))).toContain('Chile (ECH)')
     for (const r of ['1S', '1M', '3M', 'YTD', '1A', 'Todo']) expect(out).toContain(r)
     // En la Vista completa, el resultado sobre el costo va aparte de la ganancia frente a lo depositado.
-    expect(out).toContain('Resultado sobre el costo')
+    expect(out).toContain('Resultado sobre lo pagado')
     expect(out).toContain('Datos para revisar, no instrucciones de compra o venta.')
     expect(out).not.toContain('Yahoo Finance,') // el ejemplo no se atribuye a ninguna fuente
   })

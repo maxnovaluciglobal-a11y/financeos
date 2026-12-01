@@ -12,6 +12,7 @@ import { fundamentalSources, monthsSummary } from './view.js'
 import Sources from './Sources.jsx'
 import { moneyLocale } from '../../../utils/index.js'
 import s from './portfolio.module.css'
+import { unitKey } from '../units.js'
 
 // Etiquetas del gráfico de 12 meses (arreglo del 26-nov-2026: se cortaban,
 // "$8…"). Monto corto ($352K, $8,1M) y solo en las barras altas que no
@@ -140,7 +141,7 @@ export default function Dividends({ pb, fmt, demo, t, actions }) {
               <div className={s.divRow}>
                 <div className={s.rowMain}>
                   <span className={s.rowTitle}>{r.t}</span>
-                  <span className={s.rowSub}>{t('pf.pos.units', { n: fmt.units(r.sh) })} · {t('pf.div.perShare')} <Money>{fmt.native(r.perShareYear, r.ccy)}</Money></span>
+                  <span className={s.rowSub}>{t(unitKey('pf.pos.units', r.sh), { n: fmt.units(r.sh) })} · {t('pf.div.perShare')} <Money>{fmt.native(r.perShareYear, r.ccy)}</Money></span>
                   <span className={s.rowSub}>{freqLabel(r)}{r.months?.length ? ` · ${r.months.map(mm => fmt.monthShort(`2000-${String(mm).padStart(2, '0')}`)).join(', ')}` : ''}</span>
                 </div>
                 <div className={s.rowRight}>

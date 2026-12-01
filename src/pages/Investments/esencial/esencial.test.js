@@ -50,7 +50,7 @@ describe('textos de la vista esencial', () => {
     expect(es['ess.view.label']).toBe('Vista completa')
     // Texto corto (texto-ux, 30-nov-2026): una línea bajo el interruptor; el
     // detalle completo vive en la ayuda de Inversiones (hlp.a.views).
-    for (const w of ['velas', 'indicadores', 'precio']) expect(es['ess.view.hint']).toContain(w)
+    for (const w of ['stops', 'riesgo', 'indicadores']) expect(es['ess.view.hint']).toContain(w)
     expect(es['ess.view.hint'].split(/\s+/).length).toBeLessThanOrEqual(12)
     for (const w of ['velas', 'RSI', 'MACD', 'Bollinger', 'stop', 'cinta']) expect(helpEs['hlp.a.views']).toContain(w)
   })
@@ -115,10 +115,10 @@ describe('<PutSummary>, interruptor y aviso', () => {
     const html = renderToStaticMarkup(h(ViewToggle, { view: 'esencial', onChange: () => {}, compact: true }))
     expect(html).not.toContain('<p ')
     const id = html.match(/aria-describedby="([^"]+)"/)[1]
-    expect(html).toMatch(new RegExp(`<span id="${id.replace(/[:]/g, '\\$&')}" class="sr-only">Agrega velas`))
-    expect(html).toMatch(/title="Agrega velas/)
+    expect(html).toMatch(new RegExp(`<span id="${id.replace(/[:]/g, '\\$&')}" class="sr-only">Suma stops`))
+    expect(html).toMatch(/title="Suma stops/)
     // Sin compact, igual que antes (la ficha del activo).
-    expect(renderToStaticMarkup(h(ViewToggle, { view: 'esencial', onChange: () => {} }))).toMatch(/<p id="[^"]+" class="[^"]*">Agrega velas/)
+    expect(renderToStaticMarkup(h(ViewToggle, { view: 'esencial', onChange: () => {} }))).toMatch(/<p id="[^"]+" class="[^"]*">Suma stops/)
   })
 })
 

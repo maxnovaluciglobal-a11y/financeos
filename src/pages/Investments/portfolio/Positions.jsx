@@ -23,6 +23,8 @@ import { ChooserSheet } from './sheets.jsx'
 import Sources from './Sources.jsx'
 import { shows } from '../../../utils/investView.js'
 import s from './portfolio.module.css'
+import { unitKey } from '../units.js'
+import NoteFold from '../../../components/ui/NoteFold.jsx'
 
 const TYPE_COLOR = { ETF: 'var(--cat-1)', Stock: 'var(--cat-2)', Crypto: 'var(--cat-3)', Otro: 'var(--cat-5)' }
 
@@ -42,7 +44,7 @@ function PositionRow({ r, fmt, t, actions, limit }) {
         <span className={s.rowMain} id={`${id}-m`}>
           <span className={s.rowTitle}>{r.t}{r.name ? <span className={s.rowSub}> · {r.name}</span> : null}</span>
           <span className={s.rowSub}>
-            {t(`pf.type.${r.type}`)} · {t('pf.pos.units', { n: fmt.units(r.sh) })}
+            {t(`pf.type.${r.type}`)} · {t(unitKey('pf.pos.units', r.sh), { n: fmt.units(r.sh) })}
             {r.weight != null && <> · {t('pf.pos.weight', { p: fmt.pct(r.weight, { decimals: 1 }) })}</>}
           </span>
           {r.overLimit && <span className={s.flag}>{t('pf.pos.overLimit', { limit })}</span>}
@@ -213,7 +215,7 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
             <span className={s.statValue}>{top.t} · {fmt.pct(top.weight, { decimals: 1 })}</span>
             <span className={s.statSub}>
               {top.weight * 100 > totals.limit
-                ? <><span className={s.tag}>{t('pf.band.overLimit', { limit: totals.limit })}</span>{alt ? ` ${t('pf.band.alt', { units: fmt.units(alt.units), p: fmt.pct(alt.weight, { decimals: 1 }) })}` : ''}</>
+                ? <><span className={s.tag}>{t('pf.band.overLimit', { limit: totals.limit })}</span>{alt ? ` ${t(unitKey('pf.band.alt', alt.units), { units: fmt.units(alt.units), p: fmt.pct(alt.weight, { decimals: 1 }) })}` : ''}</>
                 : t('pf.band.limit', { limit: totals.limit })}
             </span>
           </div>
@@ -311,7 +313,9 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
           </div>
         )}
         {foreign && <p className={s.note}>{t('pf.note.foreign', { ccy: fmt.dccy })}</p>}
-        {showStop && <p className={s.note}>{t(totals.estimated ? 'pf.pos.footEstimated' : 'pf.pos.foot')}</p>}
+        {showStop && (totals.estimated
+          ? <p className={s.note}>{t('pf.pos.footEstimated')}</p>
+          : <NoteFold label={t('pf.pos.footLabel')}><p className={s.note}>{t('pf.pos.foot')}</p></NoteFold>)}
         <Sources t={t} src={src} fx={foreign || fmt.dccy !== 'USD'} ars={!!pb.rates.ars} />
       </div>
       {menus}

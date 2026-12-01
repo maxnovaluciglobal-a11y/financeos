@@ -15,6 +15,7 @@ import { aporteOffer, movementTotals, tickersOf } from './view.js'
 import { toneOf } from './format.js'
 import { Dir } from './Positions.jsx'
 import s from './portfolio.module.css'
+import { unitKey } from '../units.js'
 
 const OP_FILTERS = ['buy', 'sell', 'deposit', 'withdrawal', 'dividend', 'bonus']
 
@@ -122,7 +123,7 @@ export default function Movements({ pb, fmt, demo, t, actions, settings, expense
       {Object.entries(L.cashByCcy).filter(([, v]) => v < -0.005).map(([c]) => <p key={c} className={s.note}>{t('pf.ledger.negative', { ccy: c === '?' ? 'USD' : c })}</p>)}
       {L.orphans.map(o => (
         <div key={o.t} className={s.notice}>
-          <span>{t('pf.ledger.orphan', { n: fmt.units(o.sh), t: o.t })}</span>
+          <span>{t(unitKey('pf.ledger.orphan', o.sh), { n: fmt.units(o.sh), t: o.t })}</span>
           <div className={s.noticeActions}>
             <button type="button" className={s.btn} onClick={() => actions.openTrade({ type: 'sell', ticker: o.t, price: o.price ? String(o.price) : '', qty: String(o.sh) })}>{t('pf.ledger.orphanCta')}</button>
           </div>
@@ -197,7 +198,7 @@ export default function Movements({ pb, fmt, demo, t, actions, settings, expense
                 </tbody>
               </table>
             </div>
-            <p className={s.note}>{t('pf.stats.note', { n: st.n })}</p>
+            <p className={s.note}>{t(st.n === 1 ? 'pf.stats.noteOne' : 'pf.stats.note', { n: st.n })}</p>
           </>
         )}
       </section>
@@ -236,7 +237,7 @@ export default function Movements({ pb, fmt, demo, t, actions, settings, expense
                       </span>
                       <span className={s.rowSub}>
                         {fmt.date(o.date)}
-                        {o.qty != null && o.qty > 0 && <> · {t('pf.ops.units', { n: fmt.units(o.qty) })}</>}
+                        {o.qty != null && o.qty > 0 && <> · {t(unitKey('pf.ops.units', o.qty), { n: fmt.units(o.qty) })}</>}
                         {o.price != null && o.price > 0 && <> · <Money>{fmt.native(o.price, ccy)}</Money></>}
                         {o.rsi != null && <> · RSI {fmt.units(o.rsi)}</>}
                         {o.cash === false && <> · {t('pf.ops.offCash')}</>}

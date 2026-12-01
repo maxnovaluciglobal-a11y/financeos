@@ -178,7 +178,7 @@ describe('vista esencial y completa', () => {
       const html = render(Aportes, { ...base, view })
       expect(html).toContain('Tu aporte mensual')
       expect(html).toContain('¿Cuánto podrías tener?')
-      expect(html).toContain('Usar tu capital sin invertir')
+      expect(html).toContain('Usar lo libre de tu capital de referencia')
       expect(html).not.toContain('Escalera sobre medias móviles')
       expect(html).not.toContain('Calcular los tramos')
       expect(html).toContain('Repartir por tramos según tus medias')

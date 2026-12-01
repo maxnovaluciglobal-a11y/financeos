@@ -9,7 +9,7 @@ export default {
   'hlp.q.sections': 'O que há em cada aba?',
   'hlp.a.sections': "Investimentos tem cinco abas.\n\nResumo: o valor da sua carteira hoje, suas posições, como mudou e o contexto do mercado. Carteira: suas posições, movimentações, dividendos e objetivos; toque numa posição para abrir a ficha. Seguindo: Minha lista, com o alerta de preço de cada ativo e os botões para seguir, criar um alerta e comparar; e Descobrir. Planejar: Suas faixas (com a calculadora de quanto você pode perder no rodapé) e Aportes (com seus planos salvos). Mercado: índices, resultados de empresas, notícias e câmbio.",
   'hlp.q.views': 'O que muda entre a visão essencial e a completa?',
-  'hlp.a.views': 'A visão essencial mostra o básico, com uma linha simples de preço. A visão completa acrescenta velas, indicadores (médias, RSI, MACD e bandas de Bollinger), o stop e a faixa de mercado.\n\nMude com o botão "Visão completa", abaixo das abas. Trocar de visão não apaga nada.',
+  'hlp.a.views': "A visão essencial mostra o básico. A visão completa acrescenta o risco até o stop, a aba Indicadores de cada ficha (médias, RSI, MACD e volatilidade), as leituras para revisar e a faixa de mercado. O gráfico de velas, com Bollinger, RSI e MACD a um toque, aparece nas duas.\n\nMude com o botão \"Visão completa\", abaixo das abas. Trocar de visão não apaga nada.",
   'hlp.q.asset': 'Como abro a página de um ativo?',
   'hlp.a.asset': 'Toque na lupa, abaixo das abas, e digite o símbolo, ou toque em um símbolo em qualquer lista. A página mostra o preço, o gráfico, os indicadores, os dados da empresa, sua posição se você tiver uma e notícias. Dali você pode seguir o ativo, criar um alerta ou registrar uma operação.',
 

@@ -3,7 +3,7 @@ export default {
   'ess.view.label': 'Visão completa',
   'ess.view.off': 'Desligada',
   'ess.view.on': 'Ligada',
-  'ess.view.hint': 'Acrescenta velas e indicadores. Desligada, só a linha de preço.',
+  'ess.view.hint': "Acrescenta stops, risco, indicadores e a faixa do mercado.",
   'ess.edu': 'Informação educativa, não é recomendação de investimento.',
 
   'ess.put.title': 'Depositado versus ganho',

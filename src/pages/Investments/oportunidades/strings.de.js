@@ -22,7 +22,7 @@ export default {
 
   'opp.cap.amount': 'Aufzuteilender Betrag (US$)',
   'opp.cap.err.amount': 'Geben Sie einen Betrag größer als 0 ein.',
-  'opp.cap.fromFree': 'Nicht investiert {v}',
+  'opp.cap.fromFree': "Freies Kapital {v}",
   'opp.cap.fromCash': 'Bargeld {v}',
   'opp.cap.arrived': 'Betrag aus der Übersicht: {v}.',
   'opp.cap.lumpNote': 'Das ist eine einmalige Aufteilung von Geld, das Sie schon haben: Was wartet, bleibt uninvestiert, bis der Kurs seinen Durchschnitt erreicht. Bei einer monatlichen Einzahlung fällt das weniger ins Gewicht, weil im nächsten Monat ohnehin neues Geld kommt.',
@@ -78,7 +78,7 @@ export default {
   'opp.math.step3Rsi': '3. Eine Tranche ist heute erfüllt, wenn der heutige Kurs kleiner oder gleich ihrem Durchschnitt ist und der RSI zwischen 30 und 45 liegt.',
   'opp.math.cents': 'Die Rundungscents gehen an den Teil mit dem größten Rest: Die Summe stimmt genau.',
 
-  'opp.cap.fromFreeAria': 'Ihr nicht investiertes Kapital verwenden ({v})',
+  'opp.cap.fromFreeAria': "Freien Teil Ihres Referenzkapitals verwenden ({v})",
   'opp.cap.fromCashAria': 'Ihr Bargeld verwenden ({v})',
   'opp.set.m.targets': 'Richtung Ihrer Ziele',
   'opp.set.m.equal': 'Gleichmäßig auf die Werte',
@@ -132,6 +132,6 @@ export default {
   'opp.teaser.chip': '{t} · {n}-Tage-Schnitt',
   'opp.teaser.chipAria': '{t}: auf oder unter dem {n}-Tage-Durchschnitt, {tramos}',
   'opp.teaser.see': 'Ihre Tranchen ansehen',
-  'opp.teaser.split': 'Ihre nicht investierten {v} aufteilen',
+  'opp.teaser.split': "{v} freies Kapital aufteilen",
   'opp.teaser.splitAny': 'Einen Betrag aufteilen',
 }

@@ -31,6 +31,7 @@ import { useMarket } from './useMarket.js'
 import { INVEST_ORIGIN } from '../../../core/investBridge.js'
 import { rememberFollowTab } from '../../../utils/investNav.js'
 import { shows } from '../../../utils/investView.js'
+import NoteFold from '../../../components/ui/NoteFold.jsx'
 import s from './market.module.css'
 
 // ── Formatos (idioma de la interfaz) ──
@@ -102,7 +103,7 @@ function Head({ t, m, now }) {
         <p className={s.session} data-open={ses.open ? 'true' : 'false'}>
           <span className={s.dot} aria-hidden="true" />{sessionText(t, ses, now)}
         </p>
-        <p className={s.note}>{t('invest.mkt.session.note')}</p>
+        <NoteFold label={t('invest.mkt.session.how')}><p className={s.note}>{t('invest.mkt.session.note')}</p></NoteFold>
         <p className={s.note} role="status" data-tone={f.state === 'failed' || f.state === 'offline' ? 'warn' : undefined}>{freshText(t, f)}</p>
       </div>
       <button type="button" className={s.btn} onClick={m.refresh} disabled={m.refreshing} aria-busy={m.refreshing || undefined}>

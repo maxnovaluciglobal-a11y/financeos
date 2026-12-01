@@ -3,7 +3,7 @@ export default {
   'ess.view.label': 'Full view',
   'ess.view.off': 'Off',
   'ess.view.on': 'On',
-  'ess.view.hint': 'Adds candles and indicators. Off, just the price line.',
+  'ess.view.hint': "Adds stops, risk, indicators and the market ticker.",
   'ess.edu': 'Educational information, not an investment recommendation.',
 
   'ess.put.title': 'Deposited versus gain',

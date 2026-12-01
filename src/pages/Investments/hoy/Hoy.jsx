@@ -61,6 +61,7 @@ import TusReglasHoy from '../reglas/TusReglasHoy.jsx'
 import { queueOpp } from '../oportunidades/queue.js'
 import { uninvested } from '../oportunidades/capital.js'
 import s from './hoy.module.css'
+import { unitKey } from '../units.js'
 
 const readKey = (k) => { try { return localStorage.getItem(k) } catch { return null } }
 const writeKey = (k, v) => { try { localStorage.setItem(k, v) } catch { /* modo privado: vale solo en esta visita */ } }
@@ -361,7 +362,7 @@ function CashNotes({ B }) {
       {(excl.length > 0 || B.excludedOps > 0) && <p className={s.note} role="note"><AlertTriangle size={14} aria-hidden="true" />{excl.length ? t('invest.hoy.cash.exclFor', { list: excl.join(', ') }) : t('invest.hoy.cash.excl')}</p>}
       {neg.length > 0 && <p className={s.note} role="note"><AlertTriangle size={14} aria-hidden="true" />{t('invest.hoy.cash.negative', { list: neg.join(', ') })}</p>}
       {B.orphans.map(o => (
-        <p key={o.t} className={s.note} role="note"><AlertTriangle size={14} aria-hidden="true" />{t('invest.hoy.cash.orphan', { n: o.sh.toLocaleString(moneyLocale(), { maximumFractionDigits: 8 }), t: o.t })}</p>
+        <p key={o.t} className={s.note} role="note"><AlertTriangle size={14} aria-hidden="true" />{t(unitKey('invest.hoy.cash.orphan', o.sh), { n: o.sh.toLocaleString(moneyLocale(), { maximumFractionDigits: 8 }), t: o.t })}</p>
       ))}
       {B.unpriced.length > 0 && <p className={s.note} role="note">{t('invest.hoy.cash.unpriced', { list: B.unpriced.join(', ') })}</p>}
     </>

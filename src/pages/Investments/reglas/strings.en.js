@@ -4,6 +4,8 @@ export default {
   'rul.date': 'Close of {d}',
   'rul.countOne': '{n} of {m} tranches meets your rule',
   'rul.countMany': '{n} of {m} tranches meet your rule',
+  'rul.whatLabel': "What is a step?",
+  'rul.what': "Your rule splits the money for each asset into 4 steps, one per price average (20, 50, 100 and 200 days). A step is met when today’s price is at or below that average.",
   'rul.rule': 'Your rule: {lad} · {rsi}',
   'rul.lad.even': 'even across the four averages',
   'rul.lad.long': 'more weight on the long averages',

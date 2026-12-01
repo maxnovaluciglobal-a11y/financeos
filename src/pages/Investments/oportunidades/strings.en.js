@@ -22,7 +22,7 @@ export default {
 
   'opp.cap.amount': 'Amount to split (US$)',
   'opp.cap.err.amount': 'Enter an amount greater than 0.',
-  'opp.cap.fromFree': 'Uninvested {v}',
+  'opp.cap.fromFree': "Free in your capital {v}",
   'opp.cap.fromCash': 'Cash {v}',
   'opp.cap.arrived': 'Amount brought from Summary: {v}.',
   'opp.cap.lumpNote': 'This is a one-off split of money you already have: whatever waits stays uninvested until the price reaches its average. With a monthly contribution that matters less, because next month new money comes in anyway.',
@@ -78,7 +78,7 @@ export default {
   'opp.math.step3Rsi': '3. A tranche is met today if today’s price is lower than or equal to its average and the RSI is between 30 and 45.',
   'opp.math.cents': 'Rounding cents go to the part with the largest remainder: the sum is exact.',
 
-  'opp.cap.fromFreeAria': 'Use your uninvested capital ({v})',
+  'opp.cap.fromFreeAria': "Use what is free in your reference capital ({v})",
   'opp.cap.fromCashAria': 'Use your cash ({v})',
   'opp.set.m.targets': 'Towards your targets',
   'opp.set.m.equal': 'Equal across assets',
@@ -132,6 +132,6 @@ export default {
   'opp.teaser.chip': '{t} · {n}-day average',
   'opp.teaser.chipAria': '{t}: at or below the {n}-day average, {tramos}',
   'opp.teaser.see': 'See your tranches',
-  'opp.teaser.split': 'Split your uninvested {v}',
+  'opp.teaser.split': "Split {v} free in your capital",
   'opp.teaser.splitAny': 'Split an amount',
 }

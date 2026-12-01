@@ -238,6 +238,6 @@ describe('OppTeaser', () => {
   it('cargando mientras no llega ninguna historia', () => {
     const html = renderToStaticMarkup(createElement(OppTeaser, { items: [{ t: 'VOO', rows: undefined }], free: 50, money: (v) => `$${v}`, onSee() {}, onSplit() {} }))
     expect(html).toContain(es['opp.teaser.loading'])
-    expect(html).toContain('Repartir tus $50 sin invertir')
+    expect(html).toContain('Repartir $50 libres de tu capital')
   })
 })

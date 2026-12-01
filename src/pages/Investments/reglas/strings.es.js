@@ -9,6 +9,8 @@ export default {
   'rul.date': 'Cierre del {d}',
   'rul.countOne': 'Se cumple {n} de {m} tramos',
   'rul.countMany': 'Se cumplen {n} de {m} tramos',
+  'rul.whatLabel': "¿Qué es un tramo?",
+  'rul.what': "Tu regla reparte el dinero de cada activo en 4 tramos, uno por media de precio (20, 50, 100 y 200 días). Un tramo se cumple cuando el precio de hoy está en o bajo esa media.",
   'rul.rule': 'Tu regla: {lad} · {rsi}',
   'rul.lad.even': 'parejo entre las cuatro medias',
   'rul.lad.long': 'más peso en las medias largas',

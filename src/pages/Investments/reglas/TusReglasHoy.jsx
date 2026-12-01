@@ -26,6 +26,7 @@ import {
   pushState as readPushState, setAll, showSystemNotice, systemChannel, toggleAsset, wantsAlert,
 } from './ruleAlerts.js'
 import { useReglasT } from './dict.js'
+import NoteFold from '../../../components/ui/NoteFold.jsx'
 import s from './reglas.module.css'
 
 // Zona del VIX con los nombres de Mercado (investMarket.vixZone: low · normal ·
@@ -152,6 +153,8 @@ export default function TusReglasHoy({ items = [], spyRows, vix = null, demo = f
           {t(open ? 'rul.less' : 'rul.more')}<ChevronDown size={14} className={s.sumChev} data-open={open || undefined} aria-hidden="true" />
         </button>
       </div>
+
+      {owned > 0 && sum.total > 0 && <NoteFold label={t('rul.whatLabel')}><p className={s.muted}>{t('rul.what')}</p></NoteFold>}
 
       <div id={detailId} className={s.detail} hidden={!open}>
         {owned > 0 && <p className={s.muted}>{t('rul.rule', { lad: t(`rul.lad.${ladder}`), rsi: t(rsiRule ? 'rul.rsiOn' : 'rul.rsiOff') })}</p>}

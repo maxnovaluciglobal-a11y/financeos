@@ -26,7 +26,7 @@ export default {
 
   'opp.cap.amount': 'Monto a repartir (US$)',
   'opp.cap.err.amount': 'Escribe un monto mayor que 0.',
-  'opp.cap.fromFree': 'Sin invertir {v}',
+  'opp.cap.fromFree': "Libre de tu capital {v}",
   'opp.cap.fromCash': 'Efectivo {v}',
   'opp.cap.arrived': 'Monto traído desde Resumen: {v}.',
   'opp.cap.lumpNote': 'Es un reparto único de dinero que ya tienes: lo que espera queda sin invertir hasta que el precio llegue a su media. Con un aporte mensual eso no pesa, porque el mes siguiente entra dinero igual.',
@@ -82,7 +82,7 @@ export default {
   'opp.math.step3Rsi': '3. Un tramo cumple hoy si el precio de hoy es menor o igual que su media y el RSI está entre 30 y 45.',
   'opp.math.cents': 'Los centavos del redondeo van a la parte con mayor resto: la suma es exacta.',
 
-  'opp.cap.fromFreeAria': 'Usar tu capital sin invertir ({v})',
+  'opp.cap.fromFreeAria': "Usar lo libre de tu capital de referencia ({v})",
   'opp.cap.fromCashAria': 'Usar tu efectivo ({v})',
   'opp.set.m.targets': 'Hacia tus objetivos',
   'opp.set.m.equal': 'Parejo entre activos',
@@ -136,6 +136,6 @@ export default {
   'opp.teaser.chip': '{t} · media de {n}',
   'opp.teaser.chipAria': '{t}: en o bajo la media de {n} días, {tramos}',
   'opp.teaser.see': 'Ver tus tramos',
-  'opp.teaser.split': 'Repartir tus {v} sin invertir',
+  'opp.teaser.split': "Repartir {v} libres de tu capital",
   'opp.teaser.splitAny': 'Repartir un monto',
 }

@@ -12,6 +12,7 @@ import { clampTarget, currentTargets, rebalanceBase, rebalanceTrades, sumTargets
 import { toneOf } from './format.js'
 import { Dir } from './Positions.jsx'
 import s from './portfolio.module.css'
+import { unitKey } from '../units.js'
 
 export default function Targets({ pb, fmt, t, actions, targets, setTargets }) {
   const { m } = useMoney()
@@ -95,7 +96,7 @@ export default function Targets({ pb, fmt, t, actions, targets, setTargets }) {
                   <div className={s.divRow}>
                     <div className={s.rowMain}>
                       <span className={s.rowTitle}>{x.t}</span>
-                      <span className={s.rowSub}>{t(x.buy ? 'pf.tg.increase' : 'pf.tg.reduce')} · {t('pf.tg.units', { n: fmt.units(Math.abs(x.shares)) })}</span>
+                      <span className={s.rowSub}>{t(x.buy ? 'pf.tg.increase' : 'pf.tg.reduce')} · {t(unitKey('pf.tg.units', Math.abs(x.shares)), { n: fmt.units(Math.abs(x.shares)) })}</span>
                     </div>
                     <span className={`${s.rowValue} ${s.tone}`} data-tone={x.buy ? 'up' : 'down'}><Dir n={x.usd} size={12} /> <Money>{fmt.money(x.usd, { signed: true })}</Money></span>
                   </div>

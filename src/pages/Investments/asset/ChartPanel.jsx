@@ -15,6 +15,7 @@ import { useAssetT } from './assetDict.js'
 import { fmtPx } from './format.js'
 import LineChart from './LineChart.jsx'
 import s from './asset.module.css'
+import NoteFold from '../../../components/ui/NoteFold.jsx'
 
 const CandleChart = lazy(() => import('../../../components/charts/CandleChart.jsx'))
 
@@ -153,6 +154,7 @@ export default function ChartPanel({ ticker, ccy, rows, phase, range, onRange, l
           </ul>
           {!data.has200 && <p className={s.note}>{t('asset.legend.no200')}</p>}
           {!layers.bb && !layers.rsi && !layers.macd && <p className={s.note}>{t('asset.layer.hint')}</p>}
+          <NoteFold label={t('asset.layer.whatLabel')}><p className={s.note}>{t('asset.layer.what')}</p></NoteFold>
 
           {layers.rsi && (
             <div className={s.sub}>

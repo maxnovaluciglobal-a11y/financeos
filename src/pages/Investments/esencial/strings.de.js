@@ -3,7 +3,7 @@ export default {
   'ess.view.label': 'Vollansicht',
   'ess.view.off': 'Aus',
   'ess.view.on': 'An',
-  'ess.view.hint': 'Zeigt zusätzlich Kerzen und Indikatoren. Ausgeschaltet nur die Kurslinie.',
+  'ess.view.hint': "Zeigt zusätzlich Stopps, Risiko, Indikatoren und das Marktband.",
   'ess.edu': 'Informationen zu Lernzwecken, keine Anlageempfehlung.',
 
   'ess.put.title': 'Eingezahlt im Vergleich zum Gewinn',

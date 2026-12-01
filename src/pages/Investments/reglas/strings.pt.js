@@ -4,6 +4,8 @@ export default {
   'rul.date': 'Fechamento de {d}',
   'rul.countOne': '{n} de {m} faixas cumpre sua regra',
   'rul.countMany': '{n} de {m} faixas cumprem sua regra',
+  'rul.whatLabel': "O que é uma faixa?",
+  'rul.what': "Sua regra divide o dinheiro de cada ativo em 4 faixas, uma por média de preço (20, 50, 100 e 200 dias). Uma faixa se cumpre quando o preço de hoje está na média ou abaixo dela.",
   'rul.rule': 'Sua regra: {lad} · {rsi}',
   'rul.lad.even': 'igual entre as quatro médias',
   'rul.lad.long': 'mais peso nas médias longas',

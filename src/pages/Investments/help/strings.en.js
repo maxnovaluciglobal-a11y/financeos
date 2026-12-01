@@ -9,7 +9,7 @@ export default {
   'hlp.q.sections': 'What is in each tab?',
   'hlp.a.sections': "Investments has five tabs.\n\nSummary: your portfolio value today, your positions, how it changed and the market context. Portfolio: your positions, transactions, dividends and targets; tap a position to open its page. Following: My list, with each asset's price alert and the buttons to follow, create an alert and compare; and Discover. Plan: Your tranches (with the how-much-could-I-lose calculator at the bottom) and Contributions (with your saved plans). Market: indices, company earnings, news and exchange rates.",
   'hlp.q.views': 'What changes between the essential view and the full view?',
-  'hlp.a.views': 'The essential view shows the basics, with a simple price line. The full view adds candles, indicators (moving averages, RSI, MACD and Bollinger bands), stops and the market ticker.\n\nSwitch it with the "Full view" toggle below the tabs. Changing the view deletes nothing.',
+  'hlp.a.views': "The essential view shows the basics. The full view adds the risk down to the stop, the Indicators tab on each asset page (moving averages, RSI, MACD and volatility), the readings to review and the market ticker. The candle chart, with Bollinger, RSI and MACD one tap away, shows in both.\n\nSwitch it with the \"Full view\" toggle below the tabs. Changing the view deletes nothing.",
   'hlp.q.asset': 'How do I open an asset page?',
   'hlp.a.asset': 'Tap the magnifier below the tabs and type its symbol, or tap a symbol in any list. The asset page shows the price, the chart, the indicators, company data, your holding if you have one, and news. From there you can follow the asset, create an alert for it or record a trade.',
 

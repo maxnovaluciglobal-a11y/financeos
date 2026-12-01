@@ -375,7 +375,9 @@ describe('TusReglasHoy: estructura y accesibilidad', () => {
     // Desplegado de entrada (defaultOpen), sin hidden y con "Ocultar el detalle".
     const open = render({ items: [{ t: 'AAPL', rows: rowsOf(withLast(250, 100, 90)) }], defaultOpen: true })
     expect(open).toMatch(/aria-expanded="true"[^>]*>Ocultar el detalle/)
-    expect(open).not.toContain('hidden=""')
+    // El detalle no queda oculto (el plegado "¿Qué es un tramo?" sí, cerrado por defecto).
+    const openId = open.match(/aria-expanded="true"[^>]*aria-controls="([^"]+)"/)[1]
+    expect(open).not.toMatch(new RegExp(`id="${openId.replace(/[:]/g, '\\$&')}"[^>]*hidden=""`))
   })
   it('el acceso "Repartir" (split) va dentro del detalle', () => {
     const html = render({ items: [{ t: 'AAPL', rows: rowsOf(flat(250)) }], split: createElement('button', { type: 'button' }, 'Repartir tus US$9.000 sin invertir') })

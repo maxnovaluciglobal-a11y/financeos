@@ -4,6 +4,8 @@ export default {
   'rul.date': 'Schlusskurs vom {d}',
   'rul.countOne': '{n} von {m} Tranchen erfüllt Ihre Regel',
   'rul.countMany': '{n} von {m} Tranchen erfüllen Ihre Regel',
+  'rul.whatLabel': "Was ist eine Stufe?",
+  'rul.what': "Ihre Regel teilt den Betrag je Wert in 4 Stufen, eine je Kursdurchschnitt (20, 50, 100 und 200 Tage). Eine Stufe ist erfüllt, wenn der heutige Kurs auf oder unter diesem Durchschnitt liegt.",
   'rul.rule': 'Ihre Regel: {lad} · {rsi}',
   'rul.lad.even': 'gleichmäßig auf die vier Durchschnitte',
   'rul.lad.long': 'mehr Gewicht auf den langen Durchschnitten',
