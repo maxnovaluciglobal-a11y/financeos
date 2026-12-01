@@ -52,10 +52,17 @@ export const PAGE_TOURS = {
     { id: 'debt-kpis', title: 'tour.debt.kpis.title', body: 'tour.debt.kpis.body' },
     { id: 'debt-new',  title: 'tour.debt.new.title',  body: 'tour.debt.new.body' },
   ],
+  // Pagos fijos (1-dic-2026): primero las dos pestañas; Suscripciones ya no
+  // tiene recorrido propio porque es una de ellas. El recorrido toma solo los
+  // objetivos visibles: en la pestaña Pagos fijos, el mes, crear y la
+  // proyección; en Suscripciones, lo que pagas y la lista.
   recurring: [
+    { id: 'rec-tabs',  title: 'tour.rec.tabs.title',  body: 'tour.rec.tabs.body' },
     { id: 'rec-month', title: 'tour.rec.month.title', body: 'tour.rec.month.body' },
     { id: 'rec-new',   title: 'tour.rec.new.title',   body: 'tour.rec.new.body' },
     { id: 'rec-ahead', title: 'tour.rec.ahead.title', body: 'tour.rec.ahead.body' },
+    { id: 'subs-kpis', title: 'tour.subs.kpis.title', body: 'tour.subs.kpis.body' },
+    { id: 'subs-list', title: 'tour.subs.list.title', body: 'tour.subs.list.body' },
   ],
   // R9 Metas (patrón rial): bolsas fijas, alta corta y avance de cada meta.
   goals: [
@@ -79,11 +86,6 @@ export const PAGE_TOURS = {
     { id: 'imp-steps', title: 'tour.imp.steps.title', body: 'tour.imp.steps.body' },
     { id: 'imp-drop',  title: 'tour.imp.drop.title',  body: 'tour.imp.drop.body' },
     { id: 'imp-banks', title: 'tour.imp.banks.title', body: 'tour.imp.banks.body' },
-  ],
-  subscriptions: [
-    { id: 'subs-kpis',    title: 'tour.subs.kpis.title',    body: 'tour.subs.kpis.body' },
-    { id: 'subs-actions', title: 'tour.subs.actions.title', body: 'tour.subs.actions.body' },
-    { id: 'subs-list',    title: 'tour.subs.list.title',    body: 'tour.subs.list.body' },
   ],
   networth: [
     { id: 'nw-total', title: 'tour.nw.total.title', body: 'tour.nw.total.body' },

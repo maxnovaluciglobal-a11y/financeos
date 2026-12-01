@@ -38,7 +38,6 @@ const NetWorth      = lazy(() => import('../pages/NetWorth/index.jsx'))
 const Reports       = lazy(() => import('../pages/Reports/index.jsx'))
 const Settings      = lazy(() => import('../pages/Settings/index.jsx'))
 const Advisor       = lazy(() => import('../pages/Advisor/index.jsx'))
-const Subscriptions = lazy(() => import('../pages/Subscriptions/index.jsx'))
 const Coach         = lazy(() => import('../pages/Coach/index.jsx'))
 const APVPage       = lazy(() => import('../pages/APV/index.jsx'))
 const HipotecaUF    = lazy(() => import('../pages/HipotecaUF/index.jsx'))
@@ -186,7 +185,9 @@ function DemoInner() {
       case 'license':       return <License />
       case 'disclaimer':    return <Disclaimer />
       case 'advisor':       return <Advisor />
-      case 'subscriptions': return <Subscriptions />
+      // Alias (1-dic-2026): Suscripciones es una pestaña de Pagos fijos. usePageStack
+      // lo reescribe a 'recurring' al arrancar; este caso cubre el primer pintado.
+      case 'subscriptions': return <Recurring setPage={setPage} initialTab="subs" />
       case 'coach':         return <Coach />
       case 'apv':           return <APVPage />
       case 'hipoteca':      return <HipotecaUF />

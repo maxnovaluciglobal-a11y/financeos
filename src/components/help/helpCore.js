@@ -21,7 +21,7 @@ export const HELP_DIRTY_KEY = 'fos_help_dirty'
 // Pantallas con recorrido. Tiene que coincidir con PAGE_TOURS (pageTours.js),
 // que es lazy; help.test.js lo verifica.
 export const TOUR_PAGES = [
-  'dashboard', 'panorama', 'movements', 'income', 'recurring', 'import', 'subscriptions',
+  'dashboard', 'panorama', 'movements', 'income', 'recurring', 'import',
   'budgets', 'debts', 'goals', 'projects', 'networth', 'coach', 'reports', 'cashflow',
   'investments', 'advisor', 'settings',
 ]

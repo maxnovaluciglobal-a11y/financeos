@@ -14,7 +14,10 @@
 // "plan" abre Ajustes, donde está "Suscripción y plan" (correo de la prueba de Pro).
 // Inversiones (F0, 20-nov-2026): "invest" y una por pestaña; la pestaña la lee
 // utils/investNav.js (tabFromSearch) y solo cuenta con UI_FLAGS.investFull.
+// "subscriptions" (1-dic-2026) devuelve el alias 'subscriptions': usePageStack
+// lo abre como Pagos fijos en la pestaña Suscripciones (navConfig.js, PAGE_ALIASES).
 const PAGE_BY_OPEN = {
+  subscriptions: 'subscriptions',
   import: 'import', dashboard: 'dashboard', upgrade: 'advisor', 'delete-account': 'settings', plan: 'settings',
   invest: 'investments', 'invest-resumen': 'investments', 'invest-portafolio': 'investments', 'invest-siguiendo': 'investments',
   'invest-hoy': 'investments', 'invest-lista': 'investments', // nombres de antes del 20-nov-2026: redirigen

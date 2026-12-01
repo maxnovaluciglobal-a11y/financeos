@@ -22,7 +22,7 @@ const signed = (n, sym) => `${n < 0 ? '−' : n > 0 ? '+' : ''}${whole(n, sym)}`
 
 export default function AnalysisGrid({ d, setPage }) {
   const { t } = useT()
-  const { settings, sym, activeMonth, kpis, todoItems, subMonthly } = d
+  const { settings, sym, activeMonth, kpis, todoItems } = d
   const plan = getLicensePlan()
   const investOn = moduleOn(settings, 'investments')
   // Misma cifra que Patrimonio, Reportes y Modo Asesor (hooks/useNetWorth.js).
@@ -44,9 +44,6 @@ export default function AnalysisGrid({ d, setPage }) {
       ? { text: signed(Math.round(nw.netWorth), sym), tone: nw.netWorth < 0 ? 'neg' : 'pos', hint: t('panorama.grid.nw.hint') }
       : { text: t('panorama.grid.noData'), tone: 'muted' },
     reports: { text: t('panorama.grid.reports.hint'), tone: 'muted' },
-    subscriptions: subMonthly > 0
-      ? { text: t('dash.kpi.perMonth', { v: whole(subMonthly, sym) }), tone: 'muted', money: true }
-      : { text: t('panorama.grid.subs.none'), tone: 'muted' },
     // I-14 y una moneda por pantalla: el valor es una estimación con fecha; sin
     // tipo de cambio va en US$ y se dice que no suma al patrimonio del lado.
     investments: inv?.usd != null

@@ -27,6 +27,9 @@ export const GLOSSARY = {
   // "fijos por pagar" (arriba) sigue siendo el término de la cifra "Te queda", e
   // "Ingresos fijos"/"Gastos fijos" describen el tipo dentro de la sección.
   pagosFijos: { es: 'Pagos fijos', en: 'Fixed payments', pt: 'Pagamentos fixos', de: 'Feste Zahlungen', def: 'Lo que se repite (sueldo, alquiler, servicios, suscripciones, cuotas) y queda previsto hasta que lo confirmas. Las suscripciones son parte de los pagos fijos', keys: ['nav.recurring', 'rec.title', 'more.recurringSubs', 'movl.filter.fixed', 'rec.mov.title', 'rec.mov.pendingKpi'] },
+  // Suscripciones es una pestaña de Pagos fijos (decisión de Walter, 1-dic-2026),
+  // no una pantalla aparte: "la pestaña Suscripciones", nunca "la sección".
+  suscripciones: { es: 'Suscripciones', en: 'Subscriptions', pt: 'Assinaturas', de: 'Abos', def: 'Pestaña de Pagos fijos con los servicios que se cobran solos (streaming, software, gimnasio): su costo mensual y anual y la lista para pausar o editar. Desde el 1-dic-2026 no es una pantalla aparte', keys: ['rec.tab.subs', 'subs.title'] },
   teFalta: { es: 'Te falta este mes', en: 'Short this month', pt: 'Falta este mês', de: 'Diesen Monat im Minus', def: 'Lo mismo que "Te queda", cuando da negativo', keys: ['home.kpi.short'] },
   apartar: { es: 'Apartar', en: 'Set aside', pt: 'Reservar', de: 'Zurücklegen', def: 'Mover dinero de lo que te queda a una meta o a Para invertir. No es un gasto', keys: ['qa.setAside', 'goals.r9.add.submit', 'goals.r9.bucket.add'] },
   apartado: { es: 'Apartado', en: 'Set aside', pt: 'Reservado', de: 'Zurückgelegt', def: 'Lo que apartaste este mes', keys: ['qa.savedSetAside'] },
@@ -77,6 +80,11 @@ export const RETIRED = [
   { lang: 'en', re: /recurring (transaction|payment|item)s?|recurring and subscriptions|\b(in|new|view|mark as) recurring\b(?! (bills|income|expenses))|^Recurring( this month)?$/i, use: 'Fixed payments' },
   { lang: 'pt', re: /movimentos? fixos?|fixos e assinaturas|assinaturas e pagamentos fixos|(?<!pagamentos )fixos do m[eê]s|\b(novo|ver|crie um|adicionar) fixos?\b|\bem Fixos\b|^Fixos$/i, use: 'Pagamentos fixos' },
   { lang: 'de', re: /fest(e|en|er) Buchung|Fixkosten und Abos|Abos und feste Zahlungen/i, use: 'Feste Zahlungen' },
+  // Suscripciones (1-dic-2026): pestaña de Pagos fijos, ya no sección ni pantalla
+  { lang: 'es', re: /(secci[oó]n|pantalla) (de )?suscripciones/i, use: 'la pestaña Suscripciones' },
+  { lang: 'en', re: /subscriptions (section|screen|page)/i, use: 'the Subscriptions tab' },
+  { lang: 'pt', re: /(se[cç][aã]o|tela) (de )?assinaturas/i, use: 'a aba Assinaturas' },
+  { lang: 'de', re: /Bereich Abos|Abo-Seite/i, use: 'den Tab Abos' },
   // Apartar
   { lang: 'es', re: /asignar a (tus )?metas/i, use: 'Apartar' },
   { lang: 'en', re: /assign(ing)? to goals/i, use: 'Set aside' },

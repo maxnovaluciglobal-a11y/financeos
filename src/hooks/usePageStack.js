@@ -6,8 +6,8 @@
 // del navegador/Android y el gesto de iOS. La lógica de qué apilar vive pura
 // en components/layout/pageStack.js (con tests).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { navAction, bootEntries, backAction, backTarget, isStackState, isRootPage, nativeBackAction } from '../components/layout/pageStack.js'
-import { TAB_IDS } from '../components/layout/navConfig.js'
+import { navAction, bootEntries, backAction, backTarget, isStackState, isRootPage, nativeBackAction, resolveEntry, PAGE_STATE_EVENT } from '../components/layout/pageStack.js'
+import { TAB_IDS, resolvePage } from '../components/layout/navConfig.js'
 import { setBackNavigator } from '../native/backStack.js'
 import { runViewTransition } from '../components/layout/viewTransition.js'
 import { tabMotion } from '../components/layout/navConfig.js'
@@ -53,16 +53,21 @@ export function usePageStack(page, setPageState) {
   useEffect(() => {
     if (typeof window === 'undefined' || booted.current) return
     booted.current = true
-    const cur = history.state
-    if (isStackState(cur)) {
+    const raw = history.state
+    if (isStackState(raw)) {
       // Recarga: el navegador conserva history.state de la entrada actual.
+      // Un id que hoy es alias ('subscriptions') se reescribe a su página real.
+      const cur = resolveEntry(raw)
+      if (cur !== raw) history.replaceState(cur, '')
       if (cur.fosPage !== pageRef.current) setPageState(cur.fosPage)
       setStackState(cur)
     } else {
       const entries = bootEntries(pageRef.current)
-      const base = cur && typeof cur === 'object' ? cur : {}
+      const base = raw && typeof raw === 'object' ? raw : {}
       history.replaceState({ ...base, ...entries[0] }, '')
       for (const e of entries.slice(1)) history.pushState(e, '')
+      const real = entries[entries.length - 1].fosPage
+      if (real !== pageRef.current) setPageState(real)
       setStackState(history.state)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -73,8 +78,9 @@ export function usePageStack(page, setPageState) {
   useEffect(() => {
     if (typeof window === 'undefined') return
     function onPop(e) {
-      const st = e.state
-      if (!isStackState(st)) return
+      if (!isStackState(e.state)) return
+      const st = resolveEntry(e.state)
+      if (st !== e.state) history.replaceState(st, '')
       const fromButton = inAppBack.current
       inAppBack.current = false
       const apply = () => { setPageState(st.fosPage); setStackState(st) }
@@ -90,20 +96,30 @@ export function usePageStack(page, setPageState) {
   }, [])
 
   // setPage "con historial". Mismo contrato que antes: setPage(id).
-  const go = useCallback((to) => {
+  // Un alias (setPage('subscriptions')) abre su página real con su estado
+  // (la pestaña); si esa página ya está abierta, solo cambia el estado y avisa.
+  const go = useCallback((raw) => {
     const from = pageRef.current
+    const { page: to, state: extra } = resolvePage(raw)
     const act = navAction(from, to)
-    if (act === 'none') return
+    if (act === 'none') {
+      if (extra) {
+        history.replaceState({ ...(history.state || {}), ...extra }, '')
+        setStackState(history.state)
+        try { window.dispatchEvent(new CustomEvent(PAGE_STATE_EVENT, { detail: extra })) } catch { /* sin window */ }
+      }
+      return
+    }
     const cur = isStackState(history.state) ? history.state : { fosPage: from, fosDepth: 0 }
     const depth = Number(cur.fosDepth) || 0
     const el = scrollRoot()
     if (isRootPage(from) && el) tabScroll.current[from] = el.scrollTop
     if (act === 'push') {
       history.replaceState({ ...cur, fosScroll: el ? el.scrollTop : 0 }, '')
-      history.pushState({ fosPage: to, fosDepth: depth + 1, fosFrom: from }, '')
+      history.pushState({ fosPage: to, fosDepth: depth + 1, fosFrom: from, ...(extra || {}) }, '')
       setNavDir('push')
     } else {
-      history.replaceState({ fosPage: to, fosDepth: depth }, '')
+      history.replaceState({ fosPage: to, fosDepth: depth, ...(extra || {}) }, '')
       setNavDir(tabMotion(from, to, UI_FLAGS.tabSlide))
     }
     setStackState(history.state)

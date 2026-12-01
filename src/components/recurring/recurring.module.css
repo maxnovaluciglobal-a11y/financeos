@@ -87,3 +87,17 @@
 .repeat select, .repeat :global(.fos-select) { width: auto; min-height: 44px; padding: 6px 10px; }
 
 @media (prefers-reduced-motion: reduce) { .iconBtn { transition: none; } }
+
+/* Pagos fijos › resumen de suscripciones (1-dic-2026): "Incluye 4
+   suscripciones por $X/mes · Ver". "Ver" lleva a la pestaña Suscripciones;
+   enlace en --blu y objetivo de 44 px. */
+.subsLine { margin: 0; font-size: var(--t-subhead); line-height: 1.45; color: var(--tm); }
+/* Texto corrido (no flex): con letra grande se parte como una frase y el
+   ícono, el punto y "Ver" no quedan sueltos en su propia línea. */
+.subsIcon { color: var(--th); vertical-align: -2px; margin-right: 6px; }
+.subsLink {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; margin: -12px 0; border: 0; background: none; cursor: pointer; white-space: nowrap; vertical-align: middle;
+  font: inherit; font-weight: 600; color: var(--blu); border-radius: var(--r);
+}
+.subsLink:hover { text-decoration: underline; }
+.subsLink:focus-visible { outline: 2px solid var(--color-focus, var(--tx)); outline-offset: 2px; }

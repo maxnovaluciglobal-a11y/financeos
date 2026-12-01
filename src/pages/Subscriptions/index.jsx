@@ -1,6 +1,10 @@
 // src/pages/Subscriptions/index.jsx
 // Módulo de suscripciones y gastos recurrentes — FinanceOS v1.4
 // Sin backend · Sin scraping · 100% local
+// Desde el 1-dic-2026 es la pestaña "Suscripciones" de Pagos fijos
+// (pages/Recurring/index.jsx la carga con `embedded`): sin encabezado propio.
+// `editId` abre la edición de esa suscripción (al tocar su regla en la pestaña
+// Pagos fijos) y `onEditOpened` avisa que ya se abrió.
 
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { useApp } from '../../context/AppContext.jsx'
@@ -16,7 +20,7 @@ import SheetSelect from '../../components/ui/SheetSelect.jsx'
 import { useMoney } from '../../components/Money.jsx'
 import rs from '../../components/recurring/recurring.module.css'
 import SubRow from './SubRow.jsx'
-import { toggledSub, toggleKeys, shortDate } from './subsList.js'
+import { toggledSub, toggleKeys, shortDate, toMonthly, toAnnual } from './subsList.js'
 import s from './subscriptions.module.css'
 
 // ── CONSTANTES ──────────────────────────────────────────────────────────────────
@@ -37,25 +41,8 @@ export const FREQ_LABELS = {
 const nextOf = (sub) => nextPaymentOn(sub?.nextPaymentDate, sub?.frequency, localDateStr())
 
 // ── CÁLCULOS ────────────────────────────────────────────────────────────────────
-export function toMonthly(amount, frequency) {
-  switch (frequency) {
-    case 'weekly':    return amount * 4.33
-    case 'monthly':   return amount
-    case 'quarterly': return amount / 3
-    case 'annual':    return amount / 12
-    default:          return amount
-  }
-}
-
-export function toAnnual(amount, frequency) {
-  switch (frequency) {
-    case 'weekly':    return amount * 52
-    case 'monthly':   return amount * 12
-    case 'quarterly': return amount * 4
-    case 'annual':    return amount
-    default:          return amount * 12
-  }
-}
+// Viven en subsList.js (puros); se reexportan para quien los importaba de acá.
+export { toMonthly, toAnnual }
 
 export function generateAlerts(subs, monthlyIncome, t = null, lang = null) {
   const tr = (key, vars, fallback) => (t ? t(key, vars) : fallback)
@@ -140,7 +127,7 @@ const EMPTY_FORM = {
 }
 
 // ── COMPONENTE PRINCIPAL ────────────────────────────────────────────────────────
-export default function Subscriptions() {
+export default function Subscriptions({ embedded = false, editId = null, onEditOpened } = {}) {
   const { t, lang } = useT()
   const { settings, incomes, expenses, recurring, subscriptions: ctxSubs, addSubscription, updateSubscription, deleteWithUndo, showToast } = useApp()
   const { m } = useMoney()
@@ -253,6 +240,15 @@ export default function Subscriptions() {
     setShowForm(true)
   }
 
+  // Edición pedida desde la pestaña Pagos fijos (regla de una suscripción).
+  useEffect(() => {
+    if (!editId) return
+    const sub = subs.find(x => x.id === editId)
+    if (sub) openEdit(sub)
+    onEditOpened?.()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editId])
+
   function closeForm() {
     setShowForm(false)
     setEditing(null)
@@ -266,7 +262,7 @@ export default function Subscriptions() {
 
   return (
     <div>
-      <PageHeader title={t('subs.title')} sub={t('subs.sub')} />
+      {!embedded && <PageHeader title={t('subs.title')} sub={t('subs.sub')} />}
 
       {/* KPIs */}
       <div className="kpi-row" data-tour="subs-kpis" style={{ marginBottom: 16 }}>

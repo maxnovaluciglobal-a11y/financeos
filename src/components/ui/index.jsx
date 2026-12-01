@@ -289,15 +289,39 @@ export function PageHead({ title, sub }) {
 }
 export const PageHeader = PageHead
 
-export function SegmentedControl({ value, onChange, options }) {
+// Segmentado en píldora. Con `idBase` es una lista de pestañas (patrón APG
+// "tabs": role="tablist", una sola parada de Tab y flechas, Inicio y Fin) y
+// cada panel se llama `${idBase}-panel-${value}` (lo pone quien lo usa). Sin
+// `idBase`, botones con aria-pressed (calculadoras de IRPF e IRS).
+export function SegmentedControl({ value, onChange, options, idBase, label }) {
+  const refs = useRef([])
+  const tabs = !!idBase
+  function onKeyDown(e, i) {
+    if (!tabs) return
+    const n = options.length
+    let next = null
+    if (e.key === 'ArrowRight') next = (i + 1) % n
+    else if (e.key === 'ArrowLeft') next = (i - 1 + n) % n
+    else if (e.key === 'Home') next = 0
+    else if (e.key === 'End') next = n - 1
+    if (next === null) return
+    e.preventDefault()
+    refs.current[next]?.focus()
+    onChange(options[next].value)
+  }
   return (
-    <div style={{ display: 'flex', gap: 2, padding: 2, marginBottom: 4, borderRadius: 'var(--r-pill)', background: 'var(--fill)' }}>
-      {options.map(opt => {
+    <div role={tabs ? 'tablist' : undefined} aria-label={tabs ? label : undefined}
+      style={{ display: 'flex', gap: 2, padding: 2, marginBottom: 4, borderRadius: 'var(--r-pill)', background: 'var(--fill)' }}>
+      {options.map((opt, i) => {
         const active = value === opt.value
+        const a11y = tabs
+          ? { role: 'tab', id: `${idBase}-tab-${opt.value}`, 'aria-selected': active, 'aria-controls': `${idBase}-panel-${opt.value}`, tabIndex: active ? 0 : -1 }
+          : { 'aria-pressed': active }
         return (
-          <button key={opt.value} type="button" onClick={() => onChange(opt.value)} aria-pressed={active} style={{
+          <button key={opt.value} ref={el => { refs.current[i] = el }} type="button" {...a11y}
+            onClick={() => onChange(opt.value)} onKeyDown={e => onKeyDown(e, i)} style={{
             flex: 1, minHeight: 44, padding: '8px 12px', borderRadius: 'var(--r-pill)', cursor: 'pointer', fontSize: 'var(--t-subhead)',
-            border: 0, fontWeight: active ? 600 : 400,
+            border: 0, fontWeight: active ? 600 : 400, lineHeight: 1.25, minWidth: 0,
             background: active ? 'var(--seg-on)' : 'transparent', boxShadow: active ? 'var(--seg-on-sh)' : 'none',
             color: active ? 'var(--tx)' : 'var(--tm)',
           }}>{opt.label}</button>

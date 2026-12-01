@@ -23,6 +23,8 @@ describe('pageFromSearch (?open= -> página de la app)', () => {
     ['?open=upgrade', 'advisor'],
     ['?ref=starter-d5&open=upgrade', 'advisor'],
     ['?open=import&ref=starter-welcome', 'import'],
+    // Alias (1-dic-2026): Pagos fijos en la pestaña Suscripciones (usePageStack lo resuelve).
+    ['?open=subscriptions', 'subscriptions'],
   ])('%s -> %s', (search, page) => {
     expect(pageFromSearch(search)).toBe(page)
   })

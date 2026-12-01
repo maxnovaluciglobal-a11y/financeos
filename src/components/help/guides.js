@@ -3,7 +3,7 @@
 // src/i18n/help/ (es/en/pt/de): help.g.<id>.summary, .s1….sN (pasos), .tip1…
 // (ten en cuenta) y .kw (palabras para el buscador, separadas por coma).
 // Regla del contenido: solo lo que la app hace hoy (verificado en el código).
-import { NAV, navItemVisible, pageLabel } from '../layout/navConfig.js'
+import { NAV, navItemVisible, pageLabel, resolvePage } from '../layout/navConfig.js'
 import { INVEST_IN_BUNDLE } from '../../native/storePolicy.js'
 
 // steps: 2 a 6 pasos; tips: 0 a 3.
@@ -11,9 +11,10 @@ export const GUIDES = {
   dashboard:     { steps: 5, tips: 2 },
   movements:     { steps: 5, tips: 2 },
   income:        { steps: 3, tips: 1 },
-  recurring:     { steps: 4, tips: 2 },
+  // Pagos fijos explica sus dos pestañas (Pagos fijos y Suscripciones); la
+  // guía aparte de Suscripciones se integró acá el 1-dic-2026.
+  recurring:     { steps: 6, tips: 3 },
   import:        { steps: 4, tips: 2 },
-  subscriptions: { steps: 3, tips: 1 },
   budgets:       { steps: 4, tips: 2 },
   debts:         { steps: 4, tips: 1 },
   goals:         { steps: 4, tips: 1 },
@@ -33,7 +34,7 @@ export const GUIDES = {
 
 // Orden del centro de ayuda: como el menú.
 export const GUIDE_ORDER = [
-  'dashboard', 'movements', 'income', 'recurring', 'subscriptions', 'import',
+  'dashboard', 'movements', 'income', 'recurring', 'import',
   'budgets', 'goals', 'debts', 'projects',
   'panorama', 'networth', 'coach', 'reports', 'cashflow', 'investments',
   'advisor', 'country', 'settings', 'more',
@@ -44,6 +45,7 @@ const NAV_ITEM = new Map(NAV.flatMap(g => g.items).map(it => [it.id, it]))
 
 /** Id de la guía de una página (las herramientas del país comparten una). */
 export function guideIdFor(page) {
+  page = resolvePage(page).page // 'subscriptions' → la guía de Pagos fijos
   if (GUIDES[page]) return page
   if (COUNTRY_PAGES.has(page)) return 'country'
   return null
@@ -83,7 +85,9 @@ export function normalize(s) {
 
 /**
  * Busca en las guías (nombre, resumen, pasos, consejos y palabras clave). Cada
- * palabra de la búsqueda tiene que aparecer. El nombre pesa más que el resto.
+ * palabra de la búsqueda tiene que aparecer. El nombre pesa más que el resto, y
+ * las palabras clave más que el texto (así "suscripción" lleva a Pagos fijos,
+ * donde viven las suscripciones, y no a una guía que solo la menciona).
  * `t` traduce una clave. Devuelve los ids en orden de relevancia. Pura.
  */
 export function searchGuides(ids, query, t) {
@@ -94,10 +98,12 @@ export function searchGuides(ids, query, t) {
     const k = guideKeys(id)
     if (!k) return
     const name = normalize(t(k.name))
-    const body = normalize([k.summary, ...k.steps, ...k.tips, k.keywords].map(t).join(' '))
+    const kw = normalize(t(k.keywords))
+    const body = normalize([k.summary, ...k.steps, ...k.tips].map(t).join(' '))
     let score = 0
     for (const w of words) {
       if (name.includes(w)) score += 3
+      else if (kw.includes(w)) score += 2
       else if (body.includes(w)) score += 1
       else return
     }

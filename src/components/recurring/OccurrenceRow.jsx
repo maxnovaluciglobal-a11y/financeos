@@ -4,7 +4,7 @@
 // "desde ahora" (nueva entrada en el historial de la regla; el pasado no cambia).
 import { sourceKey } from '../../utils/recurringLabels.js'
 import { useState, useId } from 'react'
-import { Check, Pencil, SkipForward, Undo2, ChevronDown } from 'lucide-react'
+import { Check, Pencil, SkipForward, Undo2, ChevronDown, Repeat } from 'lucide-react'
 import Money from '../Money.jsx'
 import { useT } from '../../i18n/useT.js'
 import { fmtMoney, localDateStr } from '../../utils/index.js'
@@ -38,6 +38,9 @@ export default function OccurrenceRow({ occ, sym, onConfirm, onSkip, onUnskip, c
   const overdue = isOverdue(occ, localDateStr())
   const pendingLabel = t(overdue ? 'rec.status.overdue' : 'rec.status.pending')
   const showSource = !(hideFixedTag && (occ.rule.source || 'manual') === 'manual')
+  // Una suscripción lleva su ícono junto a la palabra (1-dic-2026): se distingue
+  // de un pago fijo propio a simple vista.
+  const subIcon = occ.rule.source === 'subscription' ? <Repeat size={13} strokeWidth={1.7} aria-hidden="true" /> : null
   const signed = (v) => `${isIncome ? '+' : '−'}${fmtMoney(v, sym)}`
 
   function submitEdit(e) {
@@ -68,7 +71,7 @@ export default function OccurrenceRow({ occ, sym, onConfirm, onSkip, onUnskip, c
               la acción va como descripción. */}
           <span id={`${uidEdit}-hint`} className="sr-only">{t('rec.action.moreAria', { name })}</span>
           <span className={s.meta}>
-            {showSource && <span className={s.tag}>{t(sourceKey(occ.rule.source, isIncome))}</span>}
+            {showSource && <span className={s.tag}>{subIcon}{t(sourceKey(occ.rule.source, isIncome))}</span>}
             <span className={`${s.tag} ${overdue ? s.overdue : ''}`}>{pendingLabel}
               <ChevronDown size={14} strokeWidth={1.7} aria-hidden="true" style={{ transform: editing ? 'rotate(180deg)' : 'none' }} /></span>
           </span>
@@ -77,7 +80,7 @@ export default function OccurrenceRow({ occ, sym, onConfirm, onSkip, onUnskip, c
         <div className={s.body}>
           <div className={s.name}>{name}</div>
           <div className={s.meta}>
-            {showSource && <span className={s.tag}>{t(sourceKey(occ.rule.source, isIncome))}</span>}
+            {showSource && <span className={s.tag}>{subIcon}{t(sourceKey(occ.rule.source, isIncome))}</span>}
             {occ.status === 'confirmed' && <span className={s.done}>{t(occ.matched ? 'rec.status.matched' : 'rec.status.confirmed')}</span>}
             {occ.status === 'skipped' && <span>{t('rec.status.skipped')}</span>}
             {pending && <span className={overdue ? s.overdue : undefined}>{pendingLabel}</span>}

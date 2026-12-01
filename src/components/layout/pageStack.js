@@ -10,7 +10,12 @@
 // history.state con la MISMA URL (no se agregan rutas nuevas ni se toca
 // ?demo=true), así el botón atrás del navegador, el de Android y el gesto de
 // iOS vuelven a la pantalla anterior.
-import { TAB_IDS, activeTabFor } from './navConfig.js'
+import { TAB_IDS, activeTabFor, resolvePage } from './navConfig.js'
+
+// Una página que recibe un alias estando ya abierta (p. ej. setPage
+// ('subscriptions') con Pagos fijos en pantalla) se entera por este evento:
+// { detail: lo que se sumó a history.state }.
+export const PAGE_STATE_EVENT = 'fos:page-state'
 
 // Páginas secundarias que SÍ conservan el "+": son sobre registrar movimientos.
 // (Ingresos es la lista de ingresos del mes; el "+" abre el registro rápido.)
@@ -66,13 +71,26 @@ export function navAction(from, to) {
 // Entradas iniciales del historial al abrir la app. Si se abre directo en una
 // pantalla secundaria (página restaurada de localStorage), se siembra su raíz
 // debajo para que "atrás" vuelva a la raíz en vez de salir de la app.
+// Un alias (navConfig.js, PAGE_ALIASES) se resuelve a su página real y su
+// estado (la pestaña) va en la entrada de arriba.
 export function bootEntries(page) {
-  if (isRootPage(page)) return [{ fosPage: page || TAB_IDS[0], fosDepth: 0 }]
-  const parent = parentRoot(page)
+  const { page: p, state } = resolvePage(page)
+  const extra = state || {}
+  if (isRootPage(p)) return [{ fosPage: p || TAB_IDS[0], fosDepth: 0, ...extra }]
+  const parent = parentRoot(p)
   return [
     { fosPage: parent, fosDepth: 0 },
-    { fosPage: page, fosDepth: 1, fosFrom: parent },
+    { fosPage: p, fosDepth: 1, fosFrom: parent, ...extra },
   ]
+}
+
+// Una entrada del historial con un id que hoy es alias (entradas de antes del
+// cambio, o el atajo de pruebas pushState({ fosPage: 'subscriptions' })): la
+// misma entrada con la página real y su estado. Sin alias, la misma entrada.
+export function resolveEntry(state) {
+  if (!isStackState(state)) return state
+  const { page, state: extra } = resolvePage(state.fosPage)
+  return extra || page !== state.fosPage ? { ...state, ...(extra || {}), fosPage: page } : state
 }
 
 // Qué hace "‹ Atrás": si hay una entrada propia debajo, history.back() (así

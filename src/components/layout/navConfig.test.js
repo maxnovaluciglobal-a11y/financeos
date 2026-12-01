@@ -56,7 +56,7 @@ describe('"Más" (poda P1, Inicio v2): 4 grupos, ≤ 12 filas, nada inalcanzable
     }
   })
 
-  it('cada ítem del NAV de cada país es pestaña, fila, hoja del país, Panorama o Fijos › Suscripciones', () => {
+  it('cada ítem del NAV de cada país es pestaña, fila, hoja del país o Panorama', () => {
     for (const cc of COUNTRIES) {
       const ids = flat(moreSections(cc, {}))
       const reach = new Set([...TAB_IDS, ...ids, ...PANORAMA_PAGES, 'dashboard'])
@@ -206,5 +206,30 @@ describe('tabMotion', () => {
     expect(tabMotion('dashboard', 'budgets', false)).toBe('tab')
     expect(tabMotion('dashboard', 'settings')).toBe('tab')
     expect(tabMotion('budgets', 'budgets')).toBe('tab')
+  })
+})
+
+// Suscripciones dentro de Pagos fijos (decisión de Walter, 1-dic-2026).
+describe('Suscripciones es una pestaña de Pagos fijos, no una pantalla del menú', () => {
+  it('no aparece en el riel (NAV), en Más ni en Panorama de ningún país', () => {
+    expect(ALL_ITEMS.map(i => i.id)).not.toContain('subscriptions')
+    expect(PANORAMA_PAGES).not.toContain('subscriptions')
+    for (const cc of COUNTRIES) expect(flat(moreSections(cc, {})), cc).not.toContain('subscriptions')
+  })
+
+  it("el id 'subscriptions' es un alias: Pagos fijos con la pestaña Suscripciones", async () => {
+    const { resolvePage, REC_TAB_KEY, pageLabel } = await import('./navConfig.js')
+    expect(resolvePage('subscriptions')).toEqual({ page: 'recurring', state: { [REC_TAB_KEY]: 'subs' } })
+    expect(resolvePage('recurring')).toEqual({ page: 'recurring', state: null })
+    expect(resolvePage('constructor')).toEqual({ page: 'constructor', state: null })
+    // Título y pestaña activa de la barra: los de Pagos fijos.
+    expect(pageLabel('subscriptions')).toBe('nav.recurring')
+    expect(activeTabFor('subscriptions')).toBe(activeTabFor('recurring'))
+  })
+
+  it('el alias no devuelve el mismo objeto de estado (nadie puede pisarlo)', async () => {
+    const { resolvePage } = await import('./navConfig.js')
+    resolvePage('subscriptions').state.fosRecTab = 'x'
+    expect(resolvePage('subscriptions').state.fosRecTab).toBe('subs')
   })
 })

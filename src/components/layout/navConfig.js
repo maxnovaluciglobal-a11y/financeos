@@ -21,7 +21,6 @@ export const NAV = [
     { id: 'income',    lb: 'nav.income' },
     { id: 'recurring', lb: 'nav.recurring' },
     { id: 'import',    lb: 'nav.import' },
-    { id: 'subscriptions', lb: 'nav.subscriptions' },
   ] },
   // #06 — "Tu país" como sección propia: eleva el diferenciador fiscal por país
   // (antes estaba diluido dentro de Planificación) y de-satura esa sección.
@@ -68,6 +67,22 @@ export const NAV = [
 // Todas las secciones planas para historial / búsqueda de label
 export const ALL_ITEMS = NAV.flatMap(g => g.items)
 
+// ── Ids de página que son alias (1-dic-2026) ─────────────────────────────
+// Suscripciones dejó de ser una pantalla aparte: es una pestaña de Pagos fijos
+// (decisión de Walter, 1-dic-2026). El id 'subscriptions' sigue existiendo para
+// los enlaces de siempre (Señales, Panorama, Inicio, ?open=, avisos): abre
+// Pagos fijos con la pestaña Suscripciones. La pestaña viaja en history.state
+// (REC_TAB_KEY) para que atrás y la recarga respeten dónde estabas.
+export const REC_TAB_KEY = 'fosRecTab'
+export const PAGE_ALIASES = {
+  subscriptions: { page: 'recurring', state: { [REC_TAB_KEY]: 'subs' } },
+}
+// { page, state }: la página real y lo que hay que sumar a history.state (o null).
+export function resolvePage(id) {
+  const a = Object.prototype.hasOwnProperty.call(PAGE_ALIASES, id) ? PAGE_ALIASES[id] : null
+  return a ? { page: a.page, state: { ...a.state } } : { page: id, state: null }
+}
+
 // Un ítem se muestra si es de este país (o no tiene país) y, si es un módulo
 // que se activa (utils/modules.js), está encendido. Lo usan el riel y "Más".
 export function navItemVisible(it, country, settings) {
@@ -84,6 +99,7 @@ export function navItemVisible(it, country, settings) {
 // help: centro de ayuda (pantalla empujada desde Más y desde el panel de ayuda).
 const EXTRA_LABELS = { more: 'nav.menuLabel', privacy: 'nav.legal.privacy', terms: 'nav.legal.terms', disclaimer: 'nav.legal.disclaimer', investAsset: 'invest.asset.label', help: 'help.center.title' }
 export function pageLabel(id) {
+  id = resolvePage(id).page
   if (EXTRA_LABELS[id]) return EXTRA_LABELS[id]
   return ALL_ITEMS.find(it => it.id === id)?.lb || id
 }
@@ -121,6 +137,7 @@ export function tabMotion(from, to, slide = true) {
 }
 
 export function activeTabFor(page) {
+  page = resolvePage(page).page
   if (!page || page === TAB_HOME) return TAB_HOME
   if (page === TAB_MOVEMENTS || MOVEMENT_PAGES.has(page)) return TAB_MOVEMENTS
   if (page === TAB_BUDGETS) return TAB_BUDGETS
@@ -132,9 +149,10 @@ export function activeTabFor(page) {
 // (NN/g: lo frecuente visible y lo demás en un destino con nombre; Apple HIG y
 // Material: barra de 3–5 destinos). Ningún ítem del NAV queda inalcanzable:
 // o es pestaña, o es fila de "Más", o vive dentro de una fila (Panorama, la
-// hoja "Herramientas de mi país" o Fijos › Suscripciones). navConfig.test.js
+// hoja "Herramientas de mi país"; Suscripciones es una pestaña de Pagos fijos
+// desde el 1-dic-2026). navConfig.test.js
 // lo verifica para cada país.
-//  · Mi dinero: Presupuestos · Metas · Deudas y cobros · Fijos y suscripciones ·
+//  · Mi dinero: Presupuestos · Metas · Deudas y cobros · Pagos fijos ·
 //    Ingresos · Importar
 //  · Panorama: el hub del análisis (Diagnóstico, Patrimonio, Proyección, Reportes…)
 //  · Herramientas: calculadora de tasa (VE/AR) · herramientas del país ·
@@ -148,8 +166,10 @@ export function activeTabFor(page) {
 // rendimientos) va primera en Herramientas, a un toque.
 export const RATE_TOOL_BY_COUNTRY = { VE: 'multimoneda', AR: 'multidolar' }
 
-// Lo que vive dentro de Panorama (hub) en el móvil.
-export const PANORAMA_PAGES = ['coach', 'networth', 'cashflow', 'reports', 'subscriptions']
+// Lo que vive dentro de Panorama (hub) en el móvil. Suscripciones salió el
+// 1-dic-2026: es una pestaña de Pagos fijos (el KPI de Panorama sigue
+// llevando ahí con el alias 'subscriptions').
+export const PANORAMA_PAGES = ['coach', 'networth', 'cashflow', 'reports']
 
 const item = (id) => ALL_ITEMS.find(it => it.id === id)
 

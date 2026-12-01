@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { tabPress, chromeFor, navAction, bootEntries, backAction, backTarget, isRootPage, isStackState } from './pageStack.js'
+import { tabPress, chromeFor, navAction, bootEntries, backAction, backTarget, isRootPage, isStackState, resolveEntry, nativeBackAction } from './pageStack.js'
+import { pageFromSearch } from '../../utils/deepLink.js'
 import { ALL_ITEMS, TAB_IDS } from './navConfig.js'
 
 // Todas las páginas que App.jsx / DemoShell.jsx saben dibujar (renderPage).
@@ -120,5 +121,32 @@ describe('tabPress (causa 11)', () => {
   it('la pestaña activa sube al inicio; otra, navega', () => {
     expect(tabPress('movements', 'movements')).toBe('top')
     expect(tabPress('dashboard', 'movements')).toBe('go')
+  })
+})
+
+// Suscripciones dentro de Pagos fijos (1-dic-2026): el id 'subscriptions' es alias.
+describe("alias 'subscriptions' → Pagos fijos, pestaña Suscripciones", () => {
+  it('abrir directo (página guardada o ?open=subscriptions) siembra Movimientos debajo y la pestaña arriba', () => {
+    const entries = bootEntries('subscriptions')
+    expect(entries).toEqual([
+      { fosPage: 'movements', fosDepth: 0 },
+      { fosPage: 'recurring', fosDepth: 1, fosFrom: 'movements', fosRecTab: 'subs' },
+    ])
+    expect(bootEntries(pageFromSearch('?open=subscriptions'))).toEqual(entries)
+    // Sin alias, Pagos fijos abre sin pestaña guardada (= Pagos fijos).
+    expect(bootEntries('recurring')[1]).toEqual({ fosPage: 'recurring', fosDepth: 1, fosFrom: 'movements' })
+  })
+
+  it('una entrada vieja del historial con el alias se reescribe a la página real', () => {
+    expect(resolveEntry({ fosPage: 'subscriptions', fosDepth: 1, fosFrom: 'panorama' }))
+      .toEqual({ fosPage: 'recurring', fosDepth: 1, fosFrom: 'panorama', fosRecTab: 'subs' })
+    const plain = { fosPage: 'recurring', fosDepth: 1 }
+    expect(resolveEntry(plain)).toBe(plain)
+    expect(resolveEntry(null)).toBe(null)
+  })
+
+  it('la pestaña no es una subpantalla: atrás de Android sale de Pagos fijos como de cualquier pantalla empujada', () => {
+    expect(nativeBackAction({ fosPage: 'recurring', fosDepth: 1, fosRecTab: 'subs' }, 'recurring')).toBe('history')
+    expect(nativeBackAction({ fosPage: 'recurring', fosDepth: 0, fosRecTab: 'subs' }, 'recurring')).toBe('parent')
   })
 })

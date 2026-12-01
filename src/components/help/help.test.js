@@ -332,7 +332,8 @@ describe('buscador del centro de ayuda', () => {
     expect(searchGuides(GUIDE_ORDER, 'metas', t)[0]).toBe('goals')
     expect(searchGuides(GUIDE_ORDER, 'respaldo', t)[0]).toBe('settings')
     expect(searchGuides(GUIDE_ORDER, 'cartola', t)).toContain('import')
-    expect(searchGuides(GUIDE_ORDER, 'suscripcion', t)[0]).toBe('subscriptions')
+    // Suscripciones es una pestaña de Pagos fijos (1-dic-2026): su guía es la de Pagos fijos.
+    expect(searchGuides(GUIDE_ORDER, 'suscripcion', t)[0]).toBe('recurring')
   })
   it('todas las palabras tienen que aparecer; sin resultados devuelve vacío', () => {
     expect(searchGuides(GUIDE_ORDER, 'tarjeta préstamo', t)).toEqual(['debts'])

@@ -1,15 +1,23 @@
-// src/pages/Recurring/index.jsx — "Fijos": lo que se repite cada mes.
-// Arriba, el mes activo (previstos con ✓ / cambiar monto / omitir); abajo, las
-// reglas: crear, editar, pausar, terminar, registro automático e historial de
-// montos. Las reglas de Suscripciones y Deudas se editan en su página (son su
-// fuente); acá se pueden pausar y ver. Ver utils/recurring.js.
+// src/pages/Recurring/index.jsx — "Pagos fijos": lo que se repite cada mes.
+// Dos pestañas (1-dic-2026, decisión de Walter): "Pagos fijos" y
+// "Suscripciones" (la pantalla que antes era aparte, pages/Subscriptions/, se
+// carga acá tal cual). La pestaña vive en history.state (recTabs.js); el id de
+// página 'subscriptions' es un alias que abre la segunda (navConfig.js).
+// Pestaña Pagos fijos: arriba, el mes activo (previstos con ✓ / cambiar monto /
+// omitir); abajo, las reglas: crear, editar, pausar, terminar, registro
+// automático e historial de montos. Las reglas de Suscripciones y Deudas se
+// editan en su fuente (la pestaña Suscripciones, la página Deudas); acá se
+// pueden pausar y ver. Ver utils/recurring.js.
 import { sourceKey } from '../../utils/recurringLabels.js'
-import { lazy, Suspense, useMemo, useState } from 'react'
-import { Plus, ChevronDown } from 'lucide-react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { Plus, ChevronDown, Repeat } from 'lucide-react'
 import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
-import { PageHeader, Card, CardHeader, FormGroup, FormRow, Btn, Alert } from '../../components/ui/index.jsx'
-import Money from '../../components/Money.jsx'
+import { PageHeader, Card, CardHeader, FormGroup, FormRow, Btn, Alert, SegmentedControl } from '../../components/ui/index.jsx'
+import Money, { useMoney } from '../../components/Money.jsx'
+import { PAGE_STATE_EVENT } from '../../components/layout/pageStack.js'
+import { tabFromState, withTab, subIdToEdit, REC_TAB_DEFAULT } from './recTabs.js'
+import { activeSubsSummary } from '../Subscriptions/subsList.js'
 import OccurrenceRow, { dateParts } from '../../components/recurring/OccurrenceRow.jsx'
 import { useOccurrenceActions } from '../../components/recurring/useOccurrenceActions.js'
 import s from '../../components/recurring/recurring.module.css'
@@ -25,6 +33,8 @@ import SheetSelect from '../../components/ui/SheetSelect.jsx'
 // Próximos 12 meses, cuotas y ✓ "pagado este mes" (24-nov-2026): con lazy(),
 // sin imports estáticos nuevos (el mapa de precarga de la entrada no crece).
 const ProjectionCard = lazy(() => import('../../components/ahead/ProjectionCard.jsx'))
+// La pestaña Suscripciones (gráficos incluidos) solo se descarga al abrirla.
+const Subscriptions = lazy(() => import('../Subscriptions/index.jsx'))
 const RuleAheadMeta = lazy(() => import('../../components/ahead/pageBits.jsx').then(m => ({ default: m.RuleAheadMeta })))
 const InstallmentFields = lazy(() => import('../../components/ahead/pageBits.jsx').then(m => ({ default: m.InstallmentFields })))
 const instOf = (rule) => {
@@ -171,7 +181,18 @@ function RuleForm({ initial, onSave, onCancel, settings }) {
   )
 }
 
-function RuleRow({ rule, sym, today, plan, onEdit, onTogglePause, onEnd, onDelete, onToggleAuto, setPage }) {
+// Etiqueta del origen; la de una suscripción lleva su ícono (se distingue de
+// un pago fijo propio a simple vista, no solo por la palabra).
+function SourceTag({ source, isIncome, t, className }) {
+  return (
+    <span className={className}>
+      {source === 'subscription' && <Repeat size={13} strokeWidth={1.7} aria-hidden="true" />}
+      {t(sourceKey(source, isIncome))}
+    </span>
+  )
+}
+
+function RuleRow({ rule, sym, today, plan, onEdit, onEditSub, onTogglePause, onEnd, onDelete, onToggleAuto, setPage }) {
   const { t, lang } = useT()
   const [open, setOpen] = useState(false)
   const ended = rule.endDate && rule.endDate < today
@@ -179,7 +200,11 @@ function RuleRow({ rule, sym, today, plan, onEdit, onTogglePause, onEnd, onDelet
   const amt = amountAt(rule, currentMonth())
   const isIncome = rule.kind === 'income'
   const history = [...(rule.amounts || [])].sort((a, b) => String(b.from).localeCompare(String(a.from)))
-  const sourcePage = rule.source === 'subscription' ? 'subscriptions' : rule.source === 'debt' ? 'debts' : null
+  // Fuente de la regla: una suscripción se edita en la pestaña Suscripciones
+  // (misma pantalla); una deuda, en Deudas.
+  const subId = subIdToEdit(rule)
+  const sourcePage = rule.source === 'debt' ? 'debts' : null
+  const fromSource = !!(subId || sourcePage)
   const detailsId = `rule-${rule.id}`
   return (
     <li className={s.row} style={{ gridTemplateColumns: 'minmax(0, 1fr) auto' }}>
@@ -187,7 +212,7 @@ function RuleRow({ rule, sym, today, plan, onEdit, onTogglePause, onEnd, onDelet
         <div className={s.name}>{rule.description}</div>
         <div className={s.meta}>
           {/* "Pago fijo"/"Ingreso fijo" no se repite en la pantalla Pagos fijos (Texto-UX P7). */}
-          {(rule.source || 'manual') !== 'manual' && <span>{t(sourceKey(rule.source, isIncome))}</span>}
+          {(rule.source || 'manual') !== 'manual' && <SourceTag source={rule.source} isIncome={isIncome} t={t} className={s.tag} />}
           <span>{freqText(rule, t)}</span>
           {rule.paused && <span style={{ color: 'var(--warn)', fontWeight: 600 }}>{t('rec.rule.paused')}</span>}
           {ended && <span>{t('rec.rule.ended')}</span>}
@@ -223,12 +248,14 @@ function RuleRow({ rule, sym, today, plan, onEdit, onTogglePause, onEnd, onDelet
             </label>
           )}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {sourcePage
-              ? <Btn size="sm" variant="ghost" onClick={() => setPage?.(sourcePage)}>{t(`rec.rule.editIn.${rule.source}`)}</Btn>
-              : !ended && <Btn size="sm" variant="ghost" onClick={() => onEdit(rule)}>{t('rec.rule.edit')}</Btn>}
+            {subId
+              ? <Btn size="sm" variant="ghost" onClick={() => onEditSub(subId)}>{t('rec.rule.editIn.subscription')}</Btn>
+              : sourcePage
+                ? <Btn size="sm" variant="ghost" onClick={() => setPage?.(sourcePage)}>{t(`rec.rule.editIn.${rule.source}`)}</Btn>
+                : !ended && <Btn size="sm" variant="ghost" onClick={() => onEdit(rule)}>{t('rec.rule.edit')}</Btn>}
             {!ended && <Btn size="sm" variant="ghost" onClick={() => onTogglePause(rule)}>{rule.paused ? t('rec.rule.resume') : t('rec.rule.pause')}</Btn>}
-            {!sourcePage && !ended && <Btn size="sm" variant="ghost" onClick={() => onEnd(rule)}>{t('rec.rule.end')}</Btn>}
-            {!sourcePage && <Btn size="sm" variant="ghost" onClick={() => onDelete(rule)}>{t('rec.rule.delete')}</Btn>}
+            {!fromSource && !ended && <Btn size="sm" variant="ghost" onClick={() => onEnd(rule)}>{t('rec.rule.end')}</Btn>}
+            {!fromSource && <Btn size="sm" variant="ghost" onClick={() => onDelete(rule)}>{t('rec.rule.delete')}</Btn>}
           </div>
         </div>
       )}
@@ -236,10 +263,43 @@ function RuleRow({ rule, sym, today, plan, onEdit, onTogglePause, onEnd, onDelet
   )
 }
 
-export default function Recurring({ setPage }) {
+// Línea de resumen arriba de la pestaña Pagos fijos: cuántas suscripciones
+// incluye y cuánto suman al mes, con "Ver" que lleva a su pestaña.
+function SubsSummary({ subscriptions, sym, onView }) {
+  const { t } = useT()
+  const { m } = useMoney()
+  const { n, monthly } = activeSubsSummary(subscriptions)
+  if (n === 0) return null
+  return (
+    <p className={s.subsLine}>
+      <Repeat size={15} strokeWidth={1.7} aria-hidden="true" className={s.subsIcon} />
+      {t(n === 1 ? 'rec.subsLine.one' : 'rec.subsLine.many', { n, v: m(fmtMoney(monthly, sym)) })}
+      <span aria-hidden="true">{'\u00a0· '}</span>
+      <button type="button" className={s.subsLink} onClick={onView} aria-label={t('rec.page.viewSubs')}>{t('rec.subsLine.view')}</button>
+    </p>
+  )
+}
+
+export default function Recurring({ setPage, initialTab = REC_TAB_DEFAULT }) {
   const ctx = useApp()
   const { t } = useT()
   const { settings, incomes, expenses, subscriptions, debts } = ctx
+  // Pestaña: la de esta entrada del historial (recarga, atrás) o la pedida
+  // por el alias 'subscriptions'. Cambiarla reescribe la entrada, no apila.
+  const [tab, setTabState] = useState(() => tabFromState(typeof history !== 'undefined' ? history.state : null, initialTab))
+  const [editSubId, setEditSubId] = useState(null)
+  function setTab(next) {
+    setTabState(next)
+    try { history.replaceState(withTab(history.state, next), '') } catch { /* sin historial: queda en memoria */ }
+  }
+  // setPage('subscriptions') con esta pantalla ya abierta (usePageStack).
+  useEffect(() => {
+    const on = () => setTabState(tabFromState(history.state, REC_TAB_DEFAULT))
+    window.addEventListener(PAGE_STATE_EVENT, on)
+    return () => window.removeEventListener(PAGE_STATE_EVENT, on)
+  }, [])
+  const openSubEdit = (id) => { setEditSubId(id); setTab('subs') }
+  const nActiveSubs = activeSubsSummary(subscriptions).n
   const rules = useMemo(() => (Array.isArray(ctx.recurring) ? ctx.recurring : []), [ctx.recurring])
   const sym = currencySymbol(settings.currency, settings.language)
   const activeMonth = settings.activeMonth || currentMonth()
@@ -283,6 +343,23 @@ export default function Recurring({ setPage }) {
   return (
     <div className="stack">
       <PageHeader title={t('rec.title')} sub={t('rec.sub')} />
+      <div data-tour="rec-tabs">
+        <SegmentedControl idBase="rec" label={t('rec.tabs.label')} value={tab} onChange={setTab}
+          options={[
+            { value: 'fixed', label: t('rec.tab.fixed') },
+            { value: 'subs', label: nActiveSubs > 0 ? t('rec.tab.subs', { n: nActiveSubs }) : t('subs.title') },
+          ]} />
+      </div>
+
+      {tab === 'subs' ? (
+        <div role="tabpanel" id="rec-panel-subs" aria-labelledby="rec-tab-subs">
+          <Suspense fallback={null}>
+            <Subscriptions embedded editId={editSubId} onEditOpened={() => setEditSubId(null)} />
+          </Suspense>
+        </div>
+      ) : (
+      <div role="tabpanel" id="rec-panel-fixed" aria-labelledby="rec-tab-fixed" className="stack">
+      <SubsSummary subscriptions={subscriptions} sym={sym} onView={() => setTab('subs')} />
 
       <Card data-tour="rec-month">
         <CardHeader title={t('rec.page.thisMonth', { month: monthYearLabel(activeMonth) })} />
@@ -323,9 +400,6 @@ export default function Recurring({ setPage }) {
       ) : (
         <div data-tour="rec-new" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
           <Btn variant="primary" onClick={() => setForm('new')}><Plus size={16} strokeWidth={2} aria-hidden="true" style={{ marginRight: 6, verticalAlign: '-3px' }} />{t('rec.page.new')}</Btn>
-          {/* Poda P1: "Fijos y suscripciones" es una sola fila en "Más"; la
-              página Suscripciones se abre desde acá (y desde Panorama). */}
-          {setPage && <Btn variant="ghost" onClick={() => setPage('subscriptions')}>{t('rec.page.viewSubs')} →</Btn>}
         </div>
       )}
 
@@ -337,11 +411,13 @@ export default function Recurring({ setPage }) {
           <ul className={s.rows}>
             {sorted.map(r => (
               <RuleRow key={r.id} rule={r} sym={sym} today={today} setPage={setPage} plan={thisMonthPlan}
-                onEdit={(rule) => setForm(rule)} onTogglePause={togglePause} onEnd={end} onDelete={del} onToggleAuto={toggleAuto} />
+                onEdit={(rule) => setForm(rule)} onEditSub={openSubEdit} onTogglePause={togglePause} onEnd={end} onDelete={del} onToggleAuto={toggleAuto} />
             ))}
           </ul>
         )}
       </Card>
+      </div>
+      )}
     </div>
   )
 }
