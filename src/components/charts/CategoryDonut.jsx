@@ -65,10 +65,10 @@ export default function CategoryDonut({ records, sym = '$', maxCategories = 6, o
   if (!data.length || total === 0) return <ChartEmpty msg={t('chart.donut.empty')} />
 
   const fmtTotal = m(fmtMoneyCompact(total, sym))
-  const pctText = (p) => `${Number(p).toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`
   // A11Y-3: el anillo se anuncia como UNA imagen con el resumen; Recharts queda
-  // fuera del árbol accesible y sin foco (rootTabIndex -1).
-  const summary = t('chart.donut.summary', { total: fmtTotal, items: data.map(d => `${catName(d.name, lang)} ${pctText(d.pct)}`).join(', ') })
+  // fuera del árbol accesible y sin foco (rootTabIndex -1). `d.pct` ya viene
+  // formateado por fmtPct ("44,0 %"): volver a pasarlo por Number() daba "NaN %".
+  const summary = t('chart.donut.summary', { total: fmtTotal, items: data.map(d => `${catName(d.name, lang)} ${d.pct}`).join(', ') })
 
   return (
     <div className={css.root}><div className={css.wrap}>

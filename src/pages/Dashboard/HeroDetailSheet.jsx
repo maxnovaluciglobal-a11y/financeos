@@ -36,7 +36,9 @@ export default function HeroDetailSheet({ open, onClose, free, hasData, sym, sho
         )}
         {hasData && <DeltaLine delta={delta} prevMonth={prevMonth} untilDay={cutDay} sym={sym} formatAmount={deltaFormat} />}
         {hasData && <div className={s.kpiSub}>{sub}</div>}
-        {hasData && pendingFixed > 0 && <div className={`num ${s.kpiSub}`}>{t('home.kpi.pendingFixed', { v: m(showRef ? fmtRef(toRef(pendingFixed, refc.rate.rate), lang) : fmtMoney(pendingFixed, sym)) })}</div>}
+        {/* Cada dato una vez: si abajo está el bloque "Aún previsto" (mismo monto y
+            "ya están descontados"), esta línea lo repetía. */}
+        {hasData && pendingFixed > 0 && !(pending && pending.count > 0) && <div className={`num ${s.kpiSub}`}>{t('home.kpi.pendingFixed', { v: m(showRef ? fmtRef(toRef(pendingFixed, refc.rate.rate), lang) : fmtMoney(pendingFixed, sym)) })}</div>}
         {dual && <div className={s.kpiDual}>{dual}</div>}
       </div>
 
