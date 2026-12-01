@@ -23,7 +23,9 @@ describe.each(Object.keys(DEMO_PERSONAS))('demo %s: veredicto del mes', (id) => 
   for (const dd of [23, 28]) {
     it(`día ${dd}: mes bueno a buen ritmo, mes difícil "te pasaste"`, () => {
       vi.useFakeTimers()
-      vi.setSystemTime(new Date(2026, 10, dd, 12))
+      // El mes en curso: los datos del demo (demoDates.js) se arman con la fecha real.
+      const now = new Date()
+      vi.setSystemTime(new Date(now.getFullYear(), now.getMonth(), dd, 12))
       const good = verdictOf(id, 'exitoso')
       const hard = verdictOf(id, 'dificil')
       expect(good.v.level).toBe('ok')
@@ -32,4 +34,25 @@ describe.each(Object.keys(DEMO_PERSONAS))('demo %s: veredicto del mes', (id) => 
       expect(hard.left).toBeLessThan(0)
     })
   }
+})
+
+// 1-dic-2026: antes solo se miraban los días 23 y 28, y el demo abierto a
+// principio o mitad de mes mostraba el "mes bueno" en riesgo o en negativo.
+// Ahora se revisa cada día del mes en curso.
+describe.each(Object.keys(DEMO_PERSONAS))('demo %s: todos los días del mes', (id) => {
+  afterEach(() => vi.useRealTimers())
+  it('el mes bueno nunca está en riesgo ni en negativo; el difícil siempre en negativo', () => {
+    const now = new Date()
+    const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
+    for (let dd = 1; dd <= dim; dd++) {
+      vi.useFakeTimers()
+      vi.setSystemTime(new Date(now.getFullYear(), now.getMonth(), dd, 12))
+      const good = verdictOf(id, 'exitoso')
+      const hard = verdictOf(id, 'dificil')
+      expect(good.v.level, `día ${dd}`).not.toBe('risk')
+      expect(good.left, `día ${dd}`).toBeGreaterThan(0)
+      expect(hard.left, `día ${dd}`).toBeLessThan(0)
+      vi.useRealTimers()
+    }
+  })
 })

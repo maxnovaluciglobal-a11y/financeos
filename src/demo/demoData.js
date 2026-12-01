@@ -233,6 +233,24 @@ export function onlyUntilToday(rows, today = new Date()) {
   return rows.filter(r => !r.date || String(r.date).slice(0, 10) <= iso)
 }
 
+// Ingresos hasta hoy, con un arreglo para el escenario bueno (1-dic-2026): los
+// cobros del mes caen a lo largo del mes y los gastos fuertes al principio, así
+// que el "mes bueno" se veía "en riesgo" (y hasta en negativo) buena parte del
+// mes según el día en que se abriera el demo. En el escenario bueno (`front`),
+// los ingresos del mes que todavía no llegan se muestran como cobrados hoy: el
+// mes bueno es el de quien ya cobró. El difícil no se toca (cobra a su fecha).
+export function incomesUntilToday(rows, today = new Date(), { front = false } = {}) {
+  const shown = onlyUntilToday(rows, today)
+  if (!front) return shown
+  const pad = (n) => String(n).padStart(2, '0')
+  const ym = `${today.getFullYear()}-${pad(today.getMonth() + 1)}`
+  const iso = `${ym}-${pad(today.getDate())}`
+  const early = rows
+    .filter(r => { const dt = String(r.date || '').slice(0, 10); return dt.startsWith(ym) && dt > iso })
+    .map(r => ({ ...r, date: iso }))
+  return early.length ? [...early, ...shown] : shown
+}
+
 // Reglas de categoría del demo (24-nov-2026): las 2 palabras de comercio que
 // más se repiten en los gastos de la persona con una sola categoría, para que
 // Ajustes › Categorías y reglas no aparezca vacío. Marcadas `source: 'demo'`.
@@ -254,7 +272,7 @@ export function buildDemoState(personaId, language = detectLanguage(), scenario 
   const p = DEMO_PERSONAS[personaId] || SOFIA_PERSONA
   return {
     personaId: p.id,
-    incomes:       onlyUntilToday(scenario === 'exitoso' ? p.incomesGood : p.incomesHard),
+    incomes:       incomesUntilToday(scenario === 'exitoso' ? p.incomesGood : p.incomesHard, new Date(), { front: scenario === 'exitoso' }),
     // "Por revisar": 3 gastos del mes marcados, sin cambiar montos.
     expenses:      seedDemoReview(onlyUntilToday(p.expenses), M0),
     budgets:       p.budgets,
@@ -269,7 +287,7 @@ export function buildDemoState(personaId, language = detectLanguage(), scenario 
 // Ingresos de un escenario hasta hoy (lo usa el selector de escenario del demo).
 export function scenarioIncomes(personaId, scenario, today = new Date()) {
   const p = DEMO_PERSONAS[personaId] || SOFIA_PERSONA
-  return onlyUntilToday(scenario === 'exitoso' ? p.incomesGood : p.incomesHard, today)
+  return incomesUntilToday(scenario === 'exitoso' ? p.incomesGood : p.incomesHard, today, { front: scenario === 'exitoso' })
 }
 
 export const demoPersona = (personaId) => DEMO_PERSONAS[personaId] || SOFIA_PERSONA

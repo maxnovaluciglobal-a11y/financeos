@@ -26,7 +26,10 @@ const PAST_INCOMES = [
   salary('de-i50', M5),
 ]
 
-const HARD_INCOMES = [salary('de-i1', M0), ...PAST_INCOMES]
+// Mes difícil (1-dic-2026): jornada reducida (Kurzarbeit, 60 % del sueldo).
+// Con el sueldo completo el día 1, el mes difícil se veía "vas bien" hasta el
+// día 23; ahora no alcanza desde el principio, como en las otras personas.
+const HARD_INCOMES = [{ ...salary('de-i1', M0), amount: 1610.58, notes: 'Kurzarbeit (60 %)' }, ...PAST_INCOMES]
 const GOOD_INCOMES = [
   salary('de-ix1', M0),
   { id: d('de-ix2'), date: day(M0, 9),  source: 'Steuererstattung Finanzamt', amount: 612.00, category: 'Otro',      recurrence: 'Único', notes: 'Einkommensteuer Vorjahr' },
@@ -57,7 +60,7 @@ function monthlyFixed(prefix, ym, v) {
 export const DE_EXPENSES = [
   ...monthlyFixed('de-e0', M0, { rewe: 87.43, lidl: 64.12 }),
   exp('de-e0-nk',    M0, 12, 'Nebenkostennachzahlung',     418.60, 'Vivienda',     'Transferencia', 'Necesidad', 'Único', 'Abrechnung Vorjahr'),
-  exp('de-e0-tuev',  M0, 14, 'Autoreparatur vor der Hauptuntersuchung',  640.00, 'Transporte',   'Débito',        'Necesidad', 'Único', 'Bremsen + Auspuff'),
+  exp('de-e0-tuev',  M0, 24, 'Autoreparatur vor der Hauptuntersuchung',  640.00, 'Transporte',   'Débito',        'Necesidad', 'Único', 'Bremsen + Auspuff'),
   exp('de-e0-zahn',  M0, 10, 'Professionelle Zahnreinigung', 95.00, 'Salud',       'Débito',        'Necesidad'),
   exp('de-e0-essen', M0, 16, 'Abendessen mit Freunden',     46.50, 'Alimentación', 'Crédito',       'Deseo'),
   exp('de-e0-jacke', M0, 18, 'Winterjacke',                 89.95, 'Ropa',         'Crédito',       'Deseo'),
