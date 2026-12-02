@@ -63,7 +63,7 @@ const Disclaimer    = lazy(() => import('./pages/legal/Disclaimer.jsx'))
 const More          = lazy(() => import('./pages/More/index.jsx'))
 const Panorama      = lazy(() => import('./pages/Panorama/index.jsx'))
 const HelpCenter    = lazy(() => import('./pages/Help/index.jsx'))
-// AND-5: la compilación de las tiendas no incluye Inversiones (oculta en la app de tienda).
+// AND-5: la compilación de las tiendas incluye Inversiones desde la 1.0.6 (INVEST_IN_BUNDLE).
 const Investments   = !INVEST_IN_BUNDLE ? null : lazy(() => import('./pages/Investments/index.jsx'))
 const InvestAsset   = !INVEST_IN_BUNDLE ? null : lazy(() => import('./pages/Investments/Asset.jsx'))
 const NpsPrompt     = lazy(() => import('./components/NpsPrompt.jsx'))

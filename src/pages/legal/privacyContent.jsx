@@ -30,10 +30,9 @@ function EsBody() {
         email. Tus datos financieros se guardan en tu dispositivo y no los recibimos.
         Solo salen del dispositivo si activas la sincronización (se cifran en tu
         dispositivo antes de subirse; ver el punto 5 sobre la llave) o si envías un reporte PDF por
-        email. Lo que registras en Inversiones, si usas esa sección en la app web
+        email. Lo que registras en Inversiones, si usas esa sección (en la app web o en la de Google Play y App Store)
         (posiciones, movimientos, activos que se siguen, alertas de precio, capital de referencia,
-        regla de riesgo y planes), se guarda en tu cuenta, en nuestro servidor (punto 4); la app que
-        se descarga de Google Play o App Store no incluye Inversiones en esta versión. Los
+        regla de riesgo y planes), se guarda en tu cuenta, en nuestro servidor (punto 4). Los
         comentarios y la encuesta que decidas enviar también salen del dispositivo
         (punto 4). En la app web contamos las aperturas de forma anónima y sin cookies (punto 8); la
         app de las tiendas no incluye esa medición. No hay seguimiento de comportamiento y la app no
@@ -146,7 +145,7 @@ function EsBody() {
             <strong>Sincronización (opcional):</strong> la copia cifrada descrita en el punto 5.
           </li>
           <li>
-            <strong>Inversiones (opcional, apagado por defecto; solo en la app web):</strong> lo que
+            <strong>Inversiones (opcional, apagado por defecto; en la app web y en la de Google Play y App Store):</strong> lo que
             registras en moyiq · Inversiones (en la app web o en invest.moyiq.app) se guarda en nuestro
             servidor, sin cifrado de extremo a extremo y asociado a tu cuenta, para que puedas verlo en
             cualquier dispositivo: tus posiciones, tus movimientos (compras, ventas, depósitos y
@@ -158,8 +157,7 @@ function EsBody() {
             tu dispositivo quedan solo los totales que muestra Panorama y el aporte del mes. Tus
             finanzas personales siguen en tu dispositivo (ver el punto 5 sobre la sincronización).
             Puedes descargar una copia (CSV o JSON) o eliminar estos datos desde Más › Ajustes ›
-            Inversiones sin eliminar tu cuenta; eliminar la cuenta también los borra. La app que se
-            descarga de Google Play o App Store no incluye la sección Inversiones en esta versión. Base:
+            Inversiones sin eliminar tu cuenta; eliminar la cuenta también los borra.  Base:
             ejecución de lo que pides.
           </li>
           <li>
@@ -251,8 +249,7 @@ function EsBody() {
             a nuestras direcciones @moyiq.app y Turnstile, la verificación que comprueba que no eres un
             robot, entre otros, al entrar a la app, al registrarte, al recuperar el acceso y al enviar
             comentarios o la encuesta. Turnstile recibe tu
-            dirección IP y datos técnicos de tu navegador. La app que se descarga de Google Play o App
-            Store no usa Turnstile. Cloudflare actúa como encargado y, para
+            dirección IP y datos técnicos de tu navegador.  En la app de Google Play y App Store, Turnstile se usa al entrar a la cuenta. Cloudflare actúa como encargado y, para
             mejorar esa detección de robots, como responsable propio.
           </li>
           <li><strong>Google (EE. UU.):</strong> la bandeja de Gmail donde recibimos y respondemos los correos y comentarios, y el inicio de sesión si eliges entrar con Google.</li>
@@ -452,11 +449,8 @@ function EnBody() {
         <strong>Summary:</strong> You need a free account, tied to an email address, to use
         moyiq. Your financial data is stored on your device and we do not receive it. It only
         leaves the device if you turn on sync (it is encrypted on the device before upload; see
-        section 5 about the key) or if you email a PDF report. What you record in Investments, if you
-        use that section in the web app (holdings, transactions, the assets you follow, price alerts,
-        reference capital, risk rule and plans), is stored in your account on our server (section 4);
-        the app downloaded from Google Play or the App Store does not include Investments in this
-        version. Feedback and survey answers you choose to send also leave the device (section 4). In
+        section 5 about the key) or if you email a PDF report. What you record in Investments, if you use that section (in the web app or in the Google Play and App Store app) (holdings, transactions, the assets you follow, price alerts,
+        reference capital, risk rule and plans), is stored in your account on our server (section 4). Feedback and survey answers you choose to send also leave the device (section 4). In
         the web app we count openings anonymously and without cookies (section 8); the store app does
         not include that measurement. There is no behavior tracking, and the app does not connect to
         banks.
@@ -564,7 +558,7 @@ function EnBody() {
             <strong>Sync (optional):</strong> the encrypted copy described in section 5.
           </li>
           <li>
-            <strong>Investments (optional, off by default; web app only):</strong> what you record in
+            <strong>Investments (optional, off by default; in the web app and in the Google Play and App Store app):</strong> what you record in
             moyiq · Investments (in the web app or at invest.moyiq.app) is stored on our server, without
             end-to-end encryption and linked to your account, so you can see it on any device: your
             holdings, your transactions (purchases, sales, deposits and dividends, with price, quantity,
@@ -575,8 +569,7 @@ function EnBody() {
             API. Only the totals shown in Overview and this month's contribution stay on your device.
             Your personal finances stay on your device (see section 5 about sync). You can download a
             copy (CSV or JSON) or delete this data from More › Settings › Investments without deleting
-            your account; deleting the account also deletes it. The app downloaded from Google Play or
-            the App Store does not include the Investments section in this version. Basis: performing
+            your account; deleting the account also deletes it.  Basis: performing
             what you ask for.
           </li>
           <li>
@@ -665,8 +658,7 @@ function EnBody() {
             <strong>Cloudflare (USA):</strong> the domain's DNS, forwarding of the emails you write to
             our @moyiq.app addresses, and Turnstile, the check that confirms you are not a bot when you
             sign in, sign up, recover access, or send feedback or the survey, among others. Turnstile receives your IP address and technical data
-            about your browser. The app downloaded from Google Play or the App Store does not use
-            Turnstile. Cloudflare acts as a processor and, to improve that bot detection, as an
+            about your browser.  In the Google Play and App Store app, Turnstile is used when you sign in. Cloudflare acts as a processor and, to improve that bot detection, as an
             independent controller.
           </li>
           <li><strong>Google (USA):</strong> the Gmail inbox where we receive and answer emails and feedback, and sign-in if the user chooses to sign in with Google.</li>
@@ -865,10 +857,8 @@ function PtBody() {
         um email. Os dados financeiros do usuário ficam no dispositivo dele e nós não os
         recebemos. Eles só saem do dispositivo se o usuário ativar a sincronização (são
         criptografados no dispositivo antes do envio; veja o item 5 sobre a chave) ou se enviar um
-        relatório PDF por email. O que se registra em Investimentos, se você usar essa seção no app
-        web (posições, movimentações, ativos que você segue, alertas de preço, capital de referência,
-        regra de risco e planos), fica na sua conta, no nosso servidor (item 4); o app baixado do
-        Google Play ou da App Store não inclui Investimentos nesta versão. Os comentários e as
+        relatório PDF por email. O que se registra em Investimentos, se você usar essa seção (no app web ou no app do Google Play e da App Store) (posições, movimentações, ativos que você segue, alertas de preço, capital de referência,
+        regra de risco e planos), fica na sua conta, no nosso servidor (item 4). Os comentários e as
         respostas da pesquisa que você decidir enviar também saem do dispositivo (item 4). No app web
         contamos as aberturas de forma anônima e sem cookies (item 8); o app das lojas não inclui essa
         medição. Não há rastreamento de comportamento, e o app não se conecta a bancos.
@@ -977,7 +967,7 @@ function PtBody() {
             <strong>Sincronização (opcional):</strong> a cópia criptografada descrita no item 5.
           </li>
           <li>
-            <strong>Investimentos (opcional, desligado por padrão; só no app web):</strong> o que você
+            <strong>Investimentos (opcional, desligado por padrão; no app web e no app do Google Play e da App Store):</strong> o que você
             registra no moyiq · Investimentos (no app web ou em invest.moyiq.app) fica no nosso servidor,
             sem criptografia de ponta a ponta e vinculado à sua conta, para que você possa vê-lo em
             qualquer dispositivo: suas posições, suas movimentações (compras, vendas, depósitos e
@@ -989,8 +979,7 @@ function PtBody() {
             seu dispositivo ficam só os totais que o Panorama mostra e o aporte do mês. Suas finanças
             pessoais continuam no seu dispositivo (veja o item 5 sobre a sincronização). Você pode
             baixar uma cópia (CSV ou JSON) ou excluir esses dados em Mais › Ajustes › Investimentos sem
-            excluir sua conta; excluir a conta também os apaga. O app baixado do Google Play ou da App
-            Store não inclui a seção Investimentos nesta versão. Base: execução do que você pede.
+            excluir sua conta; excluir a conta também os apaga.  Base: execução do que você pede.
           </li>
           <li>
             <strong>Perfil de investidor (só se você abrir Investimentos no app):</strong> suas
@@ -1080,8 +1069,7 @@ function PtBody() {
             para nossos endereços @moyiq.app e Turnstile, a verificação que confirma que você não é um
             robô, entre outros, ao entrar no app, ao se cadastrar, ao recuperar o acesso e ao enviar
             comentários ou a pesquisa. O Turnstile recebe seu
-            endereço IP e dados técnicos do seu navegador. O app baixado do Google Play ou da App Store
-            não usa o Turnstile. A Cloudflare atua como operadora e, para
+            endereço IP e dados técnicos do seu navegador.  No app do Google Play e da App Store, o Turnstile é usado ao entrar na conta. A Cloudflare atua como operadora e, para
             melhorar essa detecção de robôs, como controladora própria.
           </li>
           <li><strong>Google (EUA):</strong> a caixa do Gmail onde recebemos e respondemos emails e comentários, e o login se o usuário escolher entrar com o Google.</li>
@@ -1281,10 +1269,8 @@ function DeBody() {
         Konto mit Ihrer E-Mail-Adresse. Ihre Finanzdaten bleiben auf Ihrem Gerät; wir erhalten sie
         nicht. Sie verlassen das Gerät nur, wenn Sie die Synchronisierung aktivieren (dann vor dem
         Hochladen auf dem Gerät verschlüsselt; zum Schlüssel siehe Abschnitt 5) oder einen
-        PDF-Bericht per E-Mail versenden. Was Sie in Investments erfassen, wenn Sie diesen Bereich in
-        der Web-App nutzen (Positionen, Buchungen, verfolgte Werte, Kursalarme, Referenzkapital,
-        Risikoregel und Pläne), speichern wir in Ihrem Konto auf unserem Server (Abschnitt 4); die App
-        aus Google Play oder dem App Store enthält Investments in dieser Version nicht. Auch Feedback
+        PDF-Bericht per E-Mail versenden. Was Sie in Investments erfassen, wenn Sie diesen Bereich (in der Web-App oder in der App aus Google Play und dem App Store) nutzen (Positionen, Buchungen, verfolgte Werte, Kursalarme, Referenzkapital,
+        Risikoregel und Pläne), speichern wir in Ihrem Konto auf unserem Server (Abschnitt 4). Auch Feedback
         und Umfrageantworten, die Sie senden, verlassen das Gerät (Abschnitt 4). In der Web-App zählen
         wir Aufrufe anonym und ohne Cookies (Abschnitt 8); die App aus den Stores enthält diese Messung
         nicht. Es gibt kein Verhaltens-Tracking, und die App verbindet sich nicht mit Ihrer Bank.
@@ -1393,7 +1379,7 @@ function DeBody() {
             zur Bearbeitung Ihrer Anfrage (Art. 6 Abs. 1 lit. b bzw. lit. f DSGVO).
           </li>
           <li>
-            <strong>Investments (optional, standardmäßig aus; nur in der Web-App):</strong> Was Sie in
+            <strong>Investments (optional, standardmäßig aus; in der Web-App und in der App aus Google Play und dem App Store):</strong> Was Sie in
             moyiq · Investments erfassen (in der Web-App oder unter invest.moyiq.app), speichern wir ohne
             Ende-zu-Ende-Verschlüsselung und mit Ihrem Konto verknüpft auf unserem Server, damit Sie es
             auf jedem Gerät sehen: Ihre Positionen, Ihre Buchungen (Käufe, Verkäufe, Einzahlungen und
@@ -1405,9 +1391,7 @@ function DeBody() {
             die Summen, die der Überblick zeigt, und die Einzahlung des Monats. Ihre persönlichen
             Finanzen bleiben auf Ihrem Gerät (zur Synchronisierung siehe Abschnitt 5). Unter Mehr ›
             Einstellungen › Investments können Sie eine Kopie (CSV oder JSON) herunterladen oder diese
-            Daten löschen, ohne das Konto zu löschen; mit dem Konto werden sie ebenfalls gelöscht. Die
-            App aus Google Play oder dem App Store enthält den Bereich Investments in dieser Version
-            nicht (Art. 6 Abs. 1 lit. b DSGVO).
+            Daten löschen, ohne das Konto zu löschen; mit dem Konto werden sie ebenfalls gelöscht (Art. 6 Abs. 1 lit. b DSGVO).
           </li>
           <li>
             <strong>Anlegerprofil (nur wenn Sie Investments in der App öffnen):</strong> Ihre Antworten
@@ -1574,7 +1558,7 @@ function DeBody() {
             Adressen @moyiq.app und Turnstile, die Prüfung, ob ein Mensch die App nutzt, unter anderem bei
             Anmeldung, Registrierung, Wiederherstellung des Zugangs und beim Senden von Feedback oder
             der Umfrage. Turnstile erhält Ihre IP-Adresse und technische
-            Daten Ihres Browsers. Die App aus Google Play oder dem App Store nutzt Turnstile nicht.
+            Daten Ihres Browsers.  In der App aus Google Play und dem App Store wird Turnstile bei der Anmeldung genutzt.
             Cloudflare handelt als Auftragsverarbeiter und, zur Verbesserung der
             Bot-Erkennung, als eigener Verantwortlicher (Art. 6 Abs. 1 lit. f DSGVO).
           </li>
