@@ -8,6 +8,7 @@ import { useApp } from '../context/AppContext.jsx'
 import { dbGetAll } from '../core/db/index.js'
 import { currentMonth, fmtPct } from '../utils/index.js'
 import { useT } from '../i18n/useT.js'
+import { SUBSCRIPTIONS } from '../core/finance/policy.js'
 
 // ── CÁLCULOS DE FRECUENCIA ──────────────────────────────────────────────────
 export function toMonthly(amount, frequency) {
@@ -36,8 +37,8 @@ export function toAnnual(amount, frequency) {
 // t opcional: sin él, la etiqueta es la clave i18n (para tests/llamadas puras).
 export function subStatus(pct, t = (k) => k) {
   if (pct <= 0)    return { label: t('subs.metrics.status.none'),     color: 'var(--th)' }
-  if (pct < 0.03)  return { label: t('subs.metrics.status.low'),      color: 'var(--grn)' }
-  if (pct < 0.07)  return { label: t('subs.metrics.status.moderate'), color: 'var(--amb)' }
+  if (pct < SUBSCRIPTIONS.lowPct)  return { label: t('subs.metrics.status.low'),      color: 'var(--grn)' }
+  if (pct < SUBSCRIPTIONS.highPct)  return { label: t('subs.metrics.status.moderate'), color: 'var(--amb)' }
   return               { label: t('subs.metrics.status.high'),     color: 'var(--red)' }
 }
 
@@ -72,7 +73,7 @@ export function generateAlerts(activeSubs, monthlyIncome, t = (k) => k) {
   if (monthlyIncome > 0) {
     const monthly = activeSubs.reduce((s, sub) => s + toMonthly(sub.amount, sub.frequency), 0)
     const pct     = monthly / monthlyIncome
-    if (pct > 0.07) {
+    if (pct >= SUBSCRIPTIONS.highPct) {
       alerts.push({ type: 'income', msg: t('subs.alert.income', { pct: fmtPct(pct) }) })
     }
   }

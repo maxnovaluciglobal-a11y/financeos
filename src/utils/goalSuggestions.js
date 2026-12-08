@@ -7,6 +7,7 @@
 // goalSuggestions.test.js exige que sigan iguales a los diccionarios.
 // 'de' queda afuera a propósito (la lista localizedNames de abajo nunca lo incluyó).
 import { es } from '../i18n/es.js'
+import { EMERGENCY } from '../core/finance/policy.js'
 export const GOAL_NAMES_OTHER_LANGS = {
   en: {
     'gs.emergency.name': 'Emergency fund',
@@ -45,7 +46,7 @@ export const GOAL_TEMPLATES = [
     // Decisión Walter 2026-07-10: 3 meses es suficiente como meta inicial (antes 6)
     targetFn: ({ ingresoNeto, gastoMensual }) => {
       const base = gastoMensual > 0 ? gastoMensual : ingresoNeto
-      return Math.round(base * 3)
+      return Math.round(base * EMERGENCY.targetMonths)
     },
     contributionPct: 0.10,
     color: '#3C2282',

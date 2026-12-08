@@ -7,6 +7,7 @@ import { useMemo } from 'react'
 import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
 import { evaluateCoach, calcCoachMetrics, COACH_CONFIG } from '../../data/coachRules.js'
+import { savingsRateLevel, subscriptionsLevel, debtLoadLevel, emergencyLevel, EMERGENCY } from '../../core/finance/policy.js'
 import useSubscriptionMetrics from '../../hooks/useSubscriptionMetrics.js'
 import { scoreLevel, SCORE_LEVELS } from '../../utils/financialScore.js'
 import { useIqScore } from '../../hooks/useIqScore.js'
@@ -129,15 +130,15 @@ function useCoachPlan(recurring, incAll, expAll, settings) {
 // ── COMPONENTE PRINCIPAL ───────────────────────────────────────────────────
 export default function Coach() {
   const { t } = useT()
-  const { incomes: _incAll, expenses: _expAll, budgets, debts, goals, settings, recurring } = useApp()
+  const { incomes: _incAll, expenses: _expAll, budgets, debts, goals, settings, recurring, setAsides } = useApp()
   const incomes = (_incAll || []).filter(r => !r?.inv)   // panorama personal: excluye inversión
   const expenses = (_expAll || []).filter(r => !r?.inv)
   const { subs } = useSubscriptionMetrics()
   const plan = useCoachPlan(recurring, _incAll, _expAll, settings)
 
   const metrics = useMemo(() =>
-    calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings, plan }),
-    [incomes, expenses, budgets, debts, goals, subs, settings, plan]
+    calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings, plan, setAsides }),
+    [incomes, expenses, budgets, debts, goals, subs, settings, plan, setAsides]
   )
 
   const signals = useMemo(() => evaluateCoach(metrics, t), [metrics, t])
@@ -156,7 +157,6 @@ export default function Coach() {
   const level = iq?.level ?? scoreLevel(score)
   const scoreColor = SCORE_LEVELS[level].color
   // Umbrales de cada KPI → nivel (los mismos cortes de color que ya tenía cada barra)
-  const lvl3 = (good, mid) => good ? 'ok' : mid ? 'attention' : 'risk'
 
   return (
     <div>
@@ -192,26 +192,26 @@ export default function Coach() {
             label={t('coach.kpi.savingRate')}
             value={fmtP(metrics.savingsRate)}
             pct={Math.max(0, metrics.savingsRate)}
-            level={lvl3(metrics.savingsRate >= 0.20, metrics.savingsRate >= 0.10)}
+            level={savingsRateLevel(metrics.savingsRate)}
           />
           <KpiBar
             label={t('coach.kpi.subsRatio')}
             value={fmtP(metrics.subscriptionRatio)}
             pct={metrics.subscriptionRatio}
-            level={lvl3(metrics.subscriptionRatio < 0.07, metrics.subscriptionRatio < 0.12)}
+            level={subscriptionsLevel(metrics.subscriptionRatio)}
           />
           <KpiBar
             label={t('coach.kpi.debtLoad')}
             value={fmtP(metrics.debtLoad)}
             pct={metrics.debtLoad}
-            level={lvl3(metrics.debtLoad <= COACH_CONFIG.thresholds.debtLoadWarn, metrics.debtLoad <= COACH_CONFIG.thresholds.debtLoadHigh)}
+            level={debtLoadLevel(metrics.debtLoad)}
           />
           {metrics.monthlyExpense > 0 && (
             <KpiBar
               label={t('coach.kpi.emergency')}
               value={t('coach.kpi.months', { n: fmtDecimal(metrics.emergencyFundMonths) })}
-              pct={metrics.emergencyFundMonths / 3}
-              level={lvl3(metrics.emergencyFundMonths >= 3, metrics.emergencyFundMonths >= 1)}
+              pct={metrics.emergencyFundMonths / EMERGENCY.targetMonths}
+              level={emergencyLevel(metrics.emergencyFundMonths)}
             />
           )}
         </div>
@@ -328,14 +328,14 @@ export default function Coach() {
 // ── EXPORT HOOK PARA INTEGRACIÓN ──────────────────────────────────────────
 export function useCoachSignals() {
   const { t } = useT()
-  const { incomes: _incAll, expenses: _expAll, budgets, debts, goals, settings, recurring } = useApp()
+  const { incomes: _incAll, expenses: _expAll, budgets, debts, goals, settings, recurring, setAsides } = useApp()
   const incomes = (_incAll || []).filter(r => !r?.inv)   // panorama personal: excluye inversión
   const expenses = (_expAll || []).filter(r => !r?.inv)
   const { subs } = useSubscriptionMetrics()
   const plan = useCoachPlan(recurring, _incAll, _expAll, settings)
   const metrics = useMemo(() =>
-    calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings, plan }),
-    [incomes, expenses, budgets, debts, goals, subs, settings, plan]
+    calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings, plan, setAsides }),
+    [incomes, expenses, budgets, debts, goals, subs, settings, plan, setAsides]
   )
   const signals = useMemo(() => evaluateCoach(metrics, t), [metrics, t])
   return { signals, metrics }

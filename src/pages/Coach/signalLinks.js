@@ -20,6 +20,7 @@ export const SIGNAL_LINKS = {
   debt_warn:           { page: 'debts',         key: 'coach.go.debts' },
   emergency_fund_warn: { page: 'goals',         key: 'coach.go.goals' },
   emergency_fund_none: { page: 'goals',         key: 'coach.go.goals' },
+  emergency_fund_empty: { page: 'goals',        key: 'coach.go.goals' },
   goals_progress_warn: { page: 'goals',         key: 'coach.go.goals' },
   backup_warn:         { page: 'settings',      key: 'coach.go.settings' },
   backup_high:         { page: 'settings',      key: 'coach.go.settings' },

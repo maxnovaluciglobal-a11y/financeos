@@ -34,6 +34,7 @@ import { monthPlan } from '../../utils/recurring.js'
 import { reportOverBudget, reportFlow, rule503020 } from './reportsModel.js'
 import { monthLeft, monthSavingRate } from '../../utils/monthLeft.js'
 import { saveBlob } from '../../native/saveFile.js'
+import { wantsShareOfIncome, WANTS } from '../../core/finance/policy.js'
 
 export default function Reports({ setPage }) {
   const { t, lang } = useT()
@@ -338,7 +339,8 @@ export default function Reports({ setPage }) {
             ? <Alert type="danger">{t('reports.reco.overBudget', { cats: overBudget.map(b=>catName(b.category, lang)).join(', ') })}</Alert>
             : budgets.length>0 && <Alert type="ok">{t('reports.reco.budgetsOk')}</Alert>
           }
-          {deseos>0 && totalExpense>0 && <Alert type="warn">{t('reports.reco.wants', { v: fmtMoney(deseos,sym), pct: fmtPct(deseos/totalExpense) })}</Alert>}
+          {/* Sobre el INGRESO, como dice el texto (antes dividía por el gasto) y solo si pasa el máximo. */}
+          {deseos>0 && wantsShareOfIncome({ wants: deseos, income: totalIncome }) > WANTS.maxIncomePct && <Alert type="warn">{t('reports.reco.wants', { v: fmtMoney(deseos,sym), pct: fmtPct(wantsShareOfIncome({ wants: deseos, income: totalIncome })) })}</Alert>}
         </div>
       </Card>
       {subMetrics.count > 0 && (

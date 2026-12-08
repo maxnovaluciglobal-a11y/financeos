@@ -26,6 +26,7 @@ import Money, { useMoney } from '../../components/Money.jsx'
 import SheetSelect from '../../components/ui/SheetSelect.jsx'
 import { useInvestPortfolio } from '../../hooks/useInvestPortfolio.js'
 import { portfolioInNetWorth } from '../../utils/investNetWorth.js'
+import { EMERGENCY } from '../../core/finance/policy.js'
 
 export default function Goals() {
   const { goals, addGoal, delGoal, updateGoal, incomes: _incAll, expenses: _expAll, setAsides, addSetAside, delSetAside, settings, deleteWithUndo, showToast, recurring } = useApp()
@@ -93,7 +94,9 @@ export default function Goals() {
     [goals, activeMonth, paceAvailable])
 
   function openSuggestions() {
-    setSuggestions(generateGoalSuggestions({ ingresoNeto:ingresoNetoGoals, gastoMensual:gastoMensualGoals, existingGoals:goals }, t))
+    // Gasto mensual = promedio (emergencyBase), no lo registrado a mitad de mes:
+    // la misma base que la tarjeta de ajuste y la primera meta.
+    setSuggestions(generateGoalSuggestions({ ingresoNeto:ingresoNetoGoals, gastoMensual:emergencyBase, existingGoals:goals }, t))
     setShowSuggest(true)
   }
 
@@ -267,16 +270,19 @@ export default function Goals() {
             <div role="progressbar" aria-valuenow={Math.round(p*100)} aria-valuemin={0} aria-valuemax={100} aria-label={g.name} style={{height:8,background:'var(--sur3)',borderRadius:4,overflow:'hidden',marginBottom:8}}>
               <div style={{height:'100%',width:'100%',transform:`scaleX(${p})`,transformOrigin:'left',background:clr,borderRadius:4,transition:'transform .4s'}}/>
             </div>
-            {/* Meta de emergencia creada con la recomendación anterior (6 meses):
-                ofrecer ajuste de un tap a la recomendación vigente (3 meses de gastos) */}
+            {/* Ajuste de un toque a 3 meses de gasto, solo si el objetivo queda
+                fuera del rango recomendado (3 a 6 meses, con 15 % de margen): el
+                texto dice "puedes ampliarla a 6", así que 6 meses ya no se
+                ofrece bajar. El ajuste no toca lo ahorrado (antes lo recortaba). */}
             {(() => {
               if (!isEmergencyGoal(g) || emergencyBase <= 0) return null
-              const recommended = Math.round(emergencyBase * 3)
-              if (recommended <= 0 || Math.abs(g.target - recommended) / recommended < 0.15) return null
+              const recommended = Math.round(emergencyBase * EMERGENCY.targetMonths)
+              const extended = emergencyBase * EMERGENCY.extendedMonths
+              if (recommended <= 0 || (g.target >= recommended * 0.85 && g.target <= extended * 1.15)) return null
               return (
                 <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',padding:'6px 10px',marginBottom:8,background:'rgba(245,166,35,.07)',border: 0,borderRadius:6}}>
                   <span style={{fontSize:'var(--t-footnote)',fontFamily: 'var(--sans)',color:'var(--amb)',flex:1,minWidth:180}}>{t('goals.emergencyAdjust', { v: fmtMoney(recommended, sym) })}</span>
-                  <button onClick={() => updateGoal({ ...g, target: recommended, saved: Math.min(g.saved, recommended) })}
+                  <button onClick={() => updateGoal({ ...g, target: recommended })}
                     style={{background:'none',border:'.5px solid var(--amb)',borderRadius:6,padding:'3px 10px',fontSize:'var(--t-caption)',fontWeight:600,color:'var(--amb)',cursor:'pointer',fontFamily: 'var(--num)',whiteSpace:'nowrap'}}>
                     {t('goals.emergencyAdjustBtn')}
                   </button>

@@ -9,6 +9,7 @@ import PdfLogo from '../PdfLogo.jsx'
 import { fmtSignedMoney, fmtPct, catName, fmtPctPoints } from '../../utils/index.js'
 import { translate } from '../../i18n/translate.js'
 import { meetsSavingGoal } from '../../utils/monthFigures.js'
+import { savingsRateLevel, wantsShareOfIncome, WANTS } from '../../core/finance/policy.js'
 
 // Colores y fuentes de la marca (pdfTheme.js, BRD-8).
 const ACCENT  = P.pos         // positivo/ingreso, no la marca
@@ -103,8 +104,9 @@ export default function ReportPDF({ data }) {
     recs.push({ type: 'ok', text: t('rpdf.rec.allOk') })
   }
   if (deseos > 0 && totalExpense > 0) {
-    const dp = deseos / totalExpense
-    recs.push({ type: dp > 0.3 ? 'warn' : 'info', text: t('rpdf.rec.wants', { amount: fmt(deseos, sym), pct: pct(deseos / (totalIncome || 1)) }) })
+    // Sobre el ingreso, como dice el texto y como el Asesor (antes decidía sobre el gasto).
+    const dp = wantsShareOfIncome({ wants: deseos, income: totalIncome })
+    recs.push({ type: dp > WANTS.maxIncomePct ? 'warn' : 'info', text: t('rpdf.rec.wants', { amount: fmt(deseos, sym), pct: pct(dp) }) })
   }
   if (totalSubs > 0) {
     recs.push({ type: 'info', text: t('rpdf.rec.subs', { month: fmt(totalSubs, sym), year: fmt(totalSubs * 12, sym) }) })
@@ -151,7 +153,7 @@ export default function ReportPDF({ data }) {
             </View>
             <View style={s.kpiBox}>
               <Text style={s.kpiLabel}>{t('rpdf.savingRate')}</Text>
-              <Text style={[s.kpiVal, { color: savingRate >= 0.2 ? ACCENT : savingRate >= 0.1 ? AMBER : RED }]}>{pct(savingRate)}</Text>
+              <Text style={[s.kpiVal, { color: { ok: ACCENT, attention: AMBER, risk: RED }[savingsRateLevel(savingRate)] }]}>{pct(savingRate)}</Text>
               <Text style={s.kpiSub}>{t('rpdf.goal', { pct: fmtPctPoints(savingGoalPct) })}</Text>
             </View>
           </View>

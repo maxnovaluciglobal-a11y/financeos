@@ -22,7 +22,9 @@ export const WIZARD_MAX_ROWS = 12
 // 50/30/20: el 20 ya es el ahorro del paso 2; lo que queda para gastar se
 // reparte 50:30 entre necesidades y gustos (62,5 % y 37,5 % del resto).
 export const NEEDS_SHARE = 50 / 80
-export const NEEDS = new Set(['Vivienda', 'Alimentación', 'Transporte', 'Salud', 'Servicios', 'Educación', 'Educación hijos', 'Provisión impuestos', 'Mascotas'])
+// Educación va con los gustos, como en DEFAULT_MODEL, la página Presupuestos y
+// LIFESTYLE_CATEGORIES (core/finance/policy.js). "Educación hijos" sí es necesidad.
+export const NEEDS = new Set(['Vivienda', 'Alimentación', 'Transporte', 'Salud', 'Servicios', 'Educación hijos', 'Provisión impuestos', 'Mascotas'])
 // Modelo por defecto (el mismo reparto de "Un punto de partida" de la página,
 // sin la fila de ahorro): pesos dentro de cada grupo.
 export const DEFAULT_MODEL = [

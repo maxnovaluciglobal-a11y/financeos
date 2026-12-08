@@ -15,7 +15,10 @@
 // Coach e Inicio. Atención desde el 80 %, excedido solo si el gasto SUPERA el
 // límite, comparando en centavos (50,10 + 50,20 no "excede" 100,30).
 
-export const BUDGET_WARN_PCT = 0.80
+import { BUDGET } from '../core/finance/policy.js'
+
+// Fuente única: core/finance/policy.js (BUDGET.warnPct).
+export const BUDGET_WARN_PCT = BUDGET.warnPct
 
 const cents = (n) => Math.round((Number(n) || 0) * 100 + Number.EPSILON * 100)
 

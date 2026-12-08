@@ -4,32 +4,38 @@
 // de seguridad; en la app real siempre se pasa t() de useT()), así que nunca
 // necesita otro idioma que español.
 import { es } from '../i18n/es.js'
-import { effectiveBudgetLimits, budgetStatus, BUDGET_WARN_PCT } from '../utils/budgets.js'
+import { effectiveBudgetLimits, budgetStatus } from '../utils/budgets.js'
+import { SAVINGS, BUDGET, DEBT, EMERGENCY, SUBSCRIPTIONS } from '../core/finance/policy.js'
+import { goalStatuses, paceBudget } from '../pages/Goals/goalStatus.js'
 import { currentMonth, fmtSignedMoney, fmtPct, currencySymbol, fmtDecimal } from '../utils/index.js'
 import { personalDebtRatio } from '../utils/personal.js'
 import { findEmergencyGoal } from '../utils/emergencyGoal.js'
 import { maskMoney } from '../utils/money.js'
 import { projectEndOfMonth } from '../utils/projection.js'
 import { pendingTotals } from '../utils/recurring.js'
-import { monthSavingRate } from '../utils/monthLeft.js'
+import { monthSavingRate, monthLeft } from '../utils/monthLeft.js'
 // Motor de reglas del FinanceOS Coach
 // Configurable sin tocar componentes React
 // Cada regla: id, categoría, condición, severidad, mensaje, acción sugerida
 
 export const COACH_CONFIG = {
-  // Umbrales configurables
+  // Umbrales: alias de core/finance/policy.js (fuente única, auditoría de
+  // reglas del 08-dic-2026). Se mantienen los nombres para no tocar a quien
+  // los lee (IQ Score, Asesor, Coach).
+  // Las metas ya no se marcan por porcentaje (antes < 25 %): se miden por
+  // ritmo, como la página Metas (goalStatus.js).
   thresholds: {
-    savingsRateGood:        0.20,   // 20% ahorro = bueno
-    savingsRateWarn:        0.10,   // 10% ahorro = atención
-    subscriptionRatioWarn:  0.07,   // 7% suscripciones/ingreso = atención
-    subscriptionRatioHigh:  0.12,   // 12% = warning
-    budgetOverUsePct:       BUDGET_WARN_PCT, // 80% usado = atención (misma regla que Presupuestos, FIN-16)
+    savingsRateGood:        SAVINGS.goodRate,
+    savingsRateWarn:        SAVINGS.minRate,
+    subscriptionRatioWarn:  SUBSCRIPTIONS.highPct,
+    subscriptionRatioHigh:  SUBSCRIPTIONS.criticalPct,
+    budgetOverUsePct:       BUDGET.warnPct,
     budgetExceededPct:      1.00,   // gasto > límite = excedido (budgetStatus)
-    debtLoadWarn:           0.30,   // cuotas/ingreso mensual > 30% = atención (FIN-11)
-    debtLoadHigh:           0.40,   // > 40% = riesgo
-    emergencyFundMonthsGood: 3,     // 3 meses = bueno
-    emergencyFundMonthsWarn: 1,     // 1 mes = atención
-    goalsProgressWarn:      0.25,   // menos del 25% en meta = atención
+    // Carga de deuda: hasta 30 % incluido está bien (como el IQ Score y el Asesor).
+    debtLoadWarn:           DEBT.loadWarn,
+    debtLoadHigh:           DEBT.loadHigh,
+    emergencyFundMonthsGood: EMERGENCY.targetMonths,
+    emergencyFundMonthsWarn: EMERGENCY.warnMonths,
     backupDaysWarn:         14,     // sin backup en 14 días = atención
     backupDaysHigh:         30,     // sin backup en 30 días = warning
   },
@@ -165,7 +171,7 @@ export const COACH_RULES = [
     evaluate: (m, tr) => m.budgetsNearLimit > 0 && m.budgetsExceeded === 0 ? {
       severity: 'attention',
       title: tr(pl('cr.budNear.title', m.budgetsNearLimit), { n: m.budgetsNearLimit }),
-      msg: tr(pl('cr.budNear.msg', m.budgetsNearLimit), { n: m.budgetsNearLimit }),
+      msg: tr(pl('cr.budNear.msg', m.budgetsNearLimit), { n: m.budgetsNearLimit, pct: pct(BUDGET.warnPct) }),
       action: tr('cr.budNear.action'),
     } : null,
   },
@@ -174,7 +180,7 @@ export const COACH_RULES = [
   {
     id: 'debt_high',
     category: 'ccat.debts',
-    evaluate: (m, tr) => m.monthlyIncome > 0 && m.debtLoad >= COACH_CONFIG.thresholds.debtLoadHigh ? {
+    evaluate: (m, tr) => m.monthlyIncome > 0 && m.debtLoad > COACH_CONFIG.thresholds.debtLoadHigh ? {
       severity: 'warning',
       title: tr('cr.debtHigh.title'),
       msg: tr('cr.debtHigh.msg', { v: money(m, m.debtMonthlyPayments), pct: pct(m.debtLoad) }),
@@ -184,7 +190,7 @@ export const COACH_RULES = [
   {
     id: 'debt_warn',
     category: 'ccat.debts',
-    evaluate: (m, tr) => m.monthlyIncome > 0 && m.debtLoad >= COACH_CONFIG.thresholds.debtLoadWarn && m.debtLoad < COACH_CONFIG.thresholds.debtLoadHigh ? {
+    evaluate: (m, tr) => m.monthlyIncome > 0 && m.debtLoad > COACH_CONFIG.thresholds.debtLoadWarn && m.debtLoad <= COACH_CONFIG.thresholds.debtLoadHigh ? {
       severity: 'attention',
       title: tr('cr.debtWarn.title'),
       msg: tr('cr.debtWarn.msg', { pct: pct(m.debtLoad) }),
@@ -216,11 +222,22 @@ export const COACH_RULES = [
   {
     id: 'emergency_fund_none',
     category: 'ccat.emergency',
-    evaluate: (m, tr) => m.emergencyFundMonths === 0 && m.monthlyExpense > 0 ? {
+    evaluate: (m, tr) => !m.hasEmergencyGoal && m.monthlyExpense > 0 ? {
       severity: 'warning',
       title: tr('cr.emNone.title'),
       msg: tr('cr.emNone.msg'),
       action: tr('cr.emNone.action'),
+    } : null,
+  },
+  // La meta existe pero todavía sin ahorro: antes decía "No se detectó una meta".
+  {
+    id: 'emergency_fund_empty',
+    category: 'ccat.emergency',
+    evaluate: (m, tr) => m.hasEmergencyGoal && m.emergencyFundMonths === 0 && m.monthlyExpense > 0 ? {
+      severity: 'attention',
+      title: tr('cr.emEmpty.title'),
+      msg: tr('cr.emEmpty.msg', { n: COACH_CONFIG.thresholds.emergencyFundMonthsGood }),
+      action: tr('cr.emEmpty.action'),
     } : null,
   },
 
@@ -312,7 +329,7 @@ export function evaluateCoach(metrics, t) {
 }
 
 // ── CALCULADOR DE MÉTRICAS PARA EL COACH ─────────────────────────────────────
-export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings, plan = null }) {
+export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings, plan = null, setAsides = [] }) {
   const activeMonth = settings?.activeMonth || currentMonth()
   const sym = currencySymbol(settings?.currency, settings?.language)
 
@@ -349,7 +366,8 @@ export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, sub
 
   // Presupuestos
   const expByCat = {}
-  expenses.filter(r => r.date?.startsWith(activeMonth)).forEach(e => {
+  // Sin gastos de inversión, como Presupuestos (countBudgetsExceeded).
+  expenses.filter(r => r.date?.startsWith(activeMonth) && !r?.inv).forEach(e => {
     expByCat[e.category] = (expByCat[e.category] || 0) + e.amount
   })
   // Límite EFECTIVO (con rollover si está activo) — coincide con la página Presupuestos.
@@ -368,8 +386,13 @@ export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, sub
     : 0
 
   // Metas
-  const goalsStalled  = goals.filter(g => g.target > 0 && (g.saved || 0) / g.target < COACH_CONFIG.thresholds.goalsProgressWarn).length
-  const goalsOnTrack  = goals.filter(g => g.target > 0 && (g.saved || 0) / g.target >= COACH_CONFIG.thresholds.goalsProgressWarn).length
+  // Por ritmo, igual que la página Metas (goalStatus.js): "atrasada" si lo
+  // disponible del mes no alcanza el aporte que pide su fecha. Una meta sin
+  // fecha no cuenta ni como atrasada ni como al día.
+  const pace = paceBudget(monthLeft({ incomes, expenses, setAsides, month: activeMonth }))
+  const statuses = goalStatuses(goals || [], { activeMonth, available: pace })
+  const goalsStalled  = Object.values(statuses).filter(s => s === 'behind').length
+  const goalsOnTrack  = Object.values(statuses).filter(s => s === 'onTrack' || s === 'done').length
 
   // Backup
   // M6 (QA): sin respaldo, `neverBackedUp` (el mensaje lo dice con palabras;
@@ -391,7 +414,7 @@ export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, sub
     subscriptionMonthly, subscriptionAnnual, subscriptionRatio, subscriptionCount,
     budgetsExceeded, budgetsNearLimit,
     totalDebt, debtMonthlyPayments, debtLoad,
-    emergencyFundMonths,
+    emergencyFundMonths, hasEmergencyGoal: !!emergencyGoal,
     goalsStalled, goalsOnTrack,
     daysSinceBackup, neverBackedUp,
   }

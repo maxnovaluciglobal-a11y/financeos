@@ -51,6 +51,7 @@ import { moduleOn } from '../utils/modules.js'
 import { useSpeechEntry } from '../hooks/useSpeechEntry.js'
 import QuickLineField from './QuickLineField.jsx'
 import { navigateTo } from './quickAddBus.js'
+import { defaultExpenseType } from '../core/finance/policy.js'
 import css from './QuickAddForm.module.css'
 import SheetSelect from './ui/SheetSelect.jsx'
 import OptionSheet from './ui/OptionSheet.jsx'
@@ -523,7 +524,9 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
     // Los ingresos llevan el nombre en `source` (lo que muestra Ingresos); se
     // conserva también `description` como antes.
     const data = type === 'expense'
-      ? { ...base, subcategory: '', method, type: 'Necesidad', notes: usdNote, project: '' }
+      // Necesidad o Deseo según la categoría (policy.js); antes todo era
+      // 'Necesidad' y la regla de deseos casi nunca se activaba.
+      ? { ...base, subcategory: '', method, type: defaultExpenseType(base.category), notes: usdNote, project: '' }
       : { ...base, source: finalDesc, ...(usdNote ? { notes: usdNote } : {}) }
     // "Por revisar": lo que llegó por el Atajo de Apple Pay, otro enlace o el
     // dictado, guardado con la categoría que eligió la app (utils/review.js).

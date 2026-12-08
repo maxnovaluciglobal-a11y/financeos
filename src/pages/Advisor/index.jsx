@@ -10,7 +10,7 @@ import useSubscriptionMetrics from '../../hooks/useSubscriptionMetrics.js'
 import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
 import { Card, CardHeader, Alert, PageHeader } from '../../components/ui/index.jsx'
-import { prioLabel, fmtMoney, fmtSignedMoney, fmtPct, dateLocale, currentMonth, currencySymbol, fmtPctPoints, localDateStr } from '../../utils/index.js'
+import { prioLabel, fmtMoney, fmtSignedMoney, fmtPct, fmtDecimal, dateLocale, currentMonth, currencySymbol, fmtPctPoints, localDateStr } from '../../utils/index.js'
 import ProGate from '../../components/ui/ProGate.jsx'
 import { FinancialDisclaimer } from '../../components/legal/MicroCopy.jsx'
 import { downloadReportePDF, sendReportePDFByEmail } from './ReportePDF.jsx'
@@ -27,7 +27,9 @@ import { countBudgetsExceeded } from '../../utils/budgets.js'
 import { monthDebtLoad, personalDebts } from '../../utils/personal.js'
 import { monthPlan, pendingTotals } from '../../utils/recurring.js'
 import { sumAmounts, roundCents } from '../../utils/monthFigures.js'
-import { COACH_CONFIG } from '../../data/coachRules.js'
+import { savingsRateLevel, debtLoadLevel, isHighRateDebt, wantsShareOfIncome, WANTS, SAVINGS, EMERGENCY } from '../../core/finance/policy.js'
+import { goalStatuses, paceBudget } from '../Goals/goalStatus.js'
+import { monthLeft } from '../../utils/monthLeft.js'
 import { findEmergencyGoal } from '../../utils/emergencyGoal.js'
 import { monthLabel } from '../shared/constants.js'
 import SheetSelect from '../../components/ui/SheetSelect.jsx'
@@ -46,11 +48,15 @@ function fmtDayMonthYear(iso) {
 function calcTrafficLight(metrics, t) {
   const signals = []
 
+  // Umbrales: core/finance/policy.js (los mismos del Coach y el IQ Score).
+  const LIGHT = { ok: 'green', attention: 'yellow', risk: 'red' }
+
   // 1. Tasa de ahorro
-  if (metrics.savingRate >= 0.20) {
-    signals.push({ id: 'saving', label: t('adv.tl.saving'), status: 'green',  value: fmtPct(metrics.savingRate), note: t('adv.tl.saving.green', { pct: fmtPct(metrics.savingRate) }) })
-  } else if (metrics.savingRate >= 0.10) {
-    signals.push({ id: 'saving', label: t('adv.tl.saving'), status: 'yellow', value: fmtPct(metrics.savingRate), note: t('adv.tl.saving.yellow', { pct: fmtPct(metrics.savingRate) }) })
+  const savingLight = LIGHT[savingsRateLevel(metrics.savingRate)]
+  if (savingLight === 'green') {
+    signals.push({ id: 'saving', label: t('adv.tl.saving'), status: 'green',  value: fmtPct(metrics.savingRate), note: t('adv.tl.saving.green', { pct: fmtPct(metrics.savingRate), goal: fmtPct(SAVINGS.goodRate) }) })
+  } else if (savingLight === 'yellow') {
+    signals.push({ id: 'saving', label: t('adv.tl.saving'), status: 'yellow', value: fmtPct(metrics.savingRate), note: t('adv.tl.saving.yellow', { pct: fmtPct(metrics.savingRate), min: fmtPct(SAVINGS.minRate), goal: fmtPct(SAVINGS.goodRate) }) })
   } else {
     signals.push({ id: 'saving', label: t('adv.tl.saving'), status: 'red',    value: fmtPct(metrics.savingRate), note: t('adv.tl.saving.red', { pct: fmtPct(metrics.savingRate) }) })
   }
@@ -60,9 +66,10 @@ function calcTrafficLight(metrics, t) {
   // máxima (1), no 0 — antes este semáforo decía "Saludable" en verde
   // exactamente cuando el score daba 0 de 20 puntos para la misma situación.
   const debtRatio = metrics.debtRatio ?? 0
-  if (debtRatio <= COACH_CONFIG.thresholds.debtLoadWarn) {
+  const debtLight = LIGHT[debtLoadLevel(debtRatio)]
+  if (debtLight === 'green') {
     signals.push({ id: 'debt', label: t('adv.tl.debt'), status: 'green',  value: fmtPct(debtRatio), note: t('adv.tl.debt.green', { pct: fmtPct(debtRatio) }) })
-  } else if (debtRatio <= COACH_CONFIG.thresholds.debtLoadHigh) {
+  } else if (debtLight === 'yellow') {
     signals.push({ id: 'debt', label: t('adv.tl.debt'), status: 'yellow', value: fmtPct(debtRatio), note: t('adv.tl.debt.yellow', { pct: fmtPct(debtRatio) }) })
   } else {
     signals.push({ id: 'debt', label: t('adv.tl.debt'), status: 'red',    value: fmtPct(debtRatio), note: t('adv.tl.debt.red', { pct: fmtPct(debtRatio) }) })
@@ -77,8 +84,9 @@ function calcTrafficLight(metrics, t) {
     signals.push({ id: 'flow', label: t('adv.tl.flow'), status: 'red',    value: fmtMoney(metrics.mBalance, metrics.sym), note: t('adv.tl.flow.red') })
   }
 
-  // 4. Metas con progreso
-  const goalsOk = metrics.goals.filter(g => g.saved / g.target >= 0.25).length
+  // 4. Metas al día: por ritmo, como la página Metas (goalStatus.js). Antes era
+  // "al menos 25 % ahorrado", y una meta recién creada contaba como problema.
+  const goalsOk = metrics.goals.filter(g => metrics.goalStatus?.[g.id] !== 'behind').length
   const goalsTotal = metrics.goals.length
   if (goalsTotal === 0) {
     signals.push({ id: 'goals', label: t('adv.tl.goals'), status: 'yellow', value: t('adv.tl.goals.none'), note: t('adv.tl.goals.noneNote') })
@@ -103,13 +111,13 @@ function calcTrafficLight(metrics, t) {
 function calcAlerts(metrics, t) {
   const alerts = []
 
-  if (metrics.savingRate < 0.10 && metrics.mIncome > 0)
+  if (metrics.savingRate < SAVINGS.minRate && metrics.mIncome > 0)
     alerts.push({ type: 'danger', text: t('adv.alert.savingCritical', { pct: fmtPct(metrics.savingRate) }) })
 
   if (metrics.mBalance < 0)
     alerts.push({ type: 'danger', text: t('adv.alert.negativeFlow', { v: fmtMoney(metrics.mBalance, metrics.sym) }) })
 
-  const highRateDebt = metrics.debts.filter(d => d.rate > 15)
+  const highRateDebt = metrics.debts.filter(isHighRateDebt)
   if (highRateDebt.length > 0)
     alerts.push({ type: 'warn', text: t(highRateDebt.length === 1 ? 'adv.alert.highRate.one' : 'adv.alert.highRate.many', { n: highRateDebt.length, names: highRateDebt.map(d => d.creditor).join(', ') }) })
 
@@ -117,8 +125,8 @@ function calcAlerts(metrics, t) {
     alerts.push({ type: 'warn', text: t('adv.alert.overBudget', { n: metrics.overBudgetCount }) })
 
   const deseos = metrics.monthExpenses.filter(e => e.type === 'Deseo').reduce((s, e) => s + e.amount, 0)
-  const deseosRatio = metrics.mIncome > 0 ? deseos / metrics.mIncome : 0
-  if (deseosRatio > 0.35 && metrics.mIncome > 0)
+  const deseosRatio = wantsShareOfIncome({ wants: deseos, income: metrics.mIncome })
+  if (deseosRatio > WANTS.maxIncomePct)
     alerts.push({ type: 'warn', text: t('adv.alert.wants', { pct: fmtPct(deseosRatio) }) })
 
   // M5 (QA): las cuotas salen del plan de fijos (las mismas de "Próximos
@@ -135,8 +143,9 @@ function calcAlerts(metrics, t) {
   const emergencyGoal = findEmergencyGoal(metrics.goals)
   if (!emergencyGoal)
     alerts.push({ type: 'info', text: t('adv.alert.noEmergency') })
-  else if (emergencyGoal.saved / emergencyGoal.target < 0.5)
-    alerts.push({ type: 'info', text: t('adv.alert.emergencyLow', { pct: fmtPct(emergencyGoal.saved / emergencyGoal.target) }) })
+  // En meses de gasto, como el Coach y el IQ Score (antes: menos del 50 % del objetivo).
+  else if (metrics.emergencyMonths != null && metrics.emergencyMonths < EMERGENCY.targetMonths)
+    alerts.push({ type: 'info', text: t('adv.alert.emergencyLow', { n: fmtDecimal(metrics.emergencyMonths), target: EMERGENCY.targetMonths }) })
 
   if (metrics.goals.length === 0)
     alerts.push({ type: 'info', text: t('adv.alert.noGoals') })
@@ -405,19 +414,27 @@ export default function Advisor() {
   const goalsProgress = goals.map(g => ({ ...g, pct: g.target > 0 ? g.saved / g.target : 0 }))
   const avgGoalPct = goalsProgress.length > 0 ? goalsProgress.reduce((s, g) => s + g.pct, 0) / goalsProgress.length : 0
 
+  const goalStatus = useMemo(() => goalStatuses(goals, {
+    activeMonth,
+    available: paceBudget(monthLeft({ incomes, expenses, setAsides: ctxSetAsides, month: activeMonth })),
+  }), [goals, activeMonth, incomes, expenses, ctxSetAsides])
+  // Meses de gasto que cubre el fondo de emergencia: el mismo cálculo del IQ Score.
+  const iq = useIqScore()
+  const emergencyMonths = iq?.breakdown?.find(b => b.key === 'emergencyCushion')?.months ?? null
+
   const debtDue = useMemo(() => upcomingFromRules(rules || [], { incomes: _incAll || [], expenses: _expAll || [], today: localDateStr(), days: 10, limit: Infinity, includeOverdue: true })
     .items.filter(i => i.kind === 'debt'), [rules, _incAll, _expAll])
   const metrics = useMemo(
-    () => ({ savingRate, mIncome, mExpense, mBalance, totalDebt, debtRatio, goals, budgets, overBudgetCount, monthExpenses, debts, sym, debtDue }),
-    [savingRate, mIncome, mExpense, mBalance, totalDebt, debtRatio, goals, budgets, overBudgetCount, monthExpenses, debts, sym, debtDue],
+    () => ({ savingRate, mIncome, mExpense, mBalance, totalDebt, debtRatio, goals, goalStatus, emergencyMonths, budgets, overBudgetCount, monthExpenses, debts, sym, debtDue }),
+    [savingRate, mIncome, mExpense, mBalance, totalDebt, debtRatio, goals, goalStatus, emergencyMonths, budgets, overBudgetCount, monthExpenses, debts, sym, debtDue],
   )
   const signals = useMemo(() => calcTrafficLight(metrics, t), [metrics, t])
   const alerts  = useMemo(() => calcAlerts(metrics, t),       [metrics, t])
 
   // Score general: el IQ Score del mes, el mismo número de Inicio, Panorama y
   // Diagnóstico (hooks/useIqScore.js). Antes era el promedio del semáforo y
-  // el mismo mes daba 70 acá y 80 en Inicio (QA pre-tiendas I4).
-  const iq = useIqScore()
+  // el mismo mes daba 70 acá y 80 en Inicio (QA pre-tiendas I4). `iq` se
+  // calcula más arriba (lo usa también la alerta del fondo de emergencia).
   const score = iq?.score ?? 0
   const scoreLevelKey = scoreLevel(score)
   const scoreColor = SCORE_LEVELS[scoreLevelKey].color

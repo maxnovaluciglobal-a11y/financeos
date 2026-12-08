@@ -8,6 +8,7 @@ import { PDF_FONT as F, PDF_COLOR as P, isOwnBrand } from '../pdfTheme.js'
 import PdfLogo from '../PdfLogo.jsx'
 import { fmtMoney, fmtSignedMoney, fmtPct, dateLocale, catName, prioLabel, subName, monthYearLabel } from '../../utils/index.js'
 import { translate } from '../../i18n/translate.js'
+import { savingsRateLevel, isHighRateDebt } from '../../core/finance/policy.js'
 import config from '../../config.js'
 import { saveBlob } from '../../native/saveFile.js'
 
@@ -291,7 +292,7 @@ export function ReporteFinancieroPDF({ data }) {
             </View>
             <View style={s.kpiBox}>
               <Text style={s.kpiLabel}>{t('rpdf.savingRate')}</Text>
-              <Text style={[s.kpiValue, { color: savingRate >= 0.2 ? C.grn : savingRate >= 0.1 ? C.amb : C.red }]}>{fmtPct(savingRate)}</Text>
+              <Text style={[s.kpiValue, { color: { ok: C.grn, attention: C.amb, risk: C.red }[savingsRateLevel(savingRate)] }]}>{fmtPct(savingRate)}</Text>
               <Text style={s.kpiSub}>{t('apdf.goalPlus')}</Text>
             </View>
             <View style={s.kpiBox}>
@@ -397,7 +398,7 @@ export function ReporteFinancieroPDF({ data }) {
                     <Text style={[s.tdCell, { flex: 3, fontFamily: F.body, fontWeight: 700, color: C.ink }]}>{d.creditor}</Text>
                     <Text style={[s.tdCell, { flex: 2, textAlign: 'right', color: C.amb, fontFamily: F.body, fontWeight: 700 }]}>{fmtMoney(d.balance, sym)}</Text>
                     <Text style={[s.tdCell, { flex: 2, textAlign: 'right' }]}>{t('rpdf.perMonth', { amount: fmtMoney(d.minPayment || 0, sym) })}</Text>
-                    <Text style={[s.tdCell, { flex: 1, textAlign: 'right', color: d.rate > 15 ? C.red : C.ink2 }]}>{d.rate}%</Text>
+                    <Text style={[s.tdCell, { flex: 1, textAlign: 'right', color: isHighRateDebt(d) ? C.red : C.ink2 }]}>{d.rate}%</Text>
                     <Text style={[s.tdCell, { flex: 2, textAlign: 'right', color: C.grn2 }]}>{fmtPct(pct)}</Text>
                   </View>
                 )

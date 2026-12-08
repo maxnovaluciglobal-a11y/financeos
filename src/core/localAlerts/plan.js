@@ -28,12 +28,15 @@
 import { monthPlan, addDays, daysInMonth, parseYMD } from '../../utils/recurring.js'
 import { monthLeft } from '../../utils/monthLeft.js'
 import { effectiveBudgetLimits } from '../../utils/budgets.js'
+import { BUDGET } from '../finance/policy.js'
 
 export const ALERT_TYPES = /** @type {const} */ (['fixedDue', 'budget', 'left', 'payday'])
 export const DELIVER_HOUR = 9
 export const QUIET_START = 21
 export const QUIET_END = 8
-export const BUDGET_ALERT_PCT = 0.9
+// Fuente única: core/finance/policy.js. A propósito más alto que el estado
+// "Cerca del límite" (80 %): el teléfono avisa menos que la pantalla.
+export const BUDGET_ALERT_PCT = BUDGET.pushAlertPct
 export const LEFT_LOW_PCT = 0.2
 export const HORIZON_DAYS = 14
 export const MAX_SCHEDULED = 24 // iOS guarda hasta 64 pendientes por app
