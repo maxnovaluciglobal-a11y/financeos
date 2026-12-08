@@ -25,7 +25,7 @@ function json(body: unknown, status: number) {
 Deno.serve(withErrorReporting("send-funnel-report", async (req) => {
   if (req.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
   if (!secretEquals(req.headers.get("x-cron-secret"), config.cronSecret)) return json({ ok: false, error: "unauthorized" }, 401);
-  let payload: any;
+  let payload: Record<string, unknown> | null;
   try { payload = await req.json(); } catch { return json({ ok: false, error: "bad_json" }, 400); }
   const mode = payload?.mode;
   if (mode !== "cron" && mode !== "dry_run" && mode !== "preview") return json({ ok: false, error: "invalid_mode" }, 400);

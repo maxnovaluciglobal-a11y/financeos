@@ -216,7 +216,7 @@ export async function sendPreview(
   if (typeof step === "string" && (BILLING_PREVIEW_STEPS as readonly string[]).includes(step)) {
     const rendered = renderBillingPreview(step as BillingPreviewStep, pickLang(typeof lang === "string" ? lang : "es"), config);
     rendered.subject = PREVIEW_SUBJECT_PREFIX + rendered.subject;
-    return sendViaResend(to.trim().toLowerCase(), rendered, { ...config, fromEmail: config.billingFromEmail ?? "moyiq <licencias@moyiq.app>" }, fetchImpl);
+    return await sendViaResend(to.trim().toLowerCase(), rendered, { ...config, fromEmail: config.billingFromEmail ?? "moyiq <licencias@moyiq.app>" }, fetchImpl);
   }
   if (typeof step !== "string" || !(TRIAL_STEPS as string[]).includes(step)) return { ok: false, error: "invalid_step" };
   const now = Date.now();
@@ -227,5 +227,5 @@ export async function sendPreview(
     trial_started_at: new Date(now - STEP_DAY[step as TrialStep] * DAY_MS).toISOString(),
     trial_ends_at: new Date(now + (14 - STEP_DAY[step as TrialStep]) * DAY_MS).toISOString(),
   };
-  return sendViaResend(row.email, renderTrialEmail(step as TrialStep, row, config), config, fetchImpl);
+  return await sendViaResend(row.email, renderTrialEmail(step as TrialStep, row, config), config, fetchImpl);
 }

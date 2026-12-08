@@ -9,7 +9,7 @@
 // testea (lee Deno.env.get(), no importable desde Node), mismo patrón que
 // send-nurture-diagnostico-email/index.ts.
 import { Webhook } from 'npm:standardwebhooks@^1';
-import { detectBrand, buildActionUrl, renderEmail, sendViaResend, pickLang } from './emailHookLogic.ts';
+import { detectBrand, buildActionUrl, renderEmail, sendViaResend, pickLang, type EmailActionType } from './emailHookLogic.ts';
 import { withErrorReporting } from "../_shared/errorReport.ts";
 
 // RESEND_API_KEY (el secret genérico) devuelve 403 al mandar desde
@@ -21,16 +21,23 @@ const RESEND_API_KEY = Deno.env.get('NURTURE_RESEND_API_KEY') ?? Deno.env.get('R
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const HOOK_SECRET = (Deno.env.get('SEND_EMAIL_HOOK_SECRET') ?? '').replace('v1,whsec_', '');
 
+// Cuerpo del hook ya verificado (los campos que se usan acá; Supabase Auth
+// manda más). standardwebhooks devuelve el JSON sin tipar.
+type SendEmailHookPayload = {
+  user: { email: string; user_metadata?: { lang?: string | null } | null };
+  email_data: { token_hash: string; email_action_type: EmailActionType; redirect_to: string };
+};
+
 Deno.serve(withErrorReporting("auth-email-hook", async (req) => {
   if (req.method !== 'POST') return new Response('method not allowed', { status: 405 });
 
   const payload = await req.text();
   const headers = Object.fromEntries(req.headers);
 
-  let verified: any;
+  let verified: SendEmailHookPayload;
   try {
     const wh = new Webhook(HOOK_SECRET);
-    verified = wh.verify(payload, headers);
+    verified = wh.verify(payload, headers) as SendEmailHookPayload;
   } catch (err) {
     // Firma inválida: NUNCA mandar el correo sin verificar — cualquiera
     // podría spamear a un email arbitrario con nuestro remitente verificado.

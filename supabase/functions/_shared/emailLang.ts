@@ -52,9 +52,19 @@ export function userIdFromClientReference(ref: unknown): string | null {
   return m && m[1] ? m[1].toLowerCase() : null;
 }
 
+// Campos de idioma que se leen de los objetos de Stripe (JSON sin validar: todo
+// opcional, pickLang descarta lo que no sea un idioma soportado).
+type StripeCustomerRef = string | { preferred_locales?: string[] | null } | null;
+export type StripeLangFields = {
+  metadata?: { lang?: string | null } | null;
+  customer?: StripeCustomerRef;
+};
+
 // session.locale puede ser 'auto' (= idioma del navegador, que Stripe no nos
 // dice): en ese caso no sirve y se sigue con lo siguiente.
-export function langFromStripeSession(session: any): EmailLang {
+export function langFromStripeSession(
+  session: StripeLangFields & { client_reference_id?: string | null; locale?: string | null },
+): EmailLang {
   return pickLang(
     langFromClientReference(session?.client_reference_id),
     session?.locale,
@@ -65,7 +75,7 @@ export function langFromStripeSession(session: any): EmailLang {
 
 // customer.subscription.trial_will_end trae la suscripción, sin el customer
 // expandido: solo hay idioma si viene expandido o en metadata. Si no, 'es'.
-export function langFromStripeSubscription(sub: any): EmailLang {
+export function langFromStripeSubscription(sub: StripeLangFields): EmailLang {
   return pickLang(
     sub?.metadata?.lang,
     typeof sub?.customer === 'object' ? sub.customer?.preferred_locales : null,

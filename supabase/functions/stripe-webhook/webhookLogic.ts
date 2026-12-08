@@ -14,7 +14,7 @@ const enc = new TextEncoder();
 
 // Verifica la firma del webhook de Stripe (esquema t=...,v1=...) con HMAC-SHA256.
 // Prueba contra varios secrets (test + live) y acepta si alguno coincide.
-import { type EmailLang, INTL_LOCALE, langFromStripeSession, langFromStripeSubscription, pickLang } from "../_shared/emailLang.ts";
+import { type EmailLang, INTL_LOCALE, langFromStripeSession, langFromStripeSubscription, pickLang, type StripeLangFields } from "../_shared/emailLang.ts";
 import { secretEquals } from "../_shared/secretEquals.ts";
 import { appLink } from "../_shared/appLinks.ts";
 import { emailButton, emailCode, emailHeading, emailLayout, EMAIL_LEGAL_LINE, EMAIL_MUTED_STYLE } from "../_shared/emailLayout.ts";
@@ -171,6 +171,44 @@ function subRefId(ref: SubRef): string | null {
   if (typeof ref === "string") return ref;
   return ref?.id ?? null;
 }
+// Formas mínimas de los objetos de Stripe que se leen acá. El JSON del evento
+// no se valida contra un esquema: todos los campos son opcionales y se revisan
+// (typeof, ??) antes de usarlos.
+export type StripePrice = {
+  unit_amount?: number | null;
+  amount?: number | null;
+  currency?: string | null;
+  interval?: string | null;
+  recurring?: { interval?: string | null } | null;
+};
+export type StripeSubscription = StripeLangFields & {
+  id?: SubRef;
+  status?: string | null;
+  trial_end?: number | null;
+  cancel_at_period_end?: boolean | null;
+  current_period_end?: number | null;
+  currency?: string | null;
+  plan?: StripePrice | null;
+  items?: {
+    data?: Array<{ price?: StripePrice | null; plan?: StripePrice | null; quantity?: number | null; current_period_end?: number | null }>;
+  } | null;
+};
+type StripeLangMetadata = { metadata?: { lang?: string | null } | null } | null;
+export type StripeInvoice = Parameters<typeof subscriptionIdFromInvoice>[0] & Parameters<typeof periodEndFromInvoice>[0] & {
+  attempt_count?: number | null;
+  billing_reason?: string | null;
+  parent?: { subscription_details?: StripeLangMetadata } | null;
+  subscription_details?: StripeLangMetadata;
+};
+export type StripeCharge = Parameters<typeof extractPaymentIntent>[0] & { id?: string };
+export type StripeCheckoutSession =
+  & Parameters<typeof initialExpiryFromSession>[0]
+  & Parameters<typeof trialBillingFromSession>[0]
+  & Parameters<typeof extractPaymentIntent>[0]
+  & Parameters<typeof langFromStripeSession>[0]
+  & { id?: string; customer_email?: string | null; customer_details?: { email?: string | null } | null };
+export type StripeEvent = { id?: string; type?: string; livemode?: boolean; data?: { object?: { id?: string } | null } | null };
+
 export function subscriptionIdFromInvoice(invoice: {
   subscription?: SubRef;
   parent?: { subscription_details?: { subscription?: SubRef } | null } | null;
@@ -469,7 +507,7 @@ export async function extendLicenseExpiry(
     body: JSON.stringify({ p_subscription: subscriptionId, p_expires_at: expiresAtIso }),
   });
   if (!res.ok) throw new Error(`extend_license_expiry failed: ${res.status} ${await res.text()}`);
-  let data: any = null;
+  let data: { updated?: unknown; pending?: unknown } | null = null;
   try { data = typeof res.json === "function" ? await res.json() : null; } catch { data = null; }
   const updated = typeof data?.updated === "number" ? data.updated : null;
   return { updated, pending: data?.pending === true };
@@ -603,7 +641,7 @@ export async function sendKeyEmail(
     return false;
   }
   const { subject, html, text } = renderKeyEmail(key, plan, config, interval, trial, lang, attachedToAccount);
-  const attempt = async () => fetch("https://api.resend.com/emails", {
+  const attempt = () => fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${config.resendApiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({ from: config.fromEmail, to, reply_to: SUPPORT_EMAIL, subject, html, text }),
@@ -972,7 +1010,7 @@ export function trialBillingFromSession(
 // Datos de cobro desde el objeto subscription (customer.subscription.trial_will_end).
 // Lee items.data[0].price (unit_amount × quantity); cae a plan.amount (API vieja)
 // y, si tampoco está, al precio de lista del intervalo.
-export function trialBillingFromSubscription(sub: any): TrialBilling | null {
+export function trialBillingFromSubscription(sub: StripeSubscription): TrialBilling | null {
   const trialEnd = sub?.trial_end;
   if (typeof trialEnd !== "number") return null;
   const item = sub?.items?.data?.[0];
@@ -1094,7 +1132,7 @@ export function renderProEndedEmail(lang: EmailLang = "es"): { subject: string; 
 
 // Idioma de una invoice: metadata de la suscripción si viene (no hay otro
 // dato de idioma en el evento). Sin señal, español.
-export function langFromInvoice(invoice: any): EmailLang {
+export function langFromInvoice(invoice: StripeInvoice): EmailLang {
   return pickLang(
     invoice?.parent?.subscription_details?.metadata?.lang,
     invoice?.subscription_details?.metadata?.lang,
@@ -1138,7 +1176,7 @@ export async function notifyUnmappedTrialCheckout(
 export type HandlerResult = { status: number; body: Record<string, unknown> };
 
 // invoice.payment_succeeded: fija/extiende expires_at. Lanza → 500 → Stripe reintenta.
-export async function handleInvoicePaid(invoice: any, config: WebhookConfig): Promise<HandlerResult> {
+export async function handleInvoicePaid(invoice: StripeInvoice, config: WebhookConfig): Promise<HandlerResult> {
   const subscriptionId = subscriptionIdFromInvoice(invoice ?? {});
   const periodEnd = periodEndFromInvoice(invoice ?? {});
   if (!subscriptionId || !periodEnd) return { status: 200, body: { received: true, ignored: "no_subscription_or_period" } };
@@ -1162,7 +1200,7 @@ export async function handleInvoicePaid(invoice: any, config: WebhookConfig): Pr
 // Si revocó una licencia de moyiq, avisa "tu Pro terminó, tus datos siguen"
 // (C-35). Best-effort: la revocación ya está hecha y un reintento de Stripe
 // encontraría la licencia revocada (revoked=0) y no reenviaría el correo.
-export async function handleSubscriptionDeleted(subscription: any, config: WebhookConfig): Promise<HandlerResult> {
+export async function handleSubscriptionDeleted(subscription: StripeSubscription, config: WebhookConfig): Promise<HandlerResult> {
   const subscriptionId = subRefId(subscription?.id);
   if (!subscriptionId) return { status: 200, body: { received: true, ignored: "no_subscription_id" } };
   const result = await revokeLicenseBySubscription(subscriptionId, config);
@@ -1191,7 +1229,7 @@ export async function handleSubscriptionDeleted(subscription: any, config: Webho
 // PRIMER intento fallido se avisa a la persona con el portal para actualizar
 // la tarjeta (los reintentos siguientes no repiten el correo; Stripe además
 // manda los suyos si están activados en Billing → Revenue recovery).
-export async function handleInvoicePaymentFailed(invoice: any, config: WebhookConfig): Promise<HandlerResult> {
+export async function handleInvoicePaymentFailed(invoice: StripeInvoice, config: WebhookConfig): Promise<HandlerResult> {
   const subscriptionId = subscriptionIdFromInvoice(invoice ?? {});
   const attempt = typeof invoice?.attempt_count === "number" ? invoice.attempt_count : null;
   console.warn(`invoice.payment_failed: subscription=${subscriptionId ?? "(sin suscripción)"} attempt_count=${attempt ?? "?"} billing_reason=${invoice?.billing_reason ?? "?"}`);
@@ -1213,8 +1251,8 @@ export async function handleInvoicePaymentFailed(invoice: any, config: WebhookCo
 
 // customer.subscription.trial_will_end: aviso previo al cobro, una sola vez
 // por event id.
-export async function handleTrialWillEnd(event: any, config: WebhookConfig): Promise<HandlerResult> {
-  const sub = event?.data?.object ?? {};
+export async function handleTrialWillEnd(event: StripeEvent, config: WebhookConfig): Promise<HandlerResult> {
+  const sub = (event?.data?.object ?? {}) as StripeSubscription;
   const subscriptionId = subRefId(sub?.id);
   const billing = trialBillingFromSubscription(sub);
   if (!subscriptionId || !billing) return { status: 200, body: { received: true, ignored: "no_trial_data" } };
@@ -1243,7 +1281,7 @@ export async function handleTrialWillEnd(event: any, config: WebhookConfig): Pro
 
 // Fin del período pagado de una suscripción. API vieja: current_period_end en
 // la raíz; desde basil (2025-03-31) vive en cada item. Se toma el máximo.
-export function periodEndFromSubscription(sub: any): string | null {
+export function periodEndFromSubscription(sub: StripeSubscription): string | null {
   const ends: number[] = [];
   if (typeof sub?.current_period_end === "number") ends.push(sub.current_period_end);
   for (const item of sub?.items?.data ?? []) {
@@ -1270,7 +1308,7 @@ export const REVOKING_SUBSCRIPTION_STATUSES = ["canceled", "incomplete_expired"]
 //     expires_at vence solo.
 // La tabla licenses no guarda plan por intervalo (todas las suscripciones son
 // "pro"), así que no hay plan que actualizar.
-export async function handleSubscriptionUpdated(sub: any, config: WebhookConfig): Promise<HandlerResult> {
+export async function handleSubscriptionUpdated(sub: StripeSubscription, config: WebhookConfig): Promise<HandlerResult> {
   const subscriptionId = subRefId(sub?.id);
   const status = typeof sub?.status === "string" ? sub.status : null;
   if (!subscriptionId || !status) return { status: 200, body: { received: true, ignored: "no_subscription_or_status" } };
@@ -1296,7 +1334,7 @@ export async function handleSubscriptionUpdated(sub: any, config: WebhookConfig)
 // charge.refunded / charge.dispute.created (FISC-1): revoca la licencia de
 // pago único asociada al payment_intent, si la hay. "not_found" es normal
 // (licencia vieja sin payment_intent guardado, o ya revocada).
-export async function handleChargeReversal(eventType: string, charge: any, config: WebhookConfig): Promise<HandlerResult> {
+export async function handleChargeReversal(eventType: string, charge: StripeCharge, config: WebhookConfig): Promise<HandlerResult> {
   const paymentIntent = extractPaymentIntent(charge ?? {});
   if (!paymentIntent) {
     console.warn(`${eventType} sin payment_intent en el payload, no se puede revocar automáticamente: charge=${charge?.id ?? "-"}`);
@@ -1317,7 +1355,7 @@ export async function handleChargeReversal(eventType: string, charge: any, confi
 // handler falla (5xx o excepción), se libera el evento para que el reintento
 // de Stripe lo procese. Si la tabla no responde, fail-open (ver claimWebhookEvent).
 export async function runOnce(
-  event: any, config: WebhookConfig, handler: () => Promise<HandlerResult>,
+  event: StripeEvent, config: WebhookConfig, handler: () => Promise<HandlerResult>,
 ): Promise<HandlerResult> {
   const eventId = typeof event?.id === "string" && event.id ? event.id : null;
   const claim = eventId ? await claimWebhookEvent(eventId, String(event?.type ?? ""), config) : "unknown";
@@ -1342,23 +1380,23 @@ export const BILLING_EVENT_TYPES = [
 ];
 
 // Enrutador de los eventos que no son de checkout. null = tipo no manejado.
-export async function handleBillingEvent(event: any, config: WebhookConfig): Promise<HandlerResult | null> {
+export async function handleBillingEvent(event: StripeEvent, config: WebhookConfig): Promise<HandlerResult | null> {
   const type = event?.type;
-  if (!BILLING_EVENT_TYPES.includes(type)) return null;
+  if (!type || !BILLING_EVENT_TYPES.includes(type)) return null;
   const obj = event?.data?.object ?? {};
-  return runOnce(event, config, async () => {
+  return await runOnce(event, config, () => {
     switch (type) {
       case "charge.refunded":
       case "charge.dispute.created":
-        return handleChargeReversal(type, obj, config);
+        return handleChargeReversal(type, obj as StripeCharge, config);
       case "invoice.payment_succeeded":
-        return handleInvoicePaid(obj, config);
+        return handleInvoicePaid(obj as StripeInvoice, config);
       case "invoice.payment_failed":
-        return handleInvoicePaymentFailed(obj, config);
+        return handleInvoicePaymentFailed(obj as StripeInvoice, config);
       case "customer.subscription.updated":
-        return handleSubscriptionUpdated(obj, config);
+        return handleSubscriptionUpdated(obj as StripeSubscription, config);
       case "customer.subscription.deleted":
-        return handleSubscriptionDeleted(obj, config);
+        return handleSubscriptionDeleted(obj as StripeSubscription, config);
       default:
         return handleTrialWillEnd(event, config);
     }

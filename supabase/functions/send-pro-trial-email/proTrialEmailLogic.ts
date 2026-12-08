@@ -129,5 +129,5 @@ export async function sendPreview(to: unknown, step: unknown, lang: unknown, con
   if (!PRO_TRIAL_STEPS.includes(step as ProTrialStep)) return { ok: false, error: "invalid_step" };
   const ends = new Date(now + (step === "day10" ? 4 : step === "ended" ? -1 : 14) * DAY_MS).toISOString();
   const r = renderProTrialEmail(step as ProTrialStep, { lang: String(lang ?? "es"), ends_at: ends }, now);
-  return sendViaResend(addr, { ...r, subject: PREVIEW_SUBJECT_PREFIX + r.subject }, config, fetchImpl);
+  return await sendViaResend(addr, { ...r, subject: PREVIEW_SUBJECT_PREFIX + r.subject }, config, fetchImpl);
 }

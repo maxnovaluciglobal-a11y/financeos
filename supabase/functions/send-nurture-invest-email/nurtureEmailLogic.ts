@@ -419,7 +419,7 @@ export async function fetchLeadById(id: string, config: NurtureEmailConfig): Pro
 const BATCH_LIMIT = 200; // tope por corrida del cron — salvaguarda, no expectativa de tráfico real.
 
 export async function fetchEligibleForEmail2(config: NurtureEmailConfig): Promise<InvestLead[]> {
-  return restGet<InvestLead[]>(
+  return await restGet<InvestLead[]>(
     `invest_leads?select=id,email,perfil,lang` +
       `&unsubscribed_at=is.null&consent_marketing=is.true&consent_confirmed_at=not.is.null&account_created_at=is.null&email2_sent_at=is.null` +
       `&limit=${BATCH_LIMIT}`,
@@ -430,7 +430,7 @@ export async function fetchEligibleForEmail2(config: NurtureEmailConfig): Promis
 // Email 3: solo si ya se mandó el 2 y pasaron >= 3 días desde ESE envío.
 export async function fetchEligibleForEmail3(config: NurtureEmailConfig): Promise<InvestLead[]> {
   const cutoff = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString();
-  return restGet<InvestLead[]>(
+  return await restGet<InvestLead[]>(
     `invest_leads?select=id,email,perfil,lang` +
       `&unsubscribed_at=is.null&consent_marketing=is.true&consent_confirmed_at=not.is.null&account_created_at=is.null` +
       `&email3_sent_at=is.null&email2_sent_at=not.is.null&email2_sent_at=lte.${cutoff}` +

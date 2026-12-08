@@ -44,6 +44,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     continue-on-error: true
+    # The functions are deployed on their own, without the app's package.json (Vite). If Deno reads it, it
+    # expects a node_modules folder for the npm: imports (deno check fails on npm:standardwebhooks) and lint
+    # asks for every npm: import to be listed there (no-import-prefix). Ignoring it checks them as deployed.
+    env:
+      DENO_NO_PACKAGE_JSON: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5

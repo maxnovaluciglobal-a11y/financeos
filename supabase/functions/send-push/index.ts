@@ -31,7 +31,7 @@ const VAPID = { publicKey: VAPID_PUBLIC, privateKey: VAPID_PRIVATE, subject: VAP
 const sendWebPush = (sub: { endpoint: string; p256dh: string; auth: string }, payload: unknown) => sendPush(sub, payload, VAPID);
 
 async function sbFetch(path: string, init: RequestInit = {}) {
-  return fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+  return await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     ...init,
     headers: {
       apikey: SERVICE_ROLE,

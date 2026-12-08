@@ -34,6 +34,7 @@ import {
   notifyKeyDeliveryFailure, notifyNewProPurchase, CHECKOUT_EVENT_TYPES, subscriptionIntervalFromSession,
   subscriptionIdFromSession, initialExpiryFromSession, isTrialCheckout, trialBillingFromSession, markLicenseTrial,
   notifyUnmappedTrialCheckout, handleBillingEvent, TRIAL_DAYS, attachLicenseToAccount, type WebhookConfig, type HandlerResult,
+  type StripeEvent, type StripeCheckoutSession,
 } from "./webhookLogic.ts";
 import { userIdFromClientReference } from "../_shared/emailLang.ts";
 import { subscribeToNewsletter, autoSubscribeEnabled } from "../_shared/newsletterSubscribe.ts";
@@ -84,7 +85,7 @@ Deno.serve(withErrorReporting("stripe-webhook", async (req) => {
     return new Response("Webhook signature verification failed", { status: 400 });
   }
 
-  let event: any;
+  let event: StripeEvent;
   try { event = JSON.parse(raw); } catch { return new Response("bad json", { status: 400 }); }
 
   if (isTestModeCheckout(event) && !ALLOW_TEST_EVENTS) {
@@ -101,8 +102,8 @@ Deno.serve(withErrorReporting("stripe-webhook", async (req) => {
   // días después — evento que este webhook nunca escuchaba. El cliente pagaba y nunca
   // recibía su clave, sin ningún error visible. sessionAlreadyProcessed() ya protege
   // contra procesar dos veces si algún evento llegara duplicado.
-  if (CHECKOUT_EVENT_TYPES.includes(event?.type)) {
-    const session = event.data?.object ?? {};
+  if (CHECKOUT_EVENT_TYPES.includes(event?.type ?? "")) {
+    const session = (event.data?.object ?? {}) as StripeCheckoutSession;
     const skipReason = checkoutSkipReason(session);
     if (skipReason) {
       console.warn(`Checkout ignorado (${skipReason}): payment_status=${session.payment_status} amount=${session.amount_total ?? 0} mode=${session.mode} payment_link=${session.payment_link ?? "-"} session=${session.id}`);
