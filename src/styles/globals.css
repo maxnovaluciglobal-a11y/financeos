@@ -120,6 +120,21 @@ b, strong { font-weight: 600; }
 html, body {
   overscroll-behavior: none; /* sin rebote/pull-to-refresh del navegador — sensación nativa */
 }
+/* App instalada de iOS (pantalla de inicio), 08-dic-2026: con black-translucent
+   y viewport-fit=cover arranca un alto de barra de estado más corta que la
+   pantalla (iPhone de Walter: inner 894, screen 956) y deja abajo una franja
+   que nada pinta. Con la raíz en 100 % / 100dvh iOS la deja así; con la raíz en
+   100vh (que ya vale el alto de pantalla) agranda la vista al tamaño completo
+   en menos de un segundo y avisa con `resize` (core/viewportFit.js lo sigue).
+   -webkit-touch-callout limita esto a WebKit de iOS: Android/TWA también son
+   standalone. Si iOS no la agranda, viewportFit.js pone data-vp-grow="off" y
+   la raíz vuelve a 100 %, para que el documento nunca sea desplazable. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone), (display-mode: fullscreen) {
+    html:not([data-vp-grow="off"]),
+    html:not([data-vp-grow="off"]) body { height: 100vh; }
+  }
+}
 
 /* Sin destello azul/gris al tocar (M3, revisión Android del 30-nov-2026): la
    propiedad se hereda, y Chrome de Android destaca el ancestro más cercano que

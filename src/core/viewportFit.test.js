@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { computeViewportFit, applyViewportFit, viewportHeight, MAX_GAP } from './viewportFit.js'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { computeViewportFit, applyViewportFit, installViewportFit, viewportHeight, MAX_GAP, GROW_TIMEOUT_MS } from './viewportFit.js'
 
 // iPhone 14/15 (390×844 pt), zona segura superior 47 pt.
 const iphone = { standalone: true, innerWidth: 390, innerHeight: 797, screenWidth: 390, screenHeight: 844 }
@@ -87,5 +87,54 @@ describe('computeViewportFit · nunca empuja hacia la franja sin pintar (19-nov-
 describe('app nativa (Capacitor)', () => {
   it('no aplica las correcciones de la PWA: el viewport es el real', () => {
     expect(computeViewportFit({ standalone: true, native: true, innerWidth: 440, innerHeight: 894, screenWidth: 440, screenHeight: 956 })).toBeNull()
+  })
+})
+
+describe('installViewportFit · la raíz en 100vh agranda la vista (08-dic-2026)', () => {
+  afterEach(() => vi.useRealTimers())
+  const walter = { standalone: true, innerWidth: 440, innerHeight: 894, screenWidth: 440, screenHeight: 956 }
+  function liveWin(env) {
+    const win = fakeWin(env)
+    const listeners = {}
+    win.addEventListener = (t, fn) => { listeners[t] = fn }
+    win.removeEventListener = (t) => { delete listeners[t] }
+    win.document.addEventListener = () => {}
+    win.document.removeEventListener = () => {}
+    win.setTimeout = (fn, ms) => setTimeout(fn, ms)
+    win.clearTimeout = (id) => clearTimeout(id)
+    win.fire = (t) => listeners[t]?.()
+    return win
+  }
+
+  it('iOS agranda la vista: al llegar el resize se quita el ajuste y la raíz sigue en 100vh', () => {
+    vi.useFakeTimers()
+    const win = liveWin(walter)
+    installViewportFit(win)
+    expect(win.dataset.vpFit).toBe('fit')
+    win.innerHeight = 956
+    win.fire('resize')
+    vi.advanceTimersByTime(GROW_TIMEOUT_MS + 1)
+    expect(win.dataset.vpFit).toBeUndefined()
+    expect(win.props.has('--app-h')).toBe(false)
+    expect(win.dataset.vpGrow).toBeUndefined()
+  })
+
+  it('si iOS no la agranda, la raíz vuelve a 100 % (data-vp-grow="off") para que nada se desplace', () => {
+    vi.useFakeTimers()
+    const win = liveWin(walter)
+    installViewportFit(win)
+    vi.advanceTimersByTime(GROW_TIMEOUT_MS - 1)
+    expect(win.dataset.vpGrow).toBeUndefined()
+    vi.advanceTimersByTime(2)
+    expect(win.dataset.vpGrow).toBe('off')
+    expect(win.dataset.vpFit).toBe('fit')
+  })
+
+  it('fuera de la app instalada no toca la raíz', () => {
+    vi.useFakeTimers()
+    const win = liveWin({ ...walter, standalone: false })
+    installViewportFit(win)
+    vi.advanceTimersByTime(GROW_TIMEOUT_MS + 1)
+    expect(win.dataset.vpGrow).toBeUndefined()
   })
 })
