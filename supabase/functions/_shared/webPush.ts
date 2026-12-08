@@ -20,7 +20,7 @@ export function b64url(buf: ArrayBuffer | Uint8Array): string {
   for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
-export function fromB64url(s: string): Uint8Array {
+export function fromB64url(s: string): Uint8Array<ArrayBuffer> {
   s = s.replace(/-/g, "+").replace(/_/g, "/");
   while (s.length % 4) s += "=";
   const bin = atob(s);
@@ -28,7 +28,7 @@ export function fromB64url(s: string): Uint8Array {
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return bytes;
 }
-function concatBytes(...arrs: Uint8Array[]): Uint8Array {
+function concatBytes(...arrs: Uint8Array[]): Uint8Array<ArrayBuffer> {
   const len = arrs.reduce((s, a) => s + a.length, 0);
   const out = new Uint8Array(len);
   let off = 0;
@@ -36,11 +36,11 @@ function concatBytes(...arrs: Uint8Array[]): Uint8Array {
   return out;
 }
 
-async function importVapidPrivateKey(privB64url: string, pubB64url: string) {
+async function importVapidPrivateKey(privB64url: string, pubB64url: string): Promise<CryptoKey> {
   const pubBytes = fromB64url(pubB64url);
   const x = b64url(pubBytes.slice(1, 33));
   const y = b64url(pubBytes.slice(33, 65));
-  return subtle.importKey(
+  return await subtle.importKey(
     "jwk",
     { kty: "EC", crv: "P-256", x, y, d: privB64url, ext: true } as JsonWebKey,
     { name: "ECDSA", namedCurve: "P-256" },
@@ -58,16 +58,16 @@ export async function buildVapidJWT(audience: string, vapid: VapidKeys, nowSec =
   return unsigned + "." + b64url(sig);
 }
 
-async function hmacSha256(keyBytes: Uint8Array, dataBytes: Uint8Array): Promise<Uint8Array> {
+async function hmacSha256(keyBytes: Uint8Array<ArrayBuffer>, dataBytes: Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer>> {
   const key = await subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return new Uint8Array(await subtle.sign("HMAC", key, dataBytes));
 }
-async function hkdfExpand(prk: Uint8Array, info: Uint8Array, len: number): Promise<Uint8Array> {
+async function hkdfExpand(prk: Uint8Array<ArrayBuffer>, info: Uint8Array<ArrayBuffer>, len: number): Promise<Uint8Array<ArrayBuffer>> {
   const out = await hmacSha256(prk, concatBytes(info, new Uint8Array([1])));
   return out.slice(0, len);
 }
 
-export async function encryptPayload(payloadObj: unknown, p256dhB64url: string, authB64url: string): Promise<Uint8Array> {
+export async function encryptPayload(payloadObj: unknown, p256dhB64url: string, authB64url: string): Promise<Uint8Array<ArrayBuffer>> {
   const plaintext = enc.encode(JSON.stringify(payloadObj));
   const uaPublicBytes = fromB64url(p256dhB64url);
   const authSecret = fromB64url(authB64url);

@@ -51,7 +51,7 @@ Deno.serve(withErrorReporting("send-cancellation-confirmation", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders(origin) });
   if (req.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
 
-  let payload: any;
+  let payload: Record<string, unknown> | null;
   try {
     payload = await req.json();
   } catch {

@@ -224,7 +224,7 @@ const BATCH_LIMIT = 200; // tope por corrida del cron — este volumen de leads 
 export const EMAIL2_MIN_AGE_DAYS = 2;
 export async function fetchEligibleForEmail2(config: NurtureEmailConfig, nowMs: number = Date.now()): Promise<DiagnosticoLead[]> {
   const cutoff = new Date(nowMs - EMAIL2_MIN_AGE_DAYS * 24 * 60 * 60 * 1000).toISOString();
-  return restGet<DiagnosticoLead[]>(
+  return await restGet<DiagnosticoLead[]>(
     `diagnostico_leads?select=*` +
       `&unsubscribed_at=is.null&consent_marketing=is.true&consent_confirmed_at=not.is.null&account_created_at=is.null&email2_sent_at=is.null` +
       `&created_at=lte.${encodeURIComponent(cutoff)}` +
@@ -237,7 +237,7 @@ export async function fetchEligibleForEmail2(config: NurtureEmailConfig, nowMs: 
 // desde la creación del lead) — así nunca se manda 2 y 3 en la misma corrida.
 export async function fetchEligibleForEmail3(config: NurtureEmailConfig): Promise<DiagnosticoLead[]> {
   const cutoff = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString();
-  return restGet<DiagnosticoLead[]>(
+  return await restGet<DiagnosticoLead[]>(
     `diagnostico_leads?select=*` +
       `&unsubscribed_at=is.null&consent_marketing=is.true&consent_confirmed_at=not.is.null&account_created_at=is.null` +
       `&email3_sent_at=is.null&email2_sent_at=not.is.null&email2_sent_at=lte.${cutoff}` +
@@ -251,7 +251,7 @@ export async function fetchEligibleForEmail3(config: NurtureEmailConfig): Promis
 // que 2/3 — ver nota de diseño arriba sobre por qué no distingue apertura.
 export async function fetchEligibleForEmail4(config: NurtureEmailConfig): Promise<DiagnosticoLead[]> {
   const cutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-  return restGet<DiagnosticoLead[]>(
+  return await restGet<DiagnosticoLead[]>(
     `diagnostico_leads?select=*` +
       `&unsubscribed_at=is.null&consent_marketing=is.true&consent_confirmed_at=not.is.null&account_created_at=is.null` +
       `&email4_sent_at=is.null&email3_sent_at=not.is.null&email3_sent_at=lte.${cutoff}` +

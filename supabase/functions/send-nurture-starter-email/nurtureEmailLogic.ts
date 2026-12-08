@@ -188,7 +188,7 @@ const BATCH_LIMIT = 200; // tope por corrida del cron — mismo criterio que dia
 // manda una sola vez a quien todavía no lo tenga marcado, sin importar
 // cuándo se creó el lead.
 export async function fetchEligibleForEmail2(config: NurtureEmailConfig): Promise<StarterLead[]> {
-  return restGet<StarterLead[]>(
+  return await restGet<StarterLead[]>(
     `starter_leads?select=*` +
       `&unsubscribed_at=is.null&consent_marketing=is.true&consent_confirmed_at=not.is.null&account_created_at=is.null&email2_sent_at=is.null` +
       `&limit=${BATCH_LIMIT}`,
@@ -200,7 +200,7 @@ export async function fetchEligibleForEmail2(config: NurtureEmailConfig): Promis
 // desde la creación del lead) — así nunca se manda 2 y 3 en la misma corrida.
 export async function fetchEligibleForEmail3(config: NurtureEmailConfig): Promise<StarterLead[]> {
   const cutoff = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString();
-  return restGet<StarterLead[]>(
+  return await restGet<StarterLead[]>(
     `starter_leads?select=*` +
       `&unsubscribed_at=is.null&consent_marketing=is.true&consent_confirmed_at=not.is.null&account_created_at=is.null` +
       `&email3_sent_at=is.null&email2_sent_at=not.is.null&email2_sent_at=lte.${cutoff}` +

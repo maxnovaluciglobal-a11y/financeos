@@ -23,10 +23,6 @@
 import { resolveResendApiKey } from "../_shared/resendKey.ts";
 import {
   runCronBatch,
-  renderEmail,
-  sendViaResend,
-  fetchLeadById,
-  markSent,
   processWelcome,
   type NurtureEmailConfig,
 } from "./nurtureEmailLogic.ts";
@@ -62,7 +58,7 @@ Deno.serve(withErrorReporting("send-nurture-starter-email", async (req) => {
     return json({ ok: false, error: "method_not_allowed" }, 405, origin);
   }
 
-  let payload: any;
+  let payload: Record<string, unknown> | null;
   try {
     payload = await req.json();
   } catch {

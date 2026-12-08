@@ -58,7 +58,7 @@ Deno.serve(withErrorReporting("send-nurture-diagnostico-email", async (req) => {
     return json({ ok: false, error: "method_not_allowed" }, 405, origin);
   }
 
-  let payload: any;
+  let payload: Record<string, unknown> | null;
   try {
     payload = await req.json();
   } catch {
