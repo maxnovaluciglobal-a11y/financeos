@@ -32,7 +32,19 @@
 // ajusta AL viewport: --app-h = innerHeight y --vp-gap = 0, la barra queda en
 // la parte visible y la franja muestra el fondo de <html>.
 
+//
+// 08-dic-2026: causa raíz de esa franja. La vista arranca corta porque la raíz
+// medía 100 % (= el viewport corto); con la raíz en 100vh en la app instalada
+// (globals.css) iOS la agranda a la pantalla entera en < 1 s y dispara
+// `resize`: entonces computeViewportFit da null y la barra baja a su sitio
+// sobre el indicador de inicio. Este ajuste queda solo para el arranque y como
+// respaldo: si pasado GROW_TIMEOUT_MS sigue corta, data-vp-grow="off" devuelve
+// la raíz a 100 % (documento no desplazable, como antes).
+
 import { isNativeApp } from '../native/platform.js'
+
+// iOS agranda la vista entre 0,4 y 0,9 s después de abrir (mediciones públicas).
+export const GROW_TIMEOUT_MS = 2000
 
 // Más que esto no es la zona segura superior: mejor no corregir.
 export const MAX_GAP = 100
@@ -105,7 +117,14 @@ export function installViewportFit(win = window) {
   win.addEventListener('orientationchange', later)
   win.addEventListener('pageshow', later)
   win.document.addEventListener('visibilitychange', onVis)
+  // La raíz en 100vh (globals.css) debería haber agrandado la vista; si sigue
+  // corta, que la raíz vuelva a 100 % antes de que nadie enfoque un campo.
+  const growTimer = win.setTimeout(() => {
+    const root = win.document.documentElement
+    if (root.dataset.vpFit) root.dataset.vpGrow = 'off'
+  }, GROW_TIMEOUT_MS)
   return () => {
+    win.clearTimeout(growTimer)
     win.removeEventListener('resize', run)
     win.removeEventListener('orientationchange', later)
     win.removeEventListener('pageshow', later)
