@@ -4,7 +4,7 @@
 import { authClient, AUTH_ENABLED } from './authClient.js'
 import { logClientError } from '../utils/errorLog.js'
 import { withCaptcha } from './turnstile.js'
-import { isNativeApp, authEmailRedirect } from '../native/platform.js'
+import { isNativeApp, nativePlatform, authEmailRedirect } from '../native/platform.js'
 
 export function isAuthConfigured() {
   return AUTH_ENABLED
@@ -109,7 +109,14 @@ export async function signInWithGoogle() {
 
 // Sign in with Apple (App Store 4.8). Solo se muestra con NATIVE_FLAGS.appleSignIn
 // (native/storePolicy.js), cuando el proveedor esté configurado en Supabase Auth.
+// En iOS: hoja nativa de Apple + signInWithIdToken (native/appleSignIn.js), sin
+// navegador. Devuelve { cancelled: true } si la persona cierra la hoja.
+// En el resto: OAuth como Google.
 export async function signInWithApple() {
+  if (authClient && isNativeApp() && nativePlatform() === 'ios') {
+    const { nativeAppleSignIn } = await import('../native/appleSignIn.js')
+    return nativeAppleSignIn(authClient)
+  }
   return signInWithProvider('apple')
 }
 

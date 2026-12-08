@@ -12,6 +12,8 @@ import { useTrialUiT } from '../../components/proTrial/uiDict.js'
 import { cancelUrl } from '../../utils/cancelUrl.js'
 import UpgradeCard from './UpgradeCard.jsx'
 import { isNativeApp } from '../../native/platform.js'
+import { canShowStorePurchase } from '../../native/storePolicy.js'
+import { APPLE_MANAGE_SUBSCRIPTIONS_URL } from '../../native/storeBilling.js'
 import { srow, slbl, ssub, Setting } from './settingsUi.jsx'
 
 export default function PlanScreen({ isDemo, accountUserId }) {
@@ -44,12 +46,24 @@ export default function PlanScreen({ isDemo, accountUserId }) {
   // App de tienda (NAT-1, B2): sin "Probar Pro", sin clave de licencia que
   // desactivar (no hay dónde volver a ingresarla y el plan vive en la cuenta).
   // Solo el plan de la cuenta y, si es Pro comprado en la web, cómo cancelarlo.
+  // App de iOS con compra de la App Store (RevenueCat): sin Pro, la compra con
+  // los precios de la tienda y "Restaurar compras"; con Pro, el enlace para
+  // gestionar o cancelar la suscripción de Apple. La fila de cancelar de abajo
+  // sigue para quien compró Pro en la web.
+  const storePay = isNativeApp() && canShowStorePurchase()
   if (isNativeApp()) {
     return (
       <div>
-        <Setting id="license" style={isPro ? srow : { ...srow, borderBottom: 'none' }}>
+        {storePay && (!isPro || noCardTrial) && <Setting id="upgrade"><UpgradeCard subStyle={ssub} /></Setting>}
+        <Setting id="license" style={isPro || storePay ? srow : { ...srow, borderBottom: 'none' }}>
           <div><div style={slbl}>{t('settings.license.label', { plan: label })}</div><div style={ssub}>{t('settings.license.sub')}</div></div>
         </Setting>
+        {storePay && isPro && !noCardTrial && (
+          <Setting id="manage" style={srow}>
+            <div><div style={slbl}>{t('storeBilling.manage')}</div><div style={ssub}>{t('storeBilling.manageSub')}</div></div>
+            <Btn variant="ghost" size="sm" onClick={() => window.open(APPLE_MANAGE_SUBSCRIPTIONS_URL, '_blank', 'noopener,noreferrer')}>{t('storeBilling.manageBtn')}</Btn>
+          </Setting>
+        )}
         {isPro && (
           <Setting id="cancel" style={{ ...srow, borderBottom: 'none' }}>
             <div><div style={slbl}>{t('settings.cancelSub.label')}</div><div style={ssub}>{t('settings.cancelSub.sub')}</div></div>

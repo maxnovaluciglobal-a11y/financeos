@@ -35,6 +35,7 @@ const EXPECTED_VERIFY_JWT: Record<string, boolean> = {
   'send-push': true,
   'send-report-email': false,
   'send-trial-activation-email': false,
+  'revenuecat-webhook': false,
   'stripe-webhook': false,
   'uptime-alert': false,
 };

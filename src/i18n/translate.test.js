@@ -33,7 +33,7 @@ describe('translate', () => {
 })
 
 describe('paridad de las claves nuevas de fase 1 (es/en/pt/de)', () => {
-  const prefixes = ['demoGate.', 'demo.docTitle', 'demo.banner.', 'demo.cta.', 'backup.', 'pro.gate.', 'qa.pasteDetectedDate']
+  const prefixes = ['demoGate.', 'demo.docTitle', 'demo.banner.', 'demo.cta.', 'backup.', 'pro.gate.', 'qa.pasteDetectedDate', 'storeBilling.']
   const pick = (dict) => Object.keys(dict).filter(k => prefixes.some(p => k.startsWith(p))).sort()
   it('las 4 lenguas tienen exactamente las mismas claves', () => {
     const base = pick(es)

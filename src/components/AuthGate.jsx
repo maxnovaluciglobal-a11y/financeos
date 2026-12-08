@@ -51,12 +51,13 @@ async function hasNetworkForOAuth() {
   } catch { return true }
 }
 
-export function LegalNotice({ t, lang, native = isNativeApp() }) {
+// textKey: frase con {terms} y {privacy} (el paywall de la App Store usa la suya).
+export function LegalNotice({ t, lang, native = isNativeApp(), textKey = 'authGate.legalNotice' }) {
   const urls = legalUrls(lang)
   const [open, setOpen] = useState(null) // null | 'terms' | 'privacy'
   // R4-1: el botón atrás de Android cierra la hoja (antes mandaba la app al fondo).
   useBackDismiss(open !== null, () => setOpen(null))
-  const parts = String(t('authGate.legalNotice')).split(/(\{terms\}|\{privacy\})/)
+  const parts = String(t(textKey)).split(/(\{terms\}|\{privacy\})/)
   const linkStyle = { color: 'var(--tx)', textDecoration: 'underline' }
   const link = (which, href, label) => (native
     ? <button type="button" data-testid={`authgate-legal-${which}`} onClick={() => setOpen(which)} style={{ ...linkStyle, background: 'none', border: 'none', padding: '12px 2px', font: 'inherit', cursor: 'pointer' }}>{label}</button>
@@ -251,7 +252,10 @@ export default function AuthGate({ onAuthenticated }) {
     if (!(await hasNetworkForOAuth())) { setError(t('authGate.errorNetwork')); return }
     clearDeletedNotice()
     stashOpenForOAuth(window.location.search)
+    if (tab === 'signup') trackSignupStart('apple')
     const result = await signInWithApple()
+    // iOS: la hoja nativa de Apple se cerró sin elegir; no es un error.
+    if (result.cancelled) return
     if (result.error) setError(friendlyError(t, result.error))
   }
 
@@ -451,18 +455,22 @@ export default function AuthGate({ onAuthenticated }) {
           <button type="button" role="tab" id="authgate-tab-signup" style={s.tabBtn(tab === 'signup')} aria-selected={tab === 'signup'} tabIndex={tab === 'signup' ? 0 : -1} onKeyDown={onTabKey} onClick={() => { setTab('signup'); setError('') }}>{t('authGate.tabSignup')}</button>
         </div>
 
+        {/* Sign in with Apple (pautas de Apple): negro con texto blanco en modo
+            claro y blanco con texto negro en oscuro (--tx/--bg), logo de Apple a la
+            izquierda del texto, mismo alto y ancho que Google y primero en la lista. */}
         {providers.includes('apple') && (
           <button
             type="button"
+            data-testid="authgate-apple"
             onClick={handleApple}
             style={{
-              width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
-              padding: 11, borderRadius: 8, border: 0, background: 'var(--tx)',
-              color: 'var(--bg)', fontSize: 'var(--t-subhead)', fontWeight: 600, cursor: 'pointer', marginBottom: 10,
+              width: '100%', minHeight: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+              padding: '10px 16px', borderRadius: 8, border: 0, background: 'var(--tx)',
+              color: 'var(--bg)', fontSize: 'var(--t-body)', fontWeight: 600, cursor: 'pointer', marginBottom: 10,
               fontFamily: 'var(--sans)',
             }}
           >
-            <svg width="14" height="16" viewBox="0 0 814 1000" aria-hidden="true" fill="currentColor">
+            <svg width="16" height="19" viewBox="0 0 814 1000" aria-hidden="true" fill="currentColor">
               <path d="M788 341c-6 4-108 62-108 190 0 148 130 200 134 202-1 3-21 72-69 142-43 62-88 123-156 123s-86-40-164-40c-77 0-104 41-167 41s-106-57-156-127C44 790 0 668 0 553 0 366 121 267 241 267c63 0 116 42 156 42 38 0 97-44 169-44 27 0 126 2 192 76zM554 160c31-37 53-88 53-139 0-7-1-14-2-20-50 2-110 34-146 76-28 32-55 83-55 135 0 8 1 16 2 18 3 1 9 2 14 2 45 0 101-30 134-72z"/>
             </svg>
             {t('authGate.appleBtn')}
@@ -473,9 +481,9 @@ export default function AuthGate({ onAuthenticated }) {
             type="button"
             onClick={handleGoogle}
             style={{
-              width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
-              padding: 11, borderRadius: 8, border: 0, background: 'var(--bg)',
-              color: 'var(--tx)', fontSize: 'var(--t-subhead)', fontWeight: 600, cursor: 'pointer', marginBottom: 14,
+              width: '100%', minHeight: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
+              padding: '10px 16px', borderRadius: 8, border: 0, background: 'var(--bg)',
+              color: 'var(--tx)', fontSize: 'var(--t-body)', fontWeight: 600, cursor: 'pointer', marginBottom: 14,
               fontFamily: 'var(--sans)',
             }}
           >

@@ -248,7 +248,8 @@ export default function Settings({ setPage } = {}) {
   const results = searchSettings(query, t, searchGroups)
   // App de tienda: sin oferta de prueba ni "Pasar a Pro" en la descripción (NAT-1).
   const showUpgradeHint = !isDemo && canShowProMarketing() && (!isPaidPlan(getLicensePlan()) || !!getLicenseInfo()?.noCard)
-  const upgradeHint = trialState.status?.eligible ? tt('settings.upgrade.title', { days: config.pricing.trialDays }) : t('menu.upgrade.title')
+  // La prueba sin tarjeta se ofrece solo en la web: en la app de tienda, solo "Pasar a Pro".
+  const upgradeHint = trialState.status?.eligible && !isNativeApp() ? tt('settings.upgrade.title', { days: config.pricing.trialDays }) : t('menu.upgrade.title')
 
   return (
     <div className="stack">

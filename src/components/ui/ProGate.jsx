@@ -20,7 +20,7 @@
 // mismo (TrialStartButton → start_pro_trial) si la cuenta todavía puede. Comprar
 // va siempre a los Payment Links sin prueba, con la elección anual/mensual.
 
-import { useId, useMemo, useState } from 'react'
+import { lazy, Suspense, useId, useMemo, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { ProStripSlot } from './proStripSlot.js'
 import { usePlan } from '../../hooks/usePlan.js'
@@ -33,11 +33,14 @@ import { proPriceVars, withCheckoutLang, checkoutFor, checkoutPlanForHref, DEFAU
 import TrialStartButton from './TrialStartButton.jsx'
 import { useProTrial } from '../../core/proTrial.js'
 import { useTrialUiT } from '../proTrial/uiDict.js'
-import { canShowWebCheckout } from '../../native/storePolicy.js'
+import { canShowWebCheckout, canShowStorePurchase } from '../../native/storePolicy.js'
 import { trackEvent } from '../../utils/webAnalytics.js'
 import { IconIQScore } from '../icons/Icons.jsx'
 import { initialSearch, planParam } from '../../utils/deepLink.js'
 import styles from './ui.module.css'
+
+// App de iOS con la compra de la App Store (RevenueCat): se carga solo ahí.
+const StorePaywall = lazy(() => import('../../native/StorePaywall.jsx'))
 
 export const DEFAULT_PRO_BENEFITS = [
   'pro.gate.benefit.advisor',
@@ -106,6 +109,8 @@ export default function ProGate({ children, feature, featureKey, benefits = DEFA
   const canTrial = config.pricing.noCardTrial === true && trialState.status?.eligible === true
   // App de tienda: sin precio ni enlace al checkout web (native/storePolicy.js).
   const webPay = canShowWebCheckout()
+  // App de iOS con compra de la App Store: planes y precios de la tienda.
+  const storePay = !webPay && canShowStorePurchase()
 
   const gate = (
     <div style={{
@@ -137,10 +142,15 @@ export default function ProGate({ children, feature, featureKey, benefits = DEFA
         ))}
       </ul>}
 
-      {!webPay && (
+      {!webPay && !storePay && (
         <p style={{ fontSize: 'var(--t-subhead)', color: 'var(--tm)', lineHeight: 1.5 }}>
           {t('billing.native.unavailable')}
         </p>
+      )}
+      {storePay && (
+        <div style={{ maxWidth: 400, margin: '0 auto' }}>
+          <Suspense fallback={null}><StorePaywall /></Suspense>
+        </div>
       )}
 
       {webPay && <>

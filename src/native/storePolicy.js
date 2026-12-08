@@ -1,17 +1,22 @@
 // src/native/storePolicy.js — qué se puede vender y con qué se puede entrar
 // según dónde corre la app.
 //
-// Pagos (App Store 3.1.1 y 3.1.3(b); Google Play, política de pagos §2 y §4):
+// Pagos (App Store 3.1.1 y 3.1.2; Google Play, política de pagos §2 y §4):
 // dentro de una app de tienda, Pro solo se puede vender con la compra de la
-// tienda (StoreKit / Play Billing). Mientras esa compra no exista (RevenueCat,
-// ver NATIVO-CAPACITOR.md), la app nativa NO muestra precios, botones ni
-// enlaces al checkout de Stripe: solo un texto neutro sin enlace.
-// `iapReady` se enciende el día que la compra de la tienda esté integrada.
+// tienda (StoreKit / Play Billing). La app nativa NUNCA muestra precios, botones
+// ni enlaces al checkout de Stripe.
+//  - iOS: compra de la App Store con RevenueCat (native/storeBilling.js,
+//    docs/ios-store-billing.md). Se enciende sola cuando la compilación trae
+//    la clave PÚBLICA de RevenueCat para iOS (VITE_REVENUECAT_IOS_KEY, empieza
+//    con "appl_"). Sin clave, todo sigue como antes: texto neutro sin compra.
+//  - Android: sin compra de la tienda todavía (`iapReady` en false).
 //
 // Inicio de sesión (App Store 4.8): si la app de iOS ofrece Google, tiene que
-// ofrecer también un servicio equivalente (Sign in with Apple). Hasta que Apple
-// esté configurado en Supabase (`appleSignIn`), iOS entra solo con correo y
-// contraseña, que no exige nada más.
+// ofrecer también Sign in with Apple. Se enciende con VITE_APPLE_SIGN_IN=1 en la
+// compilación, el día que el proveedor Apple esté configurado en Supabase Auth.
+// Hasta entonces iOS entra solo con correo y contraseña. En iOS Apple usa la
+// hoja nativa (native/appleSignIn.js); Google, el navegador del sistema como en
+// Android (native/nativeAuth.js).
 //
 // Inversiones (decisión del 23-nov-2026, D1 de la revisión pre-tiendas): la v1
 // de Google Play y App Store sale sin Inversiones; vuelve en una v2. Con
@@ -22,9 +27,19 @@
 import { isNativeApp, nativePlatform } from './platform.js'
 import { STORE_BUILD } from './storeBuild.js'
 
+// Clave pública de RevenueCat para iOS ("appl_…"). Cualquier otra cosa (vacía,
+// una clave secreta "sk_…" pegada por error) deja la compra apagada: una clave
+// secreta nunca debe viajar en el paquete de la app.
+export function publicRevenueCatIosKey(value) {
+  const v = String(value ?? '').trim()
+  return /^appl_[A-Za-z0-9]+$/.test(v) ? v : ''
+}
+export const REVENUECAT_IOS_KEY = publicRevenueCatIosKey(import.meta.env.VITE_REVENUECAT_IOS_KEY)
+
 export const NATIVE_FLAGS = Object.freeze({
-  iapReady: false,     // compra de la tienda integrada (RevenueCat)
-  appleSignIn: false,  // proveedor Apple configurado en Supabase Auth
+  iapReady: false,                          // compra de la tienda en Android (Play Billing): todavía no
+  iapIos: REVENUECAT_IOS_KEY !== '',        // compra de la App Store con RevenueCat
+  appleSignIn: import.meta.env.VITE_APPLE_SIGN_IN === '1', // proveedor Apple configurado en Supabase Auth
   investments: true,   // sección Inversiones en la app de tienda (Walter, 26-nov-2026: se enciende desde la 1.0.6)
 })
 
@@ -41,7 +56,13 @@ export function webCheckoutAllowed(platform) {
 
 /** ¿Se puede mostrar la compra de la tienda? */
 export function storePurchaseAllowed(platform, flags = NATIVE_FLAGS) {
+  if (platform === 'ios') return flags.iapIos === true || flags.iapReady === true
   return platform !== 'web' && flags.iapReady === true
+}
+
+// Atajo para los componentes: ¿esta instancia vende Pro con la compra de la tienda?
+export function canShowStorePurchase(win = globalThis, flags = NATIVE_FLAGS) {
+  return isNativeApp(win) && storePurchaseAllowed(nativePlatform(win), flags)
 }
 
 /** Proveedores de inicio de sesión externos a mostrar, en orden. */

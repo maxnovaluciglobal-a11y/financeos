@@ -10,6 +10,8 @@ import { de } from './withSections.js'
 
 const ALLOWED = {
   pt: new Set([
+    // Compra en la App Store (dic-2026): "Restaurar compras" es el texto de Apple en pt.
+    'storeBilling.restore',
     // Avisos locales y Puntos y millas (24-nov-2026): solo variables o cognados iguales en pt.
     'la.fixedDue.body', 'loyalty.edit', 'loyalty.form.titleEdit', 'loyalty.estimated',
     // 24-nov-2026: iguales en pt a propósito.

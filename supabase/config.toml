@@ -93,6 +93,10 @@ verify_jwt = false
 [functions.send-report-email]
 verify_jwt = false
 
+# RevenueCat no manda JWT: se autoriza con el header Authorization (REVENUECAT_WEBHOOK_AUTH).
+[functions.revenuecat-webhook]
+verify_jwt = false
+
 # Stripe firma el evento (stripe-signature); no manda JWT.
 [functions.stripe-webhook]
 verify_jwt = false

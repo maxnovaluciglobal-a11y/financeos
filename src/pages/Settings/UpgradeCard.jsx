@@ -4,7 +4,7 @@
 // TrialStartButton); siempre, la compra con la elección anual/mensual en los
 // Payment Links sin prueba. Durante la prueba muestra hasta cuándo dura y deja
 // comprar.
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Btn } from '../../components/ui/index.jsx'
 import PeriodToggle from '../../components/ui/PeriodToggle.jsx'
 import RenewalNote from '../../components/ui/RenewalNote.jsx'
@@ -15,9 +15,12 @@ import { checkoutFor, checkoutPlan, DEFAULT_BILLING_PERIOD, withCheckoutLang } f
 import { trackEvent } from '../../utils/webAnalytics.js'
 import { useAccount } from '../../hooks/useAccount.js'
 import { nativePlatform } from '../../native/platform.js'
-import { webCheckoutAllowed } from '../../native/storePolicy.js'
+import { webCheckoutAllowed, storePurchaseAllowed } from '../../native/storePolicy.js'
 import { useProTrial } from '../../core/proTrial.js'
 import { useTrialUiT } from '../../components/proTrial/uiDict.js'
+
+// App de iOS con la compra de la App Store (RevenueCat): se carga solo ahí.
+const StorePaywall = lazy(() => import('../../native/StorePaywall.jsx'))
 
 export default function UpgradeCard({ subStyle }) {
   const { t, lang } = useT()
@@ -29,6 +32,11 @@ export default function UpgradeCard({ subStyle }) {
   const { trialDays } = config.pricing
   const canTrial = config.pricing.noCardTrial === true && trial.status?.eligible === true
   const buy = () => { trackEvent('checkout_start', { plan: checkoutPlan(period) }); window.location.href = withCheckoutLang(href, lang, account) }
+
+  // App de iOS con compra de la App Store: planes y precios de la tienda.
+  if (storePurchaseAllowed(nativePlatform())) {
+    return <Suspense fallback={null}><StorePaywall compact /></Suspense>
+  }
 
   // App de tienda: sin precio ni checkout de Stripe (native/storePolicy.js).
   if (!webCheckoutAllowed(nativePlatform())) {
