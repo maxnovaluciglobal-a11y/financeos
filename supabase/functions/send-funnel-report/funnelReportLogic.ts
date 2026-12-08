@@ -122,7 +122,7 @@ export function renderReport(data: ReportData, opts: { preview?: boolean } = {})
     ? data.leads.map((r) => `<tr><td ${TD}>${esc(r.etapa)}</td><td ${TDN}>${r.emails}</td><td ${TDN}>${r.confirmados}</td><td ${TDN}>${variation(r.emails, prevLeads.get(r.etapa)?.emails ?? 0)}</td></tr>`).join("\n")
     : `<tr><td ${TD} colspan="4"><span style="${EMAIL_MUTED_STYLE}">Sin leads nuevos esta semana.</span></td></tr>`;
   const body = `
-<p style="margin:0 0 4px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:${EMAIL_BRAND.brand};font-weight:600">Reporte semanal</p>
+<p style="margin:0 0 4px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:${EMAIL_BRAND.eyebrow};font-weight:600">Reporte semanal</p>
 <h1>Embudo del ${label}</h1>
 <p>Semana de lunes a domingo (UTC), sin cuentas internas ni de prueba. La variación compara con la semana anterior${data.previous_is_snapshot ? " (foto guardada al enviarla)" : ""}.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:14px;margin:16px 0 8px">

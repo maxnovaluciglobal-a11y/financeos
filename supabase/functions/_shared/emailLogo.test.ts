@@ -49,9 +49,9 @@ describe("logo de los correos", () => {
   it("v2 (fondo morado opaco) y el logo viejo siguen en sus URL, sin cambios (correos ya enviados)", () => {
     const v2 = readPng(readFileSync(`${ROOT}public/email/moyiq-logo-v2.png`));
     expect([v2.width, v2.height]).toEqual([320, 73]);
-    expect(hex(v2.first)).toBe(EMAIL_BRAND.brand.toUpperCase());
+    expect(hex(v2.first)).toBe("#3C2282");
     const old = readPng(readFileSync(`${ROOT}public/email/moyiq-logo.png`));
-    expect(hex(old.first)).not.toBe(EMAIL_BRAND.brand.toUpperCase());
+    expect(hex(old.first)).not.toBe("#3C2282");
   });
 
   it("la cabecera muestra el logo a 96x33 (≥ 80 px de ancho, libro de marca) con la misma proporción del PNG", () => {

@@ -1,17 +1,20 @@
 import { describe, it, expect } from "vitest";
 import {
-  emailLayout, emailButton, brandEmailBody, contrastRatio,
-  EMAIL_BRAND, EMAIL_DARK, EMAIL_LOGO_URL, EMAIL_CONTRAST_PAIRS, IMPULSO_GRADIENT, IMPULSO_STOPS,
+  emailLayout, emailButton, emailCode, brandEmailBody, contrastRatio,
+  EMAIL_BRAND, EMAIL_DARK, EMAIL_LOGO_URL, EMAIL_CONTRAST_PAIRS,
 } from "./emailLayout.ts";
 import { htmlToText } from "./emailText.ts";
 
-describe("emailLayout (BRD-5, Impulso desde el 26-nov-2026)", () => {
+const PURPLE = /#3C2282|#2D1D59|#8620D0|#7A21FF|#1E1044|#F4F1FB|#E6E0F5|#CBBFEA|#A897DA|#383645/i;
+
+describe("emailLayout (BRD-5, grafito + lima desde el 08-dic-2026)", () => {
   const html = emailLayout({ lang: "en", bodyHtml: "<h2>Hi</h2><p>Body <a href=\"https://x\">link</a></p>", footerHtml: "Footer <a href=\"https://u\">unsubscribe</a>", preheader: "Pre <x>", tag: "Investments" });
 
-  it("header: Impulso gradient with a solid #3C2282 fallback (bgcolor + background-color)", () => {
-    expect(IMPULSO_GRADIENT).toBe("linear-gradient(74deg,#2D1D59 0%,#8620D0 59%,#7A21FF 100%)");
-    expect(html).toMatch(/<td class="mq-head[^"]*" bgcolor="#3C2282" style="background-color:#3C2282;background-image:linear-gradient\(74deg,#2D1D59 0%,#8620D0 59%,#7A21FF 100%\)/);
-    // Nada de la cabecera morada plana anterior ni de los otros degradados.
+  it("header: flat graphite (bgcolor + background-color), no gradient, no purple anywhere", () => {
+    expect(html).toMatch(/<td class="mq-head[^"]*" bgcolor="#1C1D21" style="background-color:#1C1D21;padding:24px 28px">/);
+    expect(html).not.toContain("linear-gradient");
+    expect(html).not.toMatch(PURPLE);
+    // Nada de las cabeceras anteriores.
     expect(html).not.toMatch(/#3C0097|#2F01B0|#4D12AC|#391E63/i);
   });
 
@@ -24,9 +27,15 @@ describe("emailLayout (BRD-5, Impulso desde el 26-nov-2026)", () => {
     expect(html).toMatch(/<html lang="en">/);
   });
 
-  it("lime is never text: not in a color declaration anywhere (tag in white)", () => {
-    expect(html).not.toMatch(/(^|[^-])color:#D0F06E/i);
-    expect(html).toMatch(/color:#FFFFFF">Investments</);
+  it("lime is text only in the header tag, on graphite", () => {
+    expect(html).toMatch(/<td class="mq-tag"[^>]*color:#D0F06E">Investments</);
+    expect(html.match(/(^|[^-])color:#D0F06E/gi)).toHaveLength(1);
+    expect(emailLayout({ lang: "es", bodyHtml: "<p>x</p>" })).not.toMatch(/(^|[^-])color:#D0F06E/i);
+  });
+
+  it("footer: gray 50 with a top border, links in ink", () => {
+    expect(html).toMatch(/class="mq-foot mq-footpad" style="padding:20px 28px;background:#FAFAFA;border-top:1px solid #E6E7EA;/);
+    expect(html).toContain('<a href="https://u" style="color:#1C1D21;text-decoration:underline">');
   });
 
   it("600 px card that shrinks on phones; light and dark declared", () => {
@@ -36,14 +45,15 @@ describe("emailLayout (BRD-5, Impulso desde el 26-nov-2026)", () => {
     expect(html).toContain('meta name="supported-color-schemes" content="light dark"');
   });
 
-  it("dark mode keeps the Impulso header and swaps the light colors for the graphite palette", () => {
+  it("dark mode: darker graphite header, graphite palette, lime button", () => {
     const dark = html.match(/@media \(prefers-color-scheme:dark\)\{([\s\S]*?)\n\}/)?.[1] ?? "";
     expect(dark).toContain(`.mq-card{background:${EMAIL_DARK.card}!important}`);
-    expect(dark).toContain(`[style*="color:${EMAIL_BRAND.brand}"]`);
-    expect(dark).toContain(`color:${EMAIL_DARK.brandText}!important`);
-    expect(dark).toContain(`background-image:${IMPULSO_GRADIENT}!important`);
-    // El botón no hereda el morado claro del selector genérico (td.mq-btn gana).
-    expect(dark).toMatch(/\.mq-body td\.mq-btn,\.mq-body a\.mq-btn\{background:#A897DA!important;background-color:#A897DA!important;color:#1C1D21!important\}/);
+    expect(dark).toContain(`.mq-head{background:#111214!important;background-color:#111214!important}`);
+    // Títulos, enlaces y texto comparten la tinta: en oscuro pasan a gris 50, también en el pie.
+    expect(dark).toContain(`.mq-body [style*="color:#1C1D21"],.mq-foot [style*="color:#1C1D21"]{color:#FAFAFA!important}`);
+    // El botón no hereda el gris 50 del selector genérico (a.mq-btn gana por especificidad).
+    expect(dark).toMatch(/\.mq-body td\.mq-btn,\.mq-body a\.mq-btn\{background:#D0F06E!important;background-color:#D0F06E!important;color:#1C1D21!important\}/);
+    expect(dark).not.toMatch(PURPLE);
     // El oscuro va en su propio <style>: Gmail descarta el bloque entero si no
     // entiende un selector, y el responsivo tiene que sobrevivir.
     expect(html.match(/<style>/g)?.length).toBe(2);
@@ -56,11 +66,14 @@ describe("emailLayout (BRD-5, Impulso desde el 26-nov-2026)", () => {
     expect(htmlToText(html)).not.toContain("Pre <x>");
   });
 
-  it("brands headings and plain links", () => {
-    expect(html).toMatch(/<h2 style="[^"]*color:#3C2282/);
+  it("brands headings (ink) and plain links (ink, underlined)", () => {
+    expect(html).toMatch(/<h2 style="[^"]*color:#1C1D21;font-weight:600/);
     expect(html).toMatch(/font-family:Inter,system-ui/);
-    expect(html).toContain(`<a href="https://x" style="color:${EMAIL_BRAND.brand}`);
-    expect(html).toContain(`<a href="https://u" style="color:${EMAIL_BRAND.brand}`);
+    expect(html).toContain(`<a href="https://x" style="color:${EMAIL_BRAND.brand};text-decoration:underline">`);
+  });
+
+  it("code block: ink on gray 50 with a gray border", () => {
+    expect(emailCode("ABC")).toContain("color:#1C1D21;background:#FAFAFA;border:1px solid #E6E7EA");
   });
 
   it("omits the footer row when there is none", () => {
@@ -68,24 +81,19 @@ describe("emailLayout (BRD-5, Impulso desde el 26-nov-2026)", () => {
   });
 });
 
-describe("emailButton: bulletproof, purple with white text", () => {
+describe("emailButton: bulletproof, lime with ink text", () => {
   const b = emailButton("https://a.test/?open=x&amp;ref=y", "Go");
 
   it("is a table whose cell is painted (bgcolor) so the whole button shows without <a> padding", () => {
-    expect(b).toMatch(/^<table role="presentation"[^>]*><tr><td class="mq-btn" align="center" bgcolor="#3C2282" style="background-color:#3C2282;border-radius:8px;mso-padding-alt:14px 24px">/);
+    expect(b).toMatch(/^<table role="presentation"[^>]*><tr><td class="mq-btn" align="center" bgcolor="#D0F06E" style="background-color:#D0F06E;border-radius:8px;mso-padding-alt:14px 24px">/);
     expect(b).toContain('href="https://a.test/?open=x&amp;ref=y"');
   });
 
-  it("purple fill, white text, 8 px radius, never lime text, never a pill", () => {
-    expect(b).toContain(`background-color:${EMAIL_BRAND.brand}`);
-    expect(b).toContain(`color:${EMAIL_BRAND.onBrand}`);
-    expect(b).not.toContain(`color:${EMAIL_BRAND.accent}`);
+  it("lime fill, ink text, 8 px radius, never a pill", () => {
+    expect(b).toContain(`background-color:${EMAIL_BRAND.button}`);
+    expect(b).toContain(`color:${EMAIL_BRAND.onButton}`);
     expect(b).toContain("border-radius:8px");
     expect(b).not.toMatch(/border-radius:(999|50|100)/);
-  });
-
-  it("chosen over violet because it is the brand action color and has more contrast", () => {
-    expect(contrastRatio(EMAIL_BRAND.onBrand, EMAIL_BRAND.brand)).toBeGreaterThan(contrastRatio(EMAIL_BRAND.onBrand, EMAIL_BRAND.violet));
   });
 
   it("plain text keeps the label and the URL", () => {
@@ -102,12 +110,8 @@ describe("emailButton: bulletproof, purple with white text", () => {
 describe("contrast of every text/background pair (WCAG 2.x)", () => {
   it("contrastRatio matches known values", () => {
     expect(contrastRatio("#FFFFFF", "#000000")).toBeCloseTo(21, 5);
-    expect(contrastRatio("#FFFFFF", "#3C2282")).toBeCloseTo(12.05, 1);
-    expect(contrastRatio("#7A21FF", "#FFFFFF")).toBeCloseTo(6.01, 1);
-  });
-
-  it("white on every Impulso stop is covered", () => {
-    for (const stop of IMPULSO_STOPS) expect(EMAIL_CONTRAST_PAIRS.some((p) => p.bg === stop && p.fg === "#FFFFFF")).toBe(true);
+    expect(contrastRatio("#FFFFFF", "#1C1D21")).toBeCloseTo(16.84, 1);
+    expect(contrastRatio("#D0F06E", "#1C1D21")).toBeCloseTo(13.13, 1);
   });
 
   for (const p of EMAIL_CONTRAST_PAIRS) {

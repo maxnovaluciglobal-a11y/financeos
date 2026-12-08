@@ -1,10 +1,10 @@
 // Auditoría 360, BRD-5: todos los correos que mandan las Edge Functions usan
 // el mismo layout de marca (_shared/emailLayout.ts). Renderiza al menos un
 // correo de cada función migrada con sus funciones puras y comprueba la
-// cabecera Impulso con el logo blanco, la línea lima, el preheader, un solo
+// cabecera grafito con el logo blanco, la línea lima, el preheader, un solo
 // botón y que no queda ningún wrapper viejo (26-nov-2026).
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { EMAIL_LOGO_URL, IMPULSO_GRADIENT } from "./emailLayout.ts";
+import { EMAIL_LOGO_URL } from "./emailLayout.ts";
 import {
   renderKeyEmail, renderTrialEndingEmail, renderPaymentFailedEmail, renderProEndedEmail, notifyNewProPurchase,
 } from "../stripe-webhook/webhookLogic.ts";
@@ -60,11 +60,15 @@ function expectBrand(html: string) {
   // intactos para los correos ya enviados.
   expect(html).toContain("/app/email/moyiq-logo-v3.png");
   expect(html).not.toMatch(/\/app\/email\/moyiq-logo(-v2)?\.png/);
-  // Banda Impulso con el morado plano de respaldo.
-  expect(html).toContain(`bgcolor="#3C2282" style="background-color:#3C2282;background-image:${IMPULSO_GRADIENT}`);
+  // Cabecera grafito plana, línea lima, y nada de morado ni de degradados
+  // (paleta grafito + lima desde el 08-dic-2026, la misma de los newsletters).
+  expect(html).toContain(`bgcolor="#1C1D21" style="background-color:#1C1D21;padding`);
   expect(html).toContain("background:#D0F06E");
-  // La lima nunca es color de texto.
-  expect(html).not.toMatch(/(^|[^-])color:#D0F06E/i);
+  expect(html).not.toMatch(/#3C2282|#2D1D59|#8620D0|#7A21FF|#F4F1FB|#E6E0F5|#CBBFEA|#A897DA|#383645|linear-gradient/i);
+  // La lima solo es texto en la etiqueta de la cabecera (sobre grafito).
+  const limeText = html.match(/(^|[^-])color:#D0F06E/gi) ?? [];
+  expect(limeText.length).toBeLessThanOrEqual(1);
+  if (limeText.length) expect(html).toMatch(/<td class="mq-tag"[^>]*color:#D0F06E">/);
   // Ningún rastro de la paleta ni de la tipografía anteriores (Navy/Latón/Papel, Plex/Instrument)
   // ni el nombre viejo en el HTML.
   expect(html).not.toMatch(/#14213D|#B8863B|#8A6329|#CC9A52|#F1EEE6|IBM Plex|Instrument Sans/i);

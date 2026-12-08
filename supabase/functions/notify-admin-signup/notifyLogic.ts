@@ -52,7 +52,7 @@ export function renderNotifyEmail(event: SignupEvent, details: SignupDetails): {
   const html = emailLayout({
     lang: 'es',
     tag: copy.tag,
-    bodyHtml: `<p style="margin:0 0 16px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:${EMAIL_BRAND.brand}">${copy.eyebrow}</p>
+    bodyHtml: `<p style="margin:0 0 16px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:${EMAIL_BRAND.eyebrow}">${copy.eyebrow}</p>
           <div style="${label}">Email</div>
           <div style="font-size:19px;font-weight:600;color:${EMAIL_BRAND.brand};word-break:break-all;margin-bottom:${details.fuente ? '16' : '22'}px">${details.email}</div>
           ${details.fuente ? `

@@ -45,8 +45,9 @@ describe('renderEmail', () => {
     const r = renderEmail('welcome', LEAD, CONFIG)
     expect(r.html).toContain(EMAIL_LOGO_URL)
     expect(r.html).toContain(`background:${EMAIL_BRAND.accent}`)
-    expect(r.html).toContain(`color:#FFFFFF">Inversiones<`)
-    expect(r.html).not.toContain(`color:${EMAIL_BRAND.accent}`)
+    // Etiqueta en lima sobre la cabecera grafito: el único texto lima del correo.
+    expect(r.html).toMatch(/<td class="mq-tag"[^>]*color:#D0F06E">Inversiones</)
+    expect(r.html.match(/(^|[^-])color:#D0F06E/gi)).toHaveLength(1)
     expect(r.html).not.toContain('#12161F')
   })
 

@@ -52,7 +52,8 @@ describe("send-funnel-report (EST-9)", () => {
     expect(html.match(/Meta al 17-ene-2027/g)).toHaveLength(7);
     expect(html).toContain("+1 (+50 %)");
     expect(html).toContain("s/d");
-    expect(html).toContain("background-color:#3C2282;background-image:linear-gradient(74deg");
+    expect(html).toContain('bgcolor="#1C1D21" style="background-color:#1C1D21;padding');
+    expect(html).not.toMatch(/#3C2282|linear-gradient/i);
     expect(html).not.toMatch(/\bvos\b|tenés|podés|querés/);
     expect(renderReport(DATA, { preview: true }).subject.startsWith("[Vista previa]")).toBe(true);
   });
