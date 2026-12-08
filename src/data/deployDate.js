@@ -30,8 +30,8 @@ export const REBRAND_DEPLOY_DATE = '2026-11-18'
 // fecha y sigue reemplazando a la del 24-nov, igual que la landing
 // (feat/privacidad-ayuda). La copia de la versión de la mañana está en
 // 03 - Legal y Cumplimiento/versiones/.
-export const PRIVACY_DEPLOY_DATE = '2026-11-26'
-export const PRIVACY_PREVIOUS_DATE = '2026-11-24'
+export const PRIVACY_DEPLOY_DATE = '2026-12-08'
+export const PRIVACY_PREVIOUS_DATE = '2026-11-26'
 
 // Vigencia propia de los Términos de Uso (ronda 4 pre-tiendas, R3-2): su texto
 // cambió en 8d228a6 (sincronización opcional y «datos de la app») y la landing

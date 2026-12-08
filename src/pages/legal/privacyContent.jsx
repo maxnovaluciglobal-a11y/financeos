@@ -13,6 +13,8 @@
 // el servidor y perfil de inversionista en user_metadata), comentarios y NPS, clics
 // de Resend, la cancelación en Stripe al borrar la cuenta (automática, con respaldo
 // manual) y los apartados de Chile (Ley 21.719) y Brasil (LGPD).
+// ACTUALIZADO 2026-12-08 (App Store): inicio de sesión con Apple, Apple y RevenueCat como
+// proveedores del cobro de Pro dentro de la app de iPhone, y cómo cancelar esa suscripción.
 
 // vitest.config.js no carga el plugin de React: el JSX se transforma con el runtime
 // clásico (React.createElement), así que React tiene que estar en scope.
@@ -53,7 +55,9 @@ function EsBody() {
         <h2>2. Cuenta de usuario</h2>
         <p>
           Para usar la app necesitas una <strong>cuenta gratuita</strong>. Guardamos el email de
-          la cuenta. Si entras con Google, recibimos de Google tu email y tu nombre. La
+          la cuenta. Si entras con Google, recibimos de Google tu email y tu nombre. En la app de
+          iPhone también puedes entrar con Apple: recibimos de Apple tu email (o una dirección de
+          reenvío de Apple, si eliges ocultar tu correo) y, si decides compartirlo, tu nombre. La
           contraseña la gestiona el servicio de autenticación de forma cifrada; nosotros nunca
           la vemos.
         </p>
@@ -242,6 +246,18 @@ function EsBody() {
             cancelar la suscripción. Nunca vemos los datos de la tarjeta; recibimos solo la
             confirmación del pago y el email asociado a la compra.
           </li>
+          <li>
+            <strong>Apple (EE. UU.):</strong> en la app de iPhone, el inicio de sesión si eliges
+            entrar con Apple y el cobro de Pro si lo compras dentro de la app (compras de App Store).
+            Apple procesa ese pago como responsable propio; nunca vemos los datos de tu tarjeta.
+          </li>
+          <li>
+            <strong>RevenueCat (EE. UU.):</strong> si compras Pro en la app de iPhone, gestiona esa
+            suscripción por encargo nuestro. Recibe el identificador interno de tu cuenta (no tu
+            email), el historial de compras de App Store (producto, fechas, país de la tienda y
+            estado) y datos técnicos de la app necesarios para validarlas, y nos avisa para activar,
+            renovar o quitar tu plan Pro.
+          </li>
           <li><strong>Resend (EE. UU.):</strong> envío de correos, lista de los newsletters y medición de clics en los enlaces de los correos (punto 8).</li>
           <li><strong>Vercel (EE. UU.):</strong> alojamiento de la app y del sitio web, y estadísticas de uso anónimas (punto 8).</li>
           <li>
@@ -353,6 +369,13 @@ function EsBody() {
           constancia de una cancelación, como se indica en esta política.
         </p>
         <p>
+          Si compraste Pro dentro de la app de iPhone, la suscripción es con Apple y eliminar la
+          cuenta no la cancela: cancélala en Ajustes del iPhone › tu nombre › Suscripciones. Apple
+          conserva sus registros de la compra según su propia política, y RevenueCat conserva el
+          historial de compras asociado al identificador de la cuenta borrada; si quieres que lo
+          eliminemos, escríbenos a support@moyiq.app.
+        </p>
+        <p>
           Puedes pedir acceso, rectificación, supresión, oposición, portabilidad, limitación o bloqueo
           del tratamiento, y retirar tu consentimiento, escribiendo a support@moyiq.app desde el correo
           de tu cuenta (si escribes desde otro, podemos pedirte que confirmes que eres tú). Es gratis.
@@ -385,7 +408,7 @@ function EsBody() {
         </p>
         <ul className={s.list}>
           <li><strong>Responsable:</strong> MAXNOVA & LUCI Global LLC (datos en el punto 1). No tenemos domicilio ni representante en Chile, y no hemos designado un encargado de prevención. support@moyiq.app es nuestro medio de contacto para ti y para la Agencia.</li>
-          <li><strong>Origen y finalidades:</strong> los datos vienen de ti (y, si entras con Google, de Google; los de pago, de Stripe). Las finalidades y bases son las de cada dato en el punto 4: ejecución del contrato, tu consentimiento, obligaciones legales e intereses legítimos.</li>
+          <li><strong>Origen y finalidades:</strong> los datos vienen de ti (y, si entras con Google o con Apple, de ellos; los de pago, de Stripe o, si compras en la app de iPhone, de Apple y RevenueCat). Las finalidades y bases son las de cada dato en el punto 4: ejecución del contrato, tu consentimiento, obligaciones legales e intereses legítimos.</li>
           <li><strong>Intereses legítimos:</strong> conocer de forma agregada el uso de la app (estadísticas), saber si se usan los enlaces de los correos de servicio (medición de clics) y proteger el servicio de robots y abusos (Cloudflare Turnstile y límites de uso). Puedes oponerte.</li>
           <li><strong>Consentimiento:</strong> puedes retirarlo en cualquier momento y sin dar motivos, con el enlace de baja de cada correo o escribiendo a support@moyiq.app. Retirarlo no afecta lo tratado antes.</li>
           <li><strong>Tus derechos:</strong> acceso, rectificación, supresión, oposición, portabilidad y bloqueo. Los ejerces por escrito a support@moyiq.app, sin costo, indicando quién eres, una dirección para responderte y qué datos o tratamiento pides revisar.</li>
@@ -470,7 +493,10 @@ function EnBody() {
         <h2>2. User account</h2>
         <p>
           A <strong>free account</strong> is required to use the app. We store the account email.
-          If the user signs in with Google, we receive their email and name from Google. The
+          If the user signs in with Google, we receive their email and name from Google. In the
+          iPhone app, the user can also sign in with Apple: we receive their email from Apple (or an
+          Apple relay address, if they choose to hide their email) and, if they choose to share it,
+          their name. The
           password is handled, encrypted, by the authentication service; we never see it.
         </p>
       </div>
@@ -652,6 +678,18 @@ function EnBody() {
             cancel the subscription. We never see card details; we only receive the payment
             confirmation and the email used for the purchase.
           </li>
+          <li>
+            <strong>Apple (USA):</strong> in the iPhone app, sign-in if the user chooses to sign in
+            with Apple, and billing for Pro if it is bought inside the app (App Store purchases).
+            Apple processes that payment as an independent controller; we never see card details.
+          </li>
+          <li>
+            <strong>RevenueCat (USA):</strong> if Pro is bought in the iPhone app, manages that
+            subscription on our behalf. It receives the internal identifier of the account (not the
+            email), the App Store purchase history (product, dates, store country, and status), and
+            technical app data needed to validate the purchases, and tells us when to activate, renew,
+            or remove the Pro plan.
+          </li>
           <li><strong>Resend (USA):</strong> sending emails, the newsletter list, and click measurement on email links (section 8).</li>
           <li><strong>Vercel (USA):</strong> hosting for the app and the website, and anonymous usage statistics (section 8).</li>
           <li>
@@ -759,6 +797,13 @@ function EnBody() {
           described in this policy.
         </p>
         <p>
+          If Pro was bought inside the iPhone app, the subscription is with Apple and deleting the
+          account does not cancel it: cancel it in iPhone Settings › your name › Subscriptions.
+          Apple keeps its own purchase records under its own policy, and RevenueCat keeps the
+          purchase history linked to the identifier of the deleted account; to have it deleted, write
+          to support@moyiq.app.
+        </p>
+        <p>
           You can request access, rectification, erasure, objection, portability, restriction or
           blocking of processing, and withdraw your consent, by writing to support@moyiq.app from your
           account email (if you write from another address, we may ask you to confirm it is you). It
@@ -792,7 +837,7 @@ function EnBody() {
         </p>
         <ul className={s.list}>
           <li><strong>Controller:</strong> MAXNOVA & LUCI Global LLC (details in section 1). We have no address or representative in Chile and have not appointed a prevention officer. support@moyiq.app is our contact channel for you and for the Agency.</li>
-          <li><strong>Sources and purposes:</strong> the data comes from you (and, if you sign in with Google, from Google; payment data, from Stripe). Purposes and bases are those listed for each item in section 4: performance of the contract, your consent, legal obligations, and legitimate interests.</li>
+          <li><strong>Sources and purposes:</strong> the data comes from you (and, if you sign in with Google or Apple, from them; payment data, from Stripe or, for purchases in the iPhone app, from Apple and RevenueCat). Purposes and bases are those listed for each item in section 4: performance of the contract, your consent, legal obligations, and legitimate interests.</li>
           <li><strong>Legitimate interests:</strong> knowing in aggregate how the app is used (statistics), knowing whether links in service emails are used (click measurement), and protecting the service from bots and abuse (Cloudflare Turnstile and usage limits). You can object.</li>
           <li><strong>Consent:</strong> you can withdraw it at any time without giving reasons, through the unsubscribe link in each email or by writing to support@moyiq.app. Withdrawing it does not affect earlier processing.</li>
           <li><strong>Your rights:</strong> access, rectification, erasure, objection, portability, and blocking. You exercise them in writing at support@moyiq.app, free of charge, stating who you are, an address for our reply, and which data or processing you want reviewed.</li>
@@ -878,7 +923,10 @@ function PtBody() {
         <h2>2. Conta de usuário</h2>
         <p>
           Para usar o app é necessária uma <strong>conta gratuita</strong>. Armazenamos o email da
-          conta. Se o usuário entrar com o Google, recebemos do Google o email e o nome dele. A
+          conta. Se o usuário entrar com o Google, recebemos do Google o email e o nome dele. No app
+          de iPhone, também é possível entrar com a Apple: recebemos da Apple o email (ou um endereço
+          de reencaminhamento da Apple, se o usuário escolher ocultar o email) e, se ele decidir
+          compartilhá-lo, o nome. A
           senha é gerenciada, criptografada, pelo serviço de autenticação; nós nunca a vemos.
         </p>
       </div>
@@ -1062,6 +1110,17 @@ function PtBody() {
             ou cancelar a assinatura. Nunca vemos os dados do cartão; recebemos apenas a confirmação do
             pagamento e o email da compra.
           </li>
+          <li>
+            <strong>Apple (EUA):</strong> no app de iPhone, o login se o usuário escolher entrar com a
+            Apple e a cobrança do Pro se ele for comprado dentro do app (compras da App Store). A Apple
+            processa esse pagamento como controladora própria; nunca vemos os dados do cartão.
+          </li>
+          <li>
+            <strong>RevenueCat (EUA):</strong> se o Pro for comprado no app de iPhone, gerencia essa
+            assinatura em nosso nome. Recebe o identificador interno da conta (não o email), o
+            histórico de compras da App Store (produto, datas, país da loja e status) e dados técnicos
+            do app necessários para validá-las, e nos avisa para ativar, renovar ou remover o plano Pro.
+          </li>
           <li><strong>Resend (EUA):</strong> envio de emails, lista das newsletters e medição de cliques nos links dos emails (item 8).</li>
           <li><strong>Vercel (EUA):</strong> hospedagem do app e do site, e estatísticas de uso anônimas (item 8).</li>
           <li>
@@ -1169,6 +1228,13 @@ function PtBody() {
           na Stripe, a ficha de cliente (identificador de cliente e email da compra) e os comprovantes
           de pagamento, por obrigações legais, contábeis e fiscais, e o registro de um cancelamento,
           como indica esta política.
+        </p>
+        <p>
+          Se o Pro foi comprado dentro do app de iPhone, a assinatura é com a Apple e excluir a conta
+          não a cancela: cancele em Ajustes do iPhone › seu nome › Assinaturas. A Apple guarda os
+          próprios registros da compra segundo a política dela, e a RevenueCat guarda o histórico de
+          compras associado ao identificador da conta excluída; para pedir que o apaguemos, escreva
+          para support@moyiq.app.
         </p>
         <p>
           Você pode pedir acesso, retificação, eliminação, oposição, portabilidade, limitação ou
@@ -1297,7 +1363,9 @@ function DeBody() {
         <p>
           Für die Nutzung der App benötigen Sie ein <strong>kostenloses Benutzerkonto</strong>. Wir
           speichern Ihre E-Mail-Adresse. Melden Sie sich mit Google an, erhalten wir von Google Ihre
-          E-Mail-Adresse und Ihren Namen. Ihr Passwort wird vom Authentifizierungsdienst
+          E-Mail-Adresse und Ihren Namen. In der iPhone-App können Sie sich auch mit Apple anmelden:
+          Dann erhalten wir von Apple Ihre E-Mail-Adresse (oder eine Weiterleitungsadresse von Apple,
+          wenn Sie Ihre E-Mail-Adresse verbergen) und, wenn Sie ihn teilen, Ihren Namen. Ihr Passwort wird vom Authentifizierungsdienst
           ausschließlich verschlüsselt verarbeitet; wir sehen es nicht.
         </p>
         <p>
@@ -1551,6 +1619,17 @@ function DeBody() {
             Kaufs, nie Kartendaten. Über das Kundenportal von Stripe können Sie das Abo verwalten oder
             kündigen.
           </li>
+          <li>
+            <strong>Apple (USA):</strong> in der iPhone-App die Anmeldung mit Apple, wenn Sie sie
+            wählen, und die Abrechnung von Pro bei einem Kauf in der App (App-Store-Käufe). Apple
+            verarbeitet diese Zahlung als eigener Verantwortlicher; Kartendaten sehen wir nie.
+          </li>
+          <li>
+            <strong>RevenueCat (USA):</strong> verwaltet in unserem Auftrag ein in der iPhone-App
+            gekauftes Pro-Abo. Erhält die interne Kennung Ihres Kontos (nicht Ihre E-Mail-Adresse), die
+            App-Store-Kaufhistorie (Produkt, Daten, Store-Land und Status) und die zur Prüfung nötigen
+            technischen App-Daten und teilt uns mit, wann Pro aktiviert, verlängert oder beendet wird.
+          </li>
           <li><strong>Resend (USA):</strong> Versand von E-Mails, Newsletter-Liste und Klickmessung in E-Mails (Abschnitt 8).</li>
           <li><strong>Vercel Inc. (USA):</strong> Hosting von App und Website sowie anonyme Nutzungsstatistik (Abschnitt 8).</li>
           <li>
@@ -1607,7 +1686,11 @@ function DeBody() {
             Kündigung abzuschließen; danach löschen wir ihn. War die E-Mail-Adresse für einen
             Newsletter angemeldet, entfernen wir sie aus der Liste unseres E-Mail-Dienstleisters. Bei
             Stripe bleiben der Kundendatensatz (Kundenkennung und E-Mail-Adresse des Kaufs) und die
-            Zahlungsnachweise aufgrund gesetzlicher Aufbewahrungspflichten erhalten.
+            Zahlungsnachweise aufgrund gesetzlicher Aufbewahrungspflichten erhalten. Wurde Pro in der
+            iPhone-App gekauft, besteht das Abo bei Apple, und die Löschung des Kontos kündigt es nicht:
+            Kündigen Sie es in den iPhone-Einstellungen › Ihr Name › Abonnements. Apple bewahrt eigene
+            Kaufunterlagen nach seiner Richtlinie auf; RevenueCat bewahrt die Kaufhistorie zur Kennung
+            des gelöschten Kontos auf. Auf Wunsch an support@moyiq.app löschen wir sie.
           </li>
           <li>E-Mail-Adressen für Neuigkeiten: bis zu Ihrer Abmeldung oder dem Widerruf Ihrer Einwilligung.</li>
           <li>
