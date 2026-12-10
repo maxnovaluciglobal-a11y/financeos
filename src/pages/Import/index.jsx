@@ -23,6 +23,7 @@ import {
   createImportBatch, buildTransactions, MAX_ROWS,
 } from './fileParser.js'
 import { applyRulesToImportRows } from '../../utils/categoryRules.js'
+import { findLayout, saveLayout, isMappingComplete, setCategoryForMerchant } from './importSpeed.js'
 import SheetSelect from '../../components/ui/SheetSelect.jsx'
 import { splitSetAsides } from '../../utils/setAside.js'
 
@@ -122,6 +123,11 @@ export default function ImportMovements({ setPage } = {}) {
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState(null)
   const [warning, setWarning] = useState(null)
+  // Cómo se armaron las columnas sin pasar por el paso 2: 'layout' (formato
+  // recordado), 'bank' (plantilla del banco) o null (las eligió la persona).
+  const [autoMapped, setAutoMapped] = useState(null)
+  // Aviso de la última categoría aplicada a otras filas del mismo comercio.
+  const [propagatedNote, setPropagatedNote] = useState(null)
 
   useState(() => {
     if (isDemo) return
@@ -144,9 +150,10 @@ export default function ImportMovements({ setPage } = {}) {
       setFile(f)
       setParsed(result)
       setDetectedBank(bankTemplate)
+      let nextMapping, nextConfig
       if (bankTemplate) {
         const templateMapping = applyTemplate(bankTemplate, result.headers)
-        setMapping({
+        nextMapping = ({
           date:        templateMapping.date        || suggested.date        || result.headers[0] || '',
           description: templateMapping.description || suggested.description || result.headers[1] || '',
           amount:      templateMapping.amount      || suggested.amount      || result.headers[2] || '',
@@ -156,9 +163,9 @@ export default function ImportMovements({ setPage } = {}) {
           account:     suggested.account  || '',
         })
         // dateFormat de la plantilla: desempata DD/MM vs MM/DD si el archivo es ambiguo
-        setModeConfig({ ...bankTemplate.config, dateFormat: bankTemplate.dateFormat })
+        nextConfig = { ...bankTemplate.config, dateFormat: bankTemplate.dateFormat }
       } else {
-        setMapping({
+        nextMapping = ({
           date: suggested.date || result.headers[0] || '',
           description: suggested.description || result.headers[1] || '',
           amount: suggested.amount || result.headers[2] || '',
@@ -169,10 +176,28 @@ export default function ImportMovements({ setPage } = {}) {
         })
         // Sin plantilla: se parte del modo por defecto (y sin el dateFormat de una
         // plantilla de un archivo anterior).
-        setModeConfig(suggested.debit && suggested.credit ? { mode: 'debit_credit', negativeIsExpense: true } : { mode: 'single', negativeIsExpense: true })
+        nextConfig = suggested.debit && suggested.credit ? { mode: 'debit_credit', negativeIsExpense: true } : { mode: 'single', negativeIsExpense: true }
       }
+      // Formato recordado de una importación anterior con los mismos
+      // encabezados: manda sobre la plantilla, porque lo confirmó la persona.
+      const remembered = isDemo ? null : findLayout(result.headers)
+      if (remembered) { nextMapping = { ...nextMapping, ...remembered.mapping }; nextConfig = remembered.modeConfig }
+      setMapping(nextMapping)
+      setModeConfig(nextConfig)
       if (result.totalLines > MAX_ROWS) setWarning(t('imp.warn.maxRows', { n: result.totalLines, max: MAX_ROWS }))
-      setStep(1)
+      // Si las columnas ya se conocen, se salta el paso de columnas y se va
+      // directo a revisar (siempre se puede volver con "Cambiar columnas").
+      const auto = remembered ? 'layout' : bankTemplate ? 'bank' : null
+      if (auto && isMappingComplete(nextMapping, nextConfig)) {
+        const previewRows = await handlePreview(result, nextMapping, nextConfig)
+        // Red de seguridad: si con esas columnas la mayoría de las filas sale
+        // con error, el formato no era el que creíamos y se pide el mapeo.
+        const errors = previewRows.filter(r => r.status === 'error').length
+        if (errors * 2 > previewRows.length) { setAutoMapped(null); setStep(1) } else setAutoMapped(auto)
+      } else {
+        setAutoMapped(null)
+        setStep(1)
+      }
     } catch (err) {
       setWarning(err.code ? t(`imp.fileErr.${err.code}`, { msg: err.detail || '' }) : t('imp.err.read', { msg: err.message }))
     } finally {
@@ -186,9 +211,10 @@ export default function ImportMovements({ setPage } = {}) {
     if (f) handleFile(f)
   }
 
-  async function handlePreview() {
+  async function handlePreview(parsedArg = parsed, mappingArg = mapping, configArg = modeConfig) {
+    setPropagatedNote(null)
     // Región del usuario para desempatar fechas ambiguas (US → MM/DD).
-    const validated = validateRows(parsed.rows, mapping, { ...modeConfig, locale: `${settings.language || 'es'}-${settings.country || ''}` })
+    const validated = validateRows(parsedArg.rows, mappingArg, { ...configArg, locale: `${settings.language || 'es'}-${settings.country || ''}` })
     let existing = []
     if (!isDemo) {
       const [inc, exp] = await Promise.all([dbGetAll('incomes'), dbGetAll('expenses')])
@@ -212,8 +238,10 @@ export default function ImportMovements({ setPage } = {}) {
     // Por defecto solo se incluyen los NUEVOS (status 'valid'). Duplicados y
     // posibles duplicados quedan desmarcados para no re-duplicar el mes; el
     // usuario puede incluirlos con un clic si quiere.
-    setRows(withCategory.map(r => ({ ...r, _include: r.status === 'valid' })))
+    const nextRows = withCategory.map(r => ({ ...r, _include: r.status === 'valid' }))
+    setRows(nextRows)
     setStep(2)
+    return nextRows
   }
 
   async function handleImport() {
@@ -253,6 +281,9 @@ export default function ImportMovements({ setPage } = {}) {
       // en IndexedDB y no se veía hasta recargar) y marcar el cambio para que el
       // sync lo suba a la nube.
       if (ok > 0) {
+        // Recordar las columnas de este formato: la próxima cartola igual va
+        // directo a revisar.
+        saveLayout(parsed?.headers, mapping, modeConfig)
         try { await rehydrate() } catch (e) { logClientError({ type: 'swallowed', message: String(e?.message || e), source: 'import.rehydrate' }) }
         try { markLocalChange() } catch (e) { logClientError({ type: 'swallowed', message: String(e?.message || e), source: 'import.markChange' }) }
       }
@@ -268,7 +299,7 @@ export default function ImportMovements({ setPage } = {}) {
   }
 
   function reset() {
-    setStep(0); setFile(null); setParsed(null); setRows([]); setResult(null); setWarning(null)
+    setStep(0); setFile(null); setParsed(null); setRows([]); setResult(null); setWarning(null); setAutoMapped(null); setPropagatedNote(null)
   }
 
   const stats = useMemo(() => {
@@ -504,8 +535,8 @@ export default function ImportMovements({ setPage } = {}) {
           <div style={s.btnRow}>
             <button style={{ ...s.btn, ...s.btnSecondary }} onClick={() => setStep(0)}>{t('imp.back')}</button>
             <button style={{ ...s.btn, ...s.btnPrimary }}
-              disabled={!mapping.date || !mapping.description || (modeConfig.mode === 'single' && !mapping.amount) || (modeConfig.mode === 'debit_credit' && !mapping.debit && !mapping.credit)}
-              onClick={handlePreview}>
+              disabled={!isMappingComplete(mapping, modeConfig)}
+              onClick={() => { setAutoMapped(null); handlePreview() }}>
               {t('imp.map.next')}
             </button>
           </div>
@@ -517,6 +548,16 @@ export default function ImportMovements({ setPage } = {}) {
         <>
           <div style={s.card}>
             <div style={s.cardTitle}>{t('imp.review.title')}</div>
+            {autoMapped && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '10px 14px', background: 'var(--fill)', borderRadius: 8, marginBottom: 14, fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)' }}>
+                <span style={{ flex: 1, minWidth: 180 }}>
+                  {autoMapped === 'layout' ? t('imp.review.autoLayout') : t('imp.review.autoBank', { bank: detectedBank?.name || '' })}
+                </span>
+                <button type="button" style={{ background: 'none', border: 0, padding: 0, color: 'var(--blu)', fontSize: 'var(--t-footnote)', fontWeight: 600, cursor: 'pointer' }} onClick={() => setStep(1)}>
+                  {t('imp.review.changeCols')}
+                </button>
+              </div>
+            )}
             <div style={s.summaryGrid}>
               <div style={s.summaryItem}><div style={s.summaryLabel}>{t('imp.review.total')}</div><div style={s.summaryVal}>{stats.total}</div></div>
               <div style={s.summaryItem}><div style={s.summaryLabel}>{t('imp.review.valid')}</div><div style={{ ...s.summaryVal, color: 'var(--accent)' }}>{stats.valid}</div></div>
@@ -555,7 +596,11 @@ export default function ImportMovements({ setPage } = {}) {
                   <td style={s.td}>
                     <SheetSelect
                       value={row.category || ''}
-                      onChange={e => setRows(r => r.map((x, j) => j === i ? { ...x, category: e.target.value, categorySuggested: false } : x))}
+                      onChange={e => {
+                        const { rows: next, propagated } = setCategoryForMerchant(rows, i, e.target.value)
+                        setRows(next)
+                        setPropagatedNote(propagated > 0 ? t(propagated === 1 ? 'imp.review.propagated.one' : 'imp.review.propagated.many', { n: propagated }) : null)
+                      }}
                       style={{ ...s.select, width: 'auto', minWidth: 120, padding: '4px 6px', fontSize: 'var(--t-footnote)' }}
                     >
                       <option value="">{t('imp.review.noCategory')}</option>
@@ -572,6 +617,9 @@ export default function ImportMovements({ setPage } = {}) {
             </table>
           </div>
 
+          {propagatedNote && (
+            <div role="status" style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', marginBottom: 10 }}>{propagatedNote}</div>
+          )}
           <div style={{ background: 'var(--accent-bg)', border: 0, borderRadius: 8, padding: '12px 14px', fontSize: 'var(--t-footnote)', color: 'var(--tx)', fontFamily: 'var(--sans)', marginBottom: 16 }}>
             {t('imp.review.note')}
           </div>
