@@ -27,6 +27,10 @@ export const LEGACY_KEY = 'fnos_db_legacy_uid' // dueña de la base 'financeos' 
 export const VAULT_PREFIX = 'fnos_acct__'
 export const LEGACY_DB = 'financeos'
 export const UNKNOWN = '?'
+// Aviso de una sola vez tras cambiar de cuenta (31-oct-2026: al entrar con
+// otra cuenta parecía que se había perdido todo). Es del dispositivo: lo lee
+// la cuenta que entra, después de recargar.
+export const SWITCH_NOTICE_KEY = 'fnos_account_switch_notice'
 const LEGACY_BAG = 'legacy'
 
 // Claves de dispositivo: no son de ninguna cuenta (cotizaciones públicas,
@@ -36,7 +40,7 @@ const DEVICE_KEYS = new Set([
   OWNER_KEY, LEGACY_KEY,
   'fnos_tasa_ar_v1', 'fnos_tasa_fixer_v1', 'fnos_tasa_ve_v1', 'fnos_indicadores_v1',
   'fnos_error_log', 'fnos_demo_tour_done', 'fnos_demo_gate_passed', 'fnos_safari_storage_notice',
-  'fnos_signup_open', 'fnos_demo_lang',
+  'fnos_signup_open', 'fnos_demo_lang', SWITCH_NOTICE_KEY,
 ])
 
 export function isAccountKey(k) {
@@ -114,6 +118,7 @@ export function applyAccountSwitch(user, plan) {
     writeDeviceOwner(user)
     return
   }
+  const previous = readDeviceOwner()
   const keys = []
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i)
@@ -134,7 +139,21 @@ export function applyAccountSwitch(user, plan) {
     if (plan.restoreFrom === LEGACY_BAG) localStorage.setItem(LEGACY_KEY, user.id)
   }
   writeDeviceOwner(user)
+  // El aviso es un extra: si no entra en localStorage, el cambio ya está hecho.
+  try {
+    localStorage.setItem(SWITCH_NOTICE_KEY, JSON.stringify({
+      prev: maskEmail(previous?.email), restored: !!plan.restoreFrom, at: Date.now(),
+    }))
+  } catch { /* almacenamiento lleno: el cambio de cuenta ya quedó aplicado */ }
 }
+
+// Lee y valida el aviso pendiente (null si no hay o si es de hace más de un día).
+export function readSwitchNotice(now = Date.now()) {
+  const n = lsJSON(SWITCH_NOTICE_KEY)
+  if (!n || typeof n !== 'object' || !(now - (Number(n.at) || 0) < 864e5)) return null
+  return { prev: typeof n.prev === 'string' ? n.prev : null, restored: !!n.restored }
+}
+export function clearSwitchNotice() { try { localStorage.removeItem(SWITCH_NOTICE_KEY) } catch { /* nada que borrar */ } }
 
 export function maskEmail(email) {
   if (typeof email !== 'string' || !email.includes('@')) return null

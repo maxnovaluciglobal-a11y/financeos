@@ -4,7 +4,7 @@ import { prefetchTabs } from './utils/prefetchTabs.js'
 import LicenseGate from './components/LicenseGate.jsx'
 import AuthGate from './components/AuthGate.jsx'
 import { isLicenseActive, isStarterAcknowledged, getServerEntitlement, validateLicense, acknowledgeStarter, getLicenseKey } from './utils/licenseValidator.js'
-import { readDeviceOwner, readLegacyUid, planAccountSwitch, applyAccountSwitch, hasVault, legacyBagLicenseKey } from './core/deviceOwner.js'
+import { readDeviceOwner, readLegacyUid, planAccountSwitch, applyAccountSwitch, hasVault, legacyBagLicenseKey, readSwitchNotice } from './core/deviceOwner.js'
 import { disablePush, isPushEnabled, refreshPushOnOpen } from './core/push.js'
 import { getSession, onAuthChange, syncUserLang } from './core/auth.js'
 import { AppProvider, useApp } from './context/AppContext.jsx'
@@ -81,6 +81,7 @@ const AdminCRM         = lazy(() => import('./admin/AdminCRM.jsx'))
 const TrialUnsubscribe = lazy(() => import('./components/TrialUnsubscribe.jsx'))
 const ResetPassword    = lazy(() => import('./components/ResetPassword.jsx'))
 const DeviceSwitch     = lazy(() => import('./components/DeviceSwitch.jsx'))
+const AccountSwitchNotice = lazy(() => import('./components/AccountSwitchNotice.jsx'))
 
 const PageLoader = () => <PageSkeleton />
 const BootFallback = ({ children }) => <Suspense fallback={<BootSplash />}>{children}</Suspense>
@@ -340,11 +341,18 @@ function Inner() {
   if (dbError) return <DbErrorScreen kind={dbError} />
 
   const showOnboarding = !loading && !settings.onboardingDone
+  // Tras cambiar de cuenta: qué cuenta está activa y que la otra sigue guardada.
+  const switchNotice = !!session?.user && !isDemo && readSwitchNotice() != null
 
   if (showOnboarding) {
     // goTo: el onboarding puede pedir abrir una página al terminar (ej. 'import'
     // cuando el usuario elige subir su cartola). Sin goTo, cae a dashboard.
-    return <Suspense fallback={<PageLoader />}><Onboarding onComplete={(goTo) => { if (goTo) setPage(goTo) }} /></Suspense>
+    return (
+      <>
+        <Suspense fallback={<PageLoader />}><Onboarding onComplete={(goTo) => { if (goTo) setPage(goTo) }} /></Suspense>
+        {switchNotice && <Suspense fallback={null}><AccountSwitchNotice /></Suspense>}
+      </>
+    )
   }
 
   return (
@@ -360,6 +368,7 @@ function Inner() {
       {session?.user && !isDemo && (
         <Suspense fallback={null}><ProTrialNotices setPage={setPage} page={page} userId={session.user.id} /></Suspense>
       )}
+      {switchNotice && <Suspense fallback={null}><AccountSwitchNotice /></Suspense>}
       <Toast />
     </Shell>
   )

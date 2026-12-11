@@ -186,3 +186,29 @@ describe('maskEmail', () => {
     expect(maskEmail('sin-arroba')).toBeNull()
   })
 })
+
+describe('aviso tras cambiar de cuenta (31-oct-2026)', () => {
+  it('al entrar otra cuenta deja el aviso con la anterior enmascarada; no viaja en la bolsa', () => {
+    signIn(A)
+    expect(own.readSwitchNotice()).toBeNull()
+    signIn(B)
+    const n = own.readSwitchNotice()
+    expect(n).toEqual({ prev: maskEmail('a@x.com'), restored: false })
+    expect(n.prev).not.toContain('a@x.com')
+    // Es del dispositivo: no queda guardado en la bolsa de ninguna cuenta.
+    expect(isAccountKey(own.SWITCH_NOTICE_KEY)).toBe(false)
+  })
+
+  it('al volver a una cuenta con datos guardados dice que se restauraron', () => {
+    signIn(A); signIn(B); own.clearSwitchNotice()
+    signIn(A)
+    expect(own.readSwitchNotice()).toEqual({ prev: maskEmail('b@x.com'), restored: true })
+  })
+
+  it('misma cuenta: no hay aviso; un aviso viejo (más de un día) se ignora', () => {
+    signIn(A); signIn(A)
+    expect(own.readSwitchNotice()).toBeNull()
+    localStorage.setItem(own.SWITCH_NOTICE_KEY, JSON.stringify({ prev: null, restored: false, at: Date.now() - 2 * 864e5 }))
+    expect(own.readSwitchNotice()).toBeNull()
+  })
+})
