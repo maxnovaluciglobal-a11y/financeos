@@ -165,7 +165,9 @@ describe('privacy: alineada con la landing y el código (auditoría 360, 19-nov-
       const { text } = render('privacy', lang)
       expect(text).toMatch(CHILE[lang])
       expect(text).toContain('21.719')
-      expect(text).toContain('18.623-07')
+      // Ley 21.855 (DO 23-nov-2026): la 21.719 rige desde el 15-oct-2027.
+      expect(text).toContain('21.855')
+      expect(text).not.toContain('18.623-07')
       expect(text).toContain('Agencia de Protección de Datos Personales')
       expect(text).toMatch(BRAZIL[lang])
       expect(text).toContain('ANPD')

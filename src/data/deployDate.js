@@ -30,8 +30,12 @@ export const REBRAND_DEPLOY_DATE = '2026-11-18'
 // fecha y sigue reemplazando a la del 24-nov, igual que la landing
 // (feat/privacidad-ayuda). La copia de la versión de la mañana está en
 // 03 - Legal y Cumplimiento/versiones/.
-export const PRIVACY_DEPLOY_DATE = '2026-12-08'
-export const PRIVACY_PREVIOUS_DATE = '2026-11-26'
+// 11-dic-2026: la Ley 21.855 (DO 23-nov-2026) movió la vigencia de la 21.719 al
+// 15-oct-2027; se actualiza el apartado de Chile en los 4 idiomas, igual que la
+// landing (legal/ley-21855). Copia de la versión del 08-dic en
+// 03 - Legal y Cumplimiento/versiones/.
+export const PRIVACY_DEPLOY_DATE = '2026-12-11'
+export const PRIVACY_PREVIOUS_DATE = '2026-12-08'
 
 // Vigencia propia de los Términos de Uso (ronda 4 pre-tiendas, R3-2): su texto
 // cambió en 8d228a6 (sincronización opcional y «datos de la app») y la landing

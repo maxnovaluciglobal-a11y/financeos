@@ -400,11 +400,10 @@ function EsBody() {
         <h2>12. Si vives en Chile (Ley 19.628 y Ley 21.719)</h2>
         <p>
           La Ley 21.719 reforma la Ley 19.628 y también se aplica a quienes, sin estar establecidos en
-          Chile, ofrecen bienes o servicios a personas que se encuentran allí. A la fecha de esta
-          versión, su entrada en vigencia está fijada para el 1 de diciembre de 2026; el Congreso
-          despachó un proyecto que la posterga al 15 de octubre de 2027 (boletín 18.623-07), que aún no
-          se publica. Esta sección ya sigue lo que esa ley pide; lo que depende de la Agencia de
-          Protección de Datos Personales aplica desde que la ley rija.
+          Chile, ofrecen bienes o servicios a personas que se encuentran allí. La Ley 21.855 (Diario
+          Oficial, 23 de noviembre de 2026) fijó su entrada en vigencia para el 15 de octubre de 2027;
+          hasta entonces rige la Ley 19.628. Esta sección ya sigue lo que la Ley 21.719 pide; lo que
+          depende de la Agencia de Protección de Datos Personales aplica desde que esa ley rija.
         </p>
         <ul className={s.list}>
           <li><strong>Responsable:</strong> MAXNOVA & LUCI Global LLC (datos en el punto 1). No tenemos domicilio ni representante en Chile, y no hemos designado un encargado de prevención. support@moyiq.app es nuestro medio de contacto para ti y para la Agencia.</li>
@@ -829,11 +828,10 @@ function EnBody() {
         <h2>12. If you live in Chile (Law 19.628 and Law 21.719)</h2>
         <p>
           Law 21.719 amends Law 19.628 and also applies to those who, without being established in
-          Chile, offer goods or services to people located there. As of this version, it is set to
-          take effect on December 1, 2026; Congress has passed a bill that postpones it to October
-          15, 2027 (bulletin 18.623-07), which has not yet been published. This section already
-          follows what the law requires; whatever depends on the Personal Data Protection Agency
-          applies once the law is in force.
+          Chile, offer goods or services to people located there. Law 21.855 (Official Gazette,
+          November 23, 2026) set its entry into force for October 15, 2027; until then, Law 19.628
+          applies. This section already follows what Law 21.719 requires; whatever depends on the
+          Personal Data Protection Agency applies once that law is in force.
         </p>
         <ul className={s.list}>
           <li><strong>Controller:</strong> MAXNOVA & LUCI Global LLC (details in section 1). We have no address or representative in Chile and have not appointed a prevention officer. support@moyiq.app is our contact channel for you and for the Agency.</li>
@@ -1273,11 +1271,10 @@ function PtBody() {
         <h2>13. Se você mora no Chile (Lei 19.628 e Lei 21.719)</h2>
         <p>
           A Lei 21.719 reforma a Lei 19.628 e também se aplica a quem, sem estar estabelecido no Chile,
-          oferece bens ou serviços a pessoas que estão lá. Na data desta versão, sua entrada em vigor
-          está fixada para 1º de dezembro de 2026; o Congresso aprovou um projeto que a adia para 15 de
-          outubro de 2027 (boletim 18.623-07), que ainda não foi publicado. Esta seção já segue o que a
-          lei pede; o que depende da Agencia de Protección de Datos Personales vale desde que a lei
-          entre em vigor.
+          oferece bens ou serviços a pessoas que estão lá. A Lei 21.855 (Diario Oficial, 23 de novembro
+          de 2026) fixou sua entrada em vigor para 15 de outubro de 2027; até lá, vale a Lei 19.628.
+          Esta seção já segue o que a Lei 21.719 pede; o que depende da Agencia de Protección de Datos
+          Personales vale desde que essa lei entre em vigor.
         </p>
         <ul className={s.list}>
           <li><strong>Responsável e contato:</strong> MAXNOVA & LUCI Global LLC (item 1). Não temos domicílio nem representante no Chile; support@moyiq.app é nosso canal para você e para a Agência.</li>
@@ -1754,9 +1751,9 @@ function DeBody() {
         <h2>14. Wenn Sie in Chile leben (Gesetze 19.628 und 21.719)</h2>
         <p>
           Das Gesetz 21.719 reformiert das Gesetz 19.628 und gilt auch für Anbieter ohne Niederlassung
-          in Chile, die dort Personen Waren oder Dienstleistungen anbieten. Zum Stand dieser Fassung
-          tritt es am 1. Dezember 2026 in Kraft; der Kongress hat eine Verschiebung auf den 15. Oktober
-          2027 beschlossen (Bulletin 18.623-07), die noch nicht veröffentlicht ist. Verantwortlicher
+          in Chile, die dort Personen Waren oder Dienstleistungen anbieten. Das Gesetz 21.855 (Diario
+          Oficial, 23. November 2026) hat sein Inkrafttreten auf den 15. Oktober 2027 festgelegt; bis
+          dahin gilt das Gesetz 19.628. Verantwortlicher
           ist die MAXNOVA & LUCI Global LLC (Abschnitt 1); wir haben weder Sitz noch Vertreter in
           Chile, und support@moyiq.app ist unser Kontakt für Sie und die Behörde. Sie haben das Recht
           auf Auskunft, Berichtigung, Löschung, Widerspruch, Übertragbarkeit und Sperrung. Wir
