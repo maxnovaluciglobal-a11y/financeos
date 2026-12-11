@@ -57,4 +57,4 @@ Regla: toda clave `fos_`/`fnos_` es **de la cuenta activa** salvo las de `DEVICE
 
 - Con `CHECK` de formato: `starter_leads`, `demo_leads`, `diagnostico_leads`, `tax_calculator_leads`, `invest_leads`, `newsletter_signups`.
 - Con índice único: `newsletter_signups (email, product)`, `crm_contacts (email, producto, origen)`, `trial_activation_emails`.
-- **Sin hacer (necesita OK de Walter, toca producción):** índice único en `lower(email)` en las tablas `*_leads` y `CHECK email = lower(btrim(email))`. Antes hay que contar duplicados y revisar que los formularios hagan upsert y no insert, o el índice rompe altas.
+- Desde el 11-dic-2026 (migración `20261211120000_leads_email_unique`): las cinco tablas `*_leads` (starter, demo, diagnostico, tax_calculator, invest) tienen índice único en `lower(email)` (`<tabla>_email_lower_key`) y `CHECK email = lower(btrim(email))` (`<tabla>_email_normalized_check`). Las funciones `register_*_lead` siguen siendo las que deduplican (bloqueo por correo y búsqueda antes de insertar); la base es el respaldo.
