@@ -47,6 +47,14 @@ export function fmtRef(n, lang, code = lensCur) {
   return sym === '€' && !String(moneyLocale()).startsWith('en') ? `${num}\u00a0${sym}` : sym + num
 }
 
+// Un monto del Inicio en la moneda que muestra la cifra principal: con la
+// lente en US$ o € (refc.mode 'ref' y tasa), convertido; si no, en moneda
+// local. Ingresos y Gastos lo usan para no quedar en otra moneda que el héroe.
+export function lensShowsRef(refc) { return !!(refc?.rate && refc.mode === 'ref') }
+export function fmtLensAmount(n, { refc, sym, lang }) {
+  return lensShowsRef(refc) ? fmtRef(toRef(Math.abs(Number(n) || 0), refc.rate.rate), lang) : fmtMoney(n, sym)
+}
+
 // Nombre de la fuente de una tasa de la lente: "Tasa BCV" o, cruzada con
 // Fixer, "Tasa BCV × EUR/USD Fixer".
 export function rateSourceName(r, t) {

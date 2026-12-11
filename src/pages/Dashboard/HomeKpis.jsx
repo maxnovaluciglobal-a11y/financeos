@@ -20,7 +20,7 @@ import { useApp } from '../../context/AppContext.jsx'
 import { useRefHistory } from '../../hooks/useRefHistory.js'
 import { rateOnOrBefore } from '../../utils/refHistory.js'
 import DeltaLine from './DeltaLine.jsx'
-import { fmtRef } from './RefCurrency.jsx'
+import { fmtRef, fmtLensAmount } from './RefCurrency.jsx'
 import HeroDetailSheet from './HeroDetailSheet.jsx'
 import { toRef } from '../../utils/refRate.js'
 import s from './Home.module.css'
@@ -180,7 +180,7 @@ export default function HomeKpis({ kpis, activeMonth, sym, dualOn, toUSD, pulse,
           const Tag = onOpen ? 'button' : 'div'
           // Misma moneda que la cifra de arriba: con la lente en US$ o €,
           // Ingresos y Gastos también (antes quedaban en moneda local).
-          const amount = showRef ? fmtRef(toRef(k.raw, refc.rate.rate), lang) : fmtMoney(k.raw, sym)
+          const amount = fmtLensAmount(k.raw, { refc, sym, lang })
           return (
             <Tag key={k.key} type={onOpen ? 'button' : undefined} data-tour={k.key === 'inc' ? 'kpi-income' : undefined}
               className={s.pairItem} onClick={onOpen ? () => openMovements(onOpen, k.filter) : undefined}>

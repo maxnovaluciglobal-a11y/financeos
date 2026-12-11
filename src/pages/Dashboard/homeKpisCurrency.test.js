@@ -42,3 +42,12 @@ describe('Inicio: moneda de Ingresos y Gastos', () => {
     expect(vals.every(v => /Bs/.test(v))).toBe(true)
   })
 })
+
+describe('fmtLensAmount (lo comparten el Inicio clásico y la lupa)', async () => {
+  const { fmtLensAmount } = await import('./RefCurrency.jsx')
+  it('con la lente en US$ convierte; sin lente o en local, moneda local', () => {
+    expect(fmtLensAmount(4000, { refc: { mode: 'ref', rate: { rate: 40 } }, sym: 'Bs', lang: 'es' })).toMatch(/US\$\s?100\b/)
+    expect(fmtLensAmount(4000, { refc: { mode: 'local', rate: { rate: 40 } }, sym: 'Bs', lang: 'es' })).toMatch(/Bs/)
+    expect(fmtLensAmount(4000, { refc: null, sym: 'Bs', lang: 'es' })).toMatch(/Bs/)
+  })
+})

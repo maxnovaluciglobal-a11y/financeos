@@ -38,7 +38,7 @@ import NetWorthCard from './NetWorthCard.jsx'
 import ProjectionCard from './ProjectionCard.jsx'
 import { useHomeData } from './useHomeData.jsx'
 import { HOME_CARDS, homeCardOn, toggleHomeCard } from './homeCards.js'
-import { RateSheet, fetchRateOptions, setLensCurrency } from './RefCurrency.jsx'
+import { RateSheet, fetchRateOptions, setLensCurrency, fmtLensAmount } from './RefCurrency.jsx'
 import { useLensRate } from '../../hooks/useLensRate.js'
 import ConverterSheet from '../../components/ConverterSheet.jsx'
 import { openQuickAdd } from '../../components/quickAddBus.js'
@@ -46,7 +46,7 @@ import { logRejection } from '../../utils/errorLog.js'
 import { rateToolFor, savedRate, isStale, fresherRate, ratePatch } from '../../utils/refRate.js'
 import { prevMonthOf, monthCloseDue, MONTH_BROWSE_KEY } from './dashboardModel.js'
 import hs from './Home.module.css'
-import { currentMonth, fmtMoney, fmtPct } from '../../utils/index.js'
+import { currentMonth, fmtPct } from '../../utils/index.js'
 import { monthLabel } from '../shared/constants.js'
 import { BackupReminderBanner } from '../../components/backup/BackupStatus.jsx'
 import SafariStorageNotice from '../../components/backup/SafariStorageNotice.jsx'
@@ -405,11 +405,13 @@ export default function Dashboard({ setPage }) {
                 { key: 'exp', label: t('dash.kpi.expenses'), raw: kpis.cur.totalExp, n: kpis.cur.expCount, filter: 'expense', sign: '−', cls: ask.cardExp },
               ].map(k => {
                 const Tag = setPage ? 'button' : 'div'
+                // Misma moneda que la cifra de arriba (lente en US$ o €).
+                const amount = fmtLensAmount(k.raw, { refc, sym, lang })
                 return (
                   <Tag key={k.key} type={setPage ? 'button' : undefined} className={`${ask.card} ${k.cls}`} data-tour={k.key === 'inc' ? 'kpi-income' : undefined}
                     onClick={setPage ? () => openMovements(k.filter) : undefined}>
                     <span className={ask.cardLabel}>{k.label}{setPage && <ChevronRight size={14} strokeWidth={1.8} aria-hidden="true" />}</span>
-                    <span className={`num ${ask.cardValue}`}>{k.raw > 0 ? k.sign : ''}<Money>{fmtMoney(k.raw, sym)}</Money></span>
+                    <span className={`num ${ask.cardValue}`}>{k.raw > 0 ? k.sign : ''}<Money>{amount}</Money></span>
                     <span className={ask.cardSub}>{t(`home.count.${k.n === 1 ? 'one' : 'many'}`, { n: k.n })}</span>
                   </Tag>
                 )
