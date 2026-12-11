@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["26C387RBX7.app.moyiq.ios"],
+        "components": [
+          { "/": "/app/*", "comment": "La app abre los enlaces de la app web (correos, ?add=…)" }
+        ]
+      }
+    ]
+  }
+}
