@@ -23,7 +23,7 @@ import {
   createImportBatch, buildTransactions, MAX_ROWS,
 } from './fileParser.js'
 import { applyRulesToImportRows } from '../../utils/categoryRules.js'
-import { findLayout, saveLayout, isMappingComplete, setCategoryForMerchant } from './importSpeed.js'
+import { findLayout, saveLayout, isMappingComplete, setCategoryForMerchant, withTemplateDateFormat } from './importSpeed.js'
 import SheetSelect from '../../components/ui/SheetSelect.jsx'
 import { splitSetAsides } from '../../utils/setAside.js'
 
@@ -181,7 +181,7 @@ export default function ImportMovements({ setPage } = {}) {
       // Formato recordado de una importación anterior con los mismos
       // encabezados: manda sobre la plantilla, porque lo confirmó la persona.
       const remembered = isDemo ? null : findLayout(result.headers)
-      if (remembered) { nextMapping = { ...nextMapping, ...remembered.mapping }; nextConfig = remembered.modeConfig }
+      if (remembered) { nextMapping = { ...nextMapping, ...remembered.mapping }; nextConfig = withTemplateDateFormat(remembered.modeConfig, bankTemplate?.dateFormat) }
       setMapping(nextMapping)
       setModeConfig(nextConfig)
       if (result.totalLines > MAX_ROWS) setWarning(t('imp.warn.maxRows', { n: result.totalLines, max: MAX_ROWS }))

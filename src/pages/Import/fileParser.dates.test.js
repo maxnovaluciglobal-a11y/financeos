@@ -109,3 +109,29 @@ describe('detectColumns reconoce el CSV que exporta la app en en/pt/de', () => {
     expect(m.date).toBe(headers[1]); expect(m.description).toBe(headers[2]); expect(m.amount).toBe(headers[4])
   })
 })
+
+// Bug (dic-2026): las plantillas de Chile, México y Colombia no declaraban
+// dateFormat. Con un archivo ambiguo (todos los días ≤ 12) y la región del
+// usuario en US, la fecha caía en MM/DD: una cartola de BancoEstado del
+// 05/03/2026 (5 de marzo) se importaba como 3 de mayo.
+describe('plantillas de LatAm: el formato del banco manda sobre la región del usuario', () => {
+  it('toda plantilla declara su dateFormat', () => {
+    for (const t of BANK_TEMPLATES) expect(t.dateFormat, t.id).toMatch(/^(DD[/.]MM[/.]YY(YY)?|MM\/DD\/YYYY|YYYY-MM-DD)$/)
+  })
+  it('las de Chile, México y Colombia declaran DD/MM/YYYY', () => {
+    const latam = BANK_TEMPLATES.filter(b => ['CL', 'MX', 'CO'].includes(b.country))
+    expect(latam.length).toBeGreaterThan(10)
+    for (const t of latam) expect(t.dateFormat, t.id).toBe('DD/MM/YYYY')
+  })
+  it('cartola ambigua de BancoEstado con región en-US: 5 de marzo, no 3 de mayo', () => {
+    const t = detectBankTemplate(['Fecha', 'Descripcion', 'Debito', 'Credito', 'Saldo'])
+    expect(t?.id).toBe('bancoestado')
+    const rows = [
+      { Fecha: '05/03/2026', Descripcion: 'Supermercado', Debito: '12.500', Credito: '' },
+      { Fecha: '01/03/2026', Descripcion: 'Sueldo', Debito: '', Credito: '850.000' },
+    ]
+    const mapping = { date: 'Fecha', description: 'Descripcion', debit: 'Debito', credit: 'Credito' }
+    const out = validateRows(rows, mapping, { ...t.config, dateFormat: t.dateFormat, locale: 'en-US' })
+    expect(out.map(r => r.date)).toEqual(['2026-03-05', '2026-03-01'])
+  })
+})

@@ -9,7 +9,9 @@
  * - fingerprint: keywords únicas en headers para detectar el banco
  * - mapping: mapeo de columnas
  * - config: modo (debit_credit o single) y signo
- * - dateFormat: hint para el parser
+ * - dateFormat: desempata DD/MM vs MM/DD cuando todas las fechas del archivo
+ *   son ambiguas (días ≤ 12). Obligatorio: sin él manda la región del usuario,
+ *   y una cartola chilena importada con región US salía con día y mes al revés.
  * - skipRows: filas a saltar al inicio (algunos bancos tienen headers en fila 2+)
  */
 
@@ -27,6 +29,7 @@ export const BANK_TEMPLATES = [
       credit:      'Credito',
     },
     config: { mode: 'debit_credit', negativeIsExpense: false },
+    dateFormat: 'DD/MM/YYYY',
     hint: 'Cartola BancoEstado — separador punto y coma',
   },
   {
@@ -42,6 +45,7 @@ export const BANK_TEMPLATES = [
       credit:      'Abono',
     },
     config: { mode: 'debit_credit', negativeIsExpense: false },
+    dateFormat: 'DD/MM/YYYY',
     hint: 'Cartola Banco de Chile — separador punto y coma',
   },
   {
@@ -57,6 +61,7 @@ export const BANK_TEMPLATES = [
       credit:      'Crédito',
     },
     config: { mode: 'debit_credit', negativeIsExpense: false },
+    dateFormat: 'DD/MM/YYYY',
     hint: 'Cartola Santander Chile — separador punto y coma',
   },
   {
@@ -72,6 +77,7 @@ export const BANK_TEMPLATES = [
       credit:      'Abono',
     },
     config: { mode: 'debit_credit', negativeIsExpense: false },
+    dateFormat: 'DD/MM/YYYY',
     hint: 'Cartola BCI — separador coma',
   },
   {
@@ -87,6 +93,7 @@ export const BANK_TEMPLATES = [
       credit:      'Crédito',
     },
     config: { mode: 'debit_credit', negativeIsExpense: false },
+    dateFormat: 'DD/MM/YYYY',
     hint: 'Cartola Scotiabank Chile — separador punto y coma',
   },
   {
@@ -101,6 +108,7 @@ export const BANK_TEMPLATES = [
       amount:      'Monto',
     },
     config: { mode: 'single', negativeIsExpense: true },
+    dateFormat: 'DD/MM/YYYY',
     hint: 'Cartola Falabella — separador coma · monto negativo = cargo',
   },
   {
@@ -115,6 +123,7 @@ export const BANK_TEMPLATES = [
       amount:      'Monto',
     },
     config: { mode: 'single', negativeIsExpense: true },
+    dateFormat: 'DD/MM/YYYY',
     hint: 'Cartola Itaú Chile — separador punto y coma',
   },
   {
@@ -129,6 +138,7 @@ export const BANK_TEMPLATES = [
       amount:      'amount',
     },
     config: { mode: 'single', negativeIsExpense: true },
+    dateFormat: 'DD/MM/YYYY',
     hint: 'Export MACH o Tenpo — formato inglés',
   },
   {
@@ -143,6 +153,7 @@ export const BANK_TEMPLATES = [
       amount:      'Monto',
     },
     config: { mode: 'single', negativeIsExpense: true },
+    dateFormat: 'DD/MM/YYYY',
     hint: 'Reporte MercadoPago Chile',
   },
 
@@ -160,6 +171,7 @@ export const BANK_TEMPLATES = [
       credit:      'Abono',
     },
     config: { mode: 'debit_credit', negativeIsExpense: false },
+    dateFormat: 'DD/MM/YYYY',
     hint: 'Estado de cuenta BBVA México — separador coma',
   },
   {
@@ -175,6 +187,7 @@ export const BANK_TEMPLATES = [
       credit:      'Deposito',
     },
     config: { mode: 'debit_credit', negativeIsExpense: false },
+    dateFormat: 'DD/MM/YYYY',
     hint: 'Estado de cuenta Citibanamex — separador coma',
   },
   {
@@ -190,6 +203,7 @@ export const BANK_TEMPLATES = [
       credit:      'Abono',
     },
     config: { mode: 'debit_credit', negativeIsExpense: false },
+    dateFormat: 'DD/MM/YYYY',
     hint: 'Estado de cuenta Banorte — separador coma',
   },
   {
@@ -204,6 +218,7 @@ export const BANK_TEMPLATES = [
       amount:      'Monto',
     },
     config: { mode: 'single', negativeIsExpense: true },
+    dateFormat: 'DD/MM/YYYY',
     hint: 'Estado de cuenta Santander México — separador punto y coma',
   },
   {
@@ -218,6 +233,7 @@ export const BANK_TEMPLATES = [
       amount:      'Monto',
     },
     config: { mode: 'single', negativeIsExpense: true },
+    dateFormat: 'DD/MM/YYYY',
     hint: 'Reporte MercadoPago México',
   },
 
@@ -235,6 +251,7 @@ export const BANK_TEMPLATES = [
       credit:      'Credito',
     },
     config: { mode: 'debit_credit', negativeIsExpense: false },
+    dateFormat: 'DD/MM/YYYY',
     hint: 'Extracto Bancolombia — separador punto y coma',
   },
   {
@@ -250,6 +267,7 @@ export const BANK_TEMPLATES = [
       credit:      'Valor_Credito',
     },
     config: { mode: 'debit_credit', negativeIsExpense: false },
+    dateFormat: 'DD/MM/YYYY',
     hint: 'Extracto BBVA Colombia — separador coma',
   },
   {
@@ -264,6 +282,7 @@ export const BANK_TEMPLATES = [
       amount:      'Valor',
     },
     config: { mode: 'single', negativeIsExpense: true },
+    dateFormat: 'DD/MM/YYYY',
     hint: 'Extracto Davivienda — separador punto y coma · débito negativo',
   },
   {
@@ -278,6 +297,7 @@ export const BANK_TEMPLATES = [
       amount:      'Valor',
     },
     config: { mode: 'single', negativeIsExpense: true },
+    dateFormat: 'DD/MM/YYYY',
     hint: 'Extracto Nequi — separador coma',
   },
 

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   layoutKey, isMappingComplete, findLayout, saveLayout, merchantOf,
-  setCategoryForMerchant, LAYOUTS_KEY, LAYOUTS_MAX,
+  setCategoryForMerchant, withTemplateDateFormat, LAYOUTS_KEY, LAYOUTS_MAX,
 } from './importSpeed.js'
 
 function memStorage() {
@@ -121,5 +121,20 @@ describe('categoría por comercio', () => {
 
   it('índice fuera de rango no cambia nada', () => {
     expect(setCategoryForMerchant(rows, 99, 'X')).toEqual({ rows, propagated: 0 })
+  })
+})
+
+// Un formato recordado antes del arreglo de dic-2026 no trae dateFormat: al
+// aplicarlo no tiene que borrar el de la plantilla del banco.
+describe('withTemplateDateFormat', () => {
+  it('completa el dateFormat que le falta al formato recordado', () => {
+    expect(withTemplateDateFormat({ mode: 'single', negativeIsExpense: true }, 'DD/MM/YYYY'))
+      .toEqual({ mode: 'single', negativeIsExpense: true, dateFormat: 'DD/MM/YYYY' })
+  })
+  it('el dateFormat recordado manda sobre el de la plantilla', () => {
+    expect(withTemplateDateFormat({ mode: 'single', dateFormat: 'MM/DD/YYYY' }, 'DD/MM/YYYY').dateFormat).toBe('MM/DD/YYYY')
+  })
+  it('sin plantilla queda igual', () => {
+    expect(withTemplateDateFormat({ mode: 'single' }, undefined)).toEqual({ mode: 'single' })
   })
 })

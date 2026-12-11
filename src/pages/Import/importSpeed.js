@@ -73,6 +73,17 @@ export function saveLayout(headers, mapping, modeConfig, storage = globalThis.lo
   try { storage?.setItem(LAYOUTS_KEY, JSON.stringify(next)) } catch { /* sin almacenamiento: la próxima vez se pide el mapeo de nuevo */ }
 }
 
+/**
+ * Formato recordado + plantilla del banco: el dateFormat recordado manda, pero
+ * si no lo tiene (formatos guardados antes de dic-2026, cuando las plantillas
+ * de LatAm no lo declaraban) se completa con el de la plantilla en vez de
+ * perderlo y caer en la región del usuario.
+ */
+export function withTemplateDateFormat(modeConfig, templateDateFormat) {
+  if (!templateDateFormat || modeConfig?.dateFormat) return modeConfig
+  return { ...modeConfig, dateFormat: templateDateFormat }
+}
+
 /** Comercio de una fila de la vista previa ("UBER *TRIP 123" → "uber"). */
 export function merchantOf(row) {
   return significantWords(row?.originalDescription || row?.description || '')[0] || ''
