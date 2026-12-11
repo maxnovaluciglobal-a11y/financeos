@@ -35,5 +35,11 @@ fs.copyFileSync(
   path.join(__dirname, 'public', '.well-known', 'assetlinks.json'),
   path.join(dist, '.well-known', 'assetlinks.json')
 )
+// Universal Links de iOS: mismo motivo. Apple lo pide sin extensión y como JSON
+// (el Content-Type lo pone vercel.json).
+fs.copyFileSync(
+  path.join(__dirname, 'public', '.well-known', 'apple-app-site-association'),
+  path.join(dist, '.well-known', 'apple-app-site-association')
+)
 
-console.log('Build listo: dist/index.html + dist/app/ + dist/.well-known/assetlinks.json')
+console.log('Build listo: dist/index.html + dist/app/ + dist/.well-known/ (assetlinks.json + apple-app-site-association)')
