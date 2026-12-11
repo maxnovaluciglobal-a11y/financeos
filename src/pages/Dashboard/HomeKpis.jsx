@@ -178,11 +178,14 @@ export default function HomeKpis({ kpis, activeMonth, sym, dualOn, toUSD, pulse,
           { key: 'exp', label: t('dash.kpi.expenses'), raw: cur.totalExp, filter: 'expense', sign: '\u2212' },
         ].map(k => {
           const Tag = onOpen ? 'button' : 'div'
+          // Misma moneda que la cifra de arriba: con la lente en US$ o €,
+          // Ingresos y Gastos también (antes quedaban en moneda local).
+          const amount = showRef ? fmtRef(toRef(k.raw, refc.rate.rate), lang) : fmtMoney(k.raw, sym)
           return (
             <Tag key={k.key} type={onOpen ? 'button' : undefined} data-tour={k.key === 'inc' ? 'kpi-income' : undefined}
               className={s.pairItem} onClick={onOpen ? () => openMovements(onOpen, k.filter) : undefined}>
               <span className={s.pairLabel}>{k.label}</span>
-              <span className={`num ${s.pairValue}`} style={{ '--chars': fmtMoney(k.raw, sym).length + 1 }}>{k.raw > 0 ? k.sign : ''}<Money>{fmtMoney(k.raw, sym)}</Money></span>
+              <span className={`num ${s.pairValue}`} style={{ '--chars': amount.length + 1 }}>{k.raw > 0 ? k.sign : ''}<Money>{amount}</Money></span>
               {onOpen && <ChevronRight size={16} strokeWidth={1.8} aria-hidden="true" className={s.kpiChevron} />}
             </Tag>
           )
