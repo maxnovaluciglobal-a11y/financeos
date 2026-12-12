@@ -329,3 +329,19 @@ describe('revisión 23-nov: moneda, redondeo y cambios puntuales', () => {
     expect(allocSaveable([{ t: 'A', p: 50 }])).toBe(false)
   })
 })
+
+describe('proyección con escenario malo (D8)', () => {
+  it('6 % real por defecto y el escenario malo 4 puntos abajo, con piso en el mínimo', async () => {
+    const { DEFAULT_PROJ, badScenarioRate, PROJ_RATE_MIN } = await import('./investPlan.js')
+    expect(DEFAULT_PROJ.rate).toBe(6)
+    expect(badScenarioRate(6)).toBe(2)
+    expect(badScenarioRate(PROJ_RATE_MIN)).toBe(PROJ_RATE_MIN)
+  })
+  it('el escenario malo siempre da menos que el supuesto y con 0 % es solo lo aportado', () => {
+    const r = projectContributions({ monthly: 100, years: 10, rate: 6 })
+    expect(r.bad.rate).toBe(2)
+    expect(r.bad.value).toBeLessThan(r.value)
+    const flat = projectContributions({ monthly: 100, years: 1, rate: 4 })
+    expect(flat.bad.value).toBeCloseTo(1200)
+  })
+})

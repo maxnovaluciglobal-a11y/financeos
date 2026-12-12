@@ -10,6 +10,7 @@ import { fmtSignedMoney, fmtPct, catName, fmtPctPoints } from '../../utils/index
 import { translate } from '../../i18n/translate.js'
 import { meetsSavingGoal } from '../../utils/monthFigures.js'
 import { savingsRateLevel, wantsShareOfIncome, WANTS } from '../../core/finance/policy.js'
+import { spendingPlanRows } from './reportsModel.js'
 
 // Colores y fuentes de la marca (pdfTheme.js, BRD-8).
 const ACCENT  = P.pos         // positivo/ingreso, no la marca
@@ -153,7 +154,7 @@ export default function ReportPDF({ data }) {
             </View>
             <View style={s.kpiBox}>
               <Text style={s.kpiLabel}>{t('rpdf.savingRate')}</Text>
-              <Text style={[s.kpiVal, { color: { ok: ACCENT, attention: AMBER, risk: RED }[savingsRateLevel(savingRate)] }]}>{pct(savingRate)}</Text>
+              <Text style={[s.kpiVal, { color: { ok: ACCENT, attention: AMBER, risk: RED }[savingsRateLevel(savingRate, (Number(savingGoalPct) || 0) / 100)] }]}>{pct(savingRate)}</Text>
               <Text style={s.kpiSub}>{t('rpdf.goal', { pct: fmtPctPoints(savingGoalPct) })}</Text>
             </View>
           </View>
@@ -234,22 +235,21 @@ export default function ReportPDF({ data }) {
           ))}
         </View>
 
-        {/* Regla 50/30/20 */}
+        {/* Plan de gasto consciente (D1): la misma cuenta que la pantalla (reportsModel.js) */}
         {totalIncome > 0 && (
           <View style={s.section}>
             <Text style={s.secTitle}>{t('rpdf.rule')}</Text>
-            {[
-              { key: 'needs',   label: t('rpdf.rule.needsDebt'), actual: necesidad + totalDebt, ideal: 0.5, color: ACCENT },
-              { key: 'wants',   label: t('rpdf.wants'),          actual: deseos,               ideal: 0.3, color: AMBER },
-              { key: 'savings', label: t('rpdf.rule.savings'),   actual: Math.max(0, balance), ideal: 0.2, color: P.info },
-            ].map(r => {
-              const ap = totalIncome > 0 ? r.actual / totalIncome : 0
-              const ok = r.key === 'savings' ? ap >= r.ideal : ap <= r.ideal
+            {spendingPlanRows({ income: totalIncome, spent: totalExpense, wants: deseos, savingsRate: (Number(savingGoalPct) || 0) / 100 }).map(r => ({
+              ...r, key: r.id, ideal: r.limit, label: t(`rpdf.rule.${r.id}`),
+              color: { payFirst: P.info, fixed: ACCENT, guiltFree: AMBER }[r.id],
+            })).map(r => {
+              const ap = r.share
+              const ok = r.ok
               return (
                 <View key={r.key} style={s.ruleRow}>
                   <Text style={s.ruleLabel}>{r.label}</Text>
                   <View style={s.ruleTrack}>
-                    <View style={[s.barFill, { width: `${Math.min(ap / r.ideal, 1) * 100}%`, backgroundColor: ok ? r.color : RED }]} />
+                    <View style={[s.barFill, { width: `${r.ideal > 0 ? Math.min(ap / r.ideal, 1) * 100 : 100}%`, backgroundColor: ok ? r.color : RED }]} />
                   </View>
                   <Text style={[s.rulePct, { color: ok ? ACCENT : RED }]}>
                     {pct(ap)} / {pct(r.ideal)} {ok ? '✓' : '⚠'}

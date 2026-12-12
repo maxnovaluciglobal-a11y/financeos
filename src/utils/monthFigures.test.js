@@ -42,18 +42,20 @@ describe('ENG-N5: un mes cuadrado al centavo da 0 en "Te queda"', () => {
 })
 
 describe('savingGoal: la meta de ahorro que eligió la persona', () => {
-  it('usa el % configurado, respeta el 0 y solo sin valor cae al 25 %', () => {
-    expect(savingGoal({ savingGoalPct: 10 })).toBe(0.10)
-    expect(savingGoal({ savingGoalPct: '15' })).toBe(0.15)
-    expect(savingGoal({ savingGoalPct: 0 })).toBe(0)
+  it('usa savingsTargetPct, respeta el 0, ignora la vieja savingsTargetPct y sin valor cae al 15 %', () => {
+    expect(savingGoal({ savingsTargetPct: 10 })).toBe(0.10)
+    expect(savingGoal({ savingsTargetPct: '15' })).toBe(0.15)
+    expect(savingGoal({ savingsTargetPct: 0 })).toBe(0)
     expect(savingGoal({})).toBe(DEFAULT_SAVING_GOAL)
     expect(savingGoal(null)).toBe(DEFAULT_SAVING_GOAL)
-    expect(savingGoal({ savingGoalPct: null })).toBe(DEFAULT_SAVING_GOAL)
-    expect(savingGoal({ savingGoalPct: 'abc' })).toBe(DEFAULT_SAVING_GOAL)
+    expect(DEFAULT_SAVING_GOAL).toBe(0.15)
+    expect(savingGoal({ savingGoalPct: 25 })).toBe(0.15)
+    expect(savingGoal({ savingsTargetPct: null })).toBe(DEFAULT_SAVING_GOAL)
+    expect(savingGoal({ savingsTargetPct: 'abc' })).toBe(DEFAULT_SAVING_GOAL)
   })
   it('15 % de ahorro con meta de 10 % llega; con meta de 15 % también', () => {
-    expect(meetsSavingGoal(0.15, savingGoal({ savingGoalPct: 10 }))).toBe(true)
-    expect(meetsSavingGoal(150 / 1000, savingGoal({ savingGoalPct: 15 }))).toBe(true)
-    expect(meetsSavingGoal(0.22, savingGoal({ savingGoalPct: 25 }))).toBe(false)
+    expect(meetsSavingGoal(0.15, savingGoal({ savingsTargetPct: 10 }))).toBe(true)
+    expect(meetsSavingGoal(150 / 1000, savingGoal({ savingsTargetPct: 15 }))).toBe(true)
+    expect(meetsSavingGoal(0.22, savingGoal({ savingsTargetPct: 25 }))).toBe(false)
   })
 })

@@ -186,11 +186,11 @@ describe('copias locales (para no crecer el JS inicial) iguales a las originales
 })
 
 describe('rulePrefs: la regla de Tus tramos', () => {
-  it('sin almacenamiento: los valores por defecto (mitad en la de 200, RSI encendido)', () => {
-    expect(readRule()).toEqual({ ladder: 'half200', rsiRule: true })
-    writeLadder('even'); writeRsiRule(false) // sin localStorage en node: no lanza
+  it('sin almacenamiento: los valores por defecto (mitad en la de 200, RSI apagado desde D8)', () => {
+    expect(readRule()).toEqual({ ladder: 'half200', rsiRule: false })
+    writeLadder('even'); writeRsiRule(true) // sin localStorage en node: no lanza
     expect(readLadder()).toBe('half200')
-    expect(readRsiRule()).toBe(true)
+    expect(readRsiRule()).toBe(false)
   })
 })
 
@@ -243,8 +243,8 @@ describe('avisos de regla: una vez por activo + media + día', () => {
     expect(systemChannel({ pushState: 'on', native: true, now: NOON }).why).toBe('native')
   })
   it('el texto del aviso dice la media y la regla, sin calificar', () => {
-    expect(noticeText({ label: 'AAPL', n: 100 }, true, t)).toBe('AAPL llegó a su media de 100 días y cumple tu regla de RSI.')
-    expect(noticeText({ label: 'AAPL', n: 100 }, false, t)).toBe('AAPL llegó a su media de 100 días y cumple tu regla.')
+    expect(noticeText({ label: 'AAPL', n: 100 }, true, t)).toBe('AAPL llegó a su media de 100 días con el RSI entre 30 y 45.')
+    expect(noticeText({ label: 'AAPL', n: 100 }, false, t)).toBe('AAPL llegó a su media de 100 días.')
   })
 })
 
@@ -325,7 +325,7 @@ describe('TusReglasHoy: estructura y accesibilidad', () => {
     expect(html).toContain('<h2 id="hoy-rules-title"')
     expect(html).toContain('Cierre del')
     // flat → RSI de una serie plana con una caída: fuera de 30–45 o sin dato.
-    expect(html).toMatch(/Se cumple[n]? \d+ de 8 tramos/)
+    expect(html).toMatch(/\d+ de 8 tramos con el precio en o bajo su media/)
     const ul = html.match(/<ul[^>]*aria-label="Tus activos frente a tu regla"[^>]*>([\s\S]*?)<\/ul>/)
     expect(ul).not.toBeNull()
     expect((ul[1].match(/<li/g) || []).length).toBe(2)
@@ -354,7 +354,7 @@ describe('TusReglasHoy: estructura y accesibilidad', () => {
     expect(render({ items: [{ t: 'A', rows: rowsOf(flat(10)) }] })).toContain(es['rul.empty.noReadings'])
     const partial = render({ items: [{ t: 'A', rows: rowsOf(flat(250)) }, { t: 'B', rows: null }] })
     expect(partial).toContain('1 activo sin lectura de medias')
-    expect(partial).toContain('Se cumplen')
+    expect(partial).toContain('tramos con el precio en o bajo su media')
   })
   it('abre en una línea (cuenta + "Ver tus tramos") y el detalle se despliega sin perder nada', () => {
     const html = render({ items: [{ t: 'AAPL', rows: rowsOf(withLast(250, 100, 90)) }], spyRows: rowsOf(withLast(250, 100, 120)), vix: 18 })

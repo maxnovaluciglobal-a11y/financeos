@@ -62,7 +62,7 @@ import ask from './ask/ask.module.css'
 import { inicioLupaOn } from '../../utils/uiFlags.js'
 import { dailyAvailable, paceToday } from '../../utils/dailyAvailable.js'
 import { monthPace } from '../../utils/monthPace.js'
-import { savingsRateLevel, LEVEL_COLOR } from '../../core/finance/policy.js'
+import { savingsRateLevel, savingsTarget, LEVEL_COLOR } from '../../core/finance/policy.js'
 
 // V4: el anillo es una tarjeta opcional ("Editar Inicio") y es lo único del
 // Inicio que usa recharts (~100 kB gzip). Lazy, el Inicio pinta sin esperarlo.
@@ -208,7 +208,7 @@ export default function Dashboard({ setPage }) {
               { label:t('dash.kpi.income'),    val:money(kpis.totalInc),  color:'var(--accent)' },
               { label:t('dash.kpi.expenses'),      val:money(kpis.totalExp),  color:'var(--tx)' },
               { label:t('dash.kpi.balance'),     val:money(Math.abs(balance)), color: ok ? 'var(--accent)' : 'var(--red)', prefix: ok ? '+' : '−' },
-              { label:t('dash.close.savings'),      val:pct(kpis.savingRate),            color: LEVEL_COLOR[savingsRateLevel(kpis.savingRate)] },
+              { label:t('dash.close.savings'),      val:pct(kpis.savingRate),            color: LEVEL_COLOR[savingsRateLevel(kpis.savingRate, savingsTarget(settings))] },
             ].map(k => (
               <div key={k.label} style={{ background:'var(--bg2)', borderRadius:10, padding:'10px 12px' }}>
                 <div style={{ fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', fontWeight: 600, color:'var(--th)', marginBottom:3 }}>{k.label}</div>
@@ -251,7 +251,7 @@ export default function Dashboard({ setPage }) {
   // contra el ingreso, con lo apartado y los fijos como "Te queda".
   const pulse = useMemo(() => {
     const { daysLeft } = projectEndOfMonth({ incomes, expenses, activeMonth })
-    const v = monthPace(kpis, activeMonth)
+    const v = monthPace(kpis, activeMonth, new Date(), { reserveRate: savingsTarget(settings) })
     if (!v) return { daysLeft, level: null }
     const color = SCORE_LEVELS[v.level].color
     const spentRatio = Number.isFinite(v.ratio) ? Math.max(0, v.ratio) : 1
@@ -259,16 +259,16 @@ export default function Dashboard({ setPage }) {
     const fixed = v.cause === 'fixed'
     return { spentRatio, elapsedRatio: v.elapsed, color, level: v.level, daysLeft, verdict: v,
              labelKey: fixed ? 'pulse.fixed' : `pulse.${v.level}`, ariaKey: fixed ? 'pulse.ariaFixed' : 'pulse.aria' }
-  }, [incomes, expenses, kpis, activeMonth])
+  }, [incomes, expenses, kpis, activeMonth, settings])
 
   // Entrega 1.5: gasto acumulado del mes contra el ritmo ideal. La píldora
   // (paceToday) es el mismo veredicto que `pulse` (anillo y etiqueta del
   // detalle) y que la frase del mes: paceVerdict (utils/monthPace.js).
   const lupaSeries = useMemo(() => {
     if (!lupa) return null
-    const sr = dailyAvailable({ incomes, expenses, setAsides, activeMonth, income: kpis.totalInc, plan, pending: pendingSum, pendingFixed: kpis.pendingFixed, fixedPaid: kpis.fixedPaid })
+    const sr = dailyAvailable({ incomes, expenses, setAsides, activeMonth, income: kpis.totalInc, plan, pending: pendingSum, pendingFixed: kpis.pendingFixed, fixedPaid: kpis.fixedPaid, reserveRate: savingsTarget(settings) })
     return sr.lastDay >= 1 ? sr : null
-  }, [lupa, incomes, expenses, setAsides, activeMonth, plan, pendingSum, kpis.totalInc, kpis.pendingFixed, kpis.fixedPaid])
+  }, [lupa, incomes, expenses, setAsides, activeMonth, plan, pendingSum, kpis.totalInc, kpis.pendingFixed, kpis.fixedPaid, settings])
   const lupaPace = useMemo(() => paceToday(lupaSeries), [lupaSeries])
 
   // R12/R13: moneda de referencia del hero + calculadora del país.

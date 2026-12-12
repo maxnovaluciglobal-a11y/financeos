@@ -190,7 +190,7 @@ describe('Tus tramos: una sola tarjeta', () => {
     expect(html).toMatch(/id="opp-settings"[^>]*hidden/)
     expect(text(html)).toContain(es['opp.set.m.equal'])
     expect(text(html)).toContain(interpolate(es['opp.set.lad'], { w: '10/15/25/50' }))
-    expect(text(html)).toContain(es['opp.set.rsiOn'])
+    expect(text(html)).toContain(es['opp.set.rsiOff'])
   })
   it('orden del 26-nov-2026: la tabla primero, después el monto; sin el párrafo repetido; aviso y cuentas en una línea al pie', () => {
     const iTable = html.indexOf('<table'), iAmount = html.indexOf(es['opp.cap.amount'])

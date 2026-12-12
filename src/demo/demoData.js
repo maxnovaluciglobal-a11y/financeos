@@ -29,7 +29,7 @@ export const DEMO_SETTINGS = {
   // Idioma inicial = el del navegador (es/en/pt/de, default es), el mismo que
   // usa DemoGate. Moneda/país los pisa la persona elegida (buildDemoState).
   language: detectLanguage(),
-  savingGoalPct: 20,
+  savingsTargetPct: 15,
   onboardingDone: true,
   activeMonth: M0,
   isDemo: true,

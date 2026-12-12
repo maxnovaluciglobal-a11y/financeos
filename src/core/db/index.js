@@ -133,7 +133,6 @@ export const DEFAULT_SETTINGS = {
   currency: 'CLP',
   language: 'es',
   theme: 'system', // N4: las cuentas nuevas siguen al sistema (config.defaults.theme)
-  savingGoalPct: 25,
   activeMonth: currentMonth(),
   country: 'CL',
 }

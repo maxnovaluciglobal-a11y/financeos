@@ -97,7 +97,7 @@ const deltaVars = (d, useUsd) => (d.usePct
  *               pasados (los avisos del Inicio): la lectura no lo repite y dice
  *               lo siguiente (texto-ux, 30-nov-2026: un dato, una vez).
  */
-export function monthReading({ activeMonth, now = new Date(), totals, expenses = [], rows = [], pending = null, country = '', rates = null, skipBudgetOver = false }) {
+export function monthReading({ activeMonth, now = new Date(), totals, expenses = [], rows = [], pending = null, country = '', rates = null, skipBudgetOver = false, reserveRate = 0 }) {
   const pos = monthPosition(activeMonth, now)
   const { cur, prev, prevToDate, prevCutDay } = totals
   const moves = (cur.incCount || 0) + (cur.expCount || 0)
@@ -171,11 +171,11 @@ export function monthReading({ activeMonth, now = new Date(), totals, expenses =
   // I-22: el veredicto del mes. `used` = gasto fuera de los fijos ya pagados;
   // `pool` = ingreso − apartado − fijos (pagados y por pagar).
   const verdict = income > 0
-    ? paceVerdict({ income, spent, setAside: cur.setAside, pendingFixed: cur.pendingFixed, fixedPaid: cur.fixedPaid, today: pos.today, days: pos.days, mode: pos.mode })
+    ? paceVerdict({ income, spent, setAside: cur.setAside, pendingFixed: cur.pendingFixed, fixedPaid: cur.fixedPaid, today: pos.today, days: pos.days, mode: pos.mode, reserveRate })
     : null
   const elapsed = verdict ? verdict.elapsed : pos.today / pos.days
   const daily = pos.today > 0 ? (verdict ? verdict.used : spent) / pos.today : 0
-  const fits = verdict ? Math.max(0, verdict.pool) / pos.days : income / pos.days
+  const fits = verdict ? Math.max(0, verdict.pacePool) / pos.days : income / pos.days
   const paceSentence = (() => {
     // Sin nada libre (fijos y apartado se llevan el ingreso) no hay ritmo que
     // decir: lo dice reading.fixedExceed, abajo.

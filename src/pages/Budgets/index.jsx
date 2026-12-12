@@ -6,6 +6,7 @@
 // ingreso plegado bajo la lista. Un solo primario: "Armar o ajustar
 // presupuesto" (el asistente). El formulario de una línea, el modelo 50/30/20
 // y "Copiar del mes anterior" siguen, en el menú ⋯ (cada uno en su hoja).
+import { savingsTarget, spendingPlanSplit } from '../../core/finance/policy.js'
 import { useState, useMemo } from 'react'
 import { InlineIcon } from '../../components/icons/SignalIcon.jsx'
 import { useApp } from '../../context/AppContext.jsx'
@@ -27,6 +28,7 @@ import reading from '../Dashboard/MonthReading.module.css'
 import { budgetRollover, budgetStatus, budgetPace, budgetPaceTag, categoryState, CATEGORY_STATE_TONE, exceedsWithTolerance, unbudgetedSpent } from '../../utils/budgets.js'
 import BudgetSplit from './BudgetSplit.jsx'
 import BudgetWizard from './BudgetWizard.jsx'
+import { DEFAULT_MODEL } from './budgetWizard.js'
 import w from './budgetWizard.module.css'
 import { fmtMoney as fmtMoneyRaw, fmtPct, getCategoriesExpense, catLabel, currentMonth, catName, currencySymbol } from '../../utils/index.js'
 import { monthLabel } from '../shared/constants.js'
@@ -48,11 +50,11 @@ export default function Budgets() {
   const [editLimit, setEditLimit] = useState(null) // texto del límite en edición (hoja de la categoría)
   const [splitOpen, setSplitOpen] = useState(false)
   const sym           = currencySymbol(settings.currency, settings.language)
+  // Meta de ahorro única (D2): la que eligió la persona o el 15 % de policy.js.
+  const savingsTargetPct = Math.round(savingsTarget(settings) * 100)
   // Ocultar montos (T13): fmtMoney enmascara cuando settings.hideAmounts está activo.
   const { m } = useMoney()
   const fmtMoney = (n, s) => m(fmtMoneyRaw(n, s))
-  const isChile       = (settings.country || 'CL') === 'CL'
-  const ahorroLabel   = isChile ? 'Ahorro/APV/Inversión' : 'Ahorro/Inversión'
   const rolloverOn    = !!settings.budgetRollover
 
   const activeMonth   = settings.activeMonth || currentMonth()
@@ -178,22 +180,27 @@ export default function Budgets() {
     setEditLimit(null)
   }
 
-  // Modelo 50/30/20: categorías tomadas 1:1 de CATS_EXPENSE (utils/index.js) — la
-  // misma lista que usa el formulario de gasto. "Restaurantes" se fusiona en
-  // Alimentación (12%→17%) porque comer afuera ya es una subcategoría.
+  // Plan de gasto consciente (D1, 12-dic-2026; core/finance/policy.js
+  // SPENDING_PLAN): la primera línea es "Págate primero" (la meta de ahorro,
+  // que NO se crea como presupuesto: el ahorro no es un gasto con límite); lo
+  // que queda se reparte entre costos fijos y gasto sin culpa (55:30). Las
+  // categorías salen 1:1 de CATS_EXPENSE (utils/index.js); "Restaurantes" se
+  // fusiona en Alimentación porque comer afuera ya es una subcategoría. Los
+  // pesos dentro de cada grupo son los del asistente (DEFAULT_MODEL).
+  const plan = spendingPlanSplit(1, savingsTargetPct / 100)
+  const groupOf = (need) => DEFAULT_MODEL.filter(x => x.need === need)
+  const wSum = (need) => groupOf(need).reduce((acc, x) => acc + x.w, 0)
   const sugs = [
-    {cat:'Vivienda',pct:0.25,grupo:t('budgets.group.needs')},
-    {cat:'Alimentación',pct:0.17,grupo:t('budgets.group.needs')},
-    {cat:'Transporte',pct:0.08,grupo:t('budgets.group.needs')},
-    {cat:'Salud',pct:0.05,grupo:t('budgets.group.needs')},
-    {cat:'Entretención',pct:0.08,grupo:t('budgets.group.lifestyle')},
-    {cat:'Educación',pct:0.07,grupo:t('budgets.group.lifestyle')},
-    {cat:'Ropa',pct:0.05,grupo:t('budgets.group.lifestyle')},
-    {cat:'Otros',pct:0.05,grupo:t('budgets.group.lifestyle')},
-    {cat:ahorroLabel,pct:0.20,grupo:t('budgets.group.savings'),highlight:true},
+    {cat:'payFirst',label:t('budgets.group.payFirst'),pct:plan.payYourself,grupo:t('budgets.model.payFirstGroup'),highlight:true,info:true},
+    ...DEFAULT_MODEL.map(x => ({
+      cat: x.category,
+      pct: (x.need ? plan.fixed : plan.guiltFree) * x.w / wSum(x.need),
+      grupo: t(x.need ? 'budgets.group.needs' : 'budgets.group.lifestyle'),
+    })),
   ]
   async function aplicar() {
     for (const sg of sugs) {
+      if (sg.info) continue
       if (!budgets.find(b => b.category === sg.cat)) await addBudget({category:sg.cat,limit:Math.round(ingresoNeto*sg.pct)})
     }
     setSheet(null)
@@ -374,8 +381,8 @@ export default function Budgets() {
             <ChevronDown size={16} strokeWidth={1.7} aria-hidden="true" />
           </button>
           <div id="bud-split-body" hidden={!splitOpen}>
-            <BudgetSplit key={settings.savingsTargetPct || 0} income={ingresoNeto} budgeted={totalBudget} sym={sym} headless
-              savingsPct={settings.savingsTargetPct || 0}
+            <BudgetSplit key={savingsTargetPct} income={ingresoNeto} budgeted={totalBudget} sym={sym} headless
+              savingsPct={savingsTargetPct}
               unbudgeted={unbudgetedSpent(expByCat, budgetedCats)}
               onSavingsPct={(v) => updateSettings({ ...settings, savingsTargetPct: v })} />
           </div>
@@ -433,7 +440,7 @@ export default function Budgets() {
         <Btn variant="primary" onClick={submit}>{t('budgets.form.submit')}</Btn>
       </Sheet>
 
-      {/* Modelo 50/30/20: la tabla de sugerencias y "Aplicar". */}
+      {/* Plan de gasto consciente (D1): la tabla de sugerencias y "Aplicar". */}
       <Sheet open={sheet === 'model'} onClose={closeSheet} ariaLabel={t('budgets.model.title')} maxWidth={520}>
         <h2 className={s.sheetTitle}>{t('budgets.model.title')}</h2>
         <p style={{fontSize:'var(--t-subhead)',color:ingresoNeto > 0 ? 'var(--tm)' : 'var(--neg)',margin:'4px 0 8px'}}>
@@ -449,12 +456,12 @@ export default function Budgets() {
             { key: 'share', label: t('budgets.model.col.share'), num: true },
           ]}
           rows={sugs.map(sg => ({
-            key: sg.cat, highlight: sg.highlight, cat: catName(sg.cat, lang), grupo: sg.grupo,
+            key: sg.cat, highlight: sg.highlight, cat: sg.label || catName(sg.cat, lang), grupo: sg.grupo,
             amount: ingresoNeto > 0 ? <Money>{fmtMoneyRaw(Math.round(ingresoNeto*sg.pct), sym)}</Money> : '—',
             share: fmtPct(sg.pct, { decimals: 0 }),
           }))} />
         {ingresoNeto > 0 && <>
-          <div style={{fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)',margin:'10px 0 8px'}}>{t('budgets.model.onlyNew')}</div>
+          <div style={{fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)',margin:'10px 0 8px'}}>{t('budgets.model.payFirstNote')} {t('budgets.model.onlyNew')}</div>
           <Btn variant="primary" onClick={aplicar}>{t('budgets.model.apply')}</Btn>
         </>}
       </Sheet>

@@ -2,10 +2,10 @@
 export default {
   'rul.title': 'Your rules today',
   'rul.date': 'Close of {d}',
-  'rul.countOne': '{n} of {m} tranches meets your rule',
-  'rul.countMany': '{n} of {m} tranches meet your rule',
+  'rul.countOne': '{n} of {m} tranches with the price at or below its average',
+  'rul.countMany': '{n} of {m} tranches with the price at or below its average',
   'rul.whatLabel': "What is a step?",
-  'rul.what': "Your rule splits the money for each asset into 4 steps, one per price average (20, 50, 100 and 200 days). A step is met when today’s price is at or below that average.",
+  'rul.what': "Your rule splits the money for each asset into 4 steps, one per price average (20, 50, 100 and 200 days). A step is marked when today’s price is at or below that average.",
   'rul.rule': 'Your rule: {lad} · {rsi}',
   'rul.lad.even': 'even across the four averages',
   'rul.lad.long': 'more weight on the long averages',
@@ -14,7 +14,7 @@ export default {
   'rul.rsiOff': 'no RSI condition',
   'rul.list': 'Your assets against your rule',
 
-  'rul.st.meets': 'Meets your rule',
+  'rul.st.meets': 'At or below an average',
   'rul.st.near': 'Near',
   'rul.st.far': 'Far',
   'rul.st.none': 'No reading',
@@ -31,7 +31,7 @@ export default {
   'rul.row.aria': '{t}: {state}, {fact}. Open Your tranches',
 
   'rul.loading': 'Reading the averages of your assets…',
-  'rul.empty.noPositions': 'Once you add positions, this shows how many tranches of your rule are met today.',
+  'rul.empty.noPositions': 'Once you add holdings, you will see here how many tranches have the price at or below their average today.',
   'rul.empty.noReadings': 'There is no reading of the averages for your assets yet: at least 20 daily closes are needed.',
   'rul.empty.failed': 'The price histories could not be read right now.',
   'rul.empty.noTramos': 'Your assets do not have tranches with an average yet.',
@@ -58,7 +58,7 @@ export default {
   'rul.edu': 'Educational information, not an investment recommendation. It is your own rule applied to public data that may be delayed.',
 
   'rul.al.title': 'Alerts for your rule',
-  'rul.al.all': 'Alert me when an asset meets my rule',
+  'rul.al.all': 'Notify me when an asset reaches an average in my rule',
   'rul.al.allHelp': 'All your assets, today’s and the ones you add.',
   'rul.al.pick': 'Choose assets',
   'rul.al.pickLegend': 'Alert only for these assets',
@@ -72,8 +72,8 @@ export default {
   'rul.al.closed': 'With the app closed, nothing is checked yet.',
 
   'rul.notice.label': 'Alert for your rule',
-  'rul.notice.rsi': '{t} reached its {n}-day average and meets your RSI rule.',
-  'rul.notice.plain': '{t} reached its {n}-day average and meets your rule.',
+  'rul.notice.rsi': '{t} reached its {n}-day average with the RSI between 30 and 45.',
+  'rul.notice.plain': '{t} reached its {n}-day average.',
   'rul.notice.dismiss': 'Close the alert',
   'rul.notice.sysTitle': 'Your rules · {t}',
 }

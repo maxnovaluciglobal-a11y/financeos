@@ -43,7 +43,7 @@ const LANGUAGES = [
   { code: 'de', name: 'Deutsch' },
 ]
 // Página a la que lleva cada factor del IQ Score en "siguiente paso sugerido"
-const NEXT_PAGE = { cashFlow: 'income', emergencyCushion: 'goals', debtLoad: 'debts', goalsProgress: 'goals', dataConsistency: 'movements' }
+const NEXT_PAGE = { cashFlow: 'income', emergencyCushion: 'goals', debtLoad: 'debts', goalsProgress: 'goals', enjoyMargin: 'budgets', dataConsistency: 'movements' }
 const PAGE_LABEL = { income: 'nav.income', goals: 'nav.goals', debts: 'nav.debts', movements: 'nav.expenses' }
 
 // ── Progreso en localStorage ────────────────────────────────────────────────
@@ -212,7 +212,6 @@ export default function Onboarding({ onComplete }) {
     await updateSettings({
       ...settings,
       currency: answers.currency, country: answers.country,
-      savingGoalPct: Number(settings.savingGoalPct) || config.defaults.savingGoalPct,
       onboardingUseType: 'personal',
       onboardingExperience: settings.onboardingExperience || '',
       onboardingMainGoal: settings.onboardingMainGoal || '',
@@ -277,10 +276,11 @@ export default function Onboarding({ onComplete }) {
       expenses: exp, incomes: inc, debts: debts || [], goals: goals || [], activeMonth,
       syncEnabled: isSyncEnabled() && syncAvailable(),
       lastSyncAt: lastSyncTime(meta),
+      settings,
     }, t)
     // t cambia en cada render; el idioma es lo que importa
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, incomes, expenses, debts, goals, activeMonth, lang])
+  }, [step, incomes, expenses, debts, goals, activeMonth, lang, settings])
   const weakest = score ? weakestFactor(score.breakdown) : null
 
   const currentLang = settings.language || 'es'

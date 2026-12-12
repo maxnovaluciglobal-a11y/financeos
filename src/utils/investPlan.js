@@ -276,7 +276,15 @@ export function ladderSplit(amount, alloc, readings = {}, ladder = 'even') {
 export const PROJ_YEARS_MAX = 50
 export const PROJ_RATE_MIN = -20
 export const PROJ_RATE_MAX = 20
-export const DEFAULT_PROJ = { years: 10, rate: 5 }
+// D8 (12-dic-2026): 6 % REAL (sobre la inflación) por defecto, del orden de lo
+// que rindió la renta variable global en el largo plazo. Con un rendimiento
+// real el resultado queda en dinero de hoy.
+export const DEFAULT_PROJ = { years: 10, rate: 6 }
+// Escenario malo, siempre a la vista: 4 puntos menos que el supuesto (con el
+// 6 % por defecto, 2 % real: una década floja para las acciones). Nunca bajo
+// el mínimo que acepta la calculadora.
+export const BAD_SCENARIO_GAP = 4
+export const badScenarioRate = (rate) => Math.max(PROJ_RATE_MIN, Number(rate) - BAD_SCENARIO_GAP)
 
 export function validateProjection({ monthly, years, rate, initial = 0 } = {}) {
   const fields = {}
@@ -300,7 +308,10 @@ export function projectContributions(input) {
     if (k % 12 === 0) byYear.push({ year: k / 12, value, put: initial + monthly * k })
   }
   const put = initial + monthly * years * 12
-  return { ok: true, value, put, growth: value - put, byYear, ...v.value }
+  let bad = initial
+  const rb = (1 + badScenarioRate(rate) / 100) ** (1 / 12) - 1
+  for (let k = 1; k <= years * 12; k++) bad = bad * (1 + rb) + monthly
+  return { ok: true, value, put, growth: value - put, byYear, bad: { rate: badScenarioRate(rate), value: bad }, ...v.value }
 }
 
 // ── Planes guardados ────────────────────────────────────────────────────────

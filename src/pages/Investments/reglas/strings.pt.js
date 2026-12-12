@@ -2,10 +2,10 @@
 export default {
   'rul.title': 'Suas regras hoje',
   'rul.date': 'Fechamento de {d}',
-  'rul.countOne': '{n} de {m} faixas cumpre sua regra',
-  'rul.countMany': '{n} de {m} faixas cumprem sua regra',
+  'rul.countOne': '{n} de {m} faixas com o preço na média ou abaixo dela',
+  'rul.countMany': '{n} de {m} faixas com o preço na média ou abaixo dela',
   'rul.whatLabel': "O que é uma faixa?",
-  'rul.what': "Sua regra divide o dinheiro de cada ativo em 4 faixas, uma por média de preço (20, 50, 100 e 200 dias). Uma faixa se cumpre quando o preço de hoje está na média ou abaixo dela.",
+  'rul.what': "Sua regra divide o dinheiro de cada ativo em 4 faixas, uma por média de preço (20, 50, 100 e 200 dias). Uma faixa fica marcada quando o preço de hoje está na média ou abaixo dela.",
   'rul.rule': 'Sua regra: {lad} · {rsi}',
   'rul.lad.even': 'igual entre as quatro médias',
   'rul.lad.long': 'mais peso nas médias longas',
@@ -14,7 +14,7 @@ export default {
   'rul.rsiOff': 'sem condição de RSI',
   'rul.list': 'Seus ativos diante da sua regra',
 
-  'rul.st.meets': 'Cumpre sua regra',
+  'rul.st.meets': 'Na média ou abaixo',
   'rul.st.near': 'Perto',
   'rul.st.far': 'Longe',
   'rul.st.none': 'Sem leitura',
@@ -31,7 +31,7 @@ export default {
   'rul.row.aria': '{t}: {state}, {fact}. Abrir Suas faixas',
 
   'rul.loading': 'Lendo as médias dos seus ativos…',
-  'rul.empty.noPositions': 'Quando você adicionar posições, aqui verá quantas faixas da sua regra se cumprem hoje.',
+  'rul.empty.noPositions': 'Quando você adicionar posições, verá aqui quantas faixas têm hoje o preço na média ou abaixo dela.',
   'rul.empty.noReadings': 'Ainda não há leitura das médias para os seus ativos: são necessários pelo menos 20 fechamentos diários.',
   'rul.empty.failed': 'Não foi possível ler os históricos de preço agora.',
   'rul.empty.noTramos': 'Seus ativos ainda não têm faixas com média.',
@@ -58,7 +58,7 @@ export default {
   'rul.edu': 'Informação educativa, não é uma recomendação de investimento. É a sua própria regra aplicada a dados públicos com possível atraso.',
 
   'rul.al.title': 'Avisos da sua regra',
-  'rul.al.all': 'Avisar quando um ativo cumprir minha regra',
+  'rul.al.all': 'Avisar quando um ativo chegar a uma média da minha regra',
   'rul.al.allHelp': 'Todos os seus ativos, os de hoje e os que você adicionar.',
   'rul.al.pick': 'Escolher ativos',
   'rul.al.pickLegend': 'Avisar só sobre estes ativos',
@@ -72,8 +72,8 @@ export default {
   'rul.al.closed': 'Com o app fechado, ainda não há verificação.',
 
   'rul.notice.label': 'Aviso da sua regra',
-  'rul.notice.rsi': '{t} chegou à média de {n} dias e cumpre sua regra de RSI.',
-  'rul.notice.plain': '{t} chegou à média de {n} dias e cumpre sua regra.',
+  'rul.notice.rsi': '{t} chegou à média de {n} dias com o RSI entre 30 e 45.',
+  'rul.notice.plain': '{t} chegou à média de {n} dias.',
   'rul.notice.dismiss': 'Fechar o aviso',
   'rul.notice.sysTitle': 'Suas regras · {t}',
 }

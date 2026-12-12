@@ -148,7 +148,7 @@ describe('IQ Score: "me deben" no es carga de deuda', () => {
   it('personalDebts y el ratio excluyen "owed"', () => {
     const big = { ...ana, balance: 99999, minPayment: 5000 }
     expect(personalDebts([card, big]).map(d => d.id)).toEqual(['d1'])
-    expect(personalDebtRatio([card, big], 1000)).toEqual({ totalDebt: 800, monthlyPayments: 100, ratio: 0.1 })
+    expect(personalDebtRatio([card, big], 1000)).toEqual({ totalDebt: 800, monthlyPayments: 100, consumerPayments: 100, ratio: 0.1 })
     expect(pendingDebtMonthly([card, big], [])).toBe(100)
   })
   it('el factor debtLoad da los 20 puntos si solo hay "me deben"', () => {

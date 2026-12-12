@@ -31,7 +31,8 @@ const config = {
     currency:            'CLP',   // 'CLP' | 'USD' | 'EUR' | 'VES' | 'MXN' | 'ARS' | 'COP'
     language:            'es',    // 'es' | 'en'
     theme:               'system', // 'system' | 'light' | 'dark' (N4: sigue a prefers-color-scheme)
-    savingGoalPct:       25,      // % de ingreso como meta de ahorro (1-100)
+    // Meta de ahorro: tampoco es un default acá. La elige la persona en
+    // Presupuestos (settings.savingsTargetPct); sin elegir, 15 % (policy.js, D2).
     // Fondo de emergencia: no es un ajuste. Lo fija core/finance/policy.js
     // (EMERGENCY.targetMonths = 3); el viejo `emergencyFundMonths: 5` nadie lo leía.
   },

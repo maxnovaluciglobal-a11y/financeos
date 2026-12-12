@@ -11,6 +11,7 @@ import { useApp } from '../context/AppContext.jsx'
 import { useT } from '../i18n/useT.js'
 import { calcFinancialScore } from '../utils/financialScore.js'
 import { monthLeft } from '../utils/monthLeft.js'
+import { paceBudget } from '../pages/Goals/goalStatus.js'
 import { monthPlan, pendingTotals } from '../utils/recurring.js'
 import { isSyncEnabled, syncAvailable, syncMeta, lastSyncTime } from '../core/sync.js'
 import { currentMonth, localDateStr } from '../utils/index.js'
@@ -22,7 +23,7 @@ export function iqScoreInputs({ incomes: incAll, expenses: expAll, setAsides, de
   const plan = monthPlan(rules || [], activeMonth, { incomes: incAll || [], expenses: expAll || [], today })
   const pending = pendingTotals(plan)
   const m = monthLeft({ incomes, expenses, setAsides, month: activeMonth, plan, today })
-  return { incomes, expenses, debts: debts || [], goals: goals || [], activeMonth, pending, plan, savingRate: m.savingRate, hasData: m.incCount > 0 || m.expCount > 0 }
+  return { incomes, expenses, debts: debts || [], goals: goals || [], activeMonth, pending, plan, savingRate: m.savingRate, goalAvailable: paceBudget(m), hasData: m.incCount > 0 || m.expCount > 0 }
 }
 
 export function useIqScore() {
@@ -37,6 +38,7 @@ export function useIqScore() {
     return calcFinancialScore({
       savingRate: p.savingRate, expenses: p.expenses, debts: p.debts, goals: p.goals, incomes: p.incomes, activeMonth,
       syncEnabled: isSyncEnabled() && syncAvailable(), lastSyncAt: lastSyncTime(meta), pending: p.pending, plan: p.plan,
+      settings: ctx.settings, goalAvailable: p.goalAvailable,
     }, t)
-  }, [ctx.incomes, ctx.expenses, ctx.setAsides, ctx.debts, ctx.goals, ctx.recurring, activeMonth, today, t])
+  }, [ctx.incomes, ctx.expenses, ctx.setAsides, ctx.debts, ctx.goals, ctx.recurring, ctx.settings, activeMonth, today, t])
 }

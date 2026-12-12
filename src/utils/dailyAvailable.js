@@ -56,7 +56,7 @@ export const PACE_EVEN = PACE_OK   // la tolerancia del veredicto del mes (month
 // fijos que faltan (los suma la proyección, como en la tarjeta Proyección).
 // `pendingFixed` = monthLeft().pendingFixed: lo que "Te queda" ya descuenta.
 // `fixedPaid` = monthLeft().fixedPaid: fijos de gasto ya pagados (I-22).
-export function dailyAvailable({ incomes = [], expenses = [], setAsides = [], activeMonth, now = new Date(), income = 0, plan = [], pending = null, pendingFixed = 0, fixedPaid = 0 }) {
+export function dailyAvailable({ incomes = [], expenses = [], setAsides = [], activeMonth, now = new Date(), income = 0, plan = [], pending = null, pendingFixed = 0, fixedPaid = 0, reserveRate = 0 }) {
   const pos = monthPosition(activeMonth, now)
   const days = pos.days
   const lastDay = pos.today
@@ -92,7 +92,11 @@ export function dailyAvailable({ incomes = [], expenses = [], setAsides = [], ac
   // mes pasado no tiene nada por pagar (monthLeft).
   const pendFixedAll = pos.mode === 'past' ? 0 : Math.max(0, Number(pendingFixed) || 0)
   const paid = Math.min(spentCum[days], Math.max(0, Number(fixedPaid) || 0))
-  const pool = ref == null ? 0 : Math.max(0, ref - asideCum - paid - pendFixedAll)
+  const pool0 = ref == null ? 0 : Math.max(0, ref - asideCum - paid - pendFixedAll)
+  // Págate primero (D1): la línea ideal deja afuera lo que falta apartar para
+  // la meta de ahorro, igual que paceVerdict (si cabe).
+  const reserve = ref == null ? 0 : Math.max(0, Math.max(0, Number(reserveRate) || 0) * ref - asideCum)
+  const pool = pool0 - reserve > 0 ? round2(pool0 - reserve) : pool0
   const ideal = ref == null ? null : spentCum.map((_, d) => round2(paid + pool * d / days))
   const projEnd = pos.mode === 'current' && lastDay < days
     ? Math.max(spentCum[lastDay], projectEndOfMonth({ incomes, expenses, activeMonth, pending, plan, now }).projExp)
@@ -100,7 +104,7 @@ export function dailyAvailable({ incomes = [], expenses = [], setAsides = [], ac
   return {
     mode: pos.mode, days, lastDay, income: ref, pendingFixed: fixed,
     // Para el veredicto (paceToday): apartado del mes y fijos ya pagados.
-    setAside: round2(asideCum), fixedPaid: paid, pendingFixedAll: pendFixedAll,
+    setAside: round2(asideCum), fixedPaid: paid, pendingFixedAll: pendFixedAll, reserveRate: Math.max(0, Number(reserveRate) || 0),
     spent, spentCum, earned, avail, ideal,
     projEnd,
     payday: paydayOf({ incomes, activeMonth, plan, days }),
@@ -132,7 +136,7 @@ export function paceToday(series) {
   if (!series || series.mode !== 'current' || !series.ideal || !(series.lastDay >= 1)) return null
   const d = series.lastDay
   const v = paceVerdict({ income: series.income, spent: series.spentCum[d], setAside: series.setAside,
-    pendingFixed: series.pendingFixedAll, fixedPaid: series.fixedPaid, today: d, days: series.days, mode: series.mode })
+    pendingFixed: series.pendingFixedAll, fixedPaid: series.fixedPaid, today: d, days: series.days, mode: series.mode, reserveRate: series.reserveRate || 0 })
   if (!v) return null
   // `left`, `today` y `days` dejan a la píldora saber cuándo repetiría "Te queda"
   // (el último día del mes gap === left por definición).

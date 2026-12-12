@@ -87,7 +87,7 @@ describe('<Hoy> en la vista esencial (por defecto)', () => {
     // La banda de valor de siempre no se repite debajo.
     expect(out.split('Valor de tu portafolio')).toHaveLength(2)
     expect(out).not.toMatch(/Pusiste|El mercado (sumó|restó)/)
-    for (const k of ['Dow 30', 'Tu riesgo hoy', 'Para revisar hoy', 'Si toca el stop', 'Resultado sobre lo pagado']) expect(out, k).not.toContain(k)
+    for (const k of ['Dow 30', 'Tu riesgo hoy', 'Lecturas de hoy', 'Si toca el stop', 'Resultado sobre lo pagado']) expect(out, k).not.toContain(k)
     // Lo demás sigue: gráfico de valor y posiciones; el efectivo, en la cabecera.
     for (const k of ['Valor en el tiempo', 'Tus posiciones', 'US$1.062,00 sin invertir']) expect(out, k).toContain(k)
   })
@@ -154,7 +154,7 @@ describe('<Hoy> en la vista esencial (por defecto)', () => {
 describe('<Hoy>', () => {
   it('arma la pantalla completa en el orden de la propuesta 4, rotulada como ejemplo', () => {
     const out = text(render(sampleData()))
-    const order = ['Depositado frente a ganancia', 'Valor de tu portafolio', 'Datos de ejemplo', 'Tus posiciones', 'Tu riesgo hoy', 'Para revisar hoy', 'Valor en el tiempo', 'Tus reglas hoy', 'Dow 30', 'Ver mercado']
+    const order = ['Depositado frente a ganancia', 'Valor de tu portafolio', 'Datos de ejemplo', 'Tus posiciones', 'Tu riesgo hoy', 'Lecturas de hoy', 'Valor en el tiempo', 'Tus reglas hoy', 'Dow 30', 'Ver mercado']
     let at = -1
     for (const k of order) {
       const i = out.indexOf(k)
@@ -168,7 +168,7 @@ describe('<Hoy>', () => {
     for (const r of ['1S', '1M', '3M', 'En el año', '1A', 'Todo']) expect(out).toContain(r)
     // En la Vista completa, el resultado sobre el costo va aparte de la ganancia frente a lo depositado.
     expect(out).toContain('Resultado sobre lo pagado')
-    expect(out).toContain('Datos para revisar, no instrucciones de compra o venta.')
+    expect(out).toContain('Datos descriptivos, no instrucciones de compra o venta.')
     expect(out).not.toContain('Yahoo Finance,') // el ejemplo no se atribuye a ninguna fuente
   })
   it('el riesgo usa los stops guardados y el límite de la regla', () => {

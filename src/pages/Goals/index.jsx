@@ -26,7 +26,8 @@ import Money, { useMoney } from '../../components/Money.jsx'
 import SheetSelect from '../../components/ui/SheetSelect.jsx'
 import { useInvestPortfolio } from '../../hooks/useInvestPortfolio.js'
 import { portfolioInNetWorth } from '../../utils/investNetWorth.js'
-import { EMERGENCY } from '../../core/finance/policy.js'
+import { EMERGENCY, emergencyTargetMonths } from '../../core/finance/policy.js'
+import { emergencyMonthlyBase } from '../../core/finance/emergency.js'
 
 export default function Goals() {
   const { goals, addGoal, delGoal, updateGoal, incomes: _incAll, expenses: _expAll, setAsides, addSetAside, delSetAside, settings, deleteWithUndo, showToast, recurring } = useApp()
@@ -70,11 +71,11 @@ export default function Goals() {
   const gastoMensualGoals = month.spent
   const leftThisMonth = month.left
 
-  // Base para la recomendación de fondo de emergencia (3 meses de gastos):
-  // promedio de meses con gastos (sin dilución), o el gasto del mes / ingreso como fallback.
+  // Base para la recomendación del fondo de emergencia. Misma base que el Coach y el IQ Score (core/finance/emergency.js).
   const emergencyBase = useMemo(() => {
-    const { avgExp } = projectEndOfMonth({ incomes, expenses, activeMonth })
-    return avgExp > 0 ? avgExp : (gastoMensualGoals > 0 ? gastoMensualGoals : ingresoNetoGoals)
+    const { projExp } = projectEndOfMonth({ incomes, expenses, activeMonth })
+    const base = emergencyMonthlyBase({ expenses, activeMonth, fallback: projExp })
+    return base > 0 ? base : (gastoMensualGoals > 0 ? gastoMensualGoals : ingresoNetoGoals)
   }, [incomes, expenses, activeMonth, gastoMensualGoals, ingresoNetoGoals])
   const isEmergencyGoal = (g) => isEmergencyGoalName(g.name)
   const buckets = useMemo(() => fixedBuckets(goals, { emergencyBase }), [goals, emergencyBase])
@@ -96,7 +97,7 @@ export default function Goals() {
   function openSuggestions() {
     // Gasto mensual = promedio (emergencyBase), no lo registrado a mitad de mes:
     // la misma base que la tarjeta de ajuste y la primera meta.
-    setSuggestions(generateGoalSuggestions({ ingresoNeto:ingresoNetoGoals, gastoMensual:emergencyBase, existingGoals:goals }, t))
+    setSuggestions(generateGoalSuggestions({ ingresoNeto:ingresoNetoGoals, gastoMensual:emergencyBase, existingGoals:goals, emergencyMonths: emergencyTargetMonths(settings) }, t))
     setShowSuggest(true)
   }
 
@@ -276,12 +277,12 @@ export default function Goals() {
                 ofrece bajar. El ajuste no toca lo ahorrado (antes lo recortaba). */}
             {(() => {
               if (!isEmergencyGoal(g) || emergencyBase <= 0) return null
-              const recommended = Math.round(emergencyBase * EMERGENCY.targetMonths)
-              const extended = emergencyBase * EMERGENCY.extendedMonths
+              const recommended = Math.round(emergencyBase * emergencyTargetMonths(settings))
+              const extended = emergencyBase * EMERGENCY.independentMonths
               if (recommended <= 0 || (g.target >= recommended * 0.85 && g.target <= extended * 1.15)) return null
               return (
                 <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',padding:'6px 10px',marginBottom:8,background:'rgba(245,166,35,.07)',border: 0,borderRadius:6}}>
-                  <span style={{fontSize:'var(--t-footnote)',fontFamily: 'var(--sans)',color:'var(--amb)',flex:1,minWidth:180}}>{t('goals.emergencyAdjust', { v: fmtMoney(recommended, sym) })}</span>
+                  <span style={{fontSize:'var(--t-footnote)',fontFamily: 'var(--sans)',color:'var(--amb)',flex:1,minWidth:180}}>{t('goals.emergencyAdjust', { months: emergencyTargetMonths(settings), v: fmtMoney(recommended, sym) })}</span>
                   <button onClick={() => updateGoal({ ...g, target: recommended })}
                     style={{background:'none',border:'.5px solid var(--amb)',borderRadius:6,padding:'3px 10px',fontSize:'var(--t-caption)',fontWeight:600,color:'var(--amb)',cursor:'pointer',fontFamily: 'var(--num)',whiteSpace:'nowrap'}}>
                     {t('goals.emergencyAdjustBtn')}

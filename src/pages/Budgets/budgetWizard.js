@@ -7,21 +7,25 @@
 //   - Ingreso: lo real del mes + lo previsto por fijos; si no hay, el mes
 //     anterior; si no, los fijos de ingreso; si no, el ingreso estimado del
 //     onboarding.
-//   - Ahorro: `settings.savingsTargetPct` (R8a) o 10 %, con clampSavingsPct.
+//   - Ahorro: `settings.savingsTargetPct` (R8a) o el 15 % de policy.js (D2).
 //   - Categorías: "Copiar del mes anterior" (budgetCopy.js); si no hay gastos
 //     del mes anterior, la plantilla de perfil (data/templates.js, % del
-//     ingreso, como TemplateSelector); si no, 50/30/20 sobre las categorías con
-//     más gasto de los últimos 3 meses (o el modelo por defecto de la página).
+//     ingreso, como TemplateSelector); si no, el plan de gasto consciente (D1)
+//     sobre las categorías con más gasto de los últimos 3 meses (o el modelo
+//     por defecto de la página).
 //   - Reparto: budgetSplit (utils/budgets.js), el mismo de la barra R8a.
 import { TEMPLATES } from '../../data/templates.js'
+import { SAVINGS, spendingPlanSplit } from '../../core/finance/policy.js'
 import { budgetSplit, clampSavingsPct } from '../../utils/budgets.js'
 import { budgetsFromPreviousMonth, prevMonthKey } from './budgetCopy.js'
 
-export const WIZARD_DEFAULT_SAVINGS_PCT = 10
+// La meta de ahorro única (D2, core/finance/policy.js): 15 % sin elegir.
+export const WIZARD_DEFAULT_SAVINGS_PCT = Math.round(SAVINGS.targetRate * 100)
 export const WIZARD_MAX_ROWS = 12
-// 50/30/20: el 20 ya es el ahorro del paso 2; lo que queda para gastar se
-// reparte 50:30 entre necesidades y gustos (62,5 % y 37,5 % del resto).
-export const NEEDS_SHARE = 50 / 80
+// Plan de gasto consciente (D1): el ahorro del paso 2 sale primero ("Págate
+// primero"); lo que queda para gastar se reparte entre costos fijos y gasto
+// sin culpa en la proporción 55:30 del plan (64,7 % y 35,3 % del resto).
+export const NEEDS_SHARE = spendingPlanSplit(1, 0).fixedShare
 // Educación va con los gustos, como en DEFAULT_MODEL, la página Presupuestos y
 // LIFESTYLE_CATEGORIES (core/finance/policy.js). "Educación hijos" sí es necesidad.
 export const NEEDS = new Set(['Vivienda', 'Alimentación', 'Transporte', 'Salud', 'Servicios', 'Educación hijos', 'Provisión impuestos', 'Mascotas'])
@@ -35,7 +39,7 @@ export const DEFAULT_MODEL = [
   { category: 'Entretención', w: 8, need: false },
   { category: 'Educación', w: 7, need: false },
   { category: 'Ropa', w: 5, need: false },
-  { category: 'Otros', w: 5, need: false },
+  { category: 'Otros', w: 10, need: false },
 ]
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0)
@@ -112,8 +116,8 @@ function spread(items, pool) {
   return tot > 0 ? items.map(x => ({ category: x.category, limit: round(pool * num(x.w) / tot) })) : []
 }
 
-// 50/30/20 sobre lo que queda para gastar (ingreso − ahorro).
-export function split503020({ income = 0, savingsPct = 0, weighted = [] } = {}) {
+// Plan de gasto consciente sobre lo que queda para gastar (ingreso − ahorro).
+export function splitSpendingPlan({ income = 0, savingsPct = 0, weighted = [] } = {}) {
   const pool = Math.max(0, num(income) - budgetSplit({ income, savingsPct }).savings)
   const needs = weighted.filter(x => x.need), wants = weighted.filter(x => !x.need)
   return [...spread(needs, pool * NEEDS_SHARE), ...spread(wants, pool * (1 - NEEDS_SHARE))]
@@ -132,9 +136,9 @@ export function suggestWizardRows({ expenses = [], activeMonth, settings = {}, i
   const top = topExpenseCategories(expenses, monthsBack(activeMonth, 3))
   if (top.length) {
     const weighted = top.map(x => ({ category: x.category, w: x.total, need: NEEDS.has(x.category) }))
-    return { source: 'history', rows: split503020({ income, savingsPct, weighted }) }
+    return { source: 'history', rows: splitSpendingPlan({ income, savingsPct, weighted }) }
   }
-  return { source: 'model', rows: split503020({ income, savingsPct, weighted: DEFAULT_MODEL }) }
+  return { source: 'model', rows: splitSpendingPlan({ income, savingsPct, weighted: DEFAULT_MODEL }) }
 }
 
 function dedupe(rows) {

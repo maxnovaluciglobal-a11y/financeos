@@ -153,7 +153,7 @@ export default {
 
   'plan.proj.title': '¿Cuánto podrías tener?',
   'plan.proj.years': 'Años',
-  'plan.proj.rate': 'Rendimiento anual supuesto (%)',
+  'plan.proj.rate': 'Rendimiento anual real supuesto (%)',
   'plan.proj.rateHelp': 'Es un supuesto tuyo, entre −20 % y 20 %. Puedes probar varios.',
   'plan.proj.initial': 'Lo que ya tienes invertido (US$)',
   'plan.proj.useValue': 'Usar el valor de tu portafolio ({v})',
@@ -162,7 +162,8 @@ export default {
   'plan.proj.growth': 'Lo que sumaría el rendimiento',
   'plan.proj.growthNeg': 'Lo que restaría el rendimiento',
   'plan.proj.byYear': 'Año {y}: {v}',
-  'plan.proj.warn': 'No es una garantía. Es una cuenta con un rendimiento fijo que eliges tú; en la realidad los rendimientos cambian cada año, pueden ser negativos, y esta cuenta no incluye inflación, comisiones ni impuestos.',
+  'plan.proj.bad': 'En un escenario malo, con {r} al año, tendrías unos {v}.',
+  'plan.proj.warn': 'No es una garantía. Es una cuenta con un rendimiento real fijo (sobre la inflación) que eliges tú, así que el resultado está en dinero de hoy. En la realidad los rendimientos cambian cada año y pueden ser negativos; la cuenta no incluye comisiones ni impuestos.',
   'plan.proj.err.years_range': 'Escribe entre 1 y 50 años.',
   'plan.proj.err.rate_range': 'Escribe un rendimiento entre −20 y 20.',
   'plan.proj.err.monthly_invalid': 'Escribe el aporte mensual arriba.',

@@ -5,15 +5,19 @@
 // necesita otro idioma que español.
 import { es } from '../i18n/es.js'
 import { effectiveBudgetLimits, budgetStatus } from '../utils/budgets.js'
-import { SAVINGS, BUDGET, DEBT, EMERGENCY, SUBSCRIPTIONS } from '../core/finance/policy.js'
+import { SAVINGS, BUDGET, DEBT, EMERGENCY, SUBSCRIPTIONS, savingsTarget, emergencyTargetMonths, debtLoadLevel, isHighRateDebt, minPaymentCoversInterest, isCardWithBalance } from '../core/finance/policy.js'
 import { goalStatuses, paceBudget } from '../pages/Goals/goalStatus.js'
 import { currentMonth, fmtSignedMoney, fmtPct, currencySymbol, fmtDecimal } from '../utils/index.js'
-import { personalDebtRatio } from '../utils/personal.js'
+import { personalDebtRatio, personalDebts } from '../utils/personal.js'
 import { findEmergencyGoal } from '../utils/emergencyGoal.js'
+import { emergencyMonthlyBase, emergencyMonths as coverMonths } from '../core/finance/emergency.js'
 import { maskMoney } from '../utils/money.js'
 import { projectEndOfMonth } from '../utils/projection.js'
 import { pendingTotals } from '../utils/recurring.js'
 import { monthSavingRate, monthLeft } from '../utils/monthLeft.js'
+import { referenceIncome, averageMonthlyIncome } from '../core/finance/income.js'
+import { isDebtFirstProfile, TAX_PROVISION_CATEGORIES } from '../core/finance/policy.js'
+import { activeTemplateAlerts } from '../core/finance/templateAlerts.js'
 // Motor de reglas del FinanceOS Coach
 // Configurable sin tocar componentes React
 // Cada regla: id, categoría, condición, severidad, mensaje, acción sugerida
@@ -24,9 +28,12 @@ export const COACH_CONFIG = {
   // los lee (IQ Score, Asesor, Coach).
   // Las metas ya no se marcan por porcentaje (antes < 25 %): se miden por
   // ritmo, como la página Metas (goalStatus.js).
+  // Ahorro y fondo de emergencia: estos son los valores POR DEFECTO. Cada
+  // persona tiene los suyos (meta de ahorro elegida, 6 meses si trabaja por su
+  // cuenta) y las reglas leen m.savingsTarget y m.emergencyTarget.
   thresholds: {
-    savingsRateGood:        SAVINGS.goodRate,
-    savingsRateWarn:        SAVINGS.minRate,
+    savingsRateGood:        SAVINGS.targetRate,
+    savingsRateWarn:        SAVINGS.floorRate,
     subscriptionRatioWarn:  SUBSCRIPTIONS.highPct,
     subscriptionRatioHigh:  SUBSCRIPTIONS.criticalPct,
     budgetOverUsePct:       BUDGET.warnPct,
@@ -35,7 +42,7 @@ export const COACH_CONFIG = {
     debtLoadWarn:           DEBT.loadWarn,
     debtLoadHigh:           DEBT.loadHigh,
     emergencyFundMonthsGood: EMERGENCY.targetMonths,
-    emergencyFundMonthsWarn: EMERGENCY.warnMonths,
+    emergencyFundMonthsWarn: EMERGENCY.firstMonths,
     backupDaysWarn:         14,     // sin backup en 14 días = atención
     backupDaysHigh:         30,     // sin backup en 30 días = warning
   },
@@ -94,20 +101,31 @@ export const COACH_RULES = [
   {
     id: 'savings_good',
     category: 'ccat.savings',
-    evaluate: (m, tr) => m.monthlyIncome > 0 && m.savingsRate >= COACH_CONFIG.thresholds.savingsRateGood ? {
+    evaluate: (m, tr) => m.monthlyIncome > 0 && m.savingsRate >= savingsGoal(m) - 1e-9 ? {
       severity: 'info',
       title: tr('cr.savGood.title'),
-      msg: tr('cr.savGood.msg', { rate: pct(m.savingsRate), goal: pct(COACH_CONFIG.thresholds.savingsRateGood) }),
+      msg: tr('cr.savGood.msg', { rate: pct(m.savingsRate), goal: pct(savingsGoal(m)) }),
       action: tr('cr.savGood.action'),
+    } : null,
+  },
+  // Entre el piso y la meta: va en camino (D2 + D7). Antes no decía nada.
+  {
+    id: 'savings_on_way',
+    category: 'ccat.savings',
+    evaluate: (m, tr) => m.monthlyIncome > 0 && m.savingsRate >= SAVINGS.floorRate - 1e-9 && m.savingsRate < savingsGoal(m) - 1e-9 ? {
+      severity: 'info',
+      title: tr('cr.savOnWay.title'),
+      msg: tr('cr.savOnWay.msg', { rate: pct(m.savingsRate), goal: pct(savingsGoal(m)) }),
+      action: tr('cr.savOnWay.action'),
     } : null,
   },
   {
     id: 'savings_warn',
     category: 'ccat.savings',
-    evaluate: (m, tr) => m.monthlyIncome > 0 && m.savingsRate >= 0 && m.savingsRate < COACH_CONFIG.thresholds.savingsRateWarn ? {
+    evaluate: (m, tr) => m.monthlyIncome > 0 && m.savingsRate >= 0 && m.savingsRate < SAVINGS.floorRate - 1e-9 ? {
       severity: 'attention',
       title: tr('cr.savWarn.title'),
-      msg: tr('cr.savWarn.msg', { rate: pct(m.savingsRate), min: pct(COACH_CONFIG.thresholds.savingsRateWarn) }),
+      msg: tr('cr.savWarn.msg', { rate: pct(m.savingsRate), min: pct(SAVINGS.floorRate) }),
       action: tr('cr.savWarn.action'),
     } : null,
   },
@@ -180,7 +198,7 @@ export const COACH_RULES = [
   {
     id: 'debt_high',
     category: 'ccat.debts',
-    evaluate: (m, tr) => m.monthlyIncome > 0 && m.debtLoad > COACH_CONFIG.thresholds.debtLoadHigh ? {
+    evaluate: (m, tr) => m.monthlyIncome > 0 && debtLoadLevel(m.debtLoad) === 'risk' ? {
       severity: 'warning',
       title: tr('cr.debtHigh.title'),
       msg: tr('cr.debtHigh.msg', { v: money(m, m.debtMonthlyPayments), pct: pct(m.debtLoad) }),
@@ -190,7 +208,7 @@ export const COACH_RULES = [
   {
     id: 'debt_warn',
     category: 'ccat.debts',
-    evaluate: (m, tr) => m.monthlyIncome > 0 && m.debtLoad > COACH_CONFIG.thresholds.debtLoadWarn && m.debtLoad <= COACH_CONFIG.thresholds.debtLoadHigh ? {
+    evaluate: (m, tr) => m.monthlyIncome > 0 && debtLoadLevel(m.debtLoad) === 'attention' ? {
       severity: 'attention',
       title: tr('cr.debtWarn.title'),
       msg: tr('cr.debtWarn.msg', { pct: pct(m.debtLoad) }),
@@ -198,24 +216,69 @@ export const COACH_RULES = [
     } : null,
   },
 
+  // D4 (12-dic-2026): reglas nuevas de deuda.
+  {
+    id: 'debt_min_not_interest',
+    category: 'ccat.debts',
+    evaluate: (m, tr) => m.debtsNotCovering > 0 ? {
+      severity: 'warning',
+      title: tr('cr.debtMinInterest.title'),
+      msg: tr(pl('cr.debtMinInterest.msg', m.debtsNotCovering), { n: m.debtsNotCovering }),
+      action: tr('cr.debtMinInterest.action'),
+    } : null,
+  },
+  {
+    id: 'debt_before_invest',
+    category: 'ccat.debts',
+    evaluate: (m, tr) => m.highRateDebts > 0 && m.investedThisMonth > 0 ? {
+      severity: 'attention',
+      title: tr('cr.debtBeforeInvest.title'),
+      msg: tr('cr.debtBeforeInvest.msg', { v: money(m, m.investedThisMonth) }),
+      action: tr('cr.debtBeforeInvest.action'),
+    } : null,
+  },
+  {
+    // D6: perfil "Salir de deudas". Mientras quede deuda con tasa alta, cada
+    // peso extra va a esa deuda antes que a metas que no sean el primer mes
+    // de fondo de emergencia.
+    id: 'debt_first',
+    category: 'ccat.debts',
+    evaluate: (m, tr) => m.debtFirst && m.highRateDebts > 0 ? {
+      severity: 'attention',
+      title: tr('cr.debtFirst.title'),
+      msg: tr(pl('cr.debtFirst.msg', m.highRateDebts), { n: m.highRateDebts }),
+      action: tr('cr.debtFirst.action'),
+    } : null,
+  },
+  {
+    id: 'card_pay_full',
+    category: 'ccat.debts',
+    evaluate: (m, tr) => m.cardsWithBalance > 0 ? {
+      severity: 'attention',
+      title: tr('cr.cardFull.title'),
+      msg: tr(pl('cr.cardFull.msg', m.cardsWithBalance), { n: m.cardsWithBalance }),
+      action: tr('cr.cardFull.action'),
+    } : null,
+  },
+
   // ── FONDO DE EMERGENCIA ────────────────────────────────────────────────────
   {
     id: 'emergency_fund_good',
     category: 'ccat.emergency',
-    evaluate: (m, tr) => m.emergencyFundMonths >= COACH_CONFIG.thresholds.emergencyFundMonthsGood ? {
+    evaluate: (m, tr) => m.emergencyFundMonths >= emergencyGoalMonths(m) ? {
       severity: 'info',
       title: tr('cr.emGood.title'),
-      msg: tr('cr.emGood.msg', { n: fmtDecimal(m.emergencyFundMonths) }),
+      msg: tr('cr.emGood.msg', { n: fmtDecimal(m.emergencyFundMonths), target: emergencyGoalMonths(m) }),
       action: null,
     } : null,
   },
   {
     id: 'emergency_fund_warn',
     category: 'ccat.emergency',
-    evaluate: (m, tr) => m.emergencyFundMonths > 0 && m.emergencyFundMonths < COACH_CONFIG.thresholds.emergencyFundMonthsGood ? {
+    evaluate: (m, tr) => m.emergencyFundMonths > 0 && m.emergencyFundMonths < emergencyGoalMonths(m) ? {
       severity: 'attention',
       title: tr('cr.emWarn.title'),
-      msg: tr(pl('cr.emWarn.msg', m.emergencyFundMonths), { n: fmtDecimal(m.emergencyFundMonths) }),
+      msg: tr(pl('cr.emWarn.msg', m.emergencyFundMonths), { n: fmtDecimal(m.emergencyFundMonths), target: emergencyGoalMonths(m) }),
       action: tr('cr.emWarn.action'),
     } : null,
   },
@@ -236,7 +299,7 @@ export const COACH_RULES = [
     evaluate: (m, tr) => m.hasEmergencyGoal && m.emergencyFundMonths === 0 && m.monthlyExpense > 0 ? {
       severity: 'attention',
       title: tr('cr.emEmpty.title'),
-      msg: tr('cr.emEmpty.msg', { n: COACH_CONFIG.thresholds.emergencyFundMonthsGood }),
+      msg: tr('cr.emEmpty.msg', { n: emergencyGoalMonths(m) }),
       action: tr('cr.emEmpty.action'),
     } : null,
   },
@@ -260,6 +323,19 @@ export const COACH_RULES = [
       title: tr('cr.goalsGood.title'),
       msg: tr(pl('cr.goalsGood.msg', m.goalsOnTrack), { n: m.goalsOnTrack }),
       action: null,
+    } : null,
+  },
+
+  // ── PERFIL (D6) ────────────────────────────────────────────────────────────
+  // Las alertas de la plantilla activa que se cumplen hoy (templateAlerts.js).
+  {
+    id: 'profile_alerts',
+    category: 'ccat.profile',
+    evaluate: (m, tr) => Array.isArray(m.templateAlerts) && m.templateAlerts.length ? {
+      severity: 'attention',
+      title: tr('cr.profileAlerts.title'),
+      msg: m.templateAlerts.map(k => tr(k)).join(' · '),
+      action: tr('cr.profileAlerts.action'),
     } : null,
   },
 
@@ -301,6 +377,10 @@ export const COACH_RULES = [
 // diagnóstico reciben la máscara en vez de la cifra (Dashboard, Coach, Reportes).
 function money(m, n) { return maskMoney(!!m.hideAmounts, fmtSignedMoney(n, m.sym)) }
 const pct = (n) => fmtPct(n)
+// Meta de ahorro y de fondo de la persona (con los valores por defecto si la
+// métrica viene de una llamada vieja sin settings).
+const savingsGoal = (m) => Math.max(Number(m.savingsTarget ?? SAVINGS.targetRate) || 0, SAVINGS.floorRate)
+const emergencyGoalMonths = (m) => Number(m.emergencyTarget) || EMERGENCY.targetMonths
 
 // ── EVALUADOR DE REGLAS ───────────────────────────────────────────────────────
 // Fallback: si no se pasa t (p.ej. llamadas antiguas), resuelve las keys en español.
@@ -377,13 +457,21 @@ export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, sub
 
   // Deudas — solo ámbito personal (excluye deudas de propiedad/inversión), mismo
   // cálculo que el score y el Modo Asesor (ver personalDebtRatio en utils/personal.js).
-  const { totalDebt, monthlyPayments: debtMonthlyPayments, ratio: debtLoad } = personalDebtRatio(debts, refIncome)
+  // D6: un perfil independiente usa el ingreso promedio de 3 meses (income.js).
+  const debtIncome = referenceIncome({ incomes, activeMonth, settings, fallback: refIncome })
+  const { totalDebt, monthlyPayments: debtMonthlyPayments, ratio: debtLoad } = personalDebtRatio(debts, debtIncome)
+  const ownDebts = personalDebts(debts).filter(d => (Number(d.balance) || 0) > 0)
+  const highRateDebts = ownDebts.filter(d => isHighRateDebt(d, settings?.country)).length
+  const debtsNotCovering = ownDebts.filter(d => !minPaymentCoversInterest(d)).length
+  const cardsWithBalance = ownDebts.filter(isCardWithBalance).length
+  const investedThisMonth = expenses.filter(r => r.date?.startsWith(activeMonth) && r.category === 'Inversión').reduce((s, r) => s + (Number(r.amount) || 0), 0)
 
   // Fondo de emergencia
   const emergencyGoal = findEmergencyGoal(goals)
-  const emergencyFundMonths = emergencyGoal && refExpense > 0
-    ? (emergencyGoal.saved || 0) / refExpense
-    : 0
+  // Base única (core/finance/emergency.js): promedio de los últimos meses
+  // completos; sin historia, el gasto proyectado del mes.
+  const emergencyBase = emergencyMonthlyBase({ expenses, activeMonth, fallback: refExpense })
+  const emergencyFundMonths = coverMonths(emergencyGoal, emergencyBase)
 
   // Metas
   // Por ritmo, igual que la página Metas (goalStatus.js): "atrasada" si lo
@@ -407,15 +495,37 @@ export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, sub
     }
   } catch { /* sin acceso a localStorage: se asume que nunca hubo respaldo */ }
 
-  return {
+  // D6: datos para las alertas de la plantilla activa (templateAlerts.js).
+  const monthExp = expenses.filter(r => r.date?.startsWith(activeMonth) && !r?.inv)
+  const sumWhere = (pred) => monthExp.filter(pred).reduce((s, r) => s + (Number(r.amount) || 0), 0)
+  const monthExpTotal = sumWhere(() => true)
+  const shareOfIncome = (v) => (monthlyIncome > 0 ? v / monthlyIncome : 0)
+  const goalList = Array.isArray(goals) ? goals : []
+  const profile = {
+    templateId: settings?.activeTemplateId || null,
+    debtFirst: isDebtFirstProfile(settings),
+    incomeAvg3: averageMonthlyIncome({ incomes, activeMonth }),
+    taxProvisionThisMonth: sumWhere(r => TAX_PROVISION_CATEGORIES.has(r.category)),
+    entertainmentShare: shareOfIncome(sumWhere(r => r.category === 'Entretención')),
+    educationShare: shareOfIncome(sumWhere(r => String(r.category || '').startsWith('Educación'))),
+    wantsShare: monthExpTotal > 0 ? sumWhere(r => r.type === 'Deseo') / monthExpTotal : 0,
+    ownerSalaryRecorded: incomes.some(r => r.date?.startsWith(activeMonth) && r.category === 'Sueldo del dueño'),
+    goalsCount: goalList.length,
+    goalsWithoutDate: goalList.filter(g => !g?.targetDate).length,
+  }
+
+  const metrics = {
     sym, activeMonth,
     hideAmounts: !!settings?.hideAmounts,
-    monthlyIncome, monthlyExpense, cashFlow, savingsRate,
+    monthlyIncome, monthlyExpense, cashFlow, savingsRate, savingsTarget: savingsTarget(settings),
     subscriptionMonthly, subscriptionAnnual, subscriptionRatio, subscriptionCount,
     budgetsExceeded, budgetsNearLimit,
-    totalDebt, debtMonthlyPayments, debtLoad,
-    emergencyFundMonths, hasEmergencyGoal: !!emergencyGoal,
+    totalDebt, debtMonthlyPayments, debtLoad, highRateDebts, debtsNotCovering, cardsWithBalance, investedThisMonth,
+    emergencyFundMonths, emergencyBase, emergencyTarget: emergencyTargetMonths(settings), hasEmergencyGoal: !!emergencyGoal,
     goalsStalled, goalsOnTrack,
     daysSinceBackup, neverBackedUp,
+    ...profile,
   }
+  metrics.templateAlerts = activeTemplateAlerts(profile.templateId, metrics)
+  return metrics
 }

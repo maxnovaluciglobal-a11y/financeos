@@ -1,6 +1,7 @@
 // src/pages/Dashboard/useMonthReading.js — une la lógica pura de
 // utils/monthReading.js con la app: tasas de cada período (VE), límites
 // efectivos, idioma y "ocultar montos".
+import { savingsTarget } from '../../core/finance/policy.js'
 import { useCallback, useMemo } from 'react'
 import { useT } from '../../i18n/useT.js'
 import { useMoney } from '../../components/Money.jsx'
@@ -39,6 +40,8 @@ export function useMonthReading({ kpis, expenses, budgets, pending, activeMonth,
     return monthReading({
       activeMonth, totals: kpis, expenses, rows, pending, country: settings?.country,
       rates: cur && prev ? { cur, prev } : null, skipBudgetOver,
+      // Págate primero (D1): el ritmo deja afuera la meta de ahorro.
+      reserveRate: savingsTarget(settings || {}),
     })
   }, [kpis, expenses, budgets, pending, activeMonth, settings, hist, skipBudgetOver])
   return { reading, text }

@@ -205,7 +205,7 @@ function parseSteps(text) {
 export function ReporteFinancieroPDF({ data }) {
   const {
     brandName, clientName, activeMonth, sym,
-    mIncome, mExpense, mBalance, savingRate,
+    mIncome, mExpense, mBalance, savingRate, savingTarget, country,
     totalDebt, totalMinPayments,
     signals, alerts, goals, debts,
     overBudgetCount, score, scoreLabel,
@@ -292,7 +292,7 @@ export function ReporteFinancieroPDF({ data }) {
             </View>
             <View style={s.kpiBox}>
               <Text style={s.kpiLabel}>{t('rpdf.savingRate')}</Text>
-              <Text style={[s.kpiValue, { color: { ok: C.grn, attention: C.amb, risk: C.red }[savingsRateLevel(savingRate)] }]}>{fmtPct(savingRate)}</Text>
+              <Text style={[s.kpiValue, { color: { ok: C.grn, attention: C.amb, risk: C.red }[savingsRateLevel(savingRate, savingTarget)] }]}>{fmtPct(savingRate)}</Text>
               <Text style={s.kpiSub}>{t('apdf.goalPlus')}</Text>
             </View>
             <View style={s.kpiBox}>
@@ -398,7 +398,7 @@ export function ReporteFinancieroPDF({ data }) {
                     <Text style={[s.tdCell, { flex: 3, fontFamily: F.body, fontWeight: 700, color: C.ink }]}>{d.creditor}</Text>
                     <Text style={[s.tdCell, { flex: 2, textAlign: 'right', color: C.amb, fontFamily: F.body, fontWeight: 700 }]}>{fmtMoney(d.balance, sym)}</Text>
                     <Text style={[s.tdCell, { flex: 2, textAlign: 'right' }]}>{t('rpdf.perMonth', { amount: fmtMoney(d.minPayment || 0, sym) })}</Text>
-                    <Text style={[s.tdCell, { flex: 1, textAlign: 'right', color: isHighRateDebt(d) ? C.red : C.ink2 }]}>{d.rate}%</Text>
+                    <Text style={[s.tdCell, { flex: 1, textAlign: 'right', color: isHighRateDebt(d, country) ? C.red : C.ink2 }]}>{d.rate}%</Text>
                     <Text style={[s.tdCell, { flex: 2, textAlign: 'right', color: C.grn2 }]}>{fmtPct(pct)}</Text>
                   </View>
                 )

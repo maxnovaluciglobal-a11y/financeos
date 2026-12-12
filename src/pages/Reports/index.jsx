@@ -31,7 +31,7 @@ import { totalForMonth, cumulativeByDay, prevMonthKey } from '../../utils/chartS
 import { canShowWebCheckout } from '../../native/storePolicy.js'
 import { sumAmounts, roundCents, savingGoal, meetsSavingGoal } from '../../utils/monthFigures.js'
 import { monthPlan } from '../../utils/recurring.js'
-import { reportOverBudget, reportFlow, rule503020 } from './reportsModel.js'
+import { reportOverBudget, reportFlow, spendingPlanRows } from './reportsModel.js'
 import { monthLeft, monthSavingRate } from '../../utils/monthLeft.js'
 import { saveBlob } from '../../native/saveFile.js'
 import { wantsShareOfIncome, WANTS } from '../../core/finance/policy.js'
@@ -215,29 +215,27 @@ export default function Reports({ setPage }) {
           {/* La regla, plegada (texto-ux P3): cada fila ya dice su máximo. */}
           <NoteFold label={t('reports.rule.how')} testId="reports-rule-how"><p>{t('reports.rule.sub')}</p></NoteFold>
           {totalIncome === 0 ? <Empty text={t('reports.rule.empty')} cta={setPage ? t('empty.importCta') : undefined} onCta={() => setPage?.('import')} /> : (() => {
+            // D1: plan de gasto consciente, la misma cuenta que el PDF (reportsModel.js).
             // QA I7: suma 100 % (las cuotas de deuda cuentan cuando se pagan, como gasto).
-            const split = rule503020({ income: totalIncome, spent: totalExpense, wants: deseos })
-            const rules = [
-              {id:'needs', label:t('reports.rule.needs'), actual:split.needs, ideal:totalIncome*0.5, color:'var(--grn)', max:50},
-              {id:'wants', label:t('reports.rule.wants'),               actual:split.wants,              ideal:totalIncome*0.3, color:'var(--amb)', max:30},
-              {id:'savings', label:t('reports.rule.savings'),               actual:split.savings, ideal:totalIncome*0.2, color:'var(--blu)', max:20},
-            ]
+            const COLOR = { payFirst: 'var(--blu)', fixed: 'var(--grn)', guiltFree: 'var(--amb)' }
+            const rules = spendingPlanRows({ income: totalIncome, spent: totalExpense, wants: deseos, savingsRate: goal })
+              .map(r => ({ ...r, label: t(`reports.rule.${r.id}`), color: COLOR[r.id], max: r.limit * 100 }))
             return (
               <div style={{display:'flex',flexDirection:'column',gap:14}}>
                 {rules.map(r => {
-                  const actualPct = totalIncome>0 ? r.actual/totalIncome*100 : 0
-                  const ok = r.id==='savings' ? actualPct>=r.max : actualPct<=r.max
+                  const actualPct = r.share * 100
+                  const ok = r.ok
                   return (
                     <div key={r.label}>
                       <div style={{display:'flex',justifyContent:'space-between',marginBottom:4,fontSize:'var(--t-footnote)'}}>
                         <span style={{fontWeight:600}}>{r.label}</span>
-                        <span style={{fontFamily: 'var(--sans)',color:ok?'var(--pos)':'var(--neg)',fontSize:'var(--t-footnote)'}}>{t('reports.rule.idealPct', { actual: fmtPct(actualPct / 100), max: fmtPct(r.max / 100, { decimals: 0 }), mark: '' }).trim()} <InlineIcon kind={ok ? 'ok' : 'alert'} size={12} /></span>
+                        <span style={{fontFamily: 'var(--sans)',color:ok?'var(--pos)':'var(--neg)',fontSize:'var(--t-footnote)'}}>{t(r.kind === 'min' ? 'reports.rule.minPct' : 'reports.rule.idealPct', { actual: fmtPct(actualPct / 100), max: fmtPct(r.max / 100, { decimals: 0 }), mark: '' }).trim()} <InlineIcon kind={ok ? 'ok' : 'alert'} size={12} /></span>
                       </div>
                       <div style={{height:8,background:'var(--sur3)',borderRadius:4,overflow:'hidden'}}>
-                        <div style={{height:'100%',width:'100%',transform:`scaleX(${Math.min(actualPct/r.max,1)})`,transformOrigin:'left',background:ok?r.color:'var(--red)',borderRadius:4,transition:'transform .4s'}}/>
+                        <div style={{height:'100%',width:'100%',transform:`scaleX(${r.max > 0 ? Math.min(actualPct/r.max,1) : 1})`,transformOrigin:'left',background:ok?r.color:'var(--red)',borderRadius:4,transition:'transform .4s'}}/>
                       </div>
                       <div style={{fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)',marginTop:2,display:'flex',justifyContent:'space-between'}}>
-                        <span><Money>{fmtMoney(r.actual,sym)}</Money></span><span>{t('reports.rule.ideal', { v: fmtMoney(r.ideal,sym) })}</span>
+                        <span><Money>{fmtMoney(r.actual,sym)}</Money></span><span>{t(r.kind === 'min' ? 'reports.rule.min' : 'reports.rule.ideal', { v: fmtMoney(r.ideal,sym) })}</span>
                       </div>
                     </div>
                   )

@@ -26,6 +26,8 @@ const ALLOWED = {
     'ui.state.overBudget',
     // Ola 2 (21-oct-2026): cognados correctos en portugués.
     'budgets.model.col.group',
+    // D1 (12-dic-2026): "Antes de gastar" y "{actual} / meta {max}" son iguales en portugués.
+    'budgets.model.payFirstGroup', 'reports.rule.minPct',
     'chart.expensesPrev',
     'goals.status.behind',
     'movl.title',

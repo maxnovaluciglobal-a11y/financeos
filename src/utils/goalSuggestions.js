@@ -44,9 +44,10 @@ export const GOAL_TEMPLATES = [
     priority: 1,
     // 3 meses de gastos del mes (o 3x ingreso neto si no hay gastos registrados)
     // Decisión Walter 2026-07-10: 3 meses es suficiente como meta inicial (antes 6)
-    targetFn: ({ ingresoNeto, gastoMensual }) => {
+    // D3 (12-dic-2026): 3 meses, o 6 para un perfil independiente.
+    targetFn: ({ ingresoNeto, gastoMensual, emergencyMonths = EMERGENCY.targetMonths }) => {
       const base = gastoMensual > 0 ? gastoMensual : ingresoNeto
-      return Math.round(base * EMERGENCY.targetMonths)
+      return Math.round(base * emergencyMonths)
     },
     contributionPct: 0.10,
     color: '#3C2282',
@@ -128,7 +129,7 @@ export const GOAL_TEMPLATES = [
  */
 function esFallback(key) { return es?.[key] ?? key }
 
-export function generateGoalSuggestions({ ingresoNeto, gastoMensual = 0, existingGoals = [] }, t) {
+export function generateGoalSuggestions({ ingresoNeto, gastoMensual = 0, existingGoals = [], emergencyMonths }, t) {
   const tr = t || esFallback
   if (!ingresoNeto || ingresoNeto <= 0) return []
 
@@ -138,7 +139,7 @@ export function generateGoalSuggestions({ ingresoNeto, gastoMensual = 0, existin
 
   return GOAL_TEMPLATES
     .map(template => {
-      const target = template.targetFn({ ingresoNeto, gastoMensual })
+      const target = template.targetFn({ ingresoNeto, gastoMensual, emergencyMonths })
       const monthlyContribution = Math.round(ingresoNeto * template.contributionPct)
       const monthsToGoal = monthlyContribution > 0
         ? Math.ceil(target / monthlyContribution)
