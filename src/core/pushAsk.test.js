@@ -3,7 +3,7 @@ import { shouldAskPush, readPushAsk, snoozedPushAsk, pushAskSnoozed, pushOfferab
 
 const NOW = Date.UTC(2026, 10, 24, 12)
 const DAY = 24 * 3600 * 1000
-const base = { supported: true, enabled: false, asked: null, hasLicense: true, isDemo: false, movementCount: 3, now: NOW }
+const base = { supported: true, enabled: false, asked: null, canSave: true, isDemo: false, movementCount: 3, now: NOW }
 
 describe('shouldAskPush (R09)', () => {
   it('aparece después del 3.er movimiento', () => {
@@ -15,8 +15,8 @@ describe('shouldAskPush (R09)', () => {
     expect(shouldAskPush({ ...base, supported: false })).toBe(false)
     expect(shouldAskPush({ ...base, enabled: true })).toBe(false)
   })
-  it('nunca sin licencia, en el demo ni en la app de tienda', () => {
-    expect(shouldAskPush({ ...base, hasLicense: false })).toBe(false)
+  it('nunca sin servidor donde guardarlos, en el demo ni en la app de tienda', () => {
+    expect(shouldAskPush({ ...base, canSave: false })).toBe(false)
     expect(shouldAskPush({ ...base, isDemo: true })).toBe(false)
     expect(shouldAskPush({ ...base, native: true })).toBe(false)
   })
@@ -47,10 +47,13 @@ describe('"Ahora no" pospone el pedido', () => {
     expect(shouldAskPush({ ...base, asked: true })).toBe(false)
     expect(shouldAskPush({ ...base, asked: false })).toBe(true)
   })
-  it('pushOfferable: soporte + licencia, fuera del demo y de la app de tienda', () => {
-    expect(pushOfferable({ supported: true, hasLicense: true, isDemo: false, native: false })).toBe(true)
-    expect(pushOfferable({ supported: true, hasLicense: true, isDemo: false, native: true })).toBe(false)
-    expect(pushOfferable({ supported: true, hasLicense: false, isDemo: false, native: false })).toBe(false)
+  it('pushOfferable: soporte + servidor, fuera del demo y de la app de tienda (sin exigir licencia)', () => {
+    expect(pushOfferable({ supported: true, canSave: true, isDemo: false, native: false })).toBe(true)
+    expect(pushOfferable({ supported: true, canSave: true, isDemo: false, native: true })).toBe(false)
+    expect(pushOfferable({ supported: true, canSave: false, isDemo: false, native: false })).toBe(false)
+    expect(pushOfferable({ supported: true, canSave: true, isDemo: true, native: false })).toBe(false)
+    // Una cuenta Starter (antes hasLicense: false) ya no queda afuera.
+    expect(pushOfferable({ supported: true, hasLicense: false, canSave: true, isDemo: false, native: false })).toBe(true)
   })
 })
 

@@ -6,8 +6,9 @@
 // Reglas del pedido automático (el de Ajustes, Inversiones o Primeros pasos lo
 // pide la persona y no espera): nunca al abrir la app; recién después del 3.er
 // movimiento registrado; nunca si el navegador no soporta push, si ya están
-// activados, si no hay licencia (enablePush la exige), en el demo ni en la app
-// de tienda (esa versión no envía avisos). "Ahora no" en el pedido automático
+// activados, si no hay servidor donde guardarlos (canSave), en el demo ni en la
+// app de tienda (esa versión no envía avisos). Desde el 12-dic-2026 no hace
+// falta licencia: una cuenta Starter de la web también los puede activar. "Ahora no" en el pedido automático
 // lo pospone PUSH_SNOOZE_DAYS días; después de PUSH_MAX_DISMISSALS no se
 // vuelve a ofrecer solo. Activarlos alguna vez, o apagarlos en Ajustes, lo
 // cierra para siempre (`done`): quien los apagó no quiere que se los ofrezcan.
@@ -48,12 +49,12 @@ export function pushAskSnoozed(state, now = Date.now(), days = PUSH_SNOOZE_DAYS)
 
 // ¿Se puede ofrecer el permiso en esta instancia? (también decide si
 // "Primeros pasos" muestra el paso de avisos)
-export function pushOfferable({ supported, hasLicense, isDemo, native }) {
-  return !!supported && !!hasLicense && !isDemo && !native
+export function pushOfferable({ supported, canSave, isDemo, native }) {
+  return !!supported && !!canSave && !isDemo && !native
 }
 
-export function shouldAskPush({ supported, enabled, asked, hasLicense, isDemo, native = false, movementCount, now = Date.now() }) {
-  if (enabled || !pushOfferable({ supported, hasLicense, isDemo, native })) return false
+export function shouldAskPush({ supported, enabled, asked, canSave, isDemo, native = false, movementCount, now = Date.now() }) {
+  if (enabled || !pushOfferable({ supported, canSave, isDemo, native })) return false
   // `asked`: el valor guardado tal cual (string), el estado ya leído o un booleano de antes.
   const state = typeof asked === 'string' || asked == null ? readPushAsk(asked, now)
     : typeof asked === 'object' ? asked
@@ -80,7 +81,7 @@ export function loadPushAsk(storage, now = Date.now()) {
  * Lo que deja guardado un resultado de la hoja. Activados → `done` (no se
  * vuelve a ofrecer solo). Solo cuenta como "Ahora no" el del pedido automático
  * cerrado por la persona: los pedidos de Ajustes o Inversiones y los errores
- * del servidor (save_failed, no_license) o del navegador no posponen nada.
+ * del servidor (save_failed, no_session) o del navegador no posponen nada.
  * @param {{ ok?: boolean, error?: string }} r @param {{ auto?: boolean }} opts
  */
 export function recordPushResult(r, { auto = false } = {}, storage, now = Date.now()) {

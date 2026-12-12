@@ -1,12 +1,15 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { licenseSubsPath, MAX_SUBS_PER_LICENSE, pickPushTargets } from './pushTargets.ts'
+import { licenseTargetsRequest, MAX_SUBS_PER_LICENSE, pickPushTargets } from './pushTargets.ts'
 
 describe('send-push: destinos por licencia', () => {
-  it('pide las más recientes, con tope y solo las columnas que usa', () => {
-    const p = licenseSubsPath('abc123')
-    expect(p).toBe('push_subscriptions?key_hash=eq.abc123&select=id,endpoint,p256dh,auth,last_sent_at&order=created_at.desc,id.asc&limit=10')
-    expect(licenseSubsPath('a&b=c')).toContain('key_hash=eq.a%26b%3Dc&')
+  it('pide los destinos a la RPC por licencia y cuenta (POST con el key_hash en el cuerpo)', () => {
+    const r = licenseTargetsRequest('abc123')
+    expect(r.path).toBe('rpc/push_targets_for_license')
+    expect(r.init.method).toBe('POST')
+    expect(JSON.parse(String(r.init.body))).toEqual({ p_key_hash: 'abc123' })
+    // Un key_hash raro viaja en el cuerpo JSON, nunca en la URL.
+    expect(licenseTargetsRequest('a&b=c').path).toBe('rpc/push_targets_for_license')
   })
 
   it('descarta endpoints fuera de la lista y deja 5 como mucho', () => {
@@ -23,7 +26,9 @@ describe('send-push: destinos por licencia', () => {
 
   it('index.ts usa el filtro y el tope (no lee push_subscriptions sin ellos)', () => {
     const src = readFileSync(new URL('./index.ts', import.meta.url), 'utf8')
-    expect(src).toMatch(/sbFetch\(licenseSubsPath\(lic\.key_hash\)\)/)
+    expect(src).toMatch(/licenseTargetsRequest\(lic\.key_hash\)/)
+    expect(src).toMatch(/sbFetch\(target\.path, target\.init\)/)
+    expect(src).not.toMatch(/push_subscriptions\?key_hash=/)
     expect(src).toMatch(/pickPushTargets\(/)
     expect(src).not.toMatch(/select=\*/)
   })

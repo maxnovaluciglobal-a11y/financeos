@@ -1,14 +1,14 @@
 // src/pages/Settings/NotificationsScreen.jsx — Ajustes › Notificaciones (R10, rial #55).
 // Un canal por fila con una frase de qué envía. Hoy hay un solo canal que se
 // puede encender o apagar: los avisos push de este dispositivo (opt-in, ligados
-// a la licencia). Desde el 24-nov-2026, debajo, los avisos locales de tus
-// finanzas (LocalAlertsSettings.jsx); en la app de tienda solo esos.
+// a la licencia o, desde el 12-dic-2026, a la cuenta Starter). Desde el
+// 24-nov-2026, debajo, los avisos locales de tus finanzas
+// (LocalAlertsSettings.jsx); en la app de tienda solo esos.
 import { Suspense, useState } from 'react'
 import { Btn } from '../../components/ui/index.jsx'
 import StateTag from '../../components/ledger/StateTag.jsx'
 import { useT } from '../../i18n/useT.js'
-import { hasProEntitlement } from '../../utils/licenseValidator.js'
-import { pushSupported, isPushEnabled, disablePush } from '../../core/push.js'
+import { pushSupported, isPushEnabled, disablePush, pushServerReady } from '../../core/push.js'
 import { requestPushPermission } from '../../core/pushPrimer.js'
 import { markPushAskDone } from '../../core/pushAsk.js'
 import { srow, slbl, ssub, Setting } from './settingsUi.jsx'
@@ -21,8 +21,8 @@ export default function NotificationsScreen() {
   const [on, setOn]     = useState(isPushEnabled())
   const [busy, setBusy] = useState(false)
   const [msg, setMsg]   = useState('')
-  const hasKey    = hasProEntitlement()
-  const supported = pushSupported()
+  // Sin licencia también (Starter web): basta con un servidor donde guardarlos.
+  const supported = pushSupported() && pushServerReady()
 
   async function toggle() {
     if (busy) return
@@ -56,14 +56,13 @@ export default function NotificationsScreen() {
           <div style={slbl}>{t('settings.push.channel.title')}</div>
           <div style={{ ...ssub, lineHeight: 1.6, marginTop: 4 }}>{t('settings.push.channel.sends')}</div>
           <div style={{ marginTop: 8, fontSize: 'var(--t-footnote)' }} role="status">
-            {!hasKey ? <StateTag tone="muted" label={t('settings.push.noLicense')} />
-              : !supported ? <StateTag tone="muted" label={t('settings.push.unsupported')} />
+            {!supported ? <StateTag tone="muted" label={t('settings.push.unsupported')} />
               : on ? <StateTag tone="ok" label={t('settings.push.state.on')} />
               : <StateTag tone="muted" label={t('settings.push.state.off')} />}
           </div>
           {msg && <div style={{ ...ssub, color: 'var(--neg)', marginTop: 8, lineHeight: 1.6 }}>{msg}</div>}
         </div>
-        {hasKey && supported && (
+        {supported && (
           <Btn variant="ghost" onClick={toggle} disabled={busy} aria-label={`${actionLabel} · ${t('settings.push.channel.title')}`}>
             {actionLabel}
           </Btn>

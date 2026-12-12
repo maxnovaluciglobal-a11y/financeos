@@ -1,6 +1,9 @@
 // src/core/push.js
 // Notificaciones push opcionales (recordatorios de sistema — nunca datos financieros).
-// Ligadas a la licencia, igual patrón que el sync. Apagado por defecto (opt-in).
+// Apagado por defecto (opt-in). Con licencia Pro la suscripción se ata a la
+// licencia y a la cuenta (save_push_subscription); desde el 12-dic-2026 una
+// cuenta Starter sin licencia también puede activarlas, atadas solo a la cuenta
+// (save_account_push_subscription, migración 20261212140000).
 
 import { getLicenseKey, hasProEntitlement } from '../utils/licenseValidator.js'
 import { licenseKeyHash } from '../utils/syncCrypto.js'
@@ -25,6 +28,11 @@ export function pushSupported() {
   return typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window
 }
 
+// ¿Hay servidor para guardar la suscripción? (sin él, solo en desarrollo)
+export function pushServerReady() {
+  return !!(SUPABASE_URL && SUPABASE_ANON)
+}
+
 export function isPushEnabled() {
   try { return localStorage.getItem(LS_ON) === '1' } catch { return false }
 }
@@ -43,12 +51,27 @@ async function rpc(fn, body) {
   return res.json()
 }
 
+// Errores de la RPC con licencia que no impiden guardarla por cuenta: la
+// licencia guardada en el dispositivo venció (fin de la prueba) o es de otra cuenta.
+const LICENSE_REJECTED = new Set(['invalid_license', 'not_owner'])
+
+// Guarda la suscripción de este navegador: con licencia Pro, atada a la
+// licencia (y a la cuenta); sin licencia, o si el servidor ya no la acepta,
+// atada solo a la cuenta. Devuelve { ok, error?, licensed }.
+async function saveSubscription(json) {
+  const args = { p_endpoint: json.endpoint, p_p256dh: json.keys.p256dh, p_auth: json.keys.auth }
+  const key = hasProEntitlement() ? getLicenseKey() : ''
+  if (key) {
+    const r = await rpc('save_push_subscription', { p_key: await licenseKeyHash(key), ...args })
+    if (!r || r.ok || !LICENSE_REJECTED.has(r.error)) return { ...(r || {}), licensed: true }
+  }
+  const r = await rpc('save_account_push_subscription', args)
+  return { ...(r || {}), licensed: false }
+}
+
 // Pide permiso al usuario, suscribe el navegador y guarda la suscripción en el servidor.
 export async function enablePush() {
-  if (!pushSupported()) return { ok: false, error: 'unsupported' }
-  // Avisos del navegador: Pro (pagado o la prueba sin tarjeta).
-  const key = hasProEntitlement() ? getLicenseKey() : ''
-  if (!key || !SUPABASE_URL || !SUPABASE_ANON) return { ok: false, error: 'no_license' }
+  if (!pushSupported() || !pushServerReady()) return { ok: false, error: 'unsupported' }
 
   const permission = await Notification.requestPermission()
   if (permission !== 'granted') return { ok: false, error: 'permission_denied' }
@@ -61,15 +84,12 @@ export async function enablePush() {
       applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
     })
   }
-  const json = sub.toJSON()
-  const r = await rpc('save_push_subscription', {
-    p_key: await licenseKeyHash(key), p_endpoint: json.endpoint, p_p256dh: json.keys.p256dh, p_auth: json.keys.auth,
-  })
-  if (!(r && r.ok)) return { ok: false, error: r?.error || 'save_failed' }
+  const r = await saveSubscription(sub.toJSON())
+  if (!r.ok) return { ok: false, error: r.error || 'save_failed' }
 
   try { localStorage.setItem(LS_ON, '1') } catch { /* almacenamiento o API del navegador no disponible: se sigue sin ello */ }
   // Resumen de la prueba sin tarjeta (días 10 y 13): activó los avisos del navegador.
-  import('./proTrial.js').then(m => m.markTrialFeatureUsed('push')).catch(logRejection('push:trialUse'))
+  if (r.licensed) import('./proTrial.js').then(m => m.markTrialFeatureUsed('push')).catch(logRejection('push:trialUse'))
   return { ok: true }
 }
 
@@ -82,13 +102,7 @@ export async function refreshPushOnOpen() {
       enabled: isPushEnabled,
       permission: () => (typeof Notification !== 'undefined' ? Notification.permission : 'default'),
       getSubscription: async () => (await navigator.serviceWorker.ready).pushManager.getSubscription(),
-      save: async (json) => {
-        const key = hasProEntitlement() ? getLicenseKey() : ''
-        if (!key || !SUPABASE_URL || !SUPABASE_ANON) return { ok: false, error: 'no_license' }
-        return rpc('save_push_subscription', {
-          p_key: await licenseKeyHash(key), p_endpoint: json.endpoint, p_p256dh: json.keys.p256dh, p_auth: json.keys.auth,
-        })
-      },
+      save: async (json) => (pushServerReady() ? saveSubscription(json) : { ok: false, error: 'unsupported' }),
       setEnabled: (on) => { try { localStorage.setItem(LS_ON, on ? '1' : '0') } catch { /* almacenamiento no disponible */ } },
       session: typeof sessionStorage !== 'undefined' ? sessionStorage : null,
     })

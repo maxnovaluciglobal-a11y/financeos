@@ -773,6 +773,12 @@
    "authenticated": "",
    "service_role": "X"
   },
+  "public.push_targets_for_license(text)": {
+   "kind": "rpc",
+   "anon": "",
+   "authenticated": "",
+   "service_role": "X"
+  },
   "public.register_demo_lead(text, text, boolean, text)": {
    "kind": "rpc",
    "anon": "",
@@ -825,6 +831,12 @@
    "kind": "rpc",
    "anon": "",
    "authenticated": "",
+   "service_role": "X"
+  },
+  "public.save_account_push_subscription(text, text, text)": {
+   "kind": "rpc",
+   "anon": "",
+   "authenticated": "X",
    "service_role": "X"
   },
   "public.save_push_subscription(text, text, text, text)": {

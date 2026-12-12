@@ -47,9 +47,11 @@
 //  5. Payload `i18n: { key: 'ruleMet', t, sma, rsi, rsiRule }` y su texto en
 //     PUSH_TEXT de public/push-sw.js en es/en/pt/de, con las mismas frases de
 //     rul.notice.* (sin "señal", "oportunidad", "comprar" ni "vender").
-//  6. Entitlement: hoy push exige licencia (core/push.js enablePush); el
+//  6. Entitlement: desde el 12-dic-2026 una cuenta Starter también puede
+//     activar push (suscripción por cuenta, migración 20261212140000); el
 //     modelo aprobado deja "Tus reglas hoy" y sus avisos en el teléfono en Pro.
-//     La función debe filtrar por licencia activa igual que send-push.
+//     La función debe filtrar por licencia activa, como
+//     invest_alert_push_targets (que solo devuelve suscripciones con licencia).
 import { isPushEnabled, pushSupported } from '../../../core/push.js'
 import { getLicenseKey } from '../../../utils/licenseValidator.js'
 

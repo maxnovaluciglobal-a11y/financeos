@@ -19,7 +19,7 @@ import { guardPushRequest } from "./requestGuard.ts";
 import { expiringTrialsPath, trialDaysLeft } from "./trialQuery.ts";
 import { withErrorReporting } from "../_shared/errorReport.ts";
 import { sendWebPush as sendPush } from "../_shared/webPush.ts";
-import { licenseSubsPath, pickPushTargets } from "./pushTargets.ts";
+import { licenseTargetsRequest, pickPushTargets } from "./pushTargets.ts";
 
 const SUPABASE_URL   = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE   = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -60,8 +60,10 @@ Deno.serve(withErrorReporting("send-push", async (req) => {
   const expiring: { key_hash: string; trial_ends_at: string }[] = licRes.ok ? await licRes.json() : [];
 
   for (const lic of expiring) {
-    // Solo servicios Web Push y 5 por licencia, las más recientes (pushTargets.ts).
-    const subsRes = await sbFetch(licenseSubsPath(lic.key_hash));
+    // La licencia y las cuentas que la usan; solo servicios Web Push y 5 por
+    // licencia, las más recientes (pushTargets.ts, RPC push_targets_for_license).
+    const target = licenseTargetsRequest(lic.key_hash);
+    const subsRes = await sbFetch(target.path, target.init);
     if (!subsRes.ok) continue;
     const subs = pickPushTargets(await subsRes.json() as { id: string; endpoint: string; p256dh: string; auth: string; last_sent_at: string | null }[]);
 
