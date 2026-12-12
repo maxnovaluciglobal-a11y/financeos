@@ -11,9 +11,11 @@ import { fmtMoney, fmtPct } from '../../utils/index.js'
 import { budgetSplit, clampSavingsPct, SAVINGS_PCT_MAX } from '../../utils/budgets.js'
 import s from './budgets.module.css'
 
+// Págate primero (D1, 12-dic-2026): el ahorro es el primer tramo y la
+// primera línea de la leyenda; después lo presupuestado y lo sin asignar.
 const SEG = [
-  { key: 'budgeted', color: 'var(--chart-expense)' },
   { key: 'savings',  color: 'var(--chart-income)' },
+  { key: 'budgeted', color: 'var(--chart-expense)' },
   { key: 'free',     color: 'var(--th)' },
 ]
 

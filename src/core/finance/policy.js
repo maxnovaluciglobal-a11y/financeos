@@ -126,9 +126,44 @@ export const SUBSCRIPTIONS = Object.freeze({
   criticalPct: 0.12,
 })
 
-/** Gastos marcados como 'Deseo', siempre sobre el INGRESO del mes. */
+/**
+ * Plan de gasto consciente (D1, 12-dic-2026). Ramit Sethi, *I Will Teach You
+ * to Be Rich*: costos fijos 50–60 %, inversión 10 %, ahorro para metas 5–10 %
+ * y gasto sin culpa 20–35 %, todo sobre el ingreso neto. Reemplaza al
+ * 50/30/20 (R1 de la auditoría). "Págate primero": la inversión y las metas
+ * salen antes de gastar y NO son una categoría de gasto con límite.
+ * La meta de ahorro de D2 (15 % por defecto) = inversión 10 + metas 5.
+ */
+export const SPENDING_PLAN = Object.freeze({
+  fixed: Object.freeze({ min: 0.50, max: 0.60, target: 0.55 }),
+  invest: 0.10,
+  goals: Object.freeze({ min: 0.05, max: 0.10 }),
+  guiltFree: Object.freeze({ min: 0.20, max: 0.35, target: 0.30 }),
+})
+
+/**
+ * Reparto del plan para un ingreso y una meta de ahorro: primero se aparta la
+ * meta (inversión hasta el 10 %, el resto a metas) y lo que queda para gastar
+ * se reparte entre fijos y gasto sin culpa en la proporción 55:30 del plan.
+ * @param {number} income @param {number} [savingsRate]
+ */
+export function spendingPlanSplit(income, savingsRate = SAVINGS.targetRate) {
+  const inc = Math.max(0, Number(income) || 0)
+  const rate = Math.min(0.9, Math.max(0, Number(savingsRate) || 0))
+  const payYourself = inc * rate
+  const invest = inc * Math.min(rate, SPENDING_PLAN.invest)
+  const goals = payYourself - invest
+  const toSpend = inc - payYourself
+  const fixedShare = SPENDING_PLAN.fixed.target / (SPENDING_PLAN.fixed.target + SPENDING_PLAN.guiltFree.target)
+  return { income: inc, payYourself, invest, goals, fixed: toSpend * fixedShare, guiltFree: toSpend * (1 - fixedShare), fixedShare }
+}
+
+/**
+ * Gastos marcados como 'Deseo' = gasto sin culpa (D1), sobre el INGRESO del
+ * mes: el plan lo deja entre 20 y 35 %; por encima, el Asesor y Reportes avisan.
+ */
 export const WANTS = Object.freeze({
-  maxIncomePct: 0.30,
+  maxIncomePct: SPENDING_PLAN.guiltFree.max,
 })
 
 /**

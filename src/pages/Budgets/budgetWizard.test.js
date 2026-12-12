@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  parseAmountInput, suggestWizardIncome, initialSavingsPct, topExpenseCategories, split503020,
+  parseAmountInput, suggestWizardIncome, initialSavingsPct, topExpenseCategories, splitSpendingPlan,
   suggestWizardRows, wizardTotals, validateIncome, validateRows, planWizardWrites, maskedInputValue, unmaskTyped,
   WIZARD_DEFAULT_SAVINGS_PCT, DEFAULT_MODEL,
 } from './budgetWizard.js'
@@ -61,19 +61,30 @@ describe('topExpenseCategories', () => {
   })
 })
 
-describe('split503020', () => {
-  it('reparte lo que queda tras el ahorro: 50 a necesidades y 30 a gustos', () => {
-    const rows = split503020({ income: 1000, savingsPct: 20, weighted: [
-      { category: 'Vivienda', w: 3, need: true }, { category: 'Alimentación', w: 1, need: true },
+describe('splitSpendingPlan (D1, plan de gasto consciente)', () => {
+  it('págate primero y reparte el resto 55:30 entre costos fijos y gasto sin culpa', () => {
+    const rows = splitSpendingPlan({ income: 1000, savingsPct: 15, weighted: [
+      { category: 'Vivienda', w: 1, need: true }, { category: 'Alimentación', w: 1, need: true },
       { category: 'Entretención', w: 1, need: false },
     ] })
-    // Para gastar 800 → necesidades 500 (375 + 125), gustos 300.
+    // Ahorro 150 → para gastar 850 → fijos 550 (275 + 275), gasto sin culpa 300.
     expect(rows).toEqual([
-      { category: 'Vivienda', limit: 375 }, { category: 'Alimentación', limit: 125 }, { category: 'Entretención', limit: 300 },
+      { category: 'Vivienda', limit: 275 }, { category: 'Alimentación', limit: 275 }, { category: 'Entretención', limit: 300 },
     ])
   })
+  it('con la meta de 15 % el modelo por defecto deja fijos en 55 % y gasto sin culpa en 30 % del ingreso', () => {
+    const rows = splitSpendingPlan({ income: 1000, savingsPct: 15, weighted: DEFAULT_MODEL })
+    const need = new Set(DEFAULT_MODEL.filter(x => x.need).map(x => x.category))
+    const fixed = rows.filter(r => need.has(r.category)).reduce((s, r) => s + r.limit, 0)
+    const free = rows.filter(r => !need.has(r.category)).reduce((s, r) => s + r.limit, 0)
+    expect(fixed).toBe(550)
+    expect(free).toBe(300)
+  })
   it('sin ingreso, límites en 0', () => {
-    expect(split503020({ income: 0, savingsPct: 10, weighted: DEFAULT_MODEL }).every(r => r.limit === 0)).toBe(true)
+    expect(splitSpendingPlan({ income: 0, savingsPct: 10, weighted: DEFAULT_MODEL }).every(r => r.limit === 0)).toBe(true)
+  })
+  it('ninguna fila sugerida es de ahorro: el ahorro no es una categoría con límite', () => {
+    expect(DEFAULT_MODEL.some(x => /ahorro|inversi/i.test(x.category))).toBe(false)
   })
 })
 
@@ -94,13 +105,14 @@ describe('suggestWizardRows', () => {
     const r = suggestWizardRows({ activeMonth, income: 1000, settings: { activeTemplateId: 'personal', templateSuggestedBudgets: [{ category: 'Mascotas', pct: 4 }] } })
     expect(r.rows).toEqual([{ category: 'Mascotas', limit: 40 }])
   })
-  it('3) sin plantilla: 50/30/20 sobre lo más gastado de los últimos 3 meses', () => {
+  it('3) sin plantilla: plan de gasto consciente sobre lo más gastado de los últimos 3 meses', () => {
     const r = suggestWizardRows({ activeMonth, income: 1000, savingsPct: 20, settings: {}, expenses: [
       ex('2026-08-01', 'Vivienda', 600), ex('2026-07-01', 'Alimentación', 200), ex('2026-08-05', 'Viajes', 100),
       ex('2026-06-01', 'Ropa', 999), // fuera de la ventana
     ] })
     expect(r.source).toBe('history')
-    expect(r.rows).toEqual([{ category: 'Vivienda', limit: 375 }, { category: 'Alimentación', limit: 125 }, { category: 'Viajes', limit: 300 }])
+    // Para gastar 800 → fijos 517,6 (3:1) y gasto sin culpa 282,4.
+    expect(r.rows).toEqual([{ category: 'Vivienda', limit: 388 }, { category: 'Alimentación', limit: 129 }, { category: 'Viajes', limit: 282 }])
   })
   it('4) sin datos: el modelo por defecto', () => {
     const r = suggestWizardRows({ activeMonth, income: 1000, savingsPct: 10, settings: {} })

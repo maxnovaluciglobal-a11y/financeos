@@ -187,3 +187,38 @@ describe('caso "fijos" igual en anillo, Lupa y frase del mes (Inicio y Panorama)
     expect(es['reading.fixedExceed']).toBe('Los fijos y lo apartado se llevan todo tu ingreso de este mes.')
   })
 })
+
+describe('Págate primero en el ritmo (D1, R4 de la auditoría de reglas)', () => {
+  // Ingreso 1000, sin fijos, día 15 de 30, gastado 450: sin reserva va parejo
+  // (45 % gastado con 50 % del mes); con la meta de 15 % el disponible para
+  // gastar es 850 y 450 ya es el 53 %: más rápido que el mes.
+  const base = { income: 1000, spent: 450, today: 15, days: 30 }
+  it('sin meta de ahorro dice que va bien', () => {
+    expect(paceVerdict(base).level).toBe('ok')
+  })
+  it('con la meta de ahorro, gastar todo menos los fijos ya no es "vas bien"', () => {
+    const v = paceVerdict({ ...base, reserveRate: 0.15 })
+    expect(v.pacePool).toBe(850)
+    expect(v.reserve).toBe(150)
+    expect(v.level).toBe('attention')
+    // "Te queda" no cambia: la reserva solo mueve el ritmo.
+    expect(v.left).toBe(paceVerdict(base).left)
+  })
+  it('lo ya apartado cuenta como parte de la meta', () => {
+    const v = paceVerdict({ ...base, setAside: 150, reserveRate: 0.15 })
+    expect(v.reserve).toBe(0)
+    expect(v.pacePool).toBe(v.pool)
+  })
+  it('si la meta no cabe, el ritmo vuelve a la cuenta sin reserva', () => {
+    const v = paceVerdict({ income: 1000, spent: 100, pendingFixed: 900, today: 5, days: 30, reserveRate: 0.15 })
+    expect(v.pacePool).toBe(v.pool)
+    expect(v.reserve).toBe(0)
+  })
+  it('la línea ideal de la Lupa usa la misma reserva que el veredicto', () => {
+    const now = new Date(2026, 10, 15)
+    const series = dailyAvailable({ incomes: [{ date: '2026-11-01', amount: 1000 }], expenses: [{ date: '2026-11-10', amount: 450 }], activeMonth: '2026-11', now, income: 1000, reserveRate: 0.15 })
+    const p = paceToday(series)
+    expect(series.ideal[30]).toBe(850)
+    expect(p.level).toBe('attention')
+  })
+})

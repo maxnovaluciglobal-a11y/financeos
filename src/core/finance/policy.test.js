@@ -4,7 +4,7 @@ import {
   savingsRateLevel, debtLoadLevel, emergencyLevel, subscriptionsLevel,
   isHighRateDebt, wantsShareOfIncome, defaultExpenseType,
   savingsTarget, emergencyTargetMonths, highRateThreshold, minPaymentCoversInterest,
-  isExcellentSavings, CL_TMC,
+  isExcellentSavings, CL_TMC, SPENDING_PLAN, spendingPlanSplit,
 } from './policy.js'
 import { personalDebtRatio } from '../../utils/personal.js'
 import { COACH_CONFIG, calcCoachMetrics, evaluateCoach } from '../../data/coachRules.js'
@@ -23,7 +23,10 @@ describe('policy: valores vigentes (cambiarlos es una decisión, ver docs/metodo
     expect(EMERGENCY).toEqual({ firstMonths: 1, targetMonths: 3, independentMonths: 6, baseMonths: 3 })
     expect(CL_TMC.ratePct).toBe(34.46)
     expect(SUBSCRIPTIONS).toEqual({ lowPct: 0.03, highPct: 0.07, criticalPct: 0.12 })
-    expect(WANTS).toEqual({ maxIncomePct: 0.30 })
+    // D1: el gasto sin culpa del plan de Sethi va de 20 a 35 % del ingreso.
+    expect(WANTS).toEqual({ maxIncomePct: 0.35 })
+    expect(SPENDING_PLAN.fixed).toEqual({ min: 0.50, max: 0.60, target: 0.55 })
+    expect(SPENDING_PLAN.guiltFree).toEqual({ min: 0.20, max: 0.35, target: 0.30 })
   })
 
   it('el resto de la app lee los mismos números', () => {
@@ -65,6 +68,17 @@ describe('niveles', () => {
     expect(savingsRateLevel(0.20, 0.20)).toBe('ok')
     // Una meta por debajo del piso no vuelve "ok" un ahorro del 5 %.
     expect(savingsRateLevel(0.05, 0)).toBe('risk')
+  })
+  it('plan de gasto consciente (D1): la meta de 15 % = inversión 10 + metas 5, y el resto 55:30', () => {
+    const p = spendingPlanSplit(1000, 0.15)
+    expect(p.payYourself).toBeCloseTo(150)
+    expect(p.invest).toBeCloseTo(100)
+    expect(p.goals).toBeCloseTo(50)
+    expect(p.fixed).toBeCloseTo(550)
+    expect(p.guiltFree).toBeCloseTo(300)
+    const low = spendingPlanSplit(1000, 0.05)
+    expect(low.invest).toBeCloseTo(50)
+    expect(low.goals).toBeCloseTo(0)
   })
   it('deuda (D4): consumo, atención desde 20 % y alta desde 35 %', () => {
     expect(debtLoadLevel(0.19)).toBe('ok')

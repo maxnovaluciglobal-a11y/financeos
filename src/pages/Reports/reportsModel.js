@@ -2,6 +2,7 @@
 // alineadas con las reglas únicas del resto de la app (auditoría 360, ENG-N6).
 import { budgetStatus } from '../../utils/budgets.js'
 import { roundCents } from '../../utils/monthFigures.js'
+import { SAVINGS, SPENDING_PLAN } from '../../core/finance/policy.js'
 
 // Categorías excedidas: la misma regla en centavos que Presupuestos, Inicio y
 // el Asesor (budgetStatus). Con `>` en coma flotante, 50,10 + 50,20 contra un
@@ -43,17 +44,36 @@ export function reportFlow(m) {
   return { income, spent, setAside, pendingFixed, available: Math.max(0, left), short: Math.max(0, -left) }
 }
 
-// Regla 50/30/20 (QA I7): partes del ingreso del mes que suman 100 % cuando el
+// Reparto del ingreso (QA I7): partes del ingreso del mes que suman 100 % cuando el
 // mes no está en rojo. Necesidades (incluye las cuotas de deuda ya pagadas,
 // que son gastos registrados) = todo gasto que no es "Deseo"; Ahorro = la tasa
 // de ahorro de toda la app (ingresos − gastos). Antes se sumaban encima las
 // cuotas mínimas de las deudas aunque no fueran gasto del mes y la regla
 // llegaba a 113 %.
-export function rule503020({ income, spent, wants }) {
+export function incomeSplit({ income, spent, wants }) {
   const inc = Number(income) || 0
   const exp = Number(spent) || 0
   const w = Math.min(Number(wants) || 0, exp)
   const needs = roundCents(exp - w)
   const savings = roundCents(Math.max(0, inc - exp))
   return { needs, wants: roundCents(w), savings, income: inc }
+}
+
+// Plan de gasto consciente (D1, 12-dic-2026; core/finance/policy.js
+// SPENDING_PLAN): la MISMA cuenta para la pantalla de Reportes y su PDF.
+// Págate primero (lo que no se gastó) contra la meta de ahorro del usuario;
+// costos fijos (todo lo que no es "Deseo", con las cuotas pagadas) hasta 60 %;
+// gasto sin culpa (deseos) hasta 35 %. Antes el PDF sumaba además la deuda
+// total a las necesidades y daba otra cifra que la pantalla.
+export function spendingPlanRows({ income, spent, wants, savingsRate = SAVINGS.targetRate }) {
+  const r = incomeSplit({ income, spent, wants })
+  const inc = r.income
+  return [
+    { id: 'payFirst', actual: r.savings, limit: Math.max(0, Number(savingsRate) || 0), kind: 'min' },
+    { id: 'fixed', actual: r.needs, limit: SPENDING_PLAN.fixed.max, kind: 'max' },
+    { id: 'guiltFree', actual: r.wants, limit: SPENDING_PLAN.guiltFree.max, kind: 'max' },
+  ].map(x => {
+    const share = inc > 0 ? x.actual / inc : 0
+    return { ...x, share, ideal: roundCents(inc * x.limit), ok: x.kind === 'min' ? share >= x.limit : share <= x.limit }
+  })
 }

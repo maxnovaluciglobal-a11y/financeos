@@ -251,7 +251,7 @@ export default function Dashboard({ setPage }) {
   // contra el ingreso, con lo apartado y los fijos como "Te queda".
   const pulse = useMemo(() => {
     const { daysLeft } = projectEndOfMonth({ incomes, expenses, activeMonth })
-    const v = monthPace(kpis, activeMonth)
+    const v = monthPace(kpis, activeMonth, new Date(), { reserveRate: savingsTarget(settings) })
     if (!v) return { daysLeft, level: null }
     const color = SCORE_LEVELS[v.level].color
     const spentRatio = Number.isFinite(v.ratio) ? Math.max(0, v.ratio) : 1
@@ -259,16 +259,16 @@ export default function Dashboard({ setPage }) {
     const fixed = v.cause === 'fixed'
     return { spentRatio, elapsedRatio: v.elapsed, color, level: v.level, daysLeft, verdict: v,
              labelKey: fixed ? 'pulse.fixed' : `pulse.${v.level}`, ariaKey: fixed ? 'pulse.ariaFixed' : 'pulse.aria' }
-  }, [incomes, expenses, kpis, activeMonth])
+  }, [incomes, expenses, kpis, activeMonth, settings])
 
   // Entrega 1.5: gasto acumulado del mes contra el ritmo ideal. La píldora
   // (paceToday) es el mismo veredicto que `pulse` (anillo y etiqueta del
   // detalle) y que la frase del mes: paceVerdict (utils/monthPace.js).
   const lupaSeries = useMemo(() => {
     if (!lupa) return null
-    const sr = dailyAvailable({ incomes, expenses, setAsides, activeMonth, income: kpis.totalInc, plan, pending: pendingSum, pendingFixed: kpis.pendingFixed, fixedPaid: kpis.fixedPaid })
+    const sr = dailyAvailable({ incomes, expenses, setAsides, activeMonth, income: kpis.totalInc, plan, pending: pendingSum, pendingFixed: kpis.pendingFixed, fixedPaid: kpis.fixedPaid, reserveRate: savingsTarget(settings) })
     return sr.lastDay >= 1 ? sr : null
-  }, [lupa, incomes, expenses, setAsides, activeMonth, plan, pendingSum, kpis.totalInc, kpis.pendingFixed, kpis.fixedPaid])
+  }, [lupa, incomes, expenses, setAsides, activeMonth, plan, pendingSum, kpis.totalInc, kpis.pendingFixed, kpis.fixedPaid, settings])
   const lupaPace = useMemo(() => paceToday(lupaSeries), [lupaSeries])
 
   // R12/R13: moneda de referencia del hero + calculadora del país.
