@@ -1,6 +1,12 @@
 # Avisos push para Starter web: plan para producción (12-dic-2026)
 
-Rama `feat/push-starter-web`. **Estado:** la migración `20261212140000` ya está aplicada en producción (12-dic-2026, con el OK de Walter) y verificada. Todo lo demás espera su OK: la migración `20261212150000`, las funciones y la app.
+**Estado (12-dic-2026): todo en producción**, con el OK de Walter. PR maxnovaluciglobal-a11y/financeos#27, `main` = `cb81a7e5`.
+- Migraciones `20261212140000` y `20261212150000` aplicadas y registradas con `migration repair`; cron `lifecycle-push-daily` a las `7 16 * * *`; las funciones nuevas solo para `service_role`.
+- `send-lifecycle-push` v1 (`verify_jwt=false`; sin secreto 401) y `send-push` v28 (`verify_jwt=true`; sin JWT 401).
+- `dry_run` lanzado desde la base con `net.http_post` y `private.get_secret('cron_secret')` (el secreto no sale de la base): 200, 0 cuentas.
+- App publicada por Vercel desde `main`: app. y demo. sirven `/app/push-sw.js` (no `/push-sw.js`) con el texto `comeback`.
+- Falta: la prueba real con una cuenta Starter (paso 7) y la decisión sobre el correo y el push del mismo día.
+- Android e iOS: no aplica. La app de tienda oculta el push web (`isNativeApp()`) y usa avisos locales.
 
 ## Qué cambia
 
@@ -37,15 +43,15 @@ Rama `feat/push-starter-web`. **Estado:** la migración `20261212140000` ya est�
 La app nueva llama a `save_account_push_subscription`, que ya está en prod. El `send-push` nuevo llama a `push_targets_for_license`, también ya en prod. `send-lifecycle-push` necesita la migración `20261212150000`, y el cron de esa migración llama a la función. El service worker nuevo sale con la app. Un aviso `comeback` que llegue a un service worker viejo se ve igual, porque trae el texto de respaldo en `body`.
 
 1. ~~Migración `20261212140000`~~ (hecho el 12-dic-2026).
-2. **Merge a `main`** (PR). Las funciones se despliegan desde el árbol principal en `main`.
-3. **Función nueva antes que su cron:**
+2. ~~**Merge a `main`**~~ (hecho, fast-forward a `cb81a7e5`). Las funciones se despliegan desde el árbol principal en `main`.
+3. ~~**Función nueva antes que su cron**~~ (hecho):
    ```bash
    supabase functions deploy send-lifecycle-push --no-verify-jwt --use-api --project-ref nelwgbcddwiaimzbcuas
    curl -s -X POST https://nelwgbcddwiaimzbcuas.supabase.co/functions/v1/send-lifecycle-push \
      -H "x-cron-secret: $CRON_SECRET" -H 'Content-Type: application/json' -d '{"mode":"dry_run"}'
    ```
    Hasta que esté la migración, el `dry_run` responde 500 (`rpc_lifecycle_pushes_due_404`). Con eso se comprueba el despliegue y el secreto. El secreto se toma del gestor de secretos y nunca se pega en el chat.
-4. **Migración `20261212150000`** (nunca `supabase db push`, porque el historial es compartido con invest-web):
+4. ~~**Migración `20261212150000`**~~ (hecho) (nunca `supabase db push`, porque el historial es compartido con invest-web):
    ```bash
    supabase db query --linked --project-ref nelwgbcddwiaimzbcuas --workdir "$(mktemp -d)" \
      -f "$PWD/supabase/migrations/20261212150000_lifecycle_push_comeback.sql"
@@ -59,11 +65,11 @@ La app nueva llama a `save_account_push_subscription`, que ya está en prod. El 
      "select p.oid::regprocedure, p.proacl from pg_proc p where p.proname in ('lifecycle_pushes_due','lifecycle_push_claim','lifecycle_push_release');"
    ```
    Esperado: el cron a las `7 16 * * *` y las tres funciones solo para `service_role`. Después, el mismo `dry_run` del paso 3 tiene que responder 200 con `accounts` y `devices`.
-5. **send-push** (verifica JWT, así que va **sin** `--no-verify-jwt`):
+5. ~~**send-push**~~ (hecho, v28; verifica JWT, así que va **sin** `--no-verify-jwt`):
    ```bash
    supabase functions deploy send-push --project-ref nelwgbcddwiaimzbcuas
    ```
-6. **App**: el deploy de siempre (`./deploy.sh`). Lleva el service worker nuevo.
+6. ~~**App**~~ (hecho: el push a `main` la publicó por Vercel; lleva el service worker nuevo).
 7. **Prueba real**:
    - Con una cuenta Starter en Chrome de escritorio, ir a Ajustes › Notificaciones › Activar. El texto tiene que hablar del recordatorio a las dos semanas y del fin de la prueba.
    - Después:
@@ -90,7 +96,6 @@ La app nueva llama a `save_account_push_subscription`, que ya está en prod. El 
 - Al terminar la prueba, `fnos_end_pro_trial` sigue borrando las suscripciones de la licencia de prueba. La app vuelve a guardar la de ese dispositivo por cuenta la próxima vez que se abre (una vez por sesión).
 - Borrar la cuenta borra sus suscripciones sin licencia y su registro de `lifecycle_pushes` por la FK.
 - La hoja de pre-permiso **con licencia** sigue mostrando ejemplos de presupuesto y pago fijo (`la.ex.budget`, `la.ex.fixedDue`), que el servidor no manda por push web. Corregirlo es una decisión aparte; para Starter ya muestra solo lo que recibe.
-- El `CLAUDE.md` del repo dice "20 funciones"; con `send-lifecycle-push` son 25 en `supabase/functions/` (contando las que ya existían). Conviene corregir la cifra al cerrar.
 
 ## Pruebas
 
