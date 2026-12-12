@@ -7,17 +7,19 @@
 //   - Ingreso: lo real del mes + lo previsto por fijos; si no hay, el mes
 //     anterior; si no, los fijos de ingreso; si no, el ingreso estimado del
 //     onboarding.
-//   - Ahorro: `settings.savingsTargetPct` (R8a) o 10 %, con clampSavingsPct.
+//   - Ahorro: `settings.savingsTargetPct` (R8a) o el 15 % de policy.js (D2).
 //   - Categorías: "Copiar del mes anterior" (budgetCopy.js); si no hay gastos
 //     del mes anterior, la plantilla de perfil (data/templates.js, % del
 //     ingreso, como TemplateSelector); si no, 50/30/20 sobre las categorías con
 //     más gasto de los últimos 3 meses (o el modelo por defecto de la página).
 //   - Reparto: budgetSplit (utils/budgets.js), el mismo de la barra R8a.
 import { TEMPLATES } from '../../data/templates.js'
+import { SAVINGS } from '../../core/finance/policy.js'
 import { budgetSplit, clampSavingsPct } from '../../utils/budgets.js'
 import { budgetsFromPreviousMonth, prevMonthKey } from './budgetCopy.js'
 
-export const WIZARD_DEFAULT_SAVINGS_PCT = 10
+// La meta de ahorro única (D2, core/finance/policy.js): 15 % sin elegir.
+export const WIZARD_DEFAULT_SAVINGS_PCT = Math.round(SAVINGS.targetRate * 100)
 export const WIZARD_MAX_ROWS = 12
 // 50/30/20: el 20 ya es el ahorro del paso 2; lo que queda para gastar se
 // reparte 50:30 entre necesidades y gustos (62,5 % y 37,5 % del resto).

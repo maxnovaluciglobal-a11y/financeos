@@ -6,6 +6,7 @@
 // ingreso plegado bajo la lista. Un solo primario: "Armar o ajustar
 // presupuesto" (el asistente). El formulario de una línea, el modelo 50/30/20
 // y "Copiar del mes anterior" siguen, en el menú ⋯ (cada uno en su hoja).
+import { savingsTarget } from '../../core/finance/policy.js'
 import { useState, useMemo } from 'react'
 import { InlineIcon } from '../../components/icons/SignalIcon.jsx'
 import { useApp } from '../../context/AppContext.jsx'
@@ -48,6 +49,8 @@ export default function Budgets() {
   const [editLimit, setEditLimit] = useState(null) // texto del límite en edición (hoja de la categoría)
   const [splitOpen, setSplitOpen] = useState(false)
   const sym           = currencySymbol(settings.currency, settings.language)
+  // Meta de ahorro única (D2): la que eligió la persona o el 15 % de policy.js.
+  const savingsTargetPct = Math.round(savingsTarget(settings) * 100)
   // Ocultar montos (T13): fmtMoney enmascara cuando settings.hideAmounts está activo.
   const { m } = useMoney()
   const fmtMoney = (n, s) => m(fmtMoneyRaw(n, s))
@@ -374,8 +377,8 @@ export default function Budgets() {
             <ChevronDown size={16} strokeWidth={1.7} aria-hidden="true" />
           </button>
           <div id="bud-split-body" hidden={!splitOpen}>
-            <BudgetSplit key={settings.savingsTargetPct || 0} income={ingresoNeto} budgeted={totalBudget} sym={sym} headless
-              savingsPct={settings.savingsTargetPct || 0}
+            <BudgetSplit key={savingsTargetPct} income={ingresoNeto} budgeted={totalBudget} sym={sym} headless
+              savingsPct={savingsTargetPct}
               unbudgeted={unbudgetedSpent(expByCat, budgetedCats)}
               onSavingsPct={(v) => updateSettings({ ...settings, savingsTargetPct: v })} />
           </div>

@@ -37,6 +37,7 @@ export function useIqScore() {
     return calcFinancialScore({
       savingRate: p.savingRate, expenses: p.expenses, debts: p.debts, goals: p.goals, incomes: p.incomes, activeMonth,
       syncEnabled: isSyncEnabled() && syncAvailable(), lastSyncAt: lastSyncTime(meta), pending: p.pending, plan: p.plan,
+      settings: ctx.settings,
     }, t)
-  }, [ctx.incomes, ctx.expenses, ctx.setAsides, ctx.debts, ctx.goals, ctx.recurring, activeMonth, today, t])
+  }, [ctx.incomes, ctx.expenses, ctx.setAsides, ctx.debts, ctx.goals, ctx.recurring, ctx.settings, activeMonth, today, t])
 }

@@ -6,6 +6,7 @@
 
 import { isOwed } from './debtDirection.js'
 import { projectEndOfMonth } from './projection.js'
+import { NON_CONSUMER_DEBT_TYPES } from '../core/finance/policy.js'
 
 export const isInvestment = (r) => !!(r && r.inv)
 
@@ -54,12 +55,19 @@ export function pendingDebtMonthly(debts, monthExpenses) {
 // saldo ÷ ingreso mensual (DTI). El saldo total contra el ingreso anual
 // castigaba cualquier hipoteca con dividendo sano. Umbrales únicos en
 // COACH_CONFIG.thresholds (debtLoadWarn 30 %, debtLoadHigh 40 %).
+//
+// D4 (12-dic-2026): la CARGA (`ratio`) se mide con las cuotas de CONSUMO, sin
+// hipoteca (core/finance/policy.js, DEBT.loadWarn 20 % / loadHigh 35 %).
+// `totalDebt` y `monthlyPayments` siguen siendo de toda la deuda personal.
+export const isConsumerDebt = (d) => !NON_CONSUMER_DEBT_TYPES.has(d?.debtType)
+
 export function personalDebtRatio(debts, monthlyIncome) {
   const active = personalDebts(debts).filter(d => (Number(d.balance) || 0) > 0)
   const totalDebt = active.reduce((s, d) => s + (Number(d.balance) || 0), 0)
   const monthlyPayments = active.reduce((s, d) => s + (Number(d.minPayment) || 0), 0)
-  const ratio = monthlyIncome > 0 ? monthlyPayments / monthlyIncome : (monthlyPayments > 0 ? 1 : 0)
-  return { totalDebt, monthlyPayments, ratio }
+  const consumerPayments = active.filter(isConsumerDebt).reduce((s, d) => s + (Number(d.minPayment) || 0), 0)
+  const ratio = monthlyIncome > 0 ? consumerPayments / monthlyIncome : (consumerPayments > 0 ? 1 : 0)
+  return { totalDebt, monthlyPayments, consumerPayments, ratio }
 }
 
 // Carga de deuda del mes con la MISMA base que el IQ Score (financialScore.js):

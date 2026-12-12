@@ -11,9 +11,10 @@ import { isEmergencyGoalName } from '../../utils/emergencyGoal.js'
 import { monthsLeft } from './goalStatus.js'
 import { firstGoalPresets } from './firstGoal.js'
 
-// 3 meses de gastos: la regla vive en firstGoalPresets (y en la tarjeta de ajuste).
-export function emergencySuggested(emergencyBase) {
-  return firstGoalPresets({ emergencyBase }).find(p => p.id === 'emergency')?.target ?? null
+// 3 meses de gastos (6 en un perfil independiente, D3): la regla vive en
+// firstGoalPresets (y en la tarjeta de ajuste).
+export function emergencySuggested(emergencyBase, emergencyMonths) {
+  return firstGoalPresets({ emergencyBase, emergencyMonths }).find(p => p.id === 'emergency')?.target ?? null
 }
 
 // Cuadrícula de plantillas (#40). `custom` deja el nombre vacío.

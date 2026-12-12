@@ -3,7 +3,10 @@ import {
   SAVINGS, BUDGET, DEBT, EMERGENCY, SUBSCRIPTIONS, WANTS,
   savingsRateLevel, debtLoadLevel, emergencyLevel, subscriptionsLevel,
   isHighRateDebt, wantsShareOfIncome, defaultExpenseType,
+  savingsTarget, emergencyTargetMonths, highRateThreshold, minPaymentCoversInterest,
+  isExcellentSavings, CL_TMC,
 } from './policy.js'
+import { personalDebtRatio } from '../../utils/personal.js'
 import { COACH_CONFIG, calcCoachMetrics, evaluateCoach } from '../../data/coachRules.js'
 import { BUDGET_WARN_PCT } from '../../utils/budgets.js'
 import { BUDGET_ALERT_PCT } from '../localAlerts/plan.js'
@@ -13,22 +16,24 @@ import { DEFAULT_SETTINGS } from '../db/index.js'
 
 describe('policy: valores vigentes (cambiarlos es una decisión, ver docs/metodologia-financiera.md)', () => {
   it('fija los números', () => {
-    expect(SAVINGS).toEqual({ goodRate: 0.20, minRate: 0.10 })
+    // D2–D4, decisiones de Walter del 12-dic-2026.
+    expect(SAVINGS).toEqual({ floorRate: 0.10, targetRate: 0.15, excellentRate: 0.20 })
     expect(BUDGET).toEqual({ warnPct: 0.80, pushAlertPct: 0.90 })
-    expect(DEBT).toEqual({ loadWarn: 0.30, loadHigh: 0.40, highRatePct: 15 })
-    expect(EMERGENCY).toEqual({ targetMonths: 3, extendedMonths: 6, warnMonths: 1, baseMonths: 3 })
+    expect(DEBT).toEqual({ loadWarn: 0.20, loadHigh: 0.35, highRatePct: 15 })
+    expect(EMERGENCY).toEqual({ firstMonths: 1, targetMonths: 3, independentMonths: 6, baseMonths: 3 })
+    expect(CL_TMC.ratePct).toBe(34.46)
     expect(SUBSCRIPTIONS).toEqual({ lowPct: 0.03, highPct: 0.07, criticalPct: 0.12 })
     expect(WANTS).toEqual({ maxIncomePct: 0.30 })
   })
 
   it('el resto de la app lee los mismos números', () => {
     const th = COACH_CONFIG.thresholds
-    expect(th.savingsRateGood).toBe(SAVINGS.goodRate)
-    expect(th.savingsRateWarn).toBe(SAVINGS.minRate)
+    expect(th.savingsRateGood).toBe(SAVINGS.targetRate)
+    expect(th.savingsRateWarn).toBe(SAVINGS.floorRate)
     expect(th.debtLoadWarn).toBe(DEBT.loadWarn)
     expect(th.debtLoadHigh).toBe(DEBT.loadHigh)
     expect(th.emergencyFundMonthsGood).toBe(EMERGENCY.targetMonths)
-    expect(th.emergencyFundMonthsWarn).toBe(EMERGENCY.warnMonths)
+    expect(th.emergencyFundMonthsWarn).toBe(EMERGENCY.firstMonths)
     expect(th.subscriptionRatioWarn).toBe(SUBSCRIPTIONS.highPct)
     expect(th.subscriptionRatioHigh).toBe(SUBSCRIPTIONS.criticalPct)
     expect(BUDGET_WARN_PCT).toBe(BUDGET.warnPct)
@@ -42,30 +47,70 @@ describe('policy: valores vigentes (cambiarlos es una decisión, ver docs/metodo
 })
 
 describe('niveles', () => {
-  it('ahorro: 20 % ok, 10 % atención, menos riesgo', () => {
-    expect(savingsRateLevel(0.20)).toBe('ok')
-    expect(savingsRateLevel(0.15)).toBe('attention')
+  it('ahorro (D2): meta 15 % por defecto, piso 10 %, excelente 20 %', () => {
+    expect(savingsRateLevel(0.15)).toBe('ok')
+    expect(savingsRateLevel(0.12)).toBe('attention')
     expect(savingsRateLevel(0.10)).toBe('attention')
     expect(savingsRateLevel(0.05)).toBe('risk')
     expect(savingsRateLevel(-0.1)).toBe('risk')
+    expect(isExcellentSavings(0.20)).toBe(true)
+    expect(isExcellentSavings(0.19)).toBe(false)
   })
-  it('deuda: 30 % exacto es ok en todas partes', () => {
-    expect(debtLoadLevel(0.30)).toBe('ok')
-    expect(debtLoadLevel(0.35)).toBe('attention')
-    expect(debtLoadLevel(0.40)).toBe('attention')
-    expect(debtLoadLevel(0.41)).toBe('risk')
+  it('ahorro (D2): una sola meta configurable, la vieja savingGoalPct no cuenta', () => {
+    expect(savingsTarget({})).toBe(0.15)
+    expect(savingsTarget({ savingsTargetPct: 20 })).toBe(0.20)
+    expect(savingsTarget({ savingsTargetPct: 0 })).toBe(0)
+    expect(savingsTarget({ savingGoalPct: 25 })).toBe(0.15)
+    expect(savingsRateLevel(0.18, 0.20)).toBe('attention')
+    expect(savingsRateLevel(0.20, 0.20)).toBe('ok')
+    // Una meta por debajo del piso no vuelve "ok" un ahorro del 5 %.
+    expect(savingsRateLevel(0.05, 0)).toBe('risk')
   })
-  it('emergencia y suscripciones', () => {
+  it('deuda (D4): consumo, atención desde 20 % y alta desde 35 %', () => {
+    expect(debtLoadLevel(0.19)).toBe('ok')
+    expect(debtLoadLevel(0.20)).toBe('attention')
+    expect(debtLoadLevel(0.349)).toBe('attention')
+    expect(debtLoadLevel(0.35)).toBe('risk')
+  })
+  it('deuda (D4): la hipoteca no entra en la carga de consumo', () => {
+    const debts = [{ debtType: 'Hipoteca', balance: 90000, minPayment: 500 }, { debtType: 'Tarjeta', balance: 1000, minPayment: 100 }]
+    const r = personalDebtRatio(debts, 1000)
+    expect(r.ratio).toBeCloseTo(0.1)
+    expect(r.monthlyPayments).toBe(600)
+  })
+  it('deuda (D4): tasa cara por país; Chile contra la TMC', () => {
+    expect(highRateThreshold('CL')).toBeCloseTo(17.23)
+    expect(highRateThreshold('AR')).toBe(null)
+    expect(highRateThreshold('MX')).toBe(15)
+    expect(isHighRateDebt({ rate: 17 }, 'CL')).toBe(false)
+    expect(isHighRateDebt({ rate: 18 }, 'CL')).toBe(true)
+    expect(isHighRateDebt({ rate: 80 }, 'AR')).toBe(false)
+    // La tarjeta con saldo e interés es cara en todos los países.
+    expect(isHighRateDebt({ debtType: 'Tarjeta', balance: 100, rate: 60 }, 'AR')).toBe(true)
+  })
+  it('deuda (D4): el mínimo que no cubre el interés', () => {
+    // 1.000 al 60 % anual ≈ 39,9 al mes de interés.
+    expect(minPaymentCoversInterest({ balance: 1000, minPayment: 30, rate: 60 })).toBe(false)
+    expect(minPaymentCoversInterest({ balance: 1000, minPayment: 50, rate: 60 })).toBe(true)
+    expect(minPaymentCoversInterest({ balance: 1000, minPayment: 10, rate: 0 })).toBe(true)
+  })
+  it('emergencia (D3): escalonado 1/3/6 según el perfil', () => {
+    expect(emergencyTargetMonths({})).toBe(3)
+    expect(emergencyTargetMonths({ activeTemplateId: 'freelancer' })).toBe(6)
+    expect(emergencyTargetMonths({ activeTemplateId: 'pyme' })).toBe(6)
     expect(emergencyLevel(3)).toBe('ok')
+    expect(emergencyLevel(3, 6)).toBe('attention')
     expect(emergencyLevel(1)).toBe('attention')
     expect(emergencyLevel(0.5)).toBe('risk')
+  })
+  it('suscripciones', () => {
     expect(subscriptionsLevel(0.069)).toBe('ok')
     expect(subscriptionsLevel(0.07)).toBe('attention')
     expect(subscriptionsLevel(0.12)).toBe('risk')
   })
   it('deuda cara, deseos sobre el ingreso y tipo por categoría', () => {
-    expect(isHighRateDebt({ rate: 15 })).toBe(false)
-    expect(isHighRateDebt({ rate: 15.1 })).toBe(true)
+    expect(isHighRateDebt({ rate: 14.9 })).toBe(false)
+    expect(isHighRateDebt({ rate: 15 })).toBe(true)
     expect(wantsShareOfIncome({ wants: 300, income: 1000 })).toBeCloseTo(0.3)
     expect(wantsShareOfIncome({ wants: 300, income: 0 })).toBe(0)
     expect(defaultExpenseType('Entretención')).toBe('Deseo')
@@ -87,13 +132,37 @@ describe('Coach con la política', () => {
   const inc = [{ date: `${month}-01`, amount: 1000 }]
   const ids = (m) => evaluateCoach(m).map(s => s.id)
 
-  it('carga de deuda de 30 % exacto no es atención (antes sí en el Coach y no en el Asesor)', () => {
+  it('carga de deuda con los mismos cortes que el Asesor y el IQ Score (D4)', () => {
     const m = calcCoachMetrics({ ...base, incomes: inc, expenses: [], debts: [{ balance: 1000, minPayment: 300 }] })
-    const out = ids({ ...m, debtLoad: 0.30 })
-    expect(out).not.toContain('debt_warn')
-    expect(ids({ ...m, debtLoad: 0.31 })).toContain('debt_warn')
-    expect(ids({ ...m, debtLoad: 0.40 })).toContain('debt_warn')
-    expect(ids({ ...m, debtLoad: 0.41 })).toContain('debt_high')
+    expect(ids({ ...m, debtLoad: 0.19 })).not.toContain('debt_warn')
+    expect(ids({ ...m, debtLoad: 0.20 })).toContain('debt_warn')
+    expect(ids({ ...m, debtLoad: 0.34 })).toContain('debt_warn')
+    expect(ids({ ...m, debtLoad: 0.35 })).toContain('debt_high')
+  })
+
+  it('reglas nuevas de deuda (D4): mínimo que no cubre interés, tarjeta y deuda cara antes de invertir', () => {
+    const debts = [{ debtType: 'Tarjeta', creditor: 'Banco', balance: 1000, minPayment: 20, rate: 60 }]
+    const expenses = [{ date: `${month}-04`, amount: 200, category: 'Inversión' }]
+    const out = ids(calcCoachMetrics({ ...base, incomes: inc, expenses, debts }))
+    expect(out).toContain('debt_min_not_interest')
+    expect(out).toContain('card_pay_full')
+    expect(out).toContain('debt_before_invest')
+    const clean = ids(calcCoachMetrics({ ...base, incomes: inc, expenses: [], debts: [{ debtType: 'Crédito', balance: 1000, minPayment: 100, rate: 8 }] }))
+    expect(clean).not.toContain('debt_min_not_interest')
+    expect(clean).not.toContain('card_pay_full')
+    expect(clean).not.toContain('debt_before_invest')
+  })
+
+  it('ahorro entre el piso y la meta: va en camino (D2)', () => {
+    const m = calcCoachMetrics({ ...base, incomes: inc, expenses: [{ date: `${month}-02`, amount: 880, category: 'Vivienda' }] })
+    expect(ids(m)).toContain('savings_on_way')
+    expect(ids(m)).not.toContain('savings_good')
+    expect(ids({ ...m, savingsTarget: 0.10 })).toContain('savings_good')
+  })
+
+  it('el fondo de emergencia de un perfil independiente pide 6 meses (D3)', () => {
+    const m = calcCoachMetrics({ ...base, settings: { ...settings, activeTemplateId: 'freelancer' }, incomes: inc, expenses: [] })
+    expect(m.emergencyTarget).toBe(6)
   })
 
   it('meta de emergencia creada sin ahorro: no dice "no se detectó una meta"', () => {

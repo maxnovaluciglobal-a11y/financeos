@@ -7,7 +7,7 @@ import { useMemo } from 'react'
 import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
 import { evaluateCoach, calcCoachMetrics, COACH_CONFIG } from '../../data/coachRules.js'
-import { savingsRateLevel, subscriptionsLevel, debtLoadLevel, emergencyLevel, EMERGENCY } from '../../core/finance/policy.js'
+import { savingsRateLevel, subscriptionsLevel, debtLoadLevel, emergencyLevel } from '../../core/finance/policy.js'
 import useSubscriptionMetrics from '../../hooks/useSubscriptionMetrics.js'
 import { scoreLevel, SCORE_LEVELS } from '../../utils/financialScore.js'
 import { useIqScore } from '../../hooks/useIqScore.js'
@@ -192,7 +192,7 @@ export default function Coach() {
             label={t('coach.kpi.savingRate')}
             value={fmtP(metrics.savingsRate)}
             pct={Math.max(0, metrics.savingsRate)}
-            level={savingsRateLevel(metrics.savingsRate)}
+            level={savingsRateLevel(metrics.savingsRate, metrics.savingsTarget)}
           />
           <KpiBar
             label={t('coach.kpi.subsRatio')}
@@ -210,8 +210,8 @@ export default function Coach() {
             <KpiBar
               label={t('coach.kpi.emergency')}
               value={t('coach.kpi.months', { n: fmtDecimal(metrics.emergencyFundMonths) })}
-              pct={metrics.emergencyFundMonths / EMERGENCY.targetMonths}
-              level={emergencyLevel(metrics.emergencyFundMonths)}
+              pct={metrics.emergencyFundMonths / metrics.emergencyTarget}
+              level={emergencyLevel(metrics.emergencyFundMonths, metrics.emergencyTarget)}
             />
           )}
         </div>
@@ -222,10 +222,10 @@ export default function Coach() {
       <HowCalc label={t('coach.howCalc')} className={c.howCalc}>
         <p>{t('coach.score.note')}</p>
         <p>{t('coach.howCalc.body', {
-          save: fmtPct(COACH_CONFIG.thresholds.savingsRateGood, { decimals: 0 }),
+          save: fmtPct(metrics.savingsTarget, { decimals: 0 }),
           subs: fmtPct(COACH_CONFIG.thresholds.subscriptionRatioWarn, { decimals: 0 }),
           debt: fmtPct(COACH_CONFIG.thresholds.debtLoadWarn, { decimals: 0 }),
-          em: COACH_CONFIG.thresholds.emergencyFundMonthsGood,
+          em: metrics.emergencyTarget,
         })}</p>
       </HowCalc>
 

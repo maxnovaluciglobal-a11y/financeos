@@ -94,8 +94,9 @@ describe('calcFinancialScore — casos límite', () => {
 
 describe('calcFinancialScore — Flujo de caja (0-30)', () => {
   it.each([
-    [0.25, 30], // ≥ savingsRateGood (0.20)
-    [0.15, 20], // ≥ savingsRateWarn (0.10), < good
+    [0.25, 30], // ≥ meta de ahorro (D2: 15 % por defecto)
+    [0.15, 30], // 15 % exacto: alcanza la meta
+    [0.12, 20], // ≥ piso (10 %), < meta
     [0.02, 10], // ≥ 0, < warn
     [0, 10],
     [-0.01, 0], // negativo
@@ -161,19 +162,20 @@ describe('calcFinancialScore — Carga de deuda (0-20): cuotas mensuales ÷ ingr
 
   it.each([
     [0, 20],    // sin deuda
-    [100, 15],  // 10 % ≤ 30 %
-    [300, 15],  // 30 % (borde inclusive)
-    [350, 10],  // 35 %: atención
-    [400, 10],  // 40 % (borde inclusive)
-    [450, 0],   // 45 %: riesgo
+    [100, 15],  // 10 %: ok
+    [190, 15],  // 19 %: ok
+    [200, 10],  // 20 %: atención (D4)
+    [340, 10],  // 34 %: atención
+    [350, 0],   // 35 %: alta (D4)
+    [450, 0],   // 45 %: alta
   ])('cuota mínima %i (ingreso mensual 1000) → %i pts', (minPayment, expected) => {
     const debts = minPayment > 0 ? [{ balance: 50000, minPayment }] : []
     const r = calcFinancialScore(baseInput({ incomes, debts }), rawT)
     expect(r.breakdown[2].pts).toBe(expected)
   })
 
-  it('hipoteca de 60M con dividendo de 450.000 e ingreso de 2M (22,5 %) ya no da 0/20', () => {
-    const r = calcFinancialScore(baseInput({ incomes: [{ date: '2026-09-01', amount: 2000000 }], debts: [{ balance: 60000000, minPayment: 450000 }] }), rawT)
+  it('hipoteca de 60M con dividendo de 450.000 e ingreso de 2M: no entra en la carga de consumo (D4)', () => {
+    const r = calcFinancialScore(baseInput({ incomes: [{ date: '2026-09-01', amount: 2000000 }], debts: [{ debtType: 'Hipoteca', balance: 60000000, minPayment: 450000 }] }), rawT)
     expect(r.breakdown[2].pts).toBe(15)
   })
 
@@ -278,9 +280,9 @@ describe('calcFinancialScore — etiqueta y color según score total', () => {
   })
 
   it('score 40 (borde inclusive) → atención', () => {
-    // 20 (flujo, tier intermedio) + 0 (colchón) + 20 (deuda, sin deuda) + 0 (metas) + 0 (datos) = 40
+    // 20 (flujo, entre piso y meta) + 0 (colchón) + 20 (deuda, sin deuda) + 0 (metas) + 0 (datos) = 40
     const r = calcFinancialScore(baseInput({
-      savingRate: 0.15,
+      savingRate: 0.12,
       goals: [],
       expenses: [
         { date: '2026-09-01', amount: 10, category: 'Importado' },

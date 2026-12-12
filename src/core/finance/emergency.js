@@ -16,11 +16,21 @@ function shiftMonth(ym, n) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
 }
 
+/** Categorías que no son gasto: lo que se aparta para invertir o ahorrar. */
+const NOT_SPENDING = new Set(['Inversión', 'Ahorro', 'Ahorro/Inversión'])
+
 /**
- * Gasto mensual de referencia: promedio de los últimos `EMERGENCY.baseMonths`
- * meses COMPLETOS anteriores al mes activo que tienen gastos (sin movimientos
- * de inversión). Sin historia, `fallback` (el gasto proyectado del mes que
- * calcula quien llama); sin eso, 0.
+ * ¿Cuenta como gasto ESENCIAL para el fondo (D3)? Todo lo que no está marcado
+ * 'Deseo', sin movimientos de inversión ni lo que se aparta para ahorrar.
+ * @param {any} e
+ */
+export const isEssentialExpense = (e) => !!e && !e.inv && e.type !== 'Deseo' && !NOT_SPENDING.has(e.category)
+
+/**
+ * Gasto mensual de referencia (D3, 12-dic-2026): promedio del gasto ESENCIAL
+ * de los últimos `EMERGENCY.baseMonths` meses COMPLETOS anteriores al mes
+ * activo que tienen gastos. Sin historia, `fallback` (el gasto proyectado del
+ * mes que calcula quien llama); sin eso, 0.
  * @param {{ expenses?: any[], activeMonth: string, fallback?: number }} p
  * @returns {number}
  */
@@ -29,7 +39,7 @@ export function emergencyMonthlyBase({ expenses = [], activeMonth, fallback = 0 
   for (let i = 1; i <= EMERGENCY.baseMonths; i++) months.push(shiftMonth(activeMonth, -i))
   const totals = new Map(months.map(m => [m, 0]))
   for (const e of Array.isArray(expenses) ? expenses : []) {
-    if (!e || e.inv) continue
+    if (!isEssentialExpense(e)) continue
     const k = String(e.date || '').slice(0, 7)
     if (totals.has(k)) totals.set(k, (totals.get(k) || 0) + (Number(e.amount) || 0))
   }

@@ -20,6 +20,7 @@ import { debtRuleId } from '../../utils/recurringSources.js'
 import { logRejection } from '../../utils/errorLog.js'
 import { Building2 } from 'lucide-react'
 import { personalDebts } from '../../utils/personal.js'
+import { minPaymentCoversInterest } from '../../core/finance/policy.js'
 import { monthsAheadFirstDay } from '../../utils/monthMath.js'
 import SheetSelect from '../../components/ui/SheetSelect.jsx'
 import NoteFold from '../../components/ui/NoteFold.jsx'
@@ -85,6 +86,8 @@ function DebtPayoffSimulator({ debts, sym }) {
   // monta con Pro, dentro de ProGate).
   useEffect(() => { import('../../core/proTrial.js').then(m => m.markTrialFeatureUsed('debtSim')).catch(logRejection('Debts:trialUse')) }, [])
   const activeDebts = debts.filter(d => d.balance > 0 && d.minPayment > 0)
+  // D4: deudas cuyo mínimo no alcanza a cubrir el interés del mes (nunca bajan).
+  const notCovering = activeDebts.filter(d => !minPaymentCoversInterest(d))
 
   const base     = useMemo(() => calcPayoffPlan(activeDebts, 0, method), [activeDebts, method])
   const withExtra = useMemo(() => calcPayoffPlan(activeDebts, Number(extra)||0, method), [activeDebts, extra, method])
@@ -94,7 +97,7 @@ function DebtPayoffSimulator({ debts, sym }) {
 
   // M3 (QA): el resto de meses también lleva plural ("4 years 3 months").
   const monthsWord = n => (n !== 1 ? t('debts.sim.months') : t('debts.sim.month'))
-  const fmtMonths = m => m >= 600 ? t('debts.sim.years50') : m > 12 ? `${Math.floor(m/12)} ${Math.floor(m/12)>1?t('debts.sim.years'):t('debts.sim.year')}${m%12?` ${m%12} ${monthsWord(m%12)}`:''}` : `${m} ${monthsWord(m)}`
+  const fmtMonths = m => m >= 600 ? t('debts.sim.never') : m > 12 ? `${Math.floor(m/12)} ${Math.floor(m/12)>1?t('debts.sim.years'):t('debts.sim.year')}${m%12?` ${m%12} ${monthsWord(m%12)}`:''}` : `${m} ${monthsWord(m)}`
 
   if (!activeDebts.length) return null
 
@@ -135,6 +138,12 @@ function DebtPayoffSimulator({ debts, sym }) {
           style={{width:'100%',maxWidth:240,padding:'7px 10px',borderRadius:7,border:'.5px solid var(--brd)',background:'var(--sur)',color:'var(--tx)',fontFamily: 'var(--sans)',fontSize:'var(--t-callout)'}}
         />
       </div>
+
+      {notCovering.length > 0 && withExtra.months >= 600 && (
+        <div role="note" style={{marginBottom:12,padding:'10px 14px',borderRadius:8,background:'var(--warn-bg)',fontSize:'var(--t-footnote)',fontFamily:'var(--sans)',color:'var(--tx)',lineHeight:1.55}}>
+          {t(notCovering.length === 1 ? 'debts.sim.notCovering.one' : 'debts.sim.notCovering.many', { names: notCovering.map(d => d.creditor).join(', ') })}
+        </div>
+      )}
 
       {/* Resultados */}
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:12,marginBottom:12}}>
@@ -493,6 +502,12 @@ export default function Debts() {
                   <span style={{color:'var(--pos)'}}>{t('debts.card.instPaid', { n: paidInst })}</span>
                   <span style={{color:'var(--amb)'}}>{t('debts.card.instPending', { n: pendInst })}</span>
                 </div>
+              </div>
+            )}
+            {/* D4: el mínimo no cubre el interés; antes la tarjeta no decía nada. */}
+            {monthsLeft === null && (
+              <div style={{marginTop:6,padding:'8px 10px',borderRadius:6,background:'var(--warn-bg)',fontSize:'var(--t-footnote)',fontFamily:'var(--sans)',color:'var(--tx)',lineHeight:1.5}}>
+                {t('debts.card.minNotInterest')}
               </div>
             )}
             {monthsLeft > 0 && (

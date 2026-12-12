@@ -15,7 +15,7 @@
 // necesita otro idioma que no sea español.
 import { es } from '../i18n/es.js'
 import { personalDebtRatio } from './personal.js'
-import { COACH_CONFIG } from '../data/coachRules.js'
+import { SAVINGS, savingsTarget, emergencyTargetMonths, debtLoadLevel } from '../core/finance/policy.js'
 import { findEmergencyGoal } from './emergencyGoal.js'
 import { projectEndOfMonth } from './projection.js'
 import { emergencyMonthlyBase, emergencyMonths as coverMonths } from '../core/finance/emergency.js'
@@ -24,7 +24,7 @@ function esFallback(key) { return es?.[key] ?? key }
 
 export function calcFinancialScore({
   savingRate, expenses, debts, goals, incomes, activeMonth,
-  syncEnabled, lastSyncAt, now, pending, plan,
+  syncEnabled, lastSyncAt, now, pending, plan, settings = null,
 }, t) {
   const tr = t || esFallback
   let score = 0
@@ -52,8 +52,9 @@ export function calcFinancialScore({
   // de inventar otros: es el mismo criterio de "bueno"/"atención" que ya
   // usa el Coach para la misma métrica.
   const sr = monthlyIncome > 0 ? (monthlyIncome - monthlyExpense) / monthlyIncome : (Number(savingRate) || 0)
-  const { savingsRateGood, savingsRateWarn } = COACH_CONFIG.thresholds
-  const cashFlowPts = sr >= savingsRateGood ? 30 : sr >= savingsRateWarn ? 20 : sr >= 0 ? 10 : 0
+  // D2: contra la meta de ahorro que eligió la persona (y el piso del 10 %).
+  const goal = Math.max(savingsTarget(settings), SAVINGS.floorRate)
+  const cashFlowPts = sr >= goal - 1e-9 ? 30 : sr >= SAVINGS.floorRate - 1e-9 ? 20 : sr >= 0 ? 10 : 0
   score += cashFlowPts
   breakdown.push({ key: 'cashFlow', label: tr('score.cashFlow'), pts: cashFlowPts, max: 30 })
 
@@ -67,9 +68,10 @@ export function calcFinancialScore({
   // Base única con el Coach, el Asesor y Metas (core/finance/emergency.js).
   const emergencyBase = activeMonth ? emergencyMonthlyBase({ expenses: expArr, activeMonth, fallback: monthlyExpense }) : 0
   const emergencyMonths = coverMonths(emergencyGoal, emergencyBase)
-  const { emergencyFundMonthsGood, emergencyFundMonthsWarn } = COACH_CONFIG.thresholds
+  // D3: meta según el perfil (6 meses si trabaja por su cuenta) y primer hito de 1 mes.
+  const emergencyFundMonthsGood = emergencyTargetMonths(settings)
   const emergencyPts = emergencyMonths >= emergencyFundMonthsGood ? 20
-    : emergencyMonths >= emergencyFundMonthsWarn ? 10
+    : emergencyMonths >= 1 ? 10
     : emergencyMonths > 0 ? 5
     : 0
   score += emergencyPts
@@ -82,10 +84,11 @@ export function calcFinancialScore({
   // personalDebtRatio() es la fuente única compartida con el Modo Asesor
   // y el Coach (ver utils/personal.js).
   // FIN-11 (19-oct-2026): cuotas mensuales ÷ ingreso mensual del mes de
-  // referencia. Sin deuda 20; hasta 30 % 15; hasta 40 % 10; más, 0.
+  // referencia. Sin deuda 20; menos de 20 % 15; menos de 35 % 10; más, 0.
   const { totalDebt, ratio: debtLoad } = personalDebtRatio(debts, monthlyIncome)
-  const { debtLoadWarn, debtLoadHigh } = COACH_CONFIG.thresholds
-  const debtPts = totalDebt === 0 ? 20 : debtLoad <= debtLoadWarn ? 15 : debtLoad <= debtLoadHigh ? 10 : 0
+  // D4: carga de consumo, atención desde 20 % y alta desde 35 %.
+  const debtLevel = debtLoadLevel(debtLoad)
+  const debtPts = totalDebt === 0 ? 20 : debtLevel === 'ok' ? 15 : debtLevel === 'attention' ? 10 : 0
   score += debtPts
   breakdown.push({ key: 'debtLoad', label: tr('score.debtLoad'), pts: debtPts, max: 20 })
 

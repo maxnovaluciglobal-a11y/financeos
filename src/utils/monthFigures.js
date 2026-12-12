@@ -5,6 +5,8 @@
 // y ninguna redondeaba. Acá viven la suma, el redondeo a centavos y la meta de
 // ahorro del usuario, para que Inicio, Reportes y el Asesor digan lo mismo.
 
+import { SAVINGS, savingsTarget } from '../core/finance/policy.js'
+
 /**
  * Redondea a centavos y nunca devuelve −0: con montos que se compensan
  * (0,30 − 0,10 − 0,20) la coma flotante deja −5,55e-17 y la pantalla mostraba
@@ -28,20 +30,17 @@ export function sumAmounts(records) {
   return roundCents(s)
 }
 
-export const DEFAULT_SAVING_GOAL = 0.25
+export const DEFAULT_SAVING_GOAL = SAVINGS.targetRate
 
 /**
- * Meta de ahorro del usuario como fracción (settings.savingGoalPct en %).
- * Respeta un 0 % elegido a propósito; solo sin valor usa el 25 % por defecto
- * (antes `pct/100 || 0.25` convertía el 0 en 25 %, V-G2-F1 y G2-N10).
- * @param {{ savingGoalPct?: unknown } | null | undefined} settings
+ * Meta de ahorro del usuario como fracción: la ÚNICA meta (D2, 12-dic-2026),
+ * `settings.savingsTargetPct`, la misma que elige en Presupuestos. Respeta un
+ * 0 % elegido a propósito; sin valor, el objetivo de core/finance/policy.js.
+ * @param {{ savingsTargetPct?: unknown } | null | undefined} settings
  * @returns {number}
  */
 export function savingGoal(settings) {
-  const raw = settings?.savingGoalPct
-  if (raw == null || raw === '') return DEFAULT_SAVING_GOAL
-  const n = Number(raw)
-  return Number.isFinite(n) && n >= 0 ? n / 100 : DEFAULT_SAVING_GOAL
+  return savingsTarget(settings)
 }
 
 /**

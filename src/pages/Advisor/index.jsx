@@ -27,7 +27,7 @@ import { countBudgetsExceeded } from '../../utils/budgets.js'
 import { monthDebtLoad, personalDebts } from '../../utils/personal.js'
 import { monthPlan, pendingTotals } from '../../utils/recurring.js'
 import { sumAmounts, roundCents } from '../../utils/monthFigures.js'
-import { savingsRateLevel, debtLoadLevel, isHighRateDebt, wantsShareOfIncome, WANTS, SAVINGS, EMERGENCY, LEVEL_COLOR } from '../../core/finance/policy.js'
+import { savingsRateLevel, debtLoadLevel, isHighRateDebt, wantsShareOfIncome, WANTS, SAVINGS, LEVEL_COLOR, savingsTarget, emergencyTargetMonths, minPaymentCoversInterest, isCardWithBalance } from '../../core/finance/policy.js'
 import { goalStatuses, paceBudget } from '../Goals/goalStatus.js'
 import { monthLeft } from '../../utils/monthLeft.js'
 import { findEmergencyGoal } from '../../utils/emergencyGoal.js'
@@ -52,11 +52,11 @@ function calcTrafficLight(metrics, t) {
   const LIGHT = { ok: 'green', attention: 'yellow', risk: 'red' }
 
   // 1. Tasa de ahorro
-  const savingLight = LIGHT[savingsRateLevel(metrics.savingRate)]
+  const savingLight = LIGHT[savingsRateLevel(metrics.savingRate, metrics.savingTarget)]
   if (savingLight === 'green') {
-    signals.push({ id: 'saving', label: t('adv.tl.saving'), status: 'green',  value: fmtPct(metrics.savingRate), note: t('adv.tl.saving.green', { pct: fmtPct(metrics.savingRate), goal: fmtPct(SAVINGS.goodRate) }) })
+    signals.push({ id: 'saving', label: t('adv.tl.saving'), status: 'green',  value: fmtPct(metrics.savingRate), note: t('adv.tl.saving.green', { pct: fmtPct(metrics.savingRate), goal: fmtPct(metrics.savingTarget) }) })
   } else if (savingLight === 'yellow') {
-    signals.push({ id: 'saving', label: t('adv.tl.saving'), status: 'yellow', value: fmtPct(metrics.savingRate), note: t('adv.tl.saving.yellow', { pct: fmtPct(metrics.savingRate), min: fmtPct(SAVINGS.minRate), goal: fmtPct(SAVINGS.goodRate) }) })
+    signals.push({ id: 'saving', label: t('adv.tl.saving'), status: 'yellow', value: fmtPct(metrics.savingRate), note: t('adv.tl.saving.yellow', { pct: fmtPct(metrics.savingRate), min: fmtPct(SAVINGS.floorRate), goal: fmtPct(metrics.savingTarget) }) })
   } else {
     signals.push({ id: 'saving', label: t('adv.tl.saving'), status: 'red',    value: fmtPct(metrics.savingRate), note: t('adv.tl.saving.red', { pct: fmtPct(metrics.savingRate) }) })
   }
@@ -111,15 +111,26 @@ function calcTrafficLight(metrics, t) {
 function calcAlerts(metrics, t) {
   const alerts = []
 
-  if (metrics.savingRate < SAVINGS.minRate && metrics.mIncome > 0)
+  if (metrics.savingRate < SAVINGS.floorRate && metrics.mIncome > 0)
     alerts.push({ type: 'danger', text: t('adv.alert.savingCritical', { pct: fmtPct(metrics.savingRate) }) })
 
   if (metrics.mBalance < 0)
     alerts.push({ type: 'danger', text: t('adv.alert.negativeFlow', { v: fmtMoney(metrics.mBalance, metrics.sym) }) })
 
-  const highRateDebt = metrics.debts.filter(isHighRateDebt)
+  const highRateDebt = metrics.debts.filter(d => isHighRateDebt(d, metrics.country))
   if (highRateDebt.length > 0)
     alerts.push({ type: 'warn', text: t(highRateDebt.length === 1 ? 'adv.alert.highRate.one' : 'adv.alert.highRate.many', { n: highRateDebt.length, names: highRateDebt.map(d => d.creditor).join(', ') }) })
+
+  // D4 (12-dic-2026): deuda cara antes de invertir, cuota mínima que no cubre
+  // el interés y tarjeta con saldo (core/finance/policy.js).
+  if (highRateDebt.length > 0 && metrics.investedThisMonth > 0)
+    alerts.push({ type: 'warn', text: t('adv.alert.debtBeforeInvest') })
+  const notCovering = metrics.debts.filter(d => !minPaymentCoversInterest(d))
+  if (notCovering.length > 0)
+    alerts.push({ type: 'danger', text: t(notCovering.length === 1 ? 'adv.alert.minNotInterest.one' : 'adv.alert.minNotInterest.many', { n: notCovering.length, names: notCovering.map(d => d.creditor).join(', ') }) })
+  const cards = metrics.debts.filter(isCardWithBalance)
+  if (cards.length > 0)
+    alerts.push({ type: 'info', text: t('adv.alert.cardFull', { names: cards.map(d => d.creditor).join(', ') }) })
 
   if (metrics.overBudgetCount >= 2)
     alerts.push({ type: 'warn', text: t('adv.alert.overBudget', { n: metrics.overBudgetCount }) })
@@ -144,8 +155,8 @@ function calcAlerts(metrics, t) {
   if (!emergencyGoal)
     alerts.push({ type: 'info', text: t('adv.alert.noEmergency') })
   // En meses de gasto, como el Coach y el IQ Score (antes: menos del 50 % del objetivo).
-  else if (metrics.emergencyMonths != null && metrics.emergencyMonths < EMERGENCY.targetMonths)
-    alerts.push({ type: 'info', text: t('adv.alert.emergencyLow', { n: fmtDecimal(metrics.emergencyMonths), target: EMERGENCY.targetMonths }) })
+  else if (metrics.emergencyMonths != null && metrics.emergencyMonths < metrics.emergencyTarget)
+    alerts.push({ type: 'info', text: t('adv.alert.emergencyLow', { n: fmtDecimal(metrics.emergencyMonths), target: metrics.emergencyTarget }) })
 
   if (metrics.goals.length === 0)
     alerts.push({ type: 'info', text: t('adv.alert.noGoals') })
@@ -339,7 +350,7 @@ export default function Advisor() {
       lang,
       activeMonth,
       sym,
-      mIncome, mExpense, mBalance, savingRate,
+      mIncome, mExpense, mBalance, savingRate, savingTarget, country: settings.country,
       totalDebt, totalMinPayments,
       signals, alerts, goals, debts,
       overBudgetCount, score, scoreLabel,
@@ -399,6 +410,11 @@ export default function Advisor() {
   const mBalance = roundCents(mIncome - mExpense)
   // La tasa de ahorro de toda la app (utils/monthLeft.js, QA I3).
   const savingRate = monthSavingRate({ incomes, expenses, setAsides: ctxSetAsides, month: activeMonth })
+  // La meta de ahorro única que elige la persona (D2, core/finance/policy.js).
+  const savingTarget = savingsTarget(settings)
+  // Lo que se aportó a inversión este mes (categoría 'Inversión').
+  const investedThisMonth = sumAmounts((_expAll || []).filter(e => e?.category === 'Inversión' && String(e.date || '').startsWith(activeMonth)))
+  const emergencyTarget = emergencyTargetMonths(settings)
   // Solo deuda del ámbito personal (excluye propiedades de inversión) — mismo
   // cálculo que el score y el Coach, ver personalDebtRatio en utils/personal.js.
   // G2-N5: con los fijos pendientes (el sueldo previsto), como el IQ Score.
@@ -425,8 +441,8 @@ export default function Advisor() {
   const debtDue = useMemo(() => upcomingFromRules(rules || [], { incomes: _incAll || [], expenses: _expAll || [], today: localDateStr(), days: 10, limit: Infinity, includeOverdue: true })
     .items.filter(i => i.kind === 'debt'), [rules, _incAll, _expAll])
   const metrics = useMemo(
-    () => ({ savingRate, mIncome, mExpense, mBalance, totalDebt, debtRatio, goals, goalStatus, emergencyMonths, budgets, overBudgetCount, monthExpenses, debts, sym, debtDue }),
-    [savingRate, mIncome, mExpense, mBalance, totalDebt, debtRatio, goals, goalStatus, emergencyMonths, budgets, overBudgetCount, monthExpenses, debts, sym, debtDue],
+    () => ({ savingRate, savingTarget, mIncome, mExpense, mBalance, totalDebt, debtRatio, goals, goalStatus, emergencyMonths, emergencyTarget, budgets, overBudgetCount, monthExpenses, debts: personalDebts(debts), country: settings.country, investedThisMonth, sym, debtDue }),
+    [savingRate, savingTarget, mIncome, mExpense, mBalance, totalDebt, debtRatio, goals, goalStatus, emergencyMonths, emergencyTarget, budgets, overBudgetCount, monthExpenses, debts, settings.country, investedThisMonth, sym, debtDue],
   )
   const signals = useMemo(() => calcTrafficLight(metrics, t), [metrics, t])
   const alerts  = useMemo(() => calcAlerts(metrics, t),       [metrics, t])
@@ -542,7 +558,7 @@ export default function Advisor() {
             <AdvisorKPI label={t('adv.kpi.income')} value={fmtMoney(mIncome, sym)} color="var(--pos)" />
             <AdvisorKPI label={t('adv.kpi.expense')} value={fmtMoney(mExpense, sym)} color={mExpense > mIncome ? 'var(--neg)' : 'var(--tx)'} />
             <AdvisorKPI label={t('adv.kpi.flow')} value={fmtMoney(mBalance, sym)} color={mBalance >= 0 ? 'var(--pos)' : 'var(--neg)'} />
-            <AdvisorKPI label={t('adv.kpi.savingRate')} value={fmtPct(savingRate)} color={LEVEL_COLOR[savingsRateLevel(savingRate)]} sub={t('adv.kpi.savingGoal')} />
+            <AdvisorKPI label={t('adv.kpi.savingRate')} value={fmtPct(savingRate)} color={LEVEL_COLOR[savingsRateLevel(savingRate, savingTarget)]} sub={t('adv.kpi.savingGoal', { pct: fmtPct(savingTarget) })} />
             <AdvisorKPI label={t('adv.kpi.debt')} value={fmtMoney(totalDebt, sym)} color="var(--tx)" sub={totalDebt > 0 ? t('adv.kpi.minPerMonth', { v: fmtMoney(totalMinPayments, sym) }) : t('adv.kpi.noDebts')} />
             <AdvisorKPI label={t('adv.kpi.goals')} value={goals.length} sub={t('adv.kpi.avgProgress', { pct: fmtPct(avgGoalPct) })} />
             <AdvisorKPI label={t('adv.kpi.budgets')} value={overBudgetCount > 0 ? t('adv.kpi.budgetsOver', { n: overBudgetCount }) : t('adv.kpi.budgetsOk')} color={overBudgetCount > 0 ? 'var(--neg)' : 'var(--pos)'} />

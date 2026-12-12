@@ -16,6 +16,10 @@ describe('primera meta guiada', () => {
     const e = firstGoalPresets({ emergencyBase: 1_234_567.4 }).find(p => p.id === 'emergency')
     expect(e).toMatchObject({ priority: 'Alta', target: 3_703_702 })
   })
+  it('un perfil independiente recibe 6 meses (D3)', () => {
+    const e = firstGoalPresets({ emergencyBase: 1000, emergencyMonths: 6 }).find(p => p.id === 'emergency')
+    expect(e.target).toBe(6000)
+  })
   it('sin gastos registrados no inventa un monto', () => {
     for (const p of firstGoalPresets({ emergencyBase: 0 })) expect(p.target).toBe(null)
   })

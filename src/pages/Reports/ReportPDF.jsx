@@ -153,7 +153,7 @@ export default function ReportPDF({ data }) {
             </View>
             <View style={s.kpiBox}>
               <Text style={s.kpiLabel}>{t('rpdf.savingRate')}</Text>
-              <Text style={[s.kpiVal, { color: { ok: ACCENT, attention: AMBER, risk: RED }[savingsRateLevel(savingRate)] }]}>{pct(savingRate)}</Text>
+              <Text style={[s.kpiVal, { color: { ok: ACCENT, attention: AMBER, risk: RED }[savingsRateLevel(savingRate, (Number(savingGoalPct) || 0) / 100)] }]}>{pct(savingRate)}</Text>
               <Text style={s.kpiSub}>{t('rpdf.goal', { pct: fmtPctPoints(savingGoalPct) })}</Text>
             </View>
           </View>

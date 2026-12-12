@@ -62,7 +62,7 @@ import ask from './ask/ask.module.css'
 import { inicioLupaOn } from '../../utils/uiFlags.js'
 import { dailyAvailable, paceToday } from '../../utils/dailyAvailable.js'
 import { monthPace } from '../../utils/monthPace.js'
-import { savingsRateLevel, LEVEL_COLOR } from '../../core/finance/policy.js'
+import { savingsRateLevel, savingsTarget, LEVEL_COLOR } from '../../core/finance/policy.js'
 
 // V4: el anillo es una tarjeta opcional ("Editar Inicio") y es lo único del
 // Inicio que usa recharts (~100 kB gzip). Lazy, el Inicio pinta sin esperarlo.
@@ -208,7 +208,7 @@ export default function Dashboard({ setPage }) {
               { label:t('dash.kpi.income'),    val:money(kpis.totalInc),  color:'var(--accent)' },
               { label:t('dash.kpi.expenses'),      val:money(kpis.totalExp),  color:'var(--tx)' },
               { label:t('dash.kpi.balance'),     val:money(Math.abs(balance)), color: ok ? 'var(--accent)' : 'var(--red)', prefix: ok ? '+' : '−' },
-              { label:t('dash.close.savings'),      val:pct(kpis.savingRate),            color: LEVEL_COLOR[savingsRateLevel(kpis.savingRate)] },
+              { label:t('dash.close.savings'),      val:pct(kpis.savingRate),            color: LEVEL_COLOR[savingsRateLevel(kpis.savingRate, savingsTarget(settings))] },
             ].map(k => (
               <div key={k.label} style={{ background:'var(--bg2)', borderRadius:10, padding:'10px 12px' }}>
                 <div style={{ fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', fontWeight: 600, color:'var(--th)', marginBottom:3 }}>{k.label}</div>
