@@ -26,8 +26,9 @@ const putKeyOf = (dep) => (dep.basis === 'deposits' ? 'deposited' : dep.basis ==
 export const putExplainKey = (dep) => `invest.dep.${putKeyOf(dep)}Sub`
 
 // dep: depositGain(); sub: equivalente en la moneda de la persona o "precios
-// cargando"; costRes: costResult() en la Vista completa (o null).
-export default function DepositGain({ dep, sub, money, costRes = null, onRegister = null, compact = false, children = null }) {
+// cargando"; costRes: costResult() en la Vista completa (o null). annual: tasa
+// anual de los aportes (utils/investAnnual.js) o null: solo con un año de historia.
+export default function DepositGain({ dep, sub, money, costRes = null, annual = null, onRegister = null, compact = false, children = null }) {
   const { t } = useT()
   if (!dep) return null
   const lost = dep.gain < -0.005
@@ -55,6 +56,12 @@ export default function DepositGain({ dep, sub, money, costRes = null, onRegiste
             {dep.pct != null && <span>{t(pctKey, { pct: lost ? fmtPct(Math.abs(dep.pct)) : fmtPct(dep.pct, { signed: true }) })}</span>}
           </dd>
         </div>
+        {annual != null && (
+          <div>
+            <dt>{t('invest.dep.annual')}</dt>
+            <dd data-tone={dirOf(annual * 100)}><Arrow n={annual * 100} />{fmtPct(annual, { signed: true })}</dd>
+          </div>
+        )}
         <div>
           <dt>{t('invest.card.day')}</dt>
           <dd data-tone={dep.day != null ? dirOf(dep.day) : 'flat'}>

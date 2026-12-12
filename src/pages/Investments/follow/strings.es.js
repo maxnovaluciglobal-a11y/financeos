@@ -75,6 +75,8 @@ export default {
   'fl.col.year': 'Último año',
   'fl.col.vs200': 'Frente a 200 días',
   'fl.col.actions': 'Acciones',
+  'fl.col.rule': 'Tu regla',
+  'fl.rule.note': 'Tu regla: tu escalera de Tus tramos ({lad}) aplicada a cada activo que sigues, lo tengas o no.',
   'fl.col.trendHint': 'El precio frente a sus medias de 50 y 200 días.',
   'fl.col.rsiHint': 'RSI (14): entre 30 y 70 es zona neutral.',
   'fl.col.macdHint': 'MACD (12, 26, 9): si su histograma está sobre o bajo cero.',

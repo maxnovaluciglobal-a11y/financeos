@@ -101,6 +101,20 @@ export function summarizeRules(items, opts = {}) {
 }
 
 /**
+ * La misma regla en Siguiendo › Mi lista (12-dic-2026): el estado de cada
+ * activo que se sigue, lo tenga o no. list: tickers en el orden de la lista;
+ * hist: { t: historia | null (falló) } (sin clave = cargando).
+ * → { t: { state, fact, label } } con los mismos estados y datos que "Tus
+ * reglas hoy". No ordena ni filtra: la lista queda en el orden de la persona.
+ */
+export function ruleByTicker(list, hist, opts = {}) {
+  const items = (list || []).map(t => ({ t, crypto: /-USD$/.test(t), rows: hist && t in hist ? hist[t] : undefined }))
+  const out = {}
+  for (const r of summarizeRules(items, opts).rows) out[r.t] = r
+  return out
+}
+
+/**
  * Hechos del mercado, solo descriptivos (los mismos datos que Mercado):
  * SPY (el ETF del S&P 500) frente a sus medias de 50 y 200 días y el VIX con
  * la zona de investMarket.vixZone. → { spy, vix } (cada uno null si falta).

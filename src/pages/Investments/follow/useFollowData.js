@@ -6,7 +6,8 @@
 //  · alertas: core/investAlerts.js;
 //  · precios: investApi.quotes en lotes de 10, refrescados cada 5 min solo con
 //    la pestaña visible (como Resumen);
-//  · historias de un año: SOLO en Vista completa (tendencia, RSI, MACD,
+//  · historias de un año: en las dos vistas desde el 12-dic-2026 (el estado
+//    de tu regla en cada fila; en Vista completa, además tendencia, RSI, MACD,
 //    volumen, 52 semanas), una por símbolo y de a 3 en paralelo (runLimited,
 //    Invest liQueue), compartidas con la ficha por la caché de investApi.
 // Demo: la lista y las alertas son de ejemplo (demo/demoInvestFollow.js, en
@@ -108,10 +109,10 @@ export function useFollowData({ demo = false, full = false, demoApi = demoMarket
     return () => { stop(); document.removeEventListener('visibilitychange', onVis) }
   }, [symKey, fetchQuotes])
 
-  // Historias: solo en Vista completa y solo de lo que se sigue.
+  // Historias: solo de lo que se sigue (el estado de tu regla las usa en las dos vistas).
   const watchKey = watch.list.join(',')
   useEffect(() => {
-    if (!full || !watchKey) return undefined
+    if (!watchKey) return undefined
     const todo = watchKey.split(',').filter(t => !(t in hist))
     if (!todo.length) return undefined
     let ok = true

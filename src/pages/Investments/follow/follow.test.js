@@ -149,7 +149,11 @@ describe('piezas de Siguiendo', () => {
     const raw = renderToStaticMarkup(h(ListPane, { t, d: data(), full: false, demo: true, push, onOpen: noop, onAlert: noop, onNewAlert: noop, onCompare: noop, onSay: noop, onErr: noop }))
     expect(raw).toMatch(/aria-expanded="false"/)
     // Cada fila que abre la ficha es un botón con nombre.
-    expect(raw).toContain(`aria-label="${t('fl.row.open', { t: 'SPY' })}"`)
+    // (desde el 12-dic-2026 el nombre suma el estado de tu regla).
+    expect(raw).toContain(`aria-label="${t('fl.row.open', { t: 'SPY' })}`)
+    // El estado de tu regla en cada fila, con ícono y palabra, y el aviso educativo.
+    expect(raw).toMatch(/data-state="(meets|near|far|none|loading)"/)
+    expect(raw).toContain('no es una recomendación')
     // La campana con alerta edita; el nombre lo dice.
     expect(raw).toContain(`aria-label="${t('fl.row.alertSee', { t: 'SPY', n: 1 })}"`)
   })

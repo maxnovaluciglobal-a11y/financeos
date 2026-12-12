@@ -48,6 +48,7 @@ import { positionRows, riskSummary } from '../../../utils/investPositions.js'
 import { monthContributions, resolveUserRate } from '../../../utils/investNetWorth.js'
 import { currencySymbol, currentMonth, dateLocale, fmtAmount, fmtMoney, fmtPct, moneyLocale } from '../../../utils/index.js'
 import { putAndGain } from '../../../utils/investEsencial.js'
+import { annualReturn } from '../../../utils/investAnnual.js'
 import { costResult, depositGain } from '../../../utils/investDeposit.js'
 import DepositGain, { putExplainKey } from './DepositGain.jsx'
 import { queuePortIntent } from '../portfolio/intentQueue.js'
@@ -78,6 +79,8 @@ function Arrow({ n, size = 12 }) {
   const Ic = d === 'up' ? ArrowUp : d === 'down' ? ArrowDown : Equal
   return <Ic size={size} strokeWidth={2.4} aria-hidden="true" />
 }
+// "dic 2024" en el idioma de la interfaz, para "desde …" del rendimiento anual.
+const fmtMonthYear = (iso) => { try { return new Date(`${iso}T00:00:00Z`).toLocaleDateString(dateLocale(), { month: 'short', year: 'numeric', timeZone: 'UTC' }) } catch { return iso } }
 const hhmm = (ms) => { try { return new Date(ms).toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' }) } catch { return '' } }
 const STRIP_KEY = { '^GSPC': 'gspc', '^DJI': 'dji', '^IXIC': 'ixic', '^RUT': 'rut', 'CL=F': 'oil', 'GC=F': 'gold', 'SI=F': 'silver', 'EURUSD=X': 'eurusd', '^TNX': 'tnx', 'BTC-USD': 'btc' }
 
@@ -617,6 +620,8 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view }) {
   const aUsd = aporte ? aporteUsd(aporte) : null
   // ── Depositado / Ganancia (con el libro si está completo) ──
   const put = useMemo(() => putAndGain({ ledger: B, totals: T }), [B, T])
+  // ── Rendimiento anual del dinero que pusiste (TIR de los aportes, 12-dic-2026) ──
+  const annual = useMemo(() => (B ? annualReturn({ ops: d.ops, ledger: B, ccyOf, toUsd: (v, c) => toUsd(v, c, d.rates) }) : null), [B, d.ops, d.rates, ccyOf])
   // ── Depositado frente a ganancia: la primera lectura (Inversiones v2) ──
   const dep = useMemo(() => depositGain({ ledger: B, totals: T, opsMissing: !!d.opsMissing }), [B, T, d.opsMissing])
   const costRes = shows(view, 'unrealized') ? costResult(T, dep) : null
@@ -756,7 +761,7 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view }) {
       {/* 1. Valor: la cabecera morada con sus dos enlaces. */}
       {dep
         ? (
-          <DepositGain dep={dep} sub={bandSub} money={money} costRes={costRes} onRegister={() => intent('deposit')} compact>
+          <DepositGain dep={dep} sub={bandSub} money={money} costRes={costRes} annual={annual?.ok ? annual.rate : null} onRegister={() => intent('deposit')} compact>
             {contribLine && <p className={s.bandSub}><Money>{contribLine}</Money></p>}
             {links}
           </DepositGain>
@@ -765,6 +770,8 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view }) {
       {dep && (
         <div id="hoy-why" className={s.why} hidden={!whyOpen}>
           <p className={s.muted}>{t(putExplainKey(dep))}</p>
+          {annual?.ok && <p className={s.muted}>{t('invest.dep.annualSub', { d: fmtMonthYear(annual.since) })}</p>}
+          {annual && !annual.ok && annual.reason === 'short' && <p className={s.muted}>{t('invest.dep.annualShort', { d: fmtMonthYear(annual.since) })}</p>}
           <PutSummary summary={put} money={money} pct={pctFmt} currency={currency} detailsOnly />
         </div>
       )}

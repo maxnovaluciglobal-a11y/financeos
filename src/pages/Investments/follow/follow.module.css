@@ -18,6 +18,10 @@
 .count { margin-left: 2px; font-size: var(--t-caption, 12px); font-weight: 700; font-variant-numeric: tabular-nums; }
 .wide { min-width: 760px; }
 
+.rule { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-top: 2px; min-width: 0; max-width: 100%; }
+/* En la fila angosta del teléfono la etiqueta parte en dos líneas en vez de pisar el precio. */
+.rule [data-state] { white-space: normal; max-width: 100%; text-align: start; }
+.rule [data-state] svg { flex-shrink: 0; }
 .legend { display: grid; gap: 6px; margin: 8px 0 0; font-size: var(--t-footnote, 13px); color: var(--th); }
 .legendItem { display: grid; gap: 2px; }
 .legendItem dd { margin: 0; }

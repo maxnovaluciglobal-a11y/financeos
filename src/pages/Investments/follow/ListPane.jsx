@@ -15,6 +15,10 @@ import { fmtDecimal } from '../../../utils/index.js'
 import { fmtPx } from '../asset/format.js'
 import { dirOf, focusLater, pctOrDash } from './shared.js'
 import { AlertLine, AlertsBar, BellBtn, ImportOld, OrphanAlerts } from './AlertParts.jsx'
+import { ruleByTicker } from '../reglas/rules.js'
+import { readRule } from '../reglas/rulePrefs.js'
+import { useReglasT } from '../reglas/dict.js'
+import { StatePill, factText } from '../reglas/TusReglasHoy.jsx'
 import s from '../portfolio/portfolio.module.css'
 import f from './follow.module.css'
 
@@ -55,6 +59,28 @@ export default function ListPane({ t, d, full, demo = false, push, now = Date.no
   const bySym = useMemo(() => alertsBySymbol(d.alerts.list), [d.alerts.list])
   const rows = useMemo(() => d.watch.list.map(tk => followRow(tk, d.quotes[tk] || null, full ? d.hist[tk] || null : null)), [d.watch.list, d.quotes, d.hist, full])
   const counts = trendCounts(rows)
+  // Estado de tu regla por activo (mismas palabras que Tus reglas hoy).
+  const { t: rt, ready: rulesReady } = useReglasT()
+  const rule = useMemo(() => readRule(), [])
+  const ruleOf = useMemo(() => ruleByTicker(d.watch.list, d.hist, rule), [d.watch.list, d.hist, rule])
+  // Para el lector de pantalla: el botón de la fila lleva aria-label propio.
+  const ruleAria = (tk) => {
+    const r = ruleOf[tk]
+    if (!rulesReady || !r || r.state === 'loading') return ''
+    const label = rt(`rul.st.${r.state}`)
+    return r.state === 'none' ? `. ${label}` : `. ${label}: ${factText(r, rt)}`
+  }
+  const pill = (tk) => {
+    const r = ruleOf[tk]
+    if (!rulesReady || !r) return null
+    const label = rt(`rul.st.${r.state}`)
+    return (
+      <span className={f.rule}>
+        <StatePill state={r.state} label={label} />
+        {r.state !== 'loading' && r.state !== 'none' && <span className={s.rowSub}>{factText(r, rt)}</span>}
+      </span>
+    )
+  }
   const shown = full ? byTrend(rows, trend) : rows
   const empty = d.watch.phase !== 'loading' && d.watch.phase !== 'error' && !rows.length
   // Sin activos, el campo para seguir uno queda abierto.
@@ -165,12 +191,13 @@ export default function ListPane({ t, d, full, demo = false, push, now = Date.no
         <ul className={s.list}>
           {shown.map(r => (
             <li key={r.t} className={`${s.item} ${f.listRow}`}>
-              <button type="button" className={`${s.rowHead} ${f.rowHead2}`} onClick={() => onOpen(r.t)} aria-label={t('fl.row.open', { t: r.t })}>
+              <button type="button" className={`${s.rowHead} ${f.rowHead2}`} onClick={() => onOpen(r.t)} aria-label={`${t('fl.row.open', { t: r.t })}${ruleAria(r.t)}`}>
                 <span className={s.badge} aria-hidden="true">{r.t.slice(0, 4)}</span>
                 <span className={s.rowMain}>
                   <span className={s.rowTitle}>{r.t}</span>
                   {r.name && r.name !== r.t && <span className={s.rowSub}>{r.name}</span>}
                   {line(r.t)}
+                  {pill(r.t)}
                 </span>
                 <span className={s.rowRight}>
                   <span className={s.rowValue}>{price(r)}</span>
@@ -192,6 +219,7 @@ export default function ListPane({ t, d, full, demo = false, push, now = Date.no
                 <th scope="col">{t('fl.col.asset')}</th>
                 <th scope="col">{t('fl.col.price')}</th>
                 <th scope="col">{t('fl.col.day')}</th>
+                <th scope="col">{t('fl.col.rule')}</th>
                 {LEGEND.map(k => <th key={k} scope="col">{t(`fl.col.${k}`)}</th>)}
                 <th scope="col"><span className={s.srOnly}>{t('fl.col.actions')}</span></th>
               </tr>
@@ -208,6 +236,7 @@ export default function ListPane({ t, d, full, demo = false, push, now = Date.no
                     </th>
                     <td>{price(r)}</td>
                     <td><Day v={r.changePct} /></td>
+                    <td>{pill(r.t)}</td>
                     <td><Cell t={t} scored={r.scored} missing={missing}>{r.trend ? t(`fl.trend.${r.trend}`) : t('fl.cell.na')}</Cell></td>
                     <td><Cell t={t} scored={r.scored} missing={missing}>{rsiText(t, r)}</Cell></td>
                     <td><Cell t={t} scored={r.scored} missing={missing}>{macdText(t, r)}</Cell></td>
@@ -243,7 +272,7 @@ export default function ListPane({ t, d, full, demo = false, push, now = Date.no
       <OrphanAlerts t={t} d={d} watch={d.watch.list} now={now} onOpen={onOpen} onBell={onAlert} />
 
       <p className={s.note}>
-        {full && `${t('fl.list.introFull')} `}{t('fl.list.foot2')} {d.alerts.list.length > 0 && `${t('fl.al.how')} ${t('fl.al.foot')} `}{t('fl.source')}
+        {full && `${t('fl.list.introFull')} `}{t('fl.list.foot2')} {rulesReady && `${t('fl.rule.note', { lad: rt(`rul.lad.${rule.ladder}`) })} ${rt('rul.edu')}`} {d.alerts.list.length > 0 && `${t('fl.al.how')} ${t('fl.al.foot')} `}{t('fl.source')}
       </p>
       {!demo && !alertsOff && d.alerts.phase === 'ready' && <ImportOld t={t} d={d} onErr={onErr} />}
     </section>
