@@ -26,6 +26,7 @@ supabase migration repair --status applied <timestamp> --linked --project-ref ne
 ```
 
 **No usar `supabase db push`:** el historial remoto es compartido con `invest-web` y `db push` lo trata como propio (ver `docs/esquema-base.md`).
+Desde el 12-dic-2026 (INV-N4) las 8 migraciones de `invest-web/supabase/migrations/` están registradas en ese historial: `migration list --linked` las muestra acá como solo remotas, y es lo esperado.
 **Cada tabla o función nueva lleva su GRANT en la misma migración y su fila en `supabase/tests/acl-esperada.json`** (`npm test` lo vigila con `supabase/tests/grants-explicitos.test.js`; comparar con producción: `scripts/aclCheck.mjs`).
 
 Esto dos cosas que el patrón anterior no daba:
