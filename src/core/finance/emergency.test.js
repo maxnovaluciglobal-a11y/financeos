@@ -12,6 +12,15 @@ describe('emergencyMonthlyBase: una sola base para Coach, IQ Score, Asesor y Met
     const expenses = [e('2026-11-02', 1200), e('2026-11-03', 800, { inv: true })]
     expect(emergencyMonthlyBase({ expenses, activeMonth: '2026-12' })).toBe(1200)
   })
+  it('cuenta solo el gasto esencial: sin deseos ni lo apartado para ahorrar (D3)', () => {
+    const expenses = [
+      e('2026-11-02', 1000, { type: 'Necesidad' }),
+      e('2026-11-05', 400, { type: 'Deseo' }),
+      e('2026-11-06', 300, { category: 'Ahorro' }),
+      e('2026-11-07', 200, { category: 'Inversión' }),
+    ]
+    expect(emergencyMonthlyBase({ expenses, activeMonth: '2026-12' })).toBe(1000)
+  })
   it('sin historia usa el fallback del mes', () => {
     expect(emergencyMonthlyBase({ expenses: [e('2026-12-01', 50)], activeMonth: '2026-12', fallback: 700 })).toBe(700)
     expect(emergencyMonthlyBase({ expenses: [], activeMonth: '2026-01' })).toBe(0)
