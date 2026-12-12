@@ -1,12 +1,13 @@
 // supabase/functions/send-lifecycle-push/lifecyclePushLogic.ts
-// Aviso push de regreso a los 14 días sin abrir la app (decisión de Walter del
-// 12-dic-2026). La base decide a quién y a qué dispositivos (lifecycle_pushes_due,
-// migración 20261212150000: mismo criterio que el correo comeback_14, respeta la
+// Aviso push de regreso a los 17 días sin abrir la app (decisión de Walter del
+// 12-dic-2026; el correo de regreso va el día 14). La base decide a quién y a qué
+// dispositivos (lifecycle_pushes_due, migraciones 20261212150000 y 20261212160000:
+// primer movimiento y último uso hace 17 a 20 días, respeta la
 // baja de esos correos, 5 dispositivos por cuenta); acá solo se manda.
 //
 // Idempotencia: cada cuenta se RECLAMA antes de mandar (lifecycle_push_claim) y
 // se SUELTA si el aviso no llegó a ningún dispositivo, así se reintenta al día
-// siguiente mientras siga en la ventana de 14 a 21 días.
+// siguiente mientras siga en la ventana de 17 a 20 días.
 // Resultado por dispositivo con push_subscriptions_record: 2xx vuelve a 0 los
 // fallos, 404/410 borra la suscripción. Otros errores no suman fallos (no hay
 // prueba de que el dispositivo esté roto; invest-alerts-check es quien los cuenta).

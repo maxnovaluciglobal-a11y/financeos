@@ -5,7 +5,8 @@
 - `send-lifecycle-push` v1 (`verify_jwt=false`; sin secreto 401) y `send-push` v28 (`verify_jwt=true`; sin JWT 401).
 - `dry_run` lanzado desde la base con `net.http_post` y `private.get_secret('cron_secret')` (el secreto no sale de la base): 200, 0 cuentas.
 - App publicada por Vercel desde `main`: app. y demo. sirven `/app/push-sw.js` (no `/push-sw.js`) con el texto `comeback`.
-- Falta: la prueba real con una cuenta Starter (paso 7) y la decisión sobre el correo y el push del mismo día.
+- Correo y push del mismo día: resuelto el 12-dic (Walter). El push pasó al día 17 con la migración `20261212160000_lifecycle_push_day17.sql`; el correo de regreso sigue el día 14.
+- Falta: la prueba real con una cuenta Starter (paso 7).
 - Android e iOS: no aplica. La app de tienda oculta el push web (`isNativeApp()`) y usa avisos locales.
 
 ## Qué cambia
@@ -22,7 +23,7 @@
 
 ## El aviso de regreso
 
-- **Criterio:** el mismo que el correo `comeback_14` de `lifecycle_emails_due`. La cuenta tiene que tener el hito `first_tx`, su último día de uso (`app_activity_days`) tiene que ser de hace 14 a 21 días, y se manda una vez por cuenta. Se excluyen las cuentas internas. No pide correo confirmado, porque el aviso va al navegador que la persona activó.
+- **Criterio:** el mismo que el correo `comeback_14` de `lifecycle_emails_due`. La cuenta tiene que tener el hito `first_tx`, su último día de uso (`app_activity_days`) tiene que ser de hace 17 a 20 días (desde la migración `20261212160000`; el correo va el día 14), y se manda una vez por cuenta. Se excluyen las cuentas internas. No pide correo confirmado, porque el aviso va al navegador que la persona activó.
 - **Dispositivos:** las suscripciones de la cuenta (`user_id`) más las de sus licencias que todavía no tienen la cuenta anotada (filas de antes). Solo servicios push conocidos, 5 por cuenta y 200 cuentas por corrida.
 - **Baja:** se respeta `lifecycle_email_optout`, así que quien se dio de baja de los correos de activación y regreso tampoco recibe el aviso. No hace falta una baja propia del push: los avisos son opt-in, y apagarlos en Ajustes o en el navegador borra la suscripción, con lo que no queda a quién mandarlo.
 - **Duplicados:** antes de mandar se reclama una fila de `lifecycle_pushes` por cuenta. Si el aviso no llega a ningún dispositivo, se suelta y se reintenta al día siguiente mientras la cuenta siga en la ventana. Lo que no entra en el presupuesto de 40 s de envíos queda sin reclamar, para el día siguiente.

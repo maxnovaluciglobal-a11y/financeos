@@ -1,4 +1,4 @@
--- Aviso push de regreso (migración 20261212150000): lifecycle_pushes_due,
+-- Aviso push de regreso (migraciones 20261212150000 y 20261212160000, día 17): lifecycle_pushes_due,
 -- claim / release, baja de los correos, cuentas internas, dispositivos por
 -- cuenta y por licencia, ACL y borrado en cascada.
 -- SOLO en la base local del job `db` (scripts/test-db). Se revierte entera.
@@ -8,9 +8,9 @@ do $$
 declare
   t timestamptz := timestamptz '2026-12-30 16:00:00+00';
   d date := (timestamptz '2026-12-30 16:00:00+00' at time zone 'utc')::date;
-  ido uuid := gen_random_uuid();      -- Starter, suscripción por cuenta, 15 días sin abrir
+  ido uuid := gen_random_uuid();      -- Starter, suscripción por cuenta, 17 días sin abrir
   pro uuid := gen_random_uuid();      -- Pro, suscripción vieja solo por licencia, 20 días
-  reciente uuid := gen_random_uuid(); -- abrió hace 13 días
+  reciente uuid := gen_random_uuid(); -- abrió hace 16 días (le toca el correo, todavía no el push)
   lejano uuid := gen_random_uuid();   -- abrió hace 21 días
   sin_tx uuid := gen_random_uuid();   -- nunca cargó un movimiento
   sin_push uuid := gen_random_uuid(); -- sin suscripción
@@ -32,8 +32,8 @@ begin
   insert into public.product_milestones (user_id, event)
   select x, 'first_tx' from unnest(array[ido, pro, reciente, lejano, sin_push, baja, interno]) x;
   insert into public.app_activity_days (user_id, day) values
-    (ido, d - 40), (ido, d - 15), (pro, d - 20), (reciente, d - 13), (lejano, d - 21),
-    (sin_tx, d - 15), (sin_push, d - 15), (baja, d - 15), (interno, d - 15);
+    (ido, d - 40), (ido, d - 17), (pro, d - 20), (reciente, d - 16), (lejano, d - 21),
+    (sin_tx, d - 17), (sin_push, d - 17), (baja, d - 17), (interno, d - 17);
   insert into public.lifecycle_email_optout (user_id) values (baja);
 
   -- Pro: licencia y suscripción de antes (sin user_id).
@@ -55,12 +55,12 @@ begin
     values (null, u, 'https://fcm.googleapis.com/fcm/send/' || u::text, k, au);
   end loop;
 
-  -- Quiénes tocan: solo ido (15 días) y pro (20 días).
+  -- Quiénes tocan: solo ido (17 días) y pro (20 días).
   select count(distinct x.user_id) into n from public.lifecycle_pushes_due(t) x;
   assert n = 2, format('cuentas que tocan: %s (esperado 2)', n);
   assert not exists (select 1 from public.lifecycle_pushes_due(t) x
                       where x.user_id in (reciente, lejano, sin_tx, sin_push, baja, interno)),
-    'tocó una cuenta que no corresponde (13 o 21 días, sin movimiento, sin push, baja o interna)';
+    'tocó una cuenta que no corresponde (16 o 21 días, sin movimiento, sin push, baja o interna)';
 
   -- ido: 5 dispositivos, los más recientes, sin el de attacker; idioma de la cuenta.
   select count(*), string_agg(replace(x.endpoint, 'https://fcm.googleapis.com/fcm/send/', ''), ',' order by x.endpoint)

@@ -1,4 +1,4 @@
-// send-lifecycle-push (12-dic-2026). Aviso push de regreso a los 14 días sin
+// send-lifecycle-push (12-dic-2026). Aviso push de regreso a los 17 días sin
 // abrir la app. Ver ./lifecyclePushLogic.ts y la migración 20261212150000.
 // Deploy: supabase functions deploy send-lifecycle-push --no-verify-jwt --use-api --project-ref nelwgbcddwiaimzbcuas
 // Modos (todos POST con header x-cron-secret):
