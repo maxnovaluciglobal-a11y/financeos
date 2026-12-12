@@ -3048,6 +3048,7 @@ export const en = {
     "settings.group.danger.intro": "These actions cannot be undone. Create a backup in Data and backup first.",
     "settings.push.channel.title": "Alerts on this device",
     "settings.push.channel.sends": "Sends a notice when your trial or license is about to expire, a usage reminder and the price alerts you create in Investments. It never includes your amounts or transactions.",
+    "settings.push.channel.sendsStarter": "Sends a reminder if two weeks go by without you opening the app and, if you start the Pro trial, a notice of when it ends. It never includes your amounts or transactions.",
     "settings.push.state.on": "On",
     "settings.push.state.off": "Off",
     "settings.search.label": "Search Settings",

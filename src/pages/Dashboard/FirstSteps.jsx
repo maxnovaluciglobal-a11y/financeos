@@ -15,6 +15,7 @@ import { openQuickAdd } from '../../components/quickAddBus.js'
 import { isSyncEnabled, syncAvailable } from '../../core/sync.js'
 import { pushSupported, isPushEnabled, pushServerReady } from '../../core/push.js'
 import { pushOfferable } from '../../core/pushAsk.js'
+import { hasProEntitlement } from '../../utils/licenseValidator.js'
 import { requestPushPermission } from '../../core/pushPrimer.js'
 import { localAlertsSupported, requestLocalAlerts } from '../../core/localAlerts/primer.js'
 import { isNativeApp } from '../../native/platform.js'
@@ -166,7 +167,7 @@ function FirstStepsCard({ setPage, steps }) {
                 <span className={s.markNext} aria-hidden="true">{i + 1}</span>
                 <div className={s.nextBody}>
                   <span className={s.rowText}>{label}</span>
-                  <span className={s.desc}>{t(st.id === 'alerts' && localAlerts ? 'steps.alerts.localDesc' : `steps.${st.id}.desc`)}</span>
+                  <span className={s.desc}>{t(st.id === 'alerts' && localAlerts ? 'steps.alerts.localDesc' : st.id === 'alerts' && !hasProEntitlement() ? 'steps.alerts.descStarter' : `steps.${st.id}.desc`)}</span>
                   {/* aria-disabled: el botón conserva el foco mientras espera. */}
                   <button type="button" className={`fos-btn-primary ${s.cta}`} onClick={busy ? undefined : RUN[st.id]}
                     aria-disabled={busy === st.id || undefined} aria-busy={busy === st.id || undefined}>

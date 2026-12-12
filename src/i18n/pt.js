@@ -3048,6 +3048,7 @@ export const pt = {
     "settings.group.danger.intro": "Estas ações não podem ser desfeitas. Antes, convém criar um backup em Dados e backup.",
     "settings.push.channel.title": "Avisos neste dispositivo",
     "settings.push.channel.sends": "Envia o aviso de que seu teste ou licença está para vencer, um lembrete de uso e os alertas de preço que você criar em Investimentos. Nunca inclui seus valores nem suas movimentações.",
+    "settings.push.channel.sendsStarter": "Envia um lembrete se passarem duas semanas sem você abrir o app e, se você começar o teste do Pro, o aviso de quando ele termina. Nunca inclui seus valores nem suas movimentações.",
     "settings.push.state.on": "Ativados",
     "settings.push.state.off": "Desativados",
     "settings.search.label": "Buscar nos Ajustes",

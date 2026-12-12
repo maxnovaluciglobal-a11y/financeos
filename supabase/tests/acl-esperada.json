@@ -150,6 +150,11 @@
    "service_role": "adr",
    "rls": true
   },
+  "public.lifecycle_pushes": {
+   "authenticated": "",
+   "service_role": "adr",
+   "rls": true
+  },
   "public.newsletter_signups": {
    "authenticated": "r",
    "service_role": "adrw",
@@ -642,6 +647,24 @@
    "service_role": "X"
   },
   "public.lifecycle_emails_due(timestamp with time zone)": {
+   "kind": "rpc",
+   "anon": "",
+   "authenticated": "",
+   "service_role": "X"
+  },
+  "public.lifecycle_push_claim(uuid, text)": {
+   "kind": "rpc",
+   "anon": "",
+   "authenticated": "",
+   "service_role": "X"
+  },
+  "public.lifecycle_push_release(uuid, text)": {
+   "kind": "rpc",
+   "anon": "",
+   "authenticated": "",
+   "service_role": "X"
+  },
+  "public.lifecycle_pushes_due(timestamp with time zone)": {
    "kind": "rpc",
    "anon": "",
    "authenticated": "",

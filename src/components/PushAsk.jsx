@@ -19,6 +19,7 @@ import Sheet from './ui/Sheet.jsx'
 import { useT } from '../i18n/useT.js'
 import { useApp } from '../context/AppContext.jsx'
 import { enablePush } from '../core/push.js'
+import { hasProEntitlement } from '../utils/licenseValidator.js'
 import { recordPushResult } from '../core/pushAsk.js'
 import { GuideStringsGate } from '../i18n/guide/index.js'
 import { ExtrasStringsGate } from '../extras/strings.js'
@@ -30,6 +31,8 @@ import s from './pushAsk.module.css'
 // el de la prueba, en src/i18n/guide. Web: presupuesto y fijo (avisos locales,
 // con la app abierta) + prueba por vencer (push del servidor).
 export const PUSH_EXAMPLES = ['la.ex.budget', 'la.ex.fixedDue', 'pushAsk.ex.trial']
+// Starter web (sin licencia, 12-dic-2026): lo que el servidor sí le manda.
+export const STARTER_PUSH_EXAMPLES = ['pushAsk.ex.comeback', 'pushAsk.ex.trial']
 export const LOCAL_EXAMPLES = ['la.ex.fixedDue', 'la.ex.budget', 'la.ex.left']
 // Pedido desde Inversiones (source 'invest'): primero, una alerta de precio.
 export const INVEST_EXAMPLES = ['la.ex.price', 'la.ex.budget', 'pushAsk.ex.trial']
@@ -42,7 +45,8 @@ export default function PushAsk(props) {
 function PushAskSheet({ open, auto = false, onClose, onResult, mode = 'push', onEnable, source }) {
   const { t } = useT()
   const local = mode === 'local'
-  const examples = local ? LOCAL_EXAMPLES : source === 'invest' ? INVEST_EXAMPLES : PUSH_EXAMPLES
+  const examples = local ? LOCAL_EXAMPLES : source === 'invest' ? INVEST_EXAMPLES
+    : hasProEntitlement() ? PUSH_EXAMPLES : STARTER_PUSH_EXAMPLES
   const { showToast, settings } = useApp() || {}
   // Cifras de ejemplo en la moneda de la persona (la de alerta de precio va en USD).
   const sym = currencySymbol(settings?.currency, settings?.language)

@@ -16,6 +16,7 @@
 const PUSH_TEXT = {
   es: {
     generic: 'Tienes una notificación nueva.',
+    comeback: 'Hace unas semanas que no abres moyiq. Ponerte al día con tus movimientos toma unos minutos.',
     trialExpiring: (n) => `Tu prueba vence en ${n} ${n === 1 ? 'día' : 'días'}. Tus datos se quedan si decides continuar.`,
     alertTitle: (t) => `Alerta de precio · ${t}`,
     above: (t, p, l) => `${t} subió a ${p}. Tu nivel: ${l}.`,
@@ -24,6 +25,7 @@ const PUSH_TEXT = {
   },
   en: {
     generic: 'You have a new notification.',
+    comeback: 'It has been a few weeks since you opened moyiq. Catching up on your transactions takes a few minutes.',
     trialExpiring: (n) => `Your trial ends in ${n} ${n === 1 ? 'day' : 'days'}. Your data stays if you decide to continue.`,
     alertTitle: (t) => `Price alert · ${t}`,
     above: (t, p, l) => `${t} rose to ${p}. Your level: ${l}.`,
@@ -32,6 +34,7 @@ const PUSH_TEXT = {
   },
   pt: {
     generic: 'Você tem uma notificação nova.',
+    comeback: 'Faz algumas semanas que você não abre o moyiq. Atualizar suas movimentações leva poucos minutos.',
     trialExpiring: (n) => `Seu teste termina em ${n} ${n === 1 ? 'dia' : 'dias'}. Seus dados continuam se você decidir seguir.`,
     alertTitle: (t) => `Alerta de preço · ${t}`,
     above: (t, p, l) => `${t} subiu para ${p}. Seu nível: ${l}.`,
@@ -40,6 +43,7 @@ const PUSH_TEXT = {
   },
   de: {
     generic: 'Sie haben eine neue Benachrichtigung.',
+    comeback: 'Sie haben moyiq seit einigen Wochen nicht geöffnet. Ihre Buchungen nachzutragen dauert nur wenige Minuten.',
     trialExpiring: (n) => `Ihre Testphase endet in ${n} ${n === 1 ? 'Tag' : 'Tagen'}. Ihre Daten bleiben erhalten, wenn Sie weitermachen.`,
     alertTitle: (t) => `Preisalarm · ${t}`,
     above: (t, p, l) => `${t} ist auf ${p} gestiegen. Ihr Niveau: ${l}.`,
@@ -75,6 +79,8 @@ self.addEventListener('push', (event) => {
   if (data.i18n && data.i18n.key === 'trialExpiring' && Number(data.i18n.days) > 0) {
     data.body = T.trialExpiring(Number(data.i18n.days));
   }
+  // Regreso a los 14 días sin abrir la app (send-lifecycle-push).
+  if (data.i18n && data.i18n.key === 'comeback') data.body = T.comeback;
   if (data.i18n && data.i18n.key === 'priceAlert') {
     const txt = priceAlertText(T, pushLang(), data.i18n);
     if (txt) { data.title = txt.title; data.body = txt.body; }

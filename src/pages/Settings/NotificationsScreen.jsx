@@ -8,6 +8,7 @@ import { Suspense, useState } from 'react'
 import { Btn } from '../../components/ui/index.jsx'
 import StateTag from '../../components/ledger/StateTag.jsx'
 import { useT } from '../../i18n/useT.js'
+import { hasProEntitlement } from '../../utils/licenseValidator.js'
 import { pushSupported, isPushEnabled, disablePush, pushServerReady } from '../../core/push.js'
 import { requestPushPermission } from '../../core/pushPrimer.js'
 import { markPushAskDone } from '../../core/pushAsk.js'
@@ -54,7 +55,7 @@ export default function NotificationsScreen() {
       {!isNativeApp() && <Setting id="push" style={{ ...srow, borderBottom: 'none', alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <div style={{ minWidth: 0, flex: '1 1 220px' }}>
           <div style={slbl}>{t('settings.push.channel.title')}</div>
-          <div style={{ ...ssub, lineHeight: 1.6, marginTop: 4 }}>{t('settings.push.channel.sends')}</div>
+          <div style={{ ...ssub, lineHeight: 1.6, marginTop: 4 }}>{t(hasProEntitlement() ? 'settings.push.channel.sends' : 'settings.push.channel.sendsStarter')}</div>
           <div style={{ marginTop: 8, fontSize: 'var(--t-footnote)' }} role="status">
             {!supported ? <StateTag tone="muted" label={t('settings.push.unsupported')} />
               : on ? <StateTag tone="ok" label={t('settings.push.state.on')} />

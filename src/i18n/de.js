@@ -3047,6 +3047,7 @@ export const de = {
     "settings.group.danger.intro": "Diese Aktionen lassen sich nicht rückgängig machen. Erstellen Sie vorher eine Sicherung unter Daten und Sicherung.",
     "settings.push.channel.title": "Hinweise auf diesem Gerät",
     "settings.push.channel.sends": "Sendet einen Hinweis, wenn Ihr Test oder Ihre Lizenz bald abläuft, eine Nutzungserinnerung und die Preisalarme, die Sie in Investments anlegen. Ihre Beträge und Buchungen sind nie enthalten.",
+    "settings.push.channel.sendsStarter": "Sendet eine Erinnerung, wenn Sie die App zwei Wochen lang nicht geöffnet haben, und, wenn Sie die Pro-Testphase starten, einen Hinweis, wann sie endet. Ihre Beträge und Buchungen sind nie enthalten.",
     "settings.push.state.on": "Aktiv",
     "settings.push.state.off": "Aus",
     "settings.search.label": "In Einstellungen suchen",

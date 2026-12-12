@@ -3048,6 +3048,7 @@ export const es = {
     "settings.group.danger.intro": "Estas acciones no se pueden deshacer. Antes, conviene crear un respaldo en Datos y respaldo.",
     "settings.push.channel.title": "Avisos en este dispositivo",
     "settings.push.channel.sends": "Envía el aviso de que tu prueba o licencia está por vencer, un recordatorio de uso y las alertas de precio que crees en Inversiones. Nunca incluye tus montos ni tus movimientos.",
+    "settings.push.channel.sendsStarter": "Envía un recordatorio si pasan dos semanas sin que abras la app y, si empiezas la prueba de Pro, el aviso de cuándo termina. Nunca incluye tus montos ni tus movimientos.",
     "settings.push.state.on": "Activados",
     "settings.push.state.off": "Apagados",
     "settings.search.label": "Buscar en Ajustes",
