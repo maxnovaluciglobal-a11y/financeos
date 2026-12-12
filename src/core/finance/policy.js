@@ -46,6 +46,8 @@ export const EMERGENCY = Object.freeze({
   extendedMonths: 6,
   /** Primer hito: menos de 1 mes es atención. */
   warnMonths: 1,
+  /** Meses completos que promedia la base de gasto (core/finance/emergency.js). */
+  baseMonths: 3,
 })
 
 /** Suscripciones: gasto mensual ÷ ingreso del mes. */

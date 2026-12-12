@@ -16,7 +16,7 @@ describe('policy: valores vigentes (cambiarlos es una decisión, ver docs/metodo
     expect(SAVINGS).toEqual({ goodRate: 0.20, minRate: 0.10 })
     expect(BUDGET).toEqual({ warnPct: 0.80, pushAlertPct: 0.90 })
     expect(DEBT).toEqual({ loadWarn: 0.30, loadHigh: 0.40, highRatePct: 15 })
-    expect(EMERGENCY).toEqual({ targetMonths: 3, extendedMonths: 6, warnMonths: 1 })
+    expect(EMERGENCY).toEqual({ targetMonths: 3, extendedMonths: 6, warnMonths: 1, baseMonths: 3 })
     expect(SUBSCRIPTIONS).toEqual({ lowPct: 0.03, highPct: 0.07, criticalPct: 0.12 })
     expect(WANTS).toEqual({ maxIncomePct: 0.30 })
   })

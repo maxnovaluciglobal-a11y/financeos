@@ -27,7 +27,7 @@ import { countBudgetsExceeded } from '../../utils/budgets.js'
 import { monthDebtLoad, personalDebts } from '../../utils/personal.js'
 import { monthPlan, pendingTotals } from '../../utils/recurring.js'
 import { sumAmounts, roundCents } from '../../utils/monthFigures.js'
-import { savingsRateLevel, debtLoadLevel, isHighRateDebt, wantsShareOfIncome, WANTS, SAVINGS, EMERGENCY } from '../../core/finance/policy.js'
+import { savingsRateLevel, debtLoadLevel, isHighRateDebt, wantsShareOfIncome, WANTS, SAVINGS, EMERGENCY, LEVEL_COLOR } from '../../core/finance/policy.js'
 import { goalStatuses, paceBudget } from '../Goals/goalStatus.js'
 import { monthLeft } from '../../utils/monthLeft.js'
 import { findEmergencyGoal } from '../../utils/emergencyGoal.js'
@@ -542,7 +542,7 @@ export default function Advisor() {
             <AdvisorKPI label={t('adv.kpi.income')} value={fmtMoney(mIncome, sym)} color="var(--pos)" />
             <AdvisorKPI label={t('adv.kpi.expense')} value={fmtMoney(mExpense, sym)} color={mExpense > mIncome ? 'var(--neg)' : 'var(--tx)'} />
             <AdvisorKPI label={t('adv.kpi.flow')} value={fmtMoney(mBalance, sym)} color={mBalance >= 0 ? 'var(--pos)' : 'var(--neg)'} />
-            <AdvisorKPI label={t('adv.kpi.savingRate')} value={fmtPct(savingRate)} color={savingRate >= 0.2 ? 'var(--pos)' : savingRate >= 0.1 ? 'var(--warn)' : 'var(--neg)'} sub={t('adv.kpi.savingGoal')} />
+            <AdvisorKPI label={t('adv.kpi.savingRate')} value={fmtPct(savingRate)} color={LEVEL_COLOR[savingsRateLevel(savingRate)]} sub={t('adv.kpi.savingGoal')} />
             <AdvisorKPI label={t('adv.kpi.debt')} value={fmtMoney(totalDebt, sym)} color="var(--tx)" sub={totalDebt > 0 ? t('adv.kpi.minPerMonth', { v: fmtMoney(totalMinPayments, sym) }) : t('adv.kpi.noDebts')} />
             <AdvisorKPI label={t('adv.kpi.goals')} value={goals.length} sub={t('adv.kpi.avgProgress', { pct: fmtPct(avgGoalPct) })} />
             <AdvisorKPI label={t('adv.kpi.budgets')} value={overBudgetCount > 0 ? t('adv.kpi.budgetsOver', { n: overBudgetCount }) : t('adv.kpi.budgetsOk')} color={overBudgetCount > 0 ? 'var(--neg)' : 'var(--pos)'} />

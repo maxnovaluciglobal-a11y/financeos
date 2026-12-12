@@ -1,0 +1,49 @@
+// @ts-check
+// src/core/finance/emergency.js — base ÚNICA del fondo de emergencia.
+//
+// Antes (auditoría de reglas del 08-dic-2026, inconsistencia 1) cada pantalla
+// medía "meses de gasto" contra una base distinta: el Coach y el IQ Score
+// contra el gasto PROYECTADO del mes, Metas contra el promedio histórico y el
+// Asesor contra lo registrado. El mismo fondo daba 2,1 meses en un lado y 3,4
+// en otro. Ahora todos leen `emergencyMonthlyBase` y `emergencyMonths`.
+
+import { EMERGENCY } from './policy.js'
+
+/** @param {string} ym  'YYYY-MM' @param {number} n */
+function shiftMonth(ym, n) {
+  const [y, m] = String(ym).split('-').map(Number)
+  const d = new Date(y, m - 1 + n, 1)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+}
+
+/**
+ * Gasto mensual de referencia: promedio de los últimos `EMERGENCY.baseMonths`
+ * meses COMPLETOS anteriores al mes activo que tienen gastos (sin movimientos
+ * de inversión). Sin historia, `fallback` (el gasto proyectado del mes que
+ * calcula quien llama); sin eso, 0.
+ * @param {{ expenses?: any[], activeMonth: string, fallback?: number }} p
+ * @returns {number}
+ */
+export function emergencyMonthlyBase({ expenses = [], activeMonth, fallback = 0 }) {
+  const months = []
+  for (let i = 1; i <= EMERGENCY.baseMonths; i++) months.push(shiftMonth(activeMonth, -i))
+  const totals = new Map(months.map(m => [m, 0]))
+  for (const e of Array.isArray(expenses) ? expenses : []) {
+    if (!e || e.inv) continue
+    const k = String(e.date || '').slice(0, 7)
+    if (totals.has(k)) totals.set(k, (totals.get(k) || 0) + (Number(e.amount) || 0))
+  }
+  const withData = [...totals.values()].filter(v => v > 0)
+  if (withData.length) return withData.reduce((s, v) => s + v, 0) / withData.length
+  return Math.max(0, Number(fallback) || 0)
+}
+
+/**
+ * Meses de gasto que cubre lo ahorrado en la meta de emergencia.
+ * @param {{ saved?: unknown } | null | undefined} goal
+ * @param {number} base  gasto mensual de referencia (emergencyMonthlyBase)
+ */
+export function emergencyMonths(goal, base) {
+  const b = Number(base) || 0
+  return goal && b > 0 ? (Number(goal.saved) || 0) / b : 0
+}

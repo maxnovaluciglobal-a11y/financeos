@@ -27,6 +27,7 @@ import SheetSelect from '../../components/ui/SheetSelect.jsx'
 import { useInvestPortfolio } from '../../hooks/useInvestPortfolio.js'
 import { portfolioInNetWorth } from '../../utils/investNetWorth.js'
 import { EMERGENCY } from '../../core/finance/policy.js'
+import { emergencyMonthlyBase } from '../../core/finance/emergency.js'
 
 export default function Goals() {
   const { goals, addGoal, delGoal, updateGoal, incomes: _incAll, expenses: _expAll, setAsides, addSetAside, delSetAside, settings, deleteWithUndo, showToast, recurring } = useApp()
@@ -70,11 +71,11 @@ export default function Goals() {
   const gastoMensualGoals = month.spent
   const leftThisMonth = month.left
 
-  // Base para la recomendación de fondo de emergencia (3 meses de gastos):
-  // promedio de meses con gastos (sin dilución), o el gasto del mes / ingreso como fallback.
+  // Base para la recomendación del fondo de emergencia. Misma base que el Coach y el IQ Score (core/finance/emergency.js).
   const emergencyBase = useMemo(() => {
-    const { avgExp } = projectEndOfMonth({ incomes, expenses, activeMonth })
-    return avgExp > 0 ? avgExp : (gastoMensualGoals > 0 ? gastoMensualGoals : ingresoNetoGoals)
+    const { projExp } = projectEndOfMonth({ incomes, expenses, activeMonth })
+    const base = emergencyMonthlyBase({ expenses, activeMonth, fallback: projExp })
+    return base > 0 ? base : (gastoMensualGoals > 0 ? gastoMensualGoals : ingresoNetoGoals)
   }, [incomes, expenses, activeMonth, gastoMensualGoals, ingresoNetoGoals])
   const isEmergencyGoal = (g) => isEmergencyGoalName(g.name)
   const buckets = useMemo(() => fixedBuckets(goals, { emergencyBase }), [goals, emergencyBase])

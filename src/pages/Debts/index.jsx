@@ -19,6 +19,7 @@ import { monthPlan } from '../../utils/recurring.js'
 import { debtRuleId } from '../../utils/recurringSources.js'
 import { logRejection } from '../../utils/errorLog.js'
 import { Building2 } from 'lucide-react'
+import { personalDebts } from '../../utils/personal.js'
 import { monthsAheadFirstDay } from '../../utils/monthMath.js'
 import SheetSelect from '../../components/ui/SheetSelect.jsx'
 import NoteFold from '../../components/ui/NoteFold.jsx'
@@ -234,7 +235,10 @@ export default function Debts() {
   }, [ufValue, debts.length])
 
   const totalBalance = useMemo(() => debts.reduce((s,d) => s+d.balance, 0), [debts])
-  const totalMin     = useMemo(() => debts.reduce((s,d) => s+d.minPayment, 0), [debts])
+  // Cuotas del ámbito personal con saldo, como el IQ Score, el Coach y el
+  // Asesor (personalDebts): sin las hipotecas de propiedades de inversión ni
+  // deudas ya saldadas (auditoría de reglas 08-dic-2026, inconsistencia 11).
+  const totalMin     = useMemo(() => personalDebts(debts).filter(d => (Number(d.balance) || 0) > 0).reduce((s,d) => s+(Number(d.minPayment)||0), 0), [debts])
   const totalPaid    = useMemo(() => debts.reduce((s,d) => s+Math.max(0,(Number(d.initial)||Number(d.balance)||0)-Number(d.balance||0)), 0), [debts])
   const knownProjects = useMemo(() => {
     const set = new Set()

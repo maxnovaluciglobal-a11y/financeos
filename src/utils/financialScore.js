@@ -18,6 +18,7 @@ import { personalDebtRatio } from './personal.js'
 import { COACH_CONFIG } from '../data/coachRules.js'
 import { findEmergencyGoal } from './emergencyGoal.js'
 import { projectEndOfMonth } from './projection.js'
+import { emergencyMonthlyBase, emergencyMonths as coverMonths } from '../core/finance/emergency.js'
 
 function esFallback(key) { return es?.[key] ?? key }
 
@@ -63,9 +64,9 @@ export function calcFinancialScore({
   // (emergencyFundMonthsGood/Warn) — así el Coach y el score nunca dicen
   // cosas distintas sobre el mismo fondo.
   const emergencyGoal = findEmergencyGoal(goals)
-  const emergencyMonths = emergencyGoal && monthlyExpense > 0
-    ? (Number(emergencyGoal.saved) || 0) / monthlyExpense
-    : 0
+  // Base única con el Coach, el Asesor y Metas (core/finance/emergency.js).
+  const emergencyBase = activeMonth ? emergencyMonthlyBase({ expenses: expArr, activeMonth, fallback: monthlyExpense }) : 0
+  const emergencyMonths = coverMonths(emergencyGoal, emergencyBase)
   const { emergencyFundMonthsGood, emergencyFundMonthsWarn } = COACH_CONFIG.thresholds
   const emergencyPts = emergencyMonths >= emergencyFundMonthsGood ? 20
     : emergencyMonths >= emergencyFundMonthsWarn ? 10

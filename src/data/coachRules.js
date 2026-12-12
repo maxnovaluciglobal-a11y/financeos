@@ -10,6 +10,7 @@ import { goalStatuses, paceBudget } from '../pages/Goals/goalStatus.js'
 import { currentMonth, fmtSignedMoney, fmtPct, currencySymbol, fmtDecimal } from '../utils/index.js'
 import { personalDebtRatio } from '../utils/personal.js'
 import { findEmergencyGoal } from '../utils/emergencyGoal.js'
+import { emergencyMonthlyBase, emergencyMonths as coverMonths } from '../core/finance/emergency.js'
 import { maskMoney } from '../utils/money.js'
 import { projectEndOfMonth } from '../utils/projection.js'
 import { pendingTotals } from '../utils/recurring.js'
@@ -381,9 +382,10 @@ export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, sub
 
   // Fondo de emergencia
   const emergencyGoal = findEmergencyGoal(goals)
-  const emergencyFundMonths = emergencyGoal && refExpense > 0
-    ? (emergencyGoal.saved || 0) / refExpense
-    : 0
+  // Base única (core/finance/emergency.js): promedio de los últimos meses
+  // completos; sin historia, el gasto proyectado del mes.
+  const emergencyBase = emergencyMonthlyBase({ expenses, activeMonth, fallback: refExpense })
+  const emergencyFundMonths = coverMonths(emergencyGoal, emergencyBase)
 
   // Metas
   // Por ritmo, igual que la página Metas (goalStatus.js): "atrasada" si lo
@@ -414,7 +416,7 @@ export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, sub
     subscriptionMonthly, subscriptionAnnual, subscriptionRatio, subscriptionCount,
     budgetsExceeded, budgetsNearLimit,
     totalDebt, debtMonthlyPayments, debtLoad,
-    emergencyFundMonths, hasEmergencyGoal: !!emergencyGoal,
+    emergencyFundMonths, emergencyBase, hasEmergencyGoal: !!emergencyGoal,
     goalsStalled, goalsOnTrack,
     daysSinceBackup, neverBackedUp,
   }

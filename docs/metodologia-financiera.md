@@ -13,7 +13,7 @@ Origen: auditoría de reglas del 08-dic-2026 (`02 - MOY IQ/01 - Estrategia e Inv
 | Carga de deuda | ok ≤ 30 % · atención ≤ 40 % · riesgo > 40 % | cuotas mínimas personales / ingreso del mes | FIN-11 (19-oct-2026) |
 | Deuda cara | tasa anual > 15 % | campo `rate` de la deuda | Valor único para todos los países (pendiente D4) |
 | Fondo de emergencia | 3 meses (ampliable a 6) · atención < 1 mes | ahorrado en la meta de emergencia / gasto mensual | Decisión de Walter, 10-jul-2026 |
-| Base de gasto para el objetivo del fondo | promedio de gasto de meses con datos (si no hay, el gasto del mes; si no, el ingreso) | Metas, primera meta y metas sugeridas | Unificado el 08-dic-2026 |
+| Base de gasto del fondo | promedio de los últimos 3 meses completos con gastos, sin inversión; sin historia, el gasto proyectado del mes | `core/finance/emergency.js`, la misma para Coach, IQ Score, Asesor y Metas | Unificado el 12-dic-2026 (antes: proyectado en Coach e IQ, promedio en Metas) |
 | Suscripciones | bajo < 3 % · alto ≥ 7 % · aviso fuerte ≥ 12 % | gasto mensual en suscripciones / ingreso | — |
 | Deseos | máximo 30 % del **ingreso** | gastos con `type: 'Deseo'` / ingreso del mes | Regla 50/30/20 |
 | Metas | por **ritmo**, no por porcentaje | ¿lo disponible del mes alcanza el aporte que pide la fecha? (`goalStatus.js`) | UI-Q5 |
