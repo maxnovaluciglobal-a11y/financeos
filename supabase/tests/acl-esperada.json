@@ -641,7 +641,7 @@
    "authenticated": "",
    "service_role": "X"
   },
-  "public.lifecycle_emails_due(timestamptz)": {
+  "public.lifecycle_emails_due(timestamp with time zone)": {
    "kind": "rpc",
    "anon": "",
    "authenticated": "",
