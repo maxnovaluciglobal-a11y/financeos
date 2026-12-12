@@ -6,7 +6,7 @@
 //   acceso de moyiq, components/AuthGate.jsx; coherencia 360 I-19) ·
 //   loading → aviso breve
 // Sin perfil no se pide nada al servidor (useInvestPortfolio queda 'locked').
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Check, ChartLine } from 'lucide-react'
 import { PageHeader } from '../../components/ui/index.jsx'
 import { useApp } from '../../context/AppContext.jsx'
@@ -21,6 +21,7 @@ import ProfileSheet from './ProfileSheet.jsx'
 import InvestLimitSheet from './InvestLimitSheet.jsx'
 import s from './investments.module.css'
 import { InvestStringsGate } from './i18n/investStrings.js'
+import { trackEvent } from '../../core/productEvents.js'
 
 function Gate({ onStart }) {
   const { t } = useT()
@@ -54,6 +55,9 @@ function InvestmentsPage({ setPage }) {
   const [asking, setAsking] = useState(false)
   const [full, setFull] = useState(investFullHere)
   const on = moduleOn(settings, 'investments') || !!settings.isDemo
+  // Cuentas activas por semana en Inversiones (opción A del 12-dic-2026): solo
+  // que la cuenta abrió el módulo ese día, nunca qué sigue ni cuánto tiene.
+  useEffect(() => { if (on && !settings.isDemo) trackEvent('invest_active') }, [on, settings.isDemo])
 
   async function save(answers) {
     await saveProfile(answers)

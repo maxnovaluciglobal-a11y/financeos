@@ -10,7 +10,8 @@ export const COMPANY_POSTAL_TEXT = "MAXNOVA & LUCI Global LLC · 10482 NW 31st T
 export const COMPANY_POSTAL_HTML = COMPANY_POSTAL_TEXT.replace("&", "&amp;");
 
 // "trial": secuencia de activación de la prueba (C-35 / COM-10).
-export const UNSUBSCRIBE_TABLES = ["starter", "diagnostico", "invest", "demo", "trial"] as const;
+// "lifecycle": correos de activación y de regreso de la cuenta (12-dic-2026).
+export const UNSUBSCRIBE_TABLES = ["starter", "diagnostico", "invest", "demo", "trial", "lifecycle"] as const;
 export type UnsubscribeTable = typeof UNSUBSCRIBE_TABLES[number];
 
 export function oneClickUnsubscribeUrl(supabaseUrl: string, table: UnsubscribeTable, leadId: string): string {

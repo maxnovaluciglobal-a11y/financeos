@@ -64,6 +64,12 @@ describe('send-feedback: NPS automático (PRD-5)', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('net')))
     expect(await claimNps('u', CONFIG)).toBe('claim_failed')
   })
+  it('claimNps guarda el puntaje (12-dic-2026), nunca el comentario', async () => {
+    const f = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true }) })
+    vi.stubGlobal('fetch', f)
+    await claimNps('u', CONFIG, 9)
+    expect(JSON.parse(f.mock.calls[0][1].body)).toEqual({ p_user_id: 'u', p_score: 9 })
+  })
   it('el correo dice que es el NPS automático y aguanta el comentario vacío', () => {
     const m = renderFeedbackEmail({ kind: 'nps', message: '', nps: 7, log: null, meta: { trigger: 'movements10' } }, { email: 'a@b.co' })
     expect(m.subject).toBe('moyiq · NPS automático (NPS 7)')

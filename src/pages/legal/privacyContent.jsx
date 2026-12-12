@@ -13,6 +13,8 @@
 // el servidor y perfil de inversionista en user_metadata), comentarios y NPS, clics
 // de Resend, la cancelación en Stripe al borrar la cuenta (automática, con respaldo
 // manual) y los apartados de Chile (Ley 21.719) y Brasil (LGPD).
+// ACTUALIZADO 2026-12-12 (embudo): hitos de uso en la cuenta (sin datos financieros), puntaje
+// del NPS y correos de consejos de activación y de regreso, con baja.
 // ACTUALIZADO 2026-12-08 (App Store): inicio de sesión con Apple, Apple y RevenueCat como
 // proveedores del cobro de Pro dentro de la app de iPhone, y cómo cancelar esa suscripción.
 
@@ -180,9 +182,9 @@ function EsBody() {
             el idioma, el país que elegiste, el plan y la pantalla desde la que escribes y, solo si lo
             marcas, un registro técnico de errores en el que
             los números de tres o más cifras se reemplazan por «#». Nos llega por correo (Resend) a nuestra bandeja de
-            soporte (Google) para responderte. En la base guardamos solo la fecha de cada envío, para
-            limitar la cantidad (los envíos de comentarios, 30 días; la encuesta, que respondiste, hasta
-            que elimines la cuenta). Base: tu solicitud.
+            soporte (Google) para responderte. En la base guardamos la fecha de cada envío, para limitar la
+            cantidad (los envíos de comentarios, 30 días), y de la encuesta la fecha y el puntaje de 0 a
+            10, sin el mensaje, para calcular el promedio (hasta que elimines la cuenta). Base: tu solicitud.
           </li>
           <li>
             <strong>Progreso de la ayuda:</strong> qué recorridos guiados de la app viste o descartaste y
@@ -289,8 +291,8 @@ function EsBody() {
         <p>
           Para saber cuántas veces se abre la app web (app.moyiq.app y demo.moyiq.app) usamos{' '}
           <strong>Vercel Web Analytics</strong>, sin cookies. La app que se descarga de Google Play o
-          App Store no incluye esta medición ni ninguna otra herramienta de analítica o de registro
-          de fallos. Registra la apertura de forma anónima: la dirección de la app sin datos
+          App Store no incluye esta medición ni ninguna herramienta de analítica de terceros o de
+          registro de fallos. Registra la apertura de forma anónima: la dirección de la app sin datos
           personales (solo las etiquetas de campaña utm y ref), el sitio de origen, un país y
           región aproximados, el navegador, el sistema operativo y el tipo de dispositivo. No
           recibe datos financieros, el email ni el identificador de la cuenta, no usa cookies ni
@@ -302,8 +304,21 @@ function EsBody() {
         </p>
         <p>
           Moyiq no incluye otras herramientas de analítica (Google Analytics, Mixpanel, Hotjar u
-          otras) ni seguimiento de comportamiento: la app no registra eventos ni clics dentro de
-          ella. La app no se conecta con cuentas bancarias y nunca pide credenciales del banco.
+          otras) ni seguimiento de comportamiento: fuera de los hitos del párrafo siguiente, la app no
+          registra qué tocas ni qué pantallas ves. La app no se conecta con cuentas bancarias y nunca pide credenciales del banco.
+        </p>
+        <p>
+          <strong>Uso de la app en tu cuenta.</strong> Para saber si moyiq le sirve a quien lo instala,
+          guardamos en tu cuenta, asociados a su identificador, solo estos hitos: qué días abriste la app
+          (también desde la app de tienda) y qué días abriste Inversiones; y la fecha en que registraste
+          tu primer movimiento, completaste los Primeros pasos o importaste un extracto. Nunca montos,
+          categorías, descripciones ni ninguna otra parte de tus datos financieros, que siguen solo en tu
+          dispositivo. Los días de uso se borran a los 400 días y todo se borra al eliminar la cuenta. Con
+          esos hitos contamos, en conjunto, cuántas cuentas se activan, y decidimos qué correo de consejos
+          te toca: si no registraste tu primer movimiento, hasta tres correos en tu primera semana; si
+          dejaste de abrir la app, uno a las dos semanas. Cada correo trae un enlace para no recibir más.
+          Base: nuestro interés legítimo en mejorar la app y ayudarte a usarla; puedes oponerte en
+          support@moyiq.app.
         </p>
         <p>
           <strong>Correos y medición de clics.</strong> Los correos que enviamos (newsletters,
@@ -612,9 +627,9 @@ function EnBody() {
             survey, we receive your message, your score, your account email, the app version, language,
             the country you chose, your plan and the screen you write from and, only if you tick it, a technical error log in which numbers of
             three or more digits are replaced with "#". It reaches our support inbox (Google) by email (Resend) so we can reply.
-            In the database we keep only the date of each submission, to limit how many are sent
-            (feedback submissions, 30 days; the survey you answered, until you delete the account).
-            Basis: your request.
+            In the database we keep the date of each submission, to limit how many are sent (feedback
+            submissions, 30 days), and for the survey the date and the 0 to 10 score, without the
+            message, to compute the average (until you delete the account). Basis: your request.
           </li>
           <li>
             <strong>Help progress:</strong> which guided tours of the app you viewed or dismissed and
@@ -719,8 +734,8 @@ function EnBody() {
         <p>
           To know how often the web app (app.moyiq.app and demo.moyiq.app) is opened we use{' '}
           <strong>Vercel Web Analytics</strong>, without cookies. The app downloaded from Google Play or
-          the App Store does not include this measurement or any other analytics or crash-reporting
-          tool. It records each opening anonymously: the app address without personal data
+          the App Store does not include this measurement or any third-party analytics or
+          crash-reporting tool. It records each opening anonymously: the app address without personal data
           (only the utm and ref campaign tags), the referring site, an approximate country and
           region, the browser, the operating system, and the device type. It does not receive
           financial data, the email, or the account identifier, does not use cookies or build
@@ -732,8 +747,21 @@ function EnBody() {
         </p>
         <p>
           Moyiq does not include other analytics tools (Google Analytics, Mixpanel, Hotjar, or
-          others) or behavior tracking: the app does not record events or clicks inside it. The app
-          does not connect to bank accounts and never asks for bank credentials.
+          others) or behavior tracking: apart from the milestones in the next paragraph, the app does
+          not record what you tap or which screens you view. The app does not connect to bank accounts and never asks for bank credentials.
+        </p>
+        <p>
+          <strong>App usage on your account.</strong> To know whether moyiq is useful to the people who
+          install it, we keep on your account, linked to its identifier, only these milestones: which days
+          you opened the app (also from the store app) and which days you opened Investments; and the date
+          you recorded your first entry, completed First steps, or imported a statement. Never amounts,
+          categories, descriptions, or any other part of your financial data, which stays only on your
+          device. Usage days are deleted after 400 days and everything is deleted when you delete the
+          account. With these milestones we count, in aggregate, how many accounts get started, and decide
+          which tips email applies to you: if you have not recorded your first entry, up to three emails in
+          your first week; if you stopped opening the app, one after two weeks. Each email has a link to
+          stop receiving them. Basis: our legitimate interest in improving the app and helping you use it;
+          you can object at support@moyiq.app.
         </p>
         <p>
           <strong>Emails and click measurement.</strong> The emails we send (newsletters, welcome and
@@ -1042,9 +1070,9 @@ function PtBody() {
             pesquisa, recebemos sua mensagem, sua nota, o email da sua conta, a versão do app, o idioma,
             o país que você escolheu, o plano e a tela de onde você escreve e, só se você marcar, um registro técnico de erros em que os números de
             três ou mais algarismos são substituídos por «#». Isso chega por email (Resend) à nossa caixa de suporte (Google) para
-            podermos responder. No banco de dados guardamos só a data de cada envio, para limitar a
-            quantidade (envios de comentários, 30 dias; a pesquisa respondida, até você excluir a
-            conta). Base: sua solicitação.
+            podermos responder. No banco de dados guardamos a data de cada envio, para limitar a
+            quantidade (envios de comentários, 30 dias), e da pesquisa a data e a nota de 0 a 10, sem a
+            mensagem, para calcular a média (até você excluir a conta). Base: sua solicitação.
           </li>
           <li>
             <strong>Progresso da ajuda:</strong> quais tours guiados do app você viu ou dispensou e quais
@@ -1150,8 +1178,8 @@ function PtBody() {
         <p>
           Para saber quantas vezes o app web (app.moyiq.app e demo.moyiq.app) é aberto usamos o{' '}
           <strong>Vercel Web Analytics</strong>, sem cookies. O app baixado do Google Play ou da App
-          Store não inclui essa medição nem nenhuma outra ferramenta de análise ou de registro de
-          falhas. Ele registra cada abertura de forma anônima: o endereço do app sem dados
+          Store não inclui essa medição nem nenhuma ferramenta de análise de terceiros ou de registro
+          de falhas. Ele registra cada abertura de forma anônima: o endereço do app sem dados
           pessoais (apenas as etiquetas de campanha utm e ref), o site de origem, um país e região
           aproximados, o navegador, o sistema operacional e o tipo de dispositivo. Não recebe dados
           financeiros, o email nem o identificador da conta, não usa cookies nem cria perfis e,
@@ -1163,8 +1191,21 @@ function PtBody() {
         </p>
         <p>
           O moyiq não inclui outras ferramentas de analytics (Google Analytics, Mixpanel, Hotjar
-          ou outras) nem rastreamento de comportamento: o app não registra eventos nem cliques dentro
-          dele. O app não se conecta a contas bancárias e nunca pede credenciais do banco.
+          ou outras) nem rastreamento de comportamento: além dos marcos do parágrafo seguinte, o app
+          não registra o que você toca nem quais telas vê. O app não se conecta a contas bancárias e nunca pede credenciais do banco.
+        </p>
+        <p>
+          <strong>Uso do app na sua conta.</strong> Para saber se o moyiq é útil para quem o instala,
+          guardamos na sua conta, vinculados ao identificador dela, só estes marcos: em quais dias você
+          abriu o app (também pelo app da loja) e em quais dias abriu Investimentos; e a data em que
+          registrou seu primeiro movimento, concluiu os Primeiros passos ou importou um extrato. Nunca
+          valores, categorias, descrições nem nenhuma outra parte dos seus dados financeiros, que continuam
+          só no seu dispositivo. Os dias de uso são apagados após 400 dias e tudo é apagado ao excluir a
+          conta. Com esses marcos contamos, no conjunto, quantas contas começam a usar o app, e decidimos
+          qual e-mail de dicas cabe a você: se não registrou seu primeiro movimento, até três e-mails na
+          primeira semana; se deixou de abrir o app, um após duas semanas. Cada e-mail traz um link para
+          deixar de recebê-los. Base: nosso interesse legítimo em melhorar o app e ajudar você a usá-lo;
+          você pode se opor em support@moyiq.app.
         </p>
         <p>
           <strong>Emails e medição de cliques.</strong> Os emails que enviamos (newsletters, boas-vindas
@@ -1476,8 +1517,9 @@ function DeBody() {
             schreiben, sowie, nur wenn Sie es ankreuzen, ein
             technisches Fehlerprotokoll, in dem Zahlen ab drei Ziffern durch „#“ ersetzt sind. Es erreicht unser
             Support-Postfach (Google) per E-Mail (Resend), damit wir antworten können. In der Datenbank
-            speichern wir nur das Datum jeder Übermittlung, um die Anzahl zu begrenzen
-            (Feedback-Übermittlungen 30 Tage; die beantwortete Umfrage bis zur Löschung des Kontos).
+            speichern wir das Datum jeder Übermittlung, um die Anzahl zu begrenzen
+            (Feedback-Übermittlungen 30 Tage), und bei der Umfrage Datum und Bewertung von 0 bis 10,
+            ohne die Nachricht, um den Durchschnitt zu berechnen (bis zur Löschung des Kontos).
             Rechtsgrundlage ist Ihre Anfrage (Art. 6 Abs. 1 lit. b DSGVO).
           </li>
           <li>
@@ -1571,7 +1613,7 @@ function DeBody() {
         <p>
           Um zu wissen, wie oft die Web-App (app.moyiq.app und demo.moyiq.app) geöffnet wird, nutzen wir <strong>Vercel Web
           Analytics</strong> ohne Cookies. Die App aus Google Play oder dem App Store enthält weder diese
-          Messung noch ein anderes Analyse- oder Absturzberichts-Werkzeug. Erfasst wird jeder Aufruf anonym: die App-Adresse ohne
+          Messung noch ein Analyse- oder Absturzberichts-Werkzeug von Dritten. Erfasst wird jeder Aufruf anonym: die App-Adresse ohne
           personenbezogene Daten (nur die Kampagnenparameter utm und ref), die verweisende Website,
           ungefähres Land und Region, Browser, Betriebssystem und Gerätetyp. Finanzdaten,
           E-Mail-Adresse und Konto-Kennung werden nicht übermittelt; es werden keine Cookies gesetzt
@@ -1584,10 +1626,25 @@ function DeBody() {
         </p>
         <p>
           Darüber hinaus setzen wir keine Analysewerkzeuge, keine Werbenetzwerke und keine Cookies
-          zu Analyse- oder Werbezwecken ein. Ereignisse oder Klicks innerhalb der App werden nicht
-          aufgezeichnet. moyiq verbindet sich nicht mit Ihrem Bankkonto und fragt keine
+          zu Analyse- oder Werbezwecken ein. Abgesehen von den Meilensteinen im nächsten Absatz
+          zeichnet die App nicht auf, was Sie antippen oder welche Bildschirme Sie sehen. moyiq verbindet sich nicht mit Ihrem Bankkonto und fragt keine
           Bankzugangsdaten ab. Für den Betrieb nutzt die App ausschließlich den technisch
           erforderlichen Speicher Ihres Browsers (IndexedDB, localStorage).
+        </p>
+        <p>
+          <strong>Nutzung der App in Ihrem Konto.</strong> Um zu wissen, ob moyiq den Menschen nützt, die
+          es installieren, speichern wir in Ihrem Konto, verknüpft mit dessen Kennung, nur diese
+          Meilensteine: an welchen Tagen Sie die App geöffnet haben (auch die App aus dem Store) und an
+          welchen Tagen Investitionen; und das Datum, an dem Sie Ihren ersten Eintrag erfasst, die Ersten
+          Schritte abgeschlossen oder einen Kontoauszug importiert haben. Niemals Beträge, Kategorien,
+          Beschreibungen oder andere Teile Ihrer Finanzdaten, die nur auf Ihrem Gerät bleiben. Die
+          Nutzungstage werden nach 400 Tagen gelöscht, alles andere mit dem Konto. Mit diesen
+          Meilensteinen zählen wir zusammengefasst, wie viele Konten starten, und entscheiden, welche
+          Tipp-E-Mail für Sie gilt: Ohne ersten Eintrag bis zu drei E-Mails in der ersten Woche; wenn Sie
+          die App nicht mehr öffnen, eine nach zwei Wochen. Jede E-Mail enthält einen Link zum
+          Abbestellen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse liegt
+          darin, die App zu verbessern und Ihnen bei der Nutzung zu helfen. Widerspruch jederzeit an
+          support@moyiq.app.
         </p>
         <p>
           <strong>E-Mails und Klickmessung.</strong> Unsere E-Mails (Newsletter, Willkommens- und

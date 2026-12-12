@@ -11,10 +11,11 @@ import { sendFeedback } from '../core/feedback.js'
 import Turnstile from './Turnstile.jsx'
 import { getLicensePlan } from '../utils/licenseValidator.js'
 import { npsTrigger, closeNps } from '../utils/npsPrompt.js'
-import { logClientError } from '../utils/errorLog.js'
+import { logClientError, logRejection } from '../utils/errorLog.js'
 import config from '../config.js'
 import { useProTrial, dueTrialNotice } from '../core/proTrial.js'
 import { canShowWebCheckout, canShowProMarketing } from '../native/storePolicy.js'
+import { isNativeApp } from '../native/platform.js'
 
 const SCORES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 const SHOW_DELAY_MS = 4000
@@ -45,6 +46,12 @@ export default function NpsPrompt({ createdAt }) {
   function dismiss() {
     closeNps(state === 'sent' ? 'answered' : 'dismissed', trigger)
     setTrigger('closed')
+    // 9 o 10 en la app de tienda: el diálogo de reseña de la tienda, una vez por
+    // cuenta y ya cerrada la hoja (native/storeReview.js; carga diferida porque
+    // trae @capacitor/core, que la web no necesita).
+    if (state === 'sent' && score >= 9 && isNativeApp()) {
+      import('../native/storeReview.js').then(m => m.maybeAskStoreReview(score)).catch(logRejection('NpsPrompt:storeReview'))
+    }
   }
 
   async function submit(e) {

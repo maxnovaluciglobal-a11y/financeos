@@ -17,7 +17,7 @@ export const REPORT_TO = "maxnovaluciglobal@gmail.com";
 export const REPORT_TZ = "America/Santiago";
 export const REPORT_HOUR = 12;
 
-export type MetricKey = "visitas" | "altas" | "activas" | "pruebas" | "pruebas_sin_tarjeta" | "pagos" | "bajas";
+export type MetricKey = "visitas" | "altas" | "activas" | "usaron" | "primer_movimiento" | "primeros_pasos" | "inversiones" | "nps" | "nps_respuestas" | "pruebas" | "pruebas_sin_tarjeta" | "pagos" | "bajas";
 export type Metrics = Record<MetricKey, number | null>;
 
 export interface LeadRow { etapa: string; emails: number; confirmados: number }
@@ -48,6 +48,14 @@ export const METRIC_ROWS: { key: MetricKey; label: string; help: string; goal: s
   { key: "visitas", label: "Visitas a la landing", help: "Vercel Web Analytics; la base no las ve", goal: "sin número: encontrar un canal que traiga ≥ 30 % de las altas, con sus horas medidas" },
   { key: "altas", label: "Altas", help: "cuentas nuevas (moyiq e Invest comparten cuentas)", goal: "300 cuentas Starter reales (≈ 23 por semana)" },
   { key: "activas", label: "Activas", help: "cuentas con sesión iniciada en la semana", goal: "40 % de las cuentas nuevas con ≥ 10 movimientos en sus primeros 7 días" },
+  // Desde el 12-dic-2026 (migración 20261212120000): uso real, activación y NPS.
+  // Las semanas viejas (foto sin estas claves) las muestran sin dato.
+  { key: "usaron", label: "Usaron la app", help: "cuentas que abrieron la app con sesión algún día de la semana", goal: "sin número todavía: primero ver la línea de base" },
+  { key: "primer_movimiento", label: "Primer movimiento", help: "de las altas de la semana, cuántas ya cargaron su primer movimiento", goal: "40 % de las altas (la activación de la auditoría 360)" },
+  { key: "primeros_pasos", label: "Primeros pasos completos", help: "cuentas que completaron los 5 pasos esta semana", goal: "sin número: línea de base" },
+  { key: "inversiones", label: "Activas en Inversiones", help: "cuentas que usaron Inversiones (app o Invest) en la semana", goal: "100 por semana durante 4 semanas = pasar a la opción B (decisión del 12-dic)" },
+  { key: "nps", label: "NPS promedio", help: "promedio 0-10 de las respuestas de la semana", goal: "sin número: entender el 0-6" },
+  { key: "nps_respuestas", label: "Respuestas NPS", help: "cuántas respondieron la encuesta en la semana", goal: "sin número" },
   { key: "pruebas", label: "Pruebas Pro con tarjeta", help: "pruebas de Stripe (links con prueba, ya no se ofrecen desde el 26-nov)", goal: "sin número: el camino a los 10 pagos" },
   // Modelo A (26-nov-2026): la prueba de 14 días sin tarjeta que se empieza en la app.
   // Las semanas viejas (foto sin esta clave) la muestran sin dato.
@@ -80,7 +88,8 @@ export function weekLabel(weekStart: string): string {
 // "+3 (+50 %)", "−2 (−40 %)", "sin cambio", "s/d".
 export function variation(cur: number | null, prev: number | null): string {
   if (cur == null || prev == null) return "s/d";
-  const diff = cur - prev;
+  // Redondeo a un decimal: el NPS promedio no es entero.
+  const diff = Math.round((cur - prev) * 10) / 10;
   if (diff === 0) return "sin cambio";
   const sign = diff > 0 ? "+" : "−";
   const pct = prev > 0 ? ` (${sign}${Math.round(Math.abs(diff) / prev * 100)} %)` : "";
@@ -137,7 +146,7 @@ ${leadRows}
 </table>
 <p style="${EMAIL_MUTED_STYLE}">"Activas" no es la activación de EST-9 (10 movimientos en 7 días): los movimientos no salen del dispositivo, así que el servidor no puede contarlos. Visitas queda sin dato hasta que Web Analytics esté habilitado y se lea desde Vercel.</p>`;
   const footer = `Reporte interno de moyiq, solo para ${REPORT_TO}. Lo envía la función send-funnel-report los lunes a las 12 (hora de Chile).`;
-  return { subject, html: emailLayout({ lang: "es", bodyHtml: body, footerHtml: footer, preheader: `Altas ${fmt(data.current.altas)} · Pruebas ${fmt(data.current.pruebas)} · Pagos ${fmt(data.current.pagos)}`, title: subject }) };
+  return { subject, html: emailLayout({ lang: "es", bodyHtml: body, footerHtml: footer, preheader: `Altas ${fmt(data.current.altas)} · Usaron ${fmt(data.current.usaron ?? null)} · Pruebas ${fmt(data.current.pruebas)} · Pagos ${fmt(data.current.pagos)}`, title: subject }) };
 }
 
 function serviceHeaders(config: ReportConfig) {

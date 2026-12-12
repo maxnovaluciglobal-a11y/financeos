@@ -34,8 +34,11 @@ export const REBRAND_DEPLOY_DATE = '2026-11-18'
 // 15-oct-2027; se actualiza el apartado de Chile en los 4 idiomas, igual que la
 // landing (legal/ley-21855). Copia de la versión del 08-dic en
 // 03 - Legal y Cumplimiento/versiones/.
-export const PRIVACY_DEPLOY_DATE = '2026-12-11'
-export const PRIVACY_PREVIOUS_DATE = '2026-12-08'
+// 12-dic-2026: hitos de uso en la cuenta, puntaje del NPS y correos de consejos
+// (embudo). Copia de la versión del 11-dic en 03 - Legal y Cumplimiento/versiones/.
+// La landing (privacy.html) se alinea en la rama legal/privacy-embudo.
+export const PRIVACY_DEPLOY_DATE = '2026-12-12'
+export const PRIVACY_PREVIOUS_DATE = '2026-12-11'
 
 // Vigencia propia de los Términos de Uso (ronda 4 pre-tiendas, R3-2): su texto
 // cambió en 8d228a6 (sincronización opcional y «datos de la app») y la landing

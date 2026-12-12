@@ -25,6 +25,11 @@
    "service_role": "ar",
    "rls": true
   },
+  "public.app_activity_days": {
+   "authenticated": "",
+   "service_role": "adr",
+   "rls": true
+  },
   "public.cancellation_requests": {
    "authenticated": "r",
    "service_role": "arwd",
@@ -110,7 +115,11 @@
    "service_role": "arwd",
    "rls": true
   },
-  "public.invest_operations": { "authenticated": "ardw", "service_role": "arwd", "rls": true },
+  "public.invest_operations": {
+   "authenticated": "ardw",
+   "service_role": "arwd",
+   "rls": true
+  },
   "public.invest_weekly_active": {
    "authenticated": "",
    "service_role": "r",
@@ -129,6 +138,16 @@
   "public.licenses": {
    "authenticated": "",
    "service_role": "arwd",
+   "rls": true
+  },
+  "public.lifecycle_email_optout": {
+   "authenticated": "",
+   "service_role": "adr",
+   "rls": true
+  },
+  "public.lifecycle_emails": {
+   "authenticated": "",
+   "service_role": "adr",
    "rls": true
   },
   "public.newsletter_signups": {
@@ -159,6 +178,11 @@
   "public.pro_trials": {
    "authenticated": "",
    "service_role": "arwd",
+   "rls": true
+  },
+  "public.product_milestones": {
+   "authenticated": "",
+   "service_role": "adr",
    "rls": true
   },
   "public.profiles": {
@@ -605,6 +629,24 @@
    "authenticated": "",
    "service_role": "X"
   },
+  "public.lifecycle_email_claim(uuid, text)": {
+   "kind": "rpc",
+   "anon": "",
+   "authenticated": "",
+   "service_role": "X"
+  },
+  "public.lifecycle_email_release(uuid, text)": {
+   "kind": "rpc",
+   "anon": "",
+   "authenticated": "",
+   "service_role": "X"
+  },
+  "public.lifecycle_emails_due(timestamptz)": {
+   "kind": "rpc",
+   "anon": "",
+   "authenticated": "",
+   "service_role": "X"
+  },
   "public.lock_entitlements_plan_column()": {
    "kind": "trigger",
    "anon": "",
@@ -653,7 +695,7 @@
    "authenticated": "X",
    "service_role": "X"
   },
-  "public.nps_claim(uuid)": {
+  "public.nps_claim(uuid, integer)": {
    "kind": "rpc",
    "anon": "",
    "authenticated": "",
@@ -700,6 +742,12 @@
    "anon": "",
    "authenticated": "",
    "service_role": ""
+  },
+  "public.purge_old_activity_days()": {
+   "kind": "rpc",
+   "anon": "",
+   "authenticated": "",
+   "service_role": "X"
   },
   "public.purge_unconfirmed_leads()": {
    "kind": "rpc",
@@ -857,6 +905,12 @@
    "authenticated": "",
    "service_role": ""
   },
+  "public.track_event(text)": {
+   "kind": "rpc",
+   "anon": "",
+   "authenticated": "X",
+   "service_role": "X"
+  },
   "public.trial_activation_due(timestamp with time zone)": {
    "kind": "rpc",
    "anon": "",
@@ -876,6 +930,12 @@
    "service_role": "X"
   },
   "public.unsubscribe_invest_lead(uuid)": {
+   "kind": "rpc",
+   "anon": "X",
+   "authenticated": "X",
+   "service_role": "X"
+  },
+  "public.unsubscribe_lifecycle_email(uuid)": {
    "kind": "rpc",
    "anon": "X",
    "authenticated": "X",

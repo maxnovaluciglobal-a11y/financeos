@@ -52,7 +52,7 @@ Deno.serve(withErrorReporting("send-feedback", async (req) => {
   }
 
   if (input.kind === "nps") {
-    const nps = await claimNps(user.id, config);
+    const nps = await claimNps(user.id, config, input.nps);
     if (nps === "already_answered") return json({ ok: false, error: "already_answered" }, 409, origin);
     if (nps !== "ok") return json({ ok: false, error: "claim_failed" }, 503, origin);
   }

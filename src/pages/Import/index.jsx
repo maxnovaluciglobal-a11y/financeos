@@ -26,6 +26,7 @@ import { applyRulesToImportRows } from '../../utils/categoryRules.js'
 import { findLayout, saveLayout, isMappingComplete, setCategoryForMerchant, withTemplateDateFormat } from './importSpeed.js'
 import SheetSelect from '../../components/ui/SheetSelect.jsx'
 import { splitSetAsides } from '../../utils/setAside.js'
+import { trackEvent } from '../../core/productEvents.js'
 
 const s = {
   page: {},
@@ -290,6 +291,7 @@ export default function ImportMovements({ setPage } = {}) {
       if (fail > 0 && ok === 0) { setWarning(t('imp.err.partial', { ok, total, fail })); return }
       if (fail > 0) setWarning(t('imp.err.partial', { ok, total, fail }))
       setResult(batch)
+      if (ok > 0) trackEvent('import_done')
       setStep(3)
     } catch (err) {
       setWarning(t('imp.err.import', { msg: err.message }))

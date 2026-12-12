@@ -27,6 +27,7 @@ const EXPECTED_VERIFY_JWT: Record<string, boolean> = {
   'send-cancellation-confirmation': false,
   'send-feedback': false,
   'send-funnel-report': false,
+  'send-lifecycle-email': false,
   'send-nurture-diagnostico-email': false,
   'send-nurture-invest-email': false,
   'send-nurture-starter-email': false,

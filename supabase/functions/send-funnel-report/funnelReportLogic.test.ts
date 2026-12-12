@@ -44,12 +44,12 @@ describe("send-funnel-report (EST-9)", () => {
     expect(variation(null, 1)).toBe("s/d");
   });
 
-  it("renders the 7 numbers (card and no-card trials apart), the variation and the 90-day goal of each one, on the brand layout", () => {
+  it("renders the 13 numbers (card and no-card trials apart), the variation and the 90-day goal of each one, on the brand layout", () => {
     const { subject, html } = renderReport(DATA);
     expect(subject).toContain("embudo semanal");
     for (const l of ["Visitas a la landing", "Altas", "Activas", "Pruebas Pro con tarjeta", "Pruebas Pro sin tarjeta", "Pagos", "Bajas", "Meta al 17-ene-2027", "300 cuentas Starter reales", "10 suscriptores Pro", "40 %"]) expect(html).toContain(l);
     expect(html).not.toContain("definir");
-    expect(html.match(/Meta al 17-ene-2027/g)).toHaveLength(7);
+    expect(html.match(/Meta al 17-ene-2027/g)).toHaveLength(13);
     expect(html).toContain("+1 (+50 %)");
     expect(html).toContain("s/d");
     expect(html).toContain('bgcolor="#1C1D21" style="background-color:#1C1D21;padding');
@@ -85,5 +85,14 @@ describe("send-funnel-report (EST-9)", () => {
     const d = await runReport("dry_run", config, { now: new Date("2026-10-20T04:00:00Z"), fetchImpl: g.impl });
     expect(d.status).toBe("dry_run");
     expect(g.calls.some((c) => c.url.includes("resend"))).toBe(false);
+  });
+  it("shows usage, activation and NPS from 12-dic, and s/d for older snapshots", () => {
+    const d = { ...DATA, current: { ...DATA.current, usaron: 4, primer_movimiento: 2, inversiones: 1, nps: 8.4, nps_respuestas: 3 } } as ReportData;
+    const { html } = renderReport(d);
+    expect(html).toContain("Usaron la app");
+    expect(html).toContain("Primer movimiento");
+    expect(html).toContain("Activas en Inversiones");
+    expect(html).toContain("8.4");
+    expect(variation(8.4, 8.1)).toBe("+0.3 (+4 %)");
   });
 });

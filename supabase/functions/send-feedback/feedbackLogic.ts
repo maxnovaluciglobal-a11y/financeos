@@ -87,12 +87,12 @@ export async function claimFeedback(userId: string, config: FeedbackConfig): Pro
 }
 
 // NPS automático: una vez por cuenta (RPC nps_claim, migración 20261020080000).
-export async function claimNps(userId: string, config: FeedbackConfig): Promise<"ok" | "already_answered" | "claim_failed"> {
+export async function claimNps(userId: string, config: FeedbackConfig, score: number | null = null): Promise<"ok" | "already_answered" | "claim_failed"> {
   try {
     const res = await fetch(`${config.supabaseUrl}/rest/v1/rpc/nps_claim`, {
       method: "POST",
       headers: { apikey: config.serviceRole, Authorization: `Bearer ${config.serviceRole}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ p_user_id: userId }),
+      body: JSON.stringify({ p_user_id: userId, p_score: score }),
     });
     if (!res.ok) return "claim_failed";
     const data = await res.json().catch(() => null);

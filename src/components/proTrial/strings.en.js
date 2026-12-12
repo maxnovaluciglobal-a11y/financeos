@@ -23,4 +23,6 @@ export default {
   "proTrial.ended.body": "Your {days} days of Pro have ended and nothing was charged. Everything you recorded is still in the app, and Starter is free forever.",
   "proTrial.ended.used": "During the trial you used: {list}.",
   "proTrial.ended.ok": "Got it",
+  "proTrial.ended.why": "What was missing to stay on Pro? Tell us",
+  "proTrial.ended.whyIntro": "Your Pro trial has ended. What was missing for you to continue, or what did not work as you expected? A person on our team reads it.",
 }

@@ -13,7 +13,9 @@ import config from '../config.js'
 
 const NPS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
-export default function FeedbackSheet({ open, onClose }) {
+// intro/context (12-dic-2026): otra pregunta arriba (p. ej. "¿Qué te faltó?" al
+// terminar la prueba de Pro) y de dónde vino el comentario, en el meta del correo.
+export default function FeedbackSheet({ open, onClose, intro = '', context = '' }) {
   const { t, lang } = useT()
   // SEG-1: send-feedback verifica Turnstile (sin site key no hay widget ni token).
   const captcha = useRef(null)
@@ -38,7 +40,7 @@ export default function FeedbackSheet({ open, onClose }) {
     const turnstileToken = await captcha.current?.getToken()
     const r = await sendFeedback({
       accessToken: session?.access_token, message: message.trim(), nps, includeLog, turnstileToken,
-      meta: { version: config.app?.version || '', lang, country: settings.country || '', plan: getLicensePlan() },
+      meta: { version: config.app?.version || '', lang, country: settings.country || '', plan: getLicensePlan(), ...(context ? { context } : {}) },
     })
     captcha.current?.reset()
     if (r.ok) { setState('sent'); return }
@@ -58,7 +60,7 @@ export default function FeedbackSheet({ open, onClose }) {
         </>
       ) : (
         <form onSubmit={submit}>
-          <p style={{ fontSize: 'var(--t-subhead)', color: 'var(--tm)', lineHeight: 1.55, margin: '0 0 14px' }}>{t('feedback.intro')}</p>
+          <p style={{ fontSize: 'var(--t-subhead)', color: 'var(--tm)', lineHeight: 1.55, margin: '0 0 14px' }}>{intro || t('feedback.intro')}</p>
           <label htmlFor="feedback-message" style={label}>{t('feedback.messageLabel')}</label>
           <textarea
             id="feedback-message" ref={textRef} value={message} onChange={(e) => setMessage(e.target.value)}

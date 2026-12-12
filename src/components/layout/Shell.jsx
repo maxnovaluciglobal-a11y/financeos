@@ -31,6 +31,7 @@ const PushAsk = lazy(() => import('../PushAsk.jsx'))
 const WhatsNew = lazy(() => import('../WhatsNew.jsx'))
 import { setPushPrimerHost, createPrimerQueue } from '../../core/pushPrimer.js'
 import { logRejection } from '../../utils/errorLog.js'
+import { trackEvent } from '../../core/productEvents.js'
 import { getLicensePlan } from '../../utils/licenseValidator.js'
 // Avisos locales (fijos, presupuestos, lo que queda, cobro): se calculan en el dispositivo.
 const LocalAlerts = lazy(() => import('../../core/localAlerts/Host.jsx'))
@@ -93,6 +94,13 @@ export default function Shell({ page, setPage, onBack, backTo, children }) {
     }).catch(logRejection('Shell:pushAutoAsk'))
   }, [pushCheck, movementCount, settings.isDemo])
   useEffect(() => setPushPrimerHost(pushQueue.request), [pushQueue])
+  // Medición del embudo (12-dic-2026, core/productEvents.js): solo el nombre
+  // del evento, una vez por día ('active') o por cuenta ('first_tx').
+  useEffect(() => {
+    if (settings.isDemo) return
+    trackEvent('active')
+    if (movementCount > 0) trackEvent('first_tx')
+  }, [settings.isDemo, movementCount > 0]) // eslint-disable-line react-hooks/exhaustive-deps -- solo importa si hay o no movimientos
 
   // R14/L2: raíces (Inicio · Movimientos · Presupuestos · Metas · Menú) con barra; el resto se abre
   // "empujado": "‹" arriba, sin barra y sin "+" (salvo páginas de registrar).

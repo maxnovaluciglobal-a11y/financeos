@@ -24,6 +24,7 @@ import { focusAfter } from '../../utils/focusAfter.js'
 import { firstStepsProgress, firstStepsVisible, nextFirstStepsState, readFirstStepsState, FIRST_STEPS_HIDDEN_KEY, FIRST_STEPS_STATE_KEY } from './firstSteps.js'
 import { GuideStringsGate } from '../../i18n/guide/index.js'
 import s from './firstStepsCard.module.css'
+import { trackEvent } from '../../core/productEvents.js'
 
 const readHidden = () => { try { return localStorage.getItem(FIRST_STEPS_HIDDEN_KEY) === '1' } catch { return false } }
 const readState = () => { try { return readFirstStepsState(localStorage.getItem(FIRST_STEPS_STATE_KEY)) } catch { return readFirstStepsState(null) } }
@@ -36,6 +37,10 @@ export function useFirstSteps() {
   const [hidden, setHidden] = useState(readHidden)
   const [stored, setStored] = useState(readState)
   const [pushTick, setPushTick] = useState(0)
+  // Premio de Primeros pasos (12-dic-2026): al completar los 5 pasos con la app
+  // abierta, la tarjeta no desaparece de golpe: muestra el cierre y el
+  // siguiente paso (el Diagnóstico) hasta que la persona la cierra.
+  const [justDone, setJustDone] = useState(false)
   // App de tienda con el plugin de avisos locales: el quinto paso los activa
   // (hoja de ejemplos en modo local, core/localAlerts/). El permiso del
   // teléfono se consulta aparte ('loading' mientras tanto: el paso se ofrece).
@@ -67,17 +72,20 @@ export function useFirstSteps() {
     if (state.since === stored.since && state.done === stored.done) return
     try { localStorage.setItem(FIRST_STEPS_STATE_KEY, JSON.stringify(state)) } catch { /* sin almacenamiento: se recalcula de los datos */ }
     setStored(state)
+    if (state.done && !stored.done && !settings.isDemo) { trackEvent('first_steps_done'); if (stored.since) setJustDone(true) }
   }, [state.since, state.done]) // eslint-disable-line react-hooks/exhaustive-deps
   const visible = !ctx.loading && firstStepsVisible(progress, { isDemo: !!settings.isDemo, hidden, state })
   const hide = () => { try { localStorage.setItem(FIRST_STEPS_HIDDEN_KEY, '1') } catch { /* almacenamiento no disponible: se oculta en esta sesión */ } setHidden(true) }
-  return { ctx, settings, progress, visible, hide, pushTick, localAlerts: localOffered, refreshPush: () => setPushTick(n => n + 1) }
+  return { ctx, settings, progress, visible, hide, pushTick, localAlerts: localOffered, refreshPush: () => setPushTick(n => n + 1), justDone: justDone && progress.complete && !settings.isDemo, closeDone: () => setJustDone(false) }
 }
 
 // `steps`: lo que devuelve useFirstSteps() en el Inicio (un solo cálculo).
 // Los textos son de la sección diferida src/i18n/guide: en otro idioma la
 // tarjeta aparece cuando llegan (sin suspender el resto del Inicio).
 export default function FirstSteps(props) {
-  if (!props.steps?.visible || !props.setPage) return null
+  if (!props.setPage) return null
+  if (props.steps?.justDone) return <Suspense fallback={null}><GuideStringsGate><FirstStepsDone {...props} /></GuideStringsGate></Suspense>
+  if (!props.steps?.visible) return null
   return <Suspense fallback={null}><GuideStringsGate><FirstStepsCard {...props} /></GuideStringsGate></Suspense>
 }
 
@@ -180,6 +188,31 @@ function FirstStepsCard({ setPage, steps }) {
           )
         })}
       </ol>
+    </section>
+  )
+}
+
+// Cierre de Primeros pasos: lo hecho y el siguiente paso. Sin confeti ni
+// insignias: un reconocimiento breve y algo útil para seguir.
+function FirstStepsDone({ setPage, steps }) {
+  const { t } = useT()
+  const { progress, closeDone } = steps
+  return (
+    <section className={s.card} aria-labelledby="first-steps-done-title" role="status">
+      <div className={s.head}>
+        <h2 id="first-steps-done-title" className={s.title}>
+          {t('steps.complete.title')}<span className={s.dot} aria-hidden="true"> · </span>
+          <span className={`num ${s.count}`}>{t('steps.count', { n: progress.total, total: progress.total })}</span>
+        </h2>
+        <button type="button" className={s.hide} onClick={closeDone} aria-label={t('steps.complete.close')}>
+          <X size={18} strokeWidth={1.8} aria-hidden="true" />
+        </button>
+      </div>
+      <div className={s.bar} aria-hidden="true"><span className={s.fill} style={{ width: '100%' }} /></div>
+      <p className={s.desc} style={{ margin: '12px 0' }}>{t('steps.complete.body')}</p>
+      <button type="button" className={`fos-btn-primary ${s.cta}`} onClick={() => { closeDone(); setPage('coach') }}>
+        {t('steps.complete.cta')}
+      </button>
     </section>
   )
 }

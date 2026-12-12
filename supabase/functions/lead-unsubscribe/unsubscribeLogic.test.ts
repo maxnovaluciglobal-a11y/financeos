@@ -17,6 +17,7 @@ describe('lead-unsubscribe (C-35 / COM-9)', () => {
       starter: 'unsubscribe_starter_lead', diagnostico: 'unsubscribe_diagnostico_lead',
       invest: 'unsubscribe_invest_lead', demo: 'unsubscribe_demo_lead',
       trial: 'unsubscribe_trial_activation',
+      lifecycle: 'unsubscribe_lifecycle_email',
     })
   })
 

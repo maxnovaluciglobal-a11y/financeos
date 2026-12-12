@@ -20,6 +20,7 @@ import { logRejection } from '../utils/errorLog.js'
 import { canShowWebCheckout, canShowProMarketing } from '../native/storePolicy.js'
 import { requestSettingsSub } from '../pages/Settings/settingsIndex.js'
 import { ProTrialStringsGate } from './proTrial/strings.js'
+import FeedbackSheet from './FeedbackSheet.jsx'
 
 const SHOW_DELAY_MS = 1500
 
@@ -55,6 +56,7 @@ function Notices({ setPage }) {
   const web = canShowWebCheckout() && canShowProMarketing()
   const due = dueTrialNotice(state, { web })
   const [shown, setShown] = useState(null)
+  const [askWhy, setAskWhy] = useState(false)
   // El error de "Empezar" va debajo de la grilla de dos botones, no dentro (I2).
   const [offerError, setOfferError] = useState('')
 
@@ -115,7 +117,11 @@ function Notices({ setPage }) {
     )
   }
 
-  // 'ended'
+  // 'ended'. "¿Qué te faltó?" (12-dic-2026): abre Enviar comentarios con esa
+  // pregunta; el aviso se da por visto al cerrar el comentario.
+  if (askWhy) {
+    return <FeedbackSheet open intro={t('proTrial.ended.whyIntro')} context="trial_ended" onClose={() => { setAskWhy(false); close('ended') }} />
+  }
   return (
     <Sheet open onClose={() => close('ended')} ariaLabelledby="pt-ended-title" maxWidth={480}>
       <h2 id="pt-ended-title" style={h2}>{t('proTrial.ended.title')}</h2>
@@ -129,6 +135,10 @@ function Notices({ setPage }) {
       ) : (
         <button type="button" className="fos-btn-primary" style={{ width: '100%' }} onClick={() => close('ended')}>{t('proTrial.ended.ok')}</button>
       )}
+      <button type="button" onClick={() => setAskWhy(true)}
+          style={{ display: 'block', margin: '14px auto 0', minHeight: 44, background: 'none', border: 0, color: 'var(--tm)', fontSize: 'var(--t-subhead)', fontWeight: 600, textDecoration: 'underline', cursor: 'pointer' }}>
+          {t('proTrial.ended.why')}
+      </button>
     </Sheet>
   )
 }

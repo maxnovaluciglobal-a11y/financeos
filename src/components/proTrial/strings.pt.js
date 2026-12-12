@@ -23,4 +23,6 @@ export default {
   "proTrial.ended.body": "Seus {days} dias de Pro terminaram e nada foi cobrado. Tudo o que você anotou continua no app, e o Starter é gratuito para sempre.",
   "proTrial.ended.used": "Durante o teste você usou: {list}.",
   "proTrial.ended.ok": "Entendi",
+  "proTrial.ended.why": "O que faltou para continuar no Pro? Conte para nós",
+  "proTrial.ended.whyIntro": "Seu teste do Pro terminou. O que faltou para você continuar, ou o que não funcionou como esperava? Uma pessoa da equipe lê.",
 }
