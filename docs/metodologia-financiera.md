@@ -37,6 +37,13 @@ Origen: auditoría de reglas del 08-dic-2026 (`02 - MOY IQ/01 - Estrategia e Inv
 
 ## Decisiones aplicadas (12-dic-2026)
 
-D1 a D6 están aplicadas. D7 (tono) y D8 (Inversiones) se documentan abajo a medida que entran.
+D1 a D8 están aplicadas.
+
+**D7, tono.** Los estados siguen existiendo (verde, amarillo, rojo); cambia cómo se dicen. Coach, Asesor y Presupuestos hablan de hacia dónde vas ("Vas camino a tu fondo de emergencia", "Tu ahorro puede crecer", "Sobre el límite", "Requiere un plan") en vez de "crítico", "riesgo" o "excedido". La vergüenza lleva a evitar mirar los números (Jachimowicz, 2021). Español neutro, sin voseo.
+
+**D8, Inversiones.**
+- La condición de RSI 30–45 de la escalera de tramos queda **apagada por defecto** (`DEFAULT_RSI_RULE = false`); quien la encendió en Ajustes la conserva.
+- Lenguaje descriptivo: un tramo "queda marcado" cuando el precio está en o bajo su media; se retiraron "se cumple", "Cumple tu regla" y "Para revisar hoy" (ahora "Lecturas de hoy"). No son recomendaciones de compra o venta.
+- Proyección de aportes: **6 % real** por defecto (resultado en dinero de hoy) y un **escenario malo siempre visible**, 4 puntos abajo (2 % real con el valor por defecto). `utils/investPlan.js` `DEFAULT_PROJ`, `badScenarioRate`.
 
 **Aviso del cambio de IQ Score.** La tarjeta del IQ Score muestra hasta el 28-feb-2027 que el puntaje cambió de fórmula, para que una baja no se lea como un empeoramiento (`score.v2Changed`).

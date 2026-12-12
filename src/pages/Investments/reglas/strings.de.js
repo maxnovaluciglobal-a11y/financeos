@@ -2,10 +2,10 @@
 export default {
   'rul.title': 'Ihre Regeln heute',
   'rul.date': 'Schlusskurs vom {d}',
-  'rul.countOne': '{n} von {m} Tranchen erfüllt Ihre Regel',
-  'rul.countMany': '{n} von {m} Tranchen erfüllen Ihre Regel',
+  'rul.countOne': '{n} von {m} Tranchen mit dem Kurs auf oder unter ihrem Durchschnitt',
+  'rul.countMany': '{n} von {m} Tranchen mit dem Kurs auf oder unter ihrem Durchschnitt',
   'rul.whatLabel': "Was ist eine Stufe?",
-  'rul.what': "Ihre Regel teilt den Betrag je Wert in 4 Stufen, eine je Kursdurchschnitt (20, 50, 100 und 200 Tage). Eine Stufe ist erfüllt, wenn der heutige Kurs auf oder unter diesem Durchschnitt liegt.",
+  'rul.what': "Ihre Regel teilt den Betrag je Wert in 4 Stufen, eine je Kursdurchschnitt (20, 50, 100 und 200 Tage). Eine Stufe ist markiert, wenn der heutige Kurs auf oder unter diesem Durchschnitt liegt.",
   'rul.rule': 'Ihre Regel: {lad} · {rsi}',
   'rul.lad.even': 'gleichmäßig auf die vier Durchschnitte',
   'rul.lad.long': 'mehr Gewicht auf den langen Durchschnitten',
@@ -14,7 +14,7 @@ export default {
   'rul.rsiOff': 'ohne RSI-Bedingung',
   'rul.list': 'Ihre Werte im Vergleich zu Ihrer Regel',
 
-  'rul.st.meets': 'Erfüllt Ihre Regel',
+  'rul.st.meets': 'Auf oder unter einem Durchschnitt',
   'rul.st.near': 'Nah dran',
   'rul.st.far': 'Weit entfernt',
   'rul.st.none': 'Keine Auswertung',
@@ -31,7 +31,7 @@ export default {
   'rul.row.aria': '{t}: {state}, {fact}. Ihre Tranchen öffnen',
 
   'rul.loading': 'Die Durchschnitte Ihrer Werte werden gelesen…',
-  'rul.empty.noPositions': 'Sobald Sie Positionen erfassen, sehen Sie hier, wie viele Tranchen Ihrer Regel heute erfüllt sind.',
+  'rul.empty.noPositions': 'Sobald Sie Positionen hinzufügen, sehen Sie hier, wie viele Tranchen heute einen Kurs auf oder unter ihrem Durchschnitt haben.',
   'rul.empty.noReadings': 'Für Ihre Werte gibt es noch keine Auswertung der Durchschnitte: Es braucht mindestens 20 Tagesschlusskurse.',
   'rul.empty.failed': 'Die Kursverläufe konnten gerade nicht gelesen werden.',
   'rul.empty.noTramos': 'Ihre Werte haben noch keine Tranchen mit Durchschnitt.',
@@ -58,7 +58,7 @@ export default {
   'rul.edu': 'Bildungsinformation, keine Anlageempfehlung. Es ist Ihre eigene Regel, angewendet auf öffentliche Daten, die verzögert sein können.',
 
   'rul.al.title': 'Hinweise zu Ihrer Regel',
-  'rul.al.all': 'Mich benachrichtigen, wenn ein Wert meine Regel erfüllt',
+  'rul.al.all': 'Benachrichtigen, wenn ein Wert einen Durchschnitt meiner Regel erreicht',
   'rul.al.allHelp': 'Alle Ihre Werte, die heutigen und die, die Sie hinzufügen.',
   'rul.al.pick': 'Werte auswählen',
   'rul.al.pickLegend': 'Nur für diese Werte benachrichtigen',
@@ -72,8 +72,8 @@ export default {
   'rul.al.closed': 'Bei geschlossener App wird noch nicht geprüft.',
 
   'rul.notice.label': 'Hinweis zu Ihrer Regel',
-  'rul.notice.rsi': '{t} hat seinen {n}-Tage-Durchschnitt erreicht und erfüllt Ihre RSI-Regel.',
-  'rul.notice.plain': '{t} hat seinen {n}-Tage-Durchschnitt erreicht und erfüllt Ihre Regel.',
+  'rul.notice.rsi': '{t} hat seinen {n}-Tage-Durchschnitt erreicht, mit einem RSI zwischen 30 und 45.',
+  'rul.notice.plain': '{t} hat seinen {n}-Tage-Durchschnitt erreicht.',
   'rul.notice.dismiss': 'Hinweis schließen',
   'rul.notice.sysTitle': 'Ihre Regeln · {t}',
 }

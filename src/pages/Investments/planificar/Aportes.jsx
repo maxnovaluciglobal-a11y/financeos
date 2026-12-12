@@ -255,6 +255,7 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
           {pr.ok ? (
             <div className={s.result}>
               <p className={s.resultText}>{t('plan.proj.result', { m: m(fmt.money(pr.monthly)), y: pr.years, r: fmt.pct(pr.rate / 100, { decimals: Number.isInteger(pr.rate) ? 0 : 1 }), v: m(fmt.money(pr.value)) })}</p>
+              <p className={s.resultText2}>{t('plan.proj.bad', { r: fmt.pct(pr.bad.rate / 100, { decimals: Number.isInteger(pr.bad.rate) ? 0 : 1 }), v: m(fmt.money(pr.bad.value)) })}</p>
               <div className={s.stats}>
                 <div className={s.stat}><span className={s.resultLabel}>{t('plan.proj.put')}</span><span className={s.statValue}><Money>{fmt.money(pr.put)}</Money></span></div>
                 <div className={s.stat}><span className={s.resultLabel}>{t(pr.growth < 0 ? 'plan.proj.growthNeg' : 'plan.proj.growth')}</span><span className={s.statValue}><Money>{fmt.money(Math.abs(pr.growth))}</Money></span></div>

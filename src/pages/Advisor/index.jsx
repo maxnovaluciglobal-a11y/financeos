@@ -58,7 +58,7 @@ function calcTrafficLight(metrics, t) {
   } else if (savingLight === 'yellow') {
     signals.push({ id: 'saving', label: t('adv.tl.saving'), status: 'yellow', value: fmtPct(metrics.savingRate), note: t('adv.tl.saving.yellow', { pct: fmtPct(metrics.savingRate), min: fmtPct(SAVINGS.floorRate), goal: fmtPct(metrics.savingTarget) }) })
   } else {
-    signals.push({ id: 'saving', label: t('adv.tl.saving'), status: 'red',    value: fmtPct(metrics.savingRate), note: t('adv.tl.saving.red', { pct: fmtPct(metrics.savingRate) }) })
+    signals.push({ id: 'saving', label: t('adv.tl.saving'), status: 'red',    value: fmtPct(metrics.savingRate), note: t('adv.tl.saving.red', { pct: fmtPct(metrics.savingRate), min: fmtPct(SAVINGS.floorRate) }) })
   }
 
   // 2. Ratio deuda / ingreso anual — ya viene calculado en metrics.debtRatio

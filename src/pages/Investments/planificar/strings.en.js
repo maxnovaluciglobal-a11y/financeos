@@ -151,7 +151,7 @@ export default {
 
   'plan.proj.title': 'How much could you have?',
   'plan.proj.years': 'Years',
-  'plan.proj.rate': 'Assumed yearly return (%)',
+  'plan.proj.rate': 'Assumed real yearly return (%)',
   'plan.proj.rateHelp': 'This is your own assumption, between −20% and 20%. You can try several.',
   'plan.proj.initial': 'What you already have invested (US$)',
   'plan.proj.useValue': 'Use your portfolio value ({v})',
@@ -160,7 +160,8 @@ export default {
   'plan.proj.growth': 'What the return would add',
   'plan.proj.growthNeg': 'What the return would take away',
   'plan.proj.byYear': 'Year {y}: {v}',
-  'plan.proj.warn': 'This is not a guarantee. It is a calculation with a fixed return you choose; in reality returns change every year, can be negative, and this calculation leaves out inflation, fees and taxes.',
+  'plan.proj.bad': 'In a bad scenario, at {r} a year, you would have about {v}.',
+  'plan.proj.warn': 'This is not a guarantee. It is a calculation with a fixed real return (above inflation) that you choose, so the result is in today’s money. In reality returns change every year and can be negative; the calculation leaves out fees and taxes.',
   'plan.proj.err.years_range': 'Enter between 1 and 50 years.',
   'plan.proj.err.rate_range': 'Enter a return between −20 and 20.',
   'plan.proj.err.monthly_invalid': 'Enter the monthly contribution above.',

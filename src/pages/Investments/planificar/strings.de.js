@@ -151,7 +151,7 @@ export default {
 
   'plan.proj.title': 'Wie viel könnten Sie haben?',
   'plan.proj.years': 'Jahre',
-  'plan.proj.rate': 'Angenommene Jahresrendite (%)',
+  'plan.proj.rate': 'Angenommene reale Jahresrendite (%)',
   'plan.proj.rateHelp': 'Das ist Ihre eigene Annahme, zwischen −20 % und 20 %. Sie können mehrere ausprobieren.',
   'plan.proj.initial': 'Was Sie schon investiert haben (US$)',
   'plan.proj.useValue': 'Wert Ihres Portfolios verwenden ({v})',
@@ -160,7 +160,8 @@ export default {
   'plan.proj.growth': 'Was die Rendite hinzufügen würde',
   'plan.proj.growthNeg': 'Was die Rendite wegnehmen würde',
   'plan.proj.byYear': 'Jahr {y}: {v}',
-  'plan.proj.warn': 'Das ist keine Garantie. Es ist eine Rechnung mit einer festen Rendite, die Sie wählen; in Wirklichkeit ändern sich Renditen jedes Jahr, können negativ sein, und diese Rechnung lässt Inflation, Gebühren und Steuern außen vor.',
+  'plan.proj.bad': 'In einem schlechten Szenario, mit {r} im Jahr, hätten Sie etwa {v}.',
+  'plan.proj.warn': 'Das ist keine Garantie. Es ist eine Rechnung mit einer festen realen Rendite (über der Inflation), die Sie wählen; das Ergebnis ist also in heutigem Geld. In Wirklichkeit ändern sich Renditen jedes Jahr und können negativ sein; Gebühren und Steuern sind nicht enthalten.',
   'plan.proj.err.years_range': 'Geben Sie zwischen 1 und 50 Jahre ein.',
   'plan.proj.err.rate_range': 'Geben Sie eine Rendite zwischen −20 und 20 ein.',
   'plan.proj.err.monthly_invalid': 'Geben Sie oben die monatliche Einzahlung ein.',

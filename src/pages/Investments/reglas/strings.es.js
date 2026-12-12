@@ -7,10 +7,10 @@
 export default {
   'rul.title': 'Tus reglas hoy',
   'rul.date': 'Cierre del {d}',
-  'rul.countOne': 'Se cumple {n} de {m} tramos',
-  'rul.countMany': 'Se cumplen {n} de {m} tramos',
+  'rul.countOne': '{n} de {m} tramos con el precio en o bajo su media',
+  'rul.countMany': '{n} de {m} tramos con el precio en o bajo su media',
   'rul.whatLabel': "¿Qué es un tramo?",
-  'rul.what': "Tu regla reparte el dinero de cada activo en 4 tramos, uno por media de precio (20, 50, 100 y 200 días). Un tramo se cumple cuando el precio de hoy está en o bajo esa media.",
+  'rul.what': "Tu regla reparte el dinero de cada activo en 4 tramos, uno por media de precio (20, 50, 100 y 200 días). Un tramo queda marcado cuando el precio de hoy está en o bajo esa media.",
   'rul.rule': 'Tu regla: {lad} · {rsi}',
   'rul.lad.even': 'parejo entre las cuatro medias',
   'rul.lad.long': 'más peso en las medias largas',
@@ -19,7 +19,7 @@ export default {
   'rul.rsiOff': 'sin condición de RSI',
   'rul.list': 'Tus activos frente a tu regla',
 
-  'rul.st.meets': 'Cumple tu regla',
+  'rul.st.meets': 'En o bajo una media',
   'rul.st.near': 'Cerca',
   'rul.st.far': 'Lejos',
   'rul.st.none': 'Sin lectura',
@@ -36,7 +36,7 @@ export default {
   'rul.row.aria': '{t}: {state}, {fact}. Abrir Tus tramos',
 
   'rul.loading': 'Leyendo las medias de tus activos…',
-  'rul.empty.noPositions': 'Cuando agregues posiciones, aquí verás cuántos tramos de tu regla se cumplen hoy.',
+  'rul.empty.noPositions': 'Cuando agregues posiciones, aquí verás cuántos tramos tienen hoy el precio en o bajo su media.',
   'rul.empty.noReadings': 'Todavía no hay lectura de medias para tus activos: hacen falta al menos 20 cierres diarios.',
   'rul.empty.failed': 'No se pudieron leer las historias de precio ahora.',
   'rul.empty.noTramos': 'Tus activos todavía no tienen tramos con media.',
@@ -63,7 +63,7 @@ export default {
   'rul.edu': 'Información educativa, no es una recomendación de inversión. Es tu propia regla aplicada a datos públicos con posible retraso.',
 
   'rul.al.title': 'Avisos de tu regla',
-  'rul.al.all': 'Avisarme cuando un activo cumpla mi regla',
+  'rul.al.all': 'Avisarme cuando un activo llegue a una media de mi regla',
   'rul.al.allHelp': 'Todos tus activos, los de hoy y los que agregues.',
   'rul.al.pick': 'Elegir activos',
   'rul.al.pickLegend': 'Avisar solo por estos activos',
@@ -77,8 +77,8 @@ export default {
   'rul.al.closed': 'Con la app cerrada todavía no se revisa.',
 
   'rul.notice.label': 'Aviso de tu regla',
-  'rul.notice.rsi': '{t} llegó a su media de {n} días y cumple tu regla de RSI.',
-  'rul.notice.plain': '{t} llegó a su media de {n} días y cumple tu regla.',
+  'rul.notice.rsi': '{t} llegó a su media de {n} días con el RSI entre 30 y 45.',
+  'rul.notice.plain': '{t} llegó a su media de {n} días.',
   'rul.notice.dismiss': 'Cerrar el aviso',
   'rul.notice.sysTitle': 'Tus reglas · {t}',
 }

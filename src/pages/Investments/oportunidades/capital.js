@@ -32,7 +32,10 @@ const cents = (v) => Math.round(Number(v) * 100)
  */
 // La condición de RSI 30–45 va ENCENDIDA por defecto (modelo de julio de
 // Walter, decisión del 24-nov-2026); sin dato de RSI, el tramo no se cumple.
-export const DEFAULT_RSI_RULE = true
+// D8 (12-dic-2026): apagado por defecto. El RSI 30–45 "compra lo que cae" y,
+// encendido sin que la persona lo elija, se lee como una señal de acción.
+// Quien lo encendió en Ajustes (fos_invest_opp_rsi = 1) lo conserva.
+export const DEFAULT_RSI_RULE = false
 export function planCapital({ amount, alloc, readings = {}, ladder = DEFAULT_LADDER, rsiRule = DEFAULT_RSI_RULE } = {}) {
   const base = splitAmount(amount, alloc)
   if (!base.ok) return base

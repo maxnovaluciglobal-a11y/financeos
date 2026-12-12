@@ -132,13 +132,15 @@ describe('planCapital: reparto exacto', () => {
     expect(r.rows[1].tramos).toBeNull()
     expect(r.today).toBe(300)
   })
-  it('RSI 30–45 encendido por defecto (decisión de Walter, 24-nov-2026)', () => {
-    expect(DEFAULT_RSI_RULE).toBe(true)
+  it('RSI 30–45 apagado por defecto (D8, 12-dic-2026; antes encendido desde el 24-nov)', () => {
+    expect(DEFAULT_RSI_RULE).toBe(false)
     const r = planCapital({ amount: 100, alloc: [{ t: 'A', p: 100 }], readings: { A: { ...hitAll, rsi: 60 } } })
-    expect(r.today).toBe(0)
+    expect(r.today).toBe(100)
+    const on = planCapital({ amount: 100, alloc: [{ t: 'A', p: 100 }], readings: { A: { ...hitAll, rsi: 60 } }, rsiRule: true })
+    expect(on.today).toBe(0)
   })
   it('bordes de RSI: 30 y 45 cuentan; 29,9 y 45,1 no; sin RSI no cuenta y se marca', () => {
-    const at = (rsi) => planCapital({ amount: 100, alloc: [{ t: 'A', p: 100 }], readings: { A: { ...hitAll, rsi } } })
+    const at = (rsi) => planCapital({ amount: 100, alloc: [{ t: 'A', p: 100 }], readings: { A: { ...hitAll, rsi } }, rsiRule: true })
     expect(at(30).today).toBe(100)
     expect(at(45).today).toBe(100)
     expect(at(29.9).today).toBe(0)

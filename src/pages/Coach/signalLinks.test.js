@@ -60,9 +60,9 @@ describe('plurales reales en las señales', () => {
       }
     }
   })
-  it('la señal de presupuestos dice "2 presupuestos excedidos" en español', () => {
+  it('la señal de presupuestos dice "2 presupuestos pasaron su límite" en español', () => {
     const s = evaluateCoach({ budgetsExceeded: 2, budgetsNearLimit: 0, sym: '$' }).find(x => x.id === 'budget_exceeded')
-    expect(s.title).toBe('2 presupuestos excedidos')
+    expect(s.title).toBe('2 presupuestos pasaron su límite')
   })
 })
 
