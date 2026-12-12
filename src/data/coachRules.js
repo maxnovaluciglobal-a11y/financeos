@@ -15,6 +15,9 @@ import { maskMoney } from '../utils/money.js'
 import { projectEndOfMonth } from '../utils/projection.js'
 import { pendingTotals } from '../utils/recurring.js'
 import { monthSavingRate, monthLeft } from '../utils/monthLeft.js'
+import { referenceIncome, averageMonthlyIncome } from '../core/finance/income.js'
+import { isDebtFirstProfile, TAX_PROVISION_CATEGORIES } from '../core/finance/policy.js'
+import { activeTemplateAlerts } from '../core/finance/templateAlerts.js'
 // Motor de reglas del FinanceOS Coach
 // Configurable sin tocar componentes React
 // Cada regla: id, categoría, condición, severidad, mensaje, acción sugerida
@@ -235,6 +238,19 @@ export const COACH_RULES = [
     } : null,
   },
   {
+    // D6: perfil "Salir de deudas". Mientras quede deuda con tasa alta, cada
+    // peso extra va a esa deuda antes que a metas que no sean el primer mes
+    // de fondo de emergencia.
+    id: 'debt_first',
+    category: 'ccat.debts',
+    evaluate: (m, tr) => m.debtFirst && m.highRateDebts > 0 ? {
+      severity: 'attention',
+      title: tr('cr.debtFirst.title'),
+      msg: tr(pl('cr.debtFirst.msg', m.highRateDebts), { n: m.highRateDebts }),
+      action: tr('cr.debtFirst.action'),
+    } : null,
+  },
+  {
     id: 'card_pay_full',
     category: 'ccat.debts',
     evaluate: (m, tr) => m.cardsWithBalance > 0 ? {
@@ -307,6 +323,19 @@ export const COACH_RULES = [
       title: tr('cr.goalsGood.title'),
       msg: tr(pl('cr.goalsGood.msg', m.goalsOnTrack), { n: m.goalsOnTrack }),
       action: null,
+    } : null,
+  },
+
+  // ── PERFIL (D6) ────────────────────────────────────────────────────────────
+  // Las alertas de la plantilla activa que se cumplen hoy (templateAlerts.js).
+  {
+    id: 'profile_alerts',
+    category: 'ccat.profile',
+    evaluate: (m, tr) => Array.isArray(m.templateAlerts) && m.templateAlerts.length ? {
+      severity: 'attention',
+      title: tr('cr.profileAlerts.title'),
+      msg: m.templateAlerts.map(k => tr(k)).join(' · '),
+      action: tr('cr.profileAlerts.action'),
     } : null,
   },
 
@@ -428,7 +457,9 @@ export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, sub
 
   // Deudas — solo ámbito personal (excluye deudas de propiedad/inversión), mismo
   // cálculo que el score y el Modo Asesor (ver personalDebtRatio en utils/personal.js).
-  const { totalDebt, monthlyPayments: debtMonthlyPayments, ratio: debtLoad } = personalDebtRatio(debts, refIncome)
+  // D6: un perfil independiente usa el ingreso promedio de 3 meses (income.js).
+  const debtIncome = referenceIncome({ incomes, activeMonth, settings, fallback: refIncome })
+  const { totalDebt, monthlyPayments: debtMonthlyPayments, ratio: debtLoad } = personalDebtRatio(debts, debtIncome)
   const ownDebts = personalDebts(debts).filter(d => (Number(d.balance) || 0) > 0)
   const highRateDebts = ownDebts.filter(d => isHighRateDebt(d, settings?.country)).length
   const debtsNotCovering = ownDebts.filter(d => !minPaymentCoversInterest(d)).length
@@ -464,7 +495,26 @@ export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, sub
     }
   } catch { /* sin acceso a localStorage: se asume que nunca hubo respaldo */ }
 
-  return {
+  // D6: datos para las alertas de la plantilla activa (templateAlerts.js).
+  const monthExp = expenses.filter(r => r.date?.startsWith(activeMonth) && !r?.inv)
+  const sumWhere = (pred) => monthExp.filter(pred).reduce((s, r) => s + (Number(r.amount) || 0), 0)
+  const monthExpTotal = sumWhere(() => true)
+  const shareOfIncome = (v) => (monthlyIncome > 0 ? v / monthlyIncome : 0)
+  const goalList = Array.isArray(goals) ? goals : []
+  const profile = {
+    templateId: settings?.activeTemplateId || null,
+    debtFirst: isDebtFirstProfile(settings),
+    incomeAvg3: averageMonthlyIncome({ incomes, activeMonth }),
+    taxProvisionThisMonth: sumWhere(r => TAX_PROVISION_CATEGORIES.has(r.category)),
+    entertainmentShare: shareOfIncome(sumWhere(r => r.category === 'Entretención')),
+    educationShare: shareOfIncome(sumWhere(r => String(r.category || '').startsWith('Educación'))),
+    wantsShare: monthExpTotal > 0 ? sumWhere(r => r.type === 'Deseo') / monthExpTotal : 0,
+    ownerSalaryRecorded: incomes.some(r => r.date?.startsWith(activeMonth) && r.category === 'Sueldo del dueño'),
+    goalsCount: goalList.length,
+    goalsWithoutDate: goalList.filter(g => !g?.targetDate).length,
+  }
+
+  const metrics = {
     sym, activeMonth,
     hideAmounts: !!settings?.hideAmounts,
     monthlyIncome, monthlyExpense, cashFlow, savingsRate, savingsTarget: savingsTarget(settings),
@@ -474,5 +524,8 @@ export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, sub
     emergencyFundMonths, emergencyBase, emergencyTarget: emergencyTargetMonths(settings), hasEmergencyGoal: !!emergencyGoal,
     goalsStalled, goalsOnTrack,
     daysSinceBackup, neverBackedUp,
+    ...profile,
   }
+  metrics.templateAlerts = activeTemplateAlerts(profile.templateId, metrics)
+  return metrics
 }

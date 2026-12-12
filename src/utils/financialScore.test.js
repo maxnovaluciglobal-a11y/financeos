@@ -1,9 +1,8 @@
-// Cobertura de src/utils/financialScore.js — no existía ningún test antes de
-// esta migración al modelo del brand book moyiq (Flujo de caja 30% / Colchón
-// de emergencia 20% / Carga de deuda 20% / Progreso de metas 15% /
-// Consistencia de datos 15%). Fija los 5 pesos exactos, cada escalón de cada
-// factor, y los dos casos límite (score 100 y score 0) para que un cambio
-// futuro de pesos o umbrales no pase desapercibido.
+// Cobertura de src/utils/financialScore.js — IQ Score v2 (D5, 12-dic-2026):
+// Flujo de caja 30 / Colchón de emergencia 20 / Carga de deuda 20 / Metas por
+// ritmo 15 / Margen para disfrutar 10 / Datos al día 5. Fija los 6 pesos,
+// cada escalón de cada factor y los dos casos límite (100 y 0) para que un
+// cambio futuro de pesos o umbrales no pase desapercibido.
 import { describe, it, expect } from 'vitest'
 import { scoreLevel, SCORE_LEVELS, calcFinancialScore, weakestFactor, nextStepMessage } from './financialScore.js'
 
@@ -27,9 +26,9 @@ function baseInput(overrides = {}) {
 }
 
 describe('calcFinancialScore — estructura del modelo', () => {
-  it('los 5 factores tienen exactamente los pesos del brand book (30/20/20/15/15) y suman 100', () => {
+  it('los 6 factores tienen los pesos de la v2 (30/20/20/15/10/5) y suman 100', () => {
     const r = calcFinancialScore(baseInput(), rawT)
-    expect(r.breakdown.map(b => b.max)).toEqual([30, 20, 20, 15, 15])
+    expect(r.breakdown.map(b => b.max)).toEqual([30, 20, 20, 15, 10, 5])
     expect(r.breakdown.reduce((s, b) => s + b.max, 0)).toBe(100)
   })
 
@@ -40,6 +39,7 @@ describe('calcFinancialScore — estructura del modelo', () => {
       'score.emergencyCushion',
       'score.debtLoad',
       'score.goalsProgress',
+      'score.enjoyMargin',
       'score.dataConsistency',
     ])
   })
@@ -50,28 +50,28 @@ describe('calcFinancialScore — estructura del modelo', () => {
     expect(r.breakdown[1].label).toBe('Colchón de emergencia')
     expect(r.breakdown[2].label).toBe('Carga de deuda')
     expect(r.breakdown[3].label).toBe('Progreso de metas')
-    expect(r.breakdown[4].label).toBe('Consistencia de datos')
+    expect(r.breakdown[4].label).toBe('Margen para disfrutar')
+    expect(r.breakdown[5].label).toBe('Datos al día')
   })
 })
 
 describe('calcFinancialScore — casos límite', () => {
-  it('score 100 cuando los 5 factores están al máximo', () => {
+  it('score 100 cuando los 6 factores están al máximo', () => {
     const r = calcFinancialScore(baseInput({
-      savingRate: 0.25, // ≥ savingsRateGood (0.20)
-      expenses: [{ date: '2026-09-05', amount: 1000, category: 'Comida' }], // monthlyExpense=1000, 100% categorizado
-      goals: [{ name: 'Fondo de emergencia', saved: 5000 }], // 5 meses ≥ emergencyFundMonthsGood (3), y con progreso
+      incomes: [{ date: '2026-09-01', amount: 5000 }],
+      expenses: [{ date: '2026-09-05', amount: 1000, category: 'Comida' }], // flujo 80 %, 100 % categorizado
+      goals: [{ name: 'Fondo de emergencia', target: 3000, saved: 5000, targetDate: '2026-12-31' }], // 5 meses y meta cumplida
       debts: [],       // sin deuda personal
-      incomes: [],
       syncEnabled: false, // local-only no penaliza
-    }), rawT)
-    expect(r.breakdown.map(b => b.pts)).toEqual([30, 20, 20, 15, 15])
+    }), rawT) // margen: 1 − 1000/5000 − 15 % = 65 %
+    expect(r.breakdown.map(b => b.pts)).toEqual([30, 20, 20, 15, 10, 5])
     expect(r.score).toBe(100)
     expect(r.label).toBe('score.ok')
     expect(r.level).toBe('ok')
     expect(r.color).toBe('var(--pos)')
   })
 
-  it('score 0 cuando los 5 factores están al mínimo', () => {
+  it('score 0 cuando los 6 factores están al mínimo', () => {
     const r = calcFinancialScore(baseInput({
       savingRate: -0.3, // flujo de caja negativo
       expenses: [
@@ -84,7 +84,7 @@ describe('calcFinancialScore — casos límite', () => {
       syncEnabled: true,
       lastSyncAt: NOW - 30 * 86400000, // 30 días sin sincronizar
     }), rawT)
-    expect(r.breakdown.map(b => b.pts)).toEqual([0, 0, 0, 0, 0])
+    expect(r.breakdown.map(b => b.pts)).toEqual([0, 0, 0, 0, 0, 0])
     expect(r.score).toBe(0)
     expect(r.label).toBe('score.risk')
     expect(r.level).toBe('risk')
@@ -185,68 +185,115 @@ describe('calcFinancialScore — Carga de deuda (0-20): cuotas mensuales ÷ ingr
   })
 })
 
-describe('calcFinancialScore — Progreso de metas (0-15)', () => {
-  it('al menos una meta con progreso → 15 pts', () => {
-    const r = calcFinancialScore(baseInput({ goals: [{ name: 'Viaje', saved: 100 }, { name: 'Auto', saved: 0 }] }), rawT)
+describe('calcFinancialScore — Metas por ritmo (0-15, D5)', () => {
+  // 2026-09 → 2027-08 = 12 meses: 1.200 piden 100 por mes.
+  const goal = (id, priority, extra = {}) => ({ id, name: `Meta ${id}`, priority, target: 1200, saved: 0, targetDate: '2027-08-31', ...extra })
+  it('sin metas → 0 pts', () => {
+    expect(calcFinancialScore(baseInput({ goals: [] }), rawT).breakdown[3].pts).toBe(0)
+  })
+  it('metas sin fecha: 5 si alguna tiene algo ahorrado, 0 si no (no hay ritmo que medir)', () => {
+    expect(calcFinancialScore(baseInput({ goals: [{ name: 'Viaje', saved: 100 }] }), rawT).breakdown[3].pts).toBe(5)
+    expect(calcFinancialScore(baseInput({ goals: [{ name: 'Viaje', saved: 0 }] }), rawT).breakdown[3].pts).toBe(0)
+  })
+  it('todas al ritmo que pide su fecha → 15', () => {
+    const r = calcFinancialScore(baseInput({ goals: [goal('a', 'Alta'), goal('b', 'Media')], goalAvailable: 200 }), rawT)
     expect(r.breakdown[3].pts).toBe(15)
   })
-  it('hay metas pero ninguna con progreso → 7 pts', () => {
-    const r = calcFinancialScore(baseInput({ goals: [{ name: 'Viaje', saved: 0 }] }), rawT)
-    expect(r.breakdown[3].pts).toBe(7)
+  it('una de dos al día (lo disponible alcanza solo para la de mayor prioridad) → 8', () => {
+    const r = calcFinancialScore(baseInput({ goals: [goal('a', 'Alta'), goal('b', 'Media')], goalAvailable: 100 }), rawT)
+    expect(r.breakdown[3].pts).toBe(8)
   })
-  it('sin metas → 0 pts', () => {
-    const r = calcFinancialScore(baseInput({ goals: [] }), rawT)
+  it('una meta cumplida cuenta como al día; una vencida, como atrasada', () => {
+    const done = calcFinancialScore(baseInput({ goals: [goal('a', 'Alta', { saved: 1200 })] }), rawT)
+    expect(done.breakdown[3].pts).toBe(15)
+    const late = calcFinancialScore(baseInput({ goals: [goal('a', 'Alta', { targetDate: '2026-05-01' })], goalAvailable: 5000 }), rawT)
+    expect(late.breakdown[3].pts).toBe(0)
+  })
+  it('tener algo ahorrado ya no alcanza: una meta fechada atrasada da 0 aunque tenga ahorro', () => {
+    const r = calcFinancialScore(baseInput({ goals: [goal('a', 'Alta', { saved: 600 })], goalAvailable: 0 }), rawT)
     expect(r.breakdown[3].pts).toBe(0)
   })
 })
 
-describe('calcFinancialScore — Consistencia de datos (0-15): % categorizado (0-9) + antigüedad de sync (0-6)', () => {
-  it('sin movimientos → ratio neutral (no castiga al usuario nuevo): 9 pts de categorización', () => {
+describe('calcFinancialScore — Margen para disfrutar (0-10, D5)', () => {
+  const inc = [{ date: '2026-09-01', amount: 1000 }]
+  const ess = (amount, date = '2026-09-03') => ({ date, amount, category: 'Vivienda' })
+  it.each([
+    [500, 10], // 1 − 0,50 − 0,15 = 35 %
+    [650, 10], // 20 % exacto
+    [700, 5],  // 15 %
+    [800, 0],  // 5 %
+  ])('costos fijos %i sobre ingreso 1000 → %i pts', (fixed, expected) => {
+    expect(calcFinancialScore(baseInput({ incomes: inc, expenses: [ess(fixed)] }), rawT).breakdown[4].pts).toBe(expected)
+  })
+  it('sin ingreso no hay margen → 0', () => {
+    expect(calcFinancialScore(baseInput({ expenses: [ess(100)] }), rawT).breakdown[4].pts).toBe(0)
+  })
+  it('usa el gasto esencial promedio de 3 meses: un gasto puntual del mes no hunde el margen', () => {
+    const expenses = [ess(500, '2026-06-03'), ess(500, '2026-07-03'), ess(500, '2026-08-03'), ess(900)]
+    expect(calcFinancialScore(baseInput({ incomes: inc, expenses }), rawT).breakdown[4].pts).toBe(10)
+  })
+  it('los deseos no cuentan como costos fijos', () => {
+    const expenses = [ess(500), { date: '2026-09-04', amount: 300, category: 'Ropa', type: 'Deseo' }]
+    expect(calcFinancialScore(baseInput({ incomes: inc, expenses }), rawT).breakdown[4].pts).toBe(10)
+  })
+  it('descuenta la meta de ahorro del usuario (D2)', () => {
+    const r = (pct) => calcFinancialScore(baseInput({ incomes: inc, expenses: [ess(500)], settings: { savingsTargetPct: pct } }), rawT).breakdown[4].pts
+    expect(r(25)).toBe(10) // 25 %
+    expect(r(35)).toBe(5)  // 15 %
+  })
+})
+
+describe('calcFinancialScore — Datos al día (0-5): % categorizado (0-3) + antigüedad de sync (0-2)', () => {
+  it('sin movimientos → ratio neutral (no castiga al usuario nuevo): 3 pts de categorización', () => {
     const r = calcFinancialScore(baseInput({ expenses: [], incomes: [], syncEnabled: false }), rawT)
-    expect(r.breakdown[4].pts).toBe(9 + 6) // 100% categorizado (N/A) + sync no aplica
+    expect(r.breakdown[5].pts).toBe(3 + 2) // 100% categorizado (N/A) + sync no aplica
   })
 
   it.each([
-    [0, 4, 9],  // 0/4 importado = 100% categorizado ≥ 0.95
-    [2, 10, 6], // 2/10 importado = 80% ≥ 0.80
-    [5, 10, 3], // 5/10 importado = 50% ≥ 0.50
+    [0, 4, 3],  // 0/4 importado = 100% categorizado ≥ 0.95
+    [2, 10, 2], // 2/10 importado = 80% ≥ 0.80
+    [5, 10, 1], // 5/10 importado = 50% ≥ 0.50
     [6, 10, 0], // 6/10 importado = 40% < 0.50
   ])('%i de %i movimientos "Importado" → %i pts de categorización (sync desactivado, neutral)', (imported, total, expectedCatPts) => {
     const expenses = Array.from({ length: total }, (_, i) => ({
       date: '2026-09-01', amount: 10, category: i < imported ? 'Importado' : 'Comida',
     }))
     const r = calcFinancialScore(baseInput({ expenses, incomes: [], syncEnabled: false }), rawT)
-    expect(r.breakdown[4].pts).toBe(expectedCatPts + 6) // sync desactivado = 6 pts neutrales
+    expect(r.breakdown[5].pts).toBe(expectedCatPts + 2) // sync desactivado = 2 pts neutrales
   })
 
-  it('sync desactivado (local-only, DNA privacy-first): no se penaliza, suma el máximo (6 pts) aunque nunca haya sincronizado', () => {
+  it('sync desactivado (local-only, DNA privacy-first): no se penaliza, suma el máximo (2 pts) aunque nunca haya sincronizado', () => {
     const r = calcFinancialScore(baseInput({ syncEnabled: false, lastSyncAt: null }), rawT)
-    expect(r.breakdown[4].pts).toBe(9 + 6)
+    expect(r.breakdown[5].pts).toBe(3 + 2)
   })
 
-  it('sync activado pero nunca corrió → 0 pts de esa mitad (dato realmente desactualizado)', () => {
+  it('sync activado pero nunca corrió → 0 pts de esa parte (dato realmente desactualizado)', () => {
     const r = calcFinancialScore(baseInput({ syncEnabled: true, lastSyncAt: null }), rawT)
-    expect(r.breakdown[4].pts).toBe(9 + 0)
+    expect(r.breakdown[5].pts).toBe(3 + 0)
   })
 
   it.each([
-    [12 * 3600 * 1000, 6],       // hace 12 horas
-    [24 * 3600 * 1000, 6],       // exactamente 1 día (borde inclusive)
-    [5 * 86400000, 3],           // hace 5 días
-    [7 * 86400000, 3],           // exactamente 7 días (borde inclusive)
+    [12 * 3600 * 1000, 2],       // hace 12 horas
+    [24 * 3600 * 1000, 2],       // exactamente 1 día (borde inclusive)
+    [5 * 86400000, 1],           // hace 5 días
+    [7 * 86400000, 1],           // exactamente 7 días (borde inclusive)
     [10 * 86400000, 0],          // hace 10 días
-  ])('sync activado, último sync hace %i ms → %i pts de esa mitad', (ageMs, expectedSyncPts) => {
+  ])('sync activado, último sync hace %i ms → %i pts de esa parte', (ageMs, expectedSyncPts) => {
     const r = calcFinancialScore(baseInput({ syncEnabled: true, lastSyncAt: NOW - ageMs }), rawT)
-    expect(r.breakdown[4].pts).toBe(9 + expectedSyncPts)
+    expect(r.breakdown[5].pts).toBe(3 + expectedSyncPts)
   })
 })
 
 describe('calcFinancialScore — etiqueta y color según score total', () => {
+  const inc1000 = [{ date: '2026-09-01', amount: 1000 }]
   it('score 80 → bien (D3: ≥70)', () => {
-    // 30 (flujo) + 0 (colchón, sin meta) + 20 (deuda, sin deuda) + 15 (metas, con progreso) + 15 (datos, todo al día) = 80
+    // 30 (flujo 70 %) + 0 (colchón, sin meta) + 20 (sin deuda) + 15 (meta al ritmo) + 10 (margen 55 %) + 5 (datos) = 80
     const r = calcFinancialScore(baseInput({
-      savingRate: 0.25,
-      goals: [{ name: 'Viaje', saved: 100 }],
+      incomes: inc1000,
+      expenses: [{ date: '2026-09-02', amount: 300, category: 'Comida' }],
+      goals: [{ id: 'v', name: 'Viaje', target: 1000, saved: 100, targetDate: '2026-12-31', priority: 'Alta' }],
+      goalAvailable: 1000,
     }), rawT)
     expect(r.score).toBe(80)
     expect(r.label).toBe('score.ok')
@@ -254,22 +301,11 @@ describe('calcFinancialScore — etiqueta y color según score total', () => {
     expect(r.color).toBe('var(--pos)')
   })
 
-  it('score 60 → atención (D3: 40–69; antes era "bueno")', () => {
-    // 30 (flujo) + 0 (colchón, meta de emergencia sin progreso) + 15 (deuda, ratio<0.20)
-    // + 15 (metas, con progreso vía una meta NO-emergencia) + 0 (datos, <50% categorizado
-    // sobre expenses+incomes combinados, y sync viejo) = 60
+  it('score 60 → atención (D3: 40–69)', () => {
+    // 30 (flujo) + 0 (colchón) + 20 (sin deuda) + 0 (sin metas) + 10 (margen) + 0 (todo importado y sync viejo) = 60
     const r = calcFinancialScore(baseInput({
-      savingRate: 0.25,
-      goals: [{ name: 'Fondo de emergencia', saved: 0 }, { name: 'Viaje', saved: 500 }],
       incomes: [{ date: '2026-09-01', amount: 1000, category: 'Importado' }],
-      debts: [{ balance: 1000 }],
-      expenses: [
-        { date: '2026-09-01', amount: 10, category: 'Comida' },
-        { date: '2026-09-02', amount: 10, category: 'Transporte' },
-        { date: '2026-09-03', amount: 10, category: 'Importado' },
-        { date: '2026-09-04', amount: 10, category: 'Importado' },
-        { date: '2026-09-05', amount: 10, category: 'Importado' },
-      ],
+      expenses: [{ date: '2026-09-02', amount: 300, category: 'Importado' }],
       syncEnabled: true,
       lastSyncAt: NOW - 10 * 86400000,
     }), rawT)
@@ -280,15 +316,10 @@ describe('calcFinancialScore — etiqueta y color según score total', () => {
   })
 
   it('score 40 (borde inclusive) → atención', () => {
-    // 20 (flujo, entre piso y meta) + 0 (colchón) + 20 (deuda, sin deuda) + 0 (metas) + 0 (datos) = 40
+    // 20 (flujo 12 %, entre piso y meta) + 0 (colchón) + 20 (sin deuda) + 0 (metas) + 0 (margen) + 0 (datos) = 40
     const r = calcFinancialScore(baseInput({
-      savingRate: 0.12,
-      goals: [],
-      expenses: [
-        { date: '2026-09-01', amount: 10, category: 'Importado' },
-        { date: '2026-09-02', amount: 10, category: 'Importado' },
-        { date: '2026-09-03', amount: 10, category: 'Comida' },
-      ],
+      incomes: [{ date: '2026-09-01', amount: 1000, category: 'Importado' }],
+      expenses: [{ date: '2026-09-02', amount: 880, category: 'Importado' }],
       syncEnabled: true,
       lastSyncAt: NOW - 10 * 86400000,
     }), rawT)
@@ -299,21 +330,17 @@ describe('calcFinancialScore — etiqueta y color según score total', () => {
   })
 
   it('score 38 (bajo el piso de atención) → riesgo', () => {
-    // 10 (flujo) + 0 (colchón, sin meta que matchee) + 15 (deuda, ratio<0.20) + 7 (metas,
-    // sin progreso) + 6 (datos: <50% categorizado sobre expenses+incomes combinados,
-    // sync desactivado = 6 pts neutrales) = 38
+    // 10 (flujo 2 %) + 0 (colchón) + 15 (deuda, cuota 10 %) + 8 (una de dos metas al ritmo)
+    // + 0 (margen negativo) + 5 (datos) = 38
     const r = calcFinancialScore(baseInput({
-      savingRate: 0.02,
-      goals: [{ name: 'Viaje', saved: 0 }],
-      incomes: [{ date: '2026-09-01', amount: 1000 }], // sin categoría: cuenta en el denominador
-      debts: [{ balance: 1000 }],
-      expenses: [
-        { date: '2026-09-01', amount: 245, category: 'Comida' },
-        { date: '2026-09-02', amount: 245, category: 'Importado' },
-        { date: '2026-09-03', amount: 245, category: 'Importado' },
-        { date: '2026-09-04', amount: 245, category: 'Importado' },
-      ], // flujo (1000 − 980) / 1000 = 2 % (desde FIN-2 sale de los datos, no del savingRate pasado). 3 de 5 movimientos (4 expenses + 1 income) importados → ratio 0.4 < 0.50 → 0 pts
-      syncEnabled: false,
+      incomes: inc1000,
+      expenses: [{ date: '2026-09-01', amount: 980, category: 'Comida' }],
+      debts: [{ balance: 1000, minPayment: 100 }],
+      goals: [
+        { id: 'a', name: 'Auto', target: 1200, saved: 0, targetDate: '2027-08-31', priority: 'Alta' },
+        { id: 'b', name: 'Viaje', target: 1200, saved: 0, targetDate: '2027-08-31', priority: 'Media' },
+      ],
+      goalAvailable: 100,
     }), rawT)
     expect(r.score).toBe(38)
     expect(r.label).toBe('score.risk')
@@ -325,7 +352,7 @@ describe('calcFinancialScore — etiqueta y color según score total', () => {
 describe('breakdown · key estable y weakestFactor', () => {
   it('cada factor trae una key que no depende del idioma', () => {
     const r = calcFinancialScore({ savingRate: 0, expenses: [], debts: [], goals: [], incomes: [], activeMonth: '2026-10' })
-    expect(r.breakdown.map(b => b.key)).toEqual(['cashFlow', 'emergencyCushion', 'debtLoad', 'goalsProgress', 'dataConsistency'])
+    expect(r.breakdown.map(b => b.key)).toEqual(['cashFlow', 'emergencyCushion', 'debtLoad', 'goalsProgress', 'enjoyMargin', 'dataConsistency'])
   })
 
   it('devuelve el factor con menor proporción y, a igualdad, el primero', () => {

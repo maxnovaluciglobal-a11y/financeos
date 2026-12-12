@@ -30,7 +30,8 @@ export const isEssentialExpense = (e) => !!e && !e.inv && e.type !== 'Deseo' && 
  * Gasto mensual de referencia (D3, 12-dic-2026): promedio del gasto ESENCIAL
  * de los últimos `EMERGENCY.baseMonths` meses COMPLETOS anteriores al mes
  * activo que tienen gastos. Sin historia, `fallback` (el gasto proyectado del
- * mes que calcula quien llama); sin eso, 0.
+ * mes que calcula quien llama) por la parte ESENCIAL de lo registrado en el
+ * mes activo; sin eso, 0.
  * @param {{ expenses?: any[], activeMonth: string, fallback?: number }} p
  * @returns {number}
  */
@@ -45,7 +46,15 @@ export function emergencyMonthlyBase({ expenses = [], activeMonth, fallback = 0 
   }
   const withData = [...totals.values()].filter(v => v > 0)
   if (withData.length) return withData.reduce((s, v) => s + v, 0) / withData.length
-  return Math.max(0, Number(fallback) || 0)
+  let all = 0, essential = 0
+  for (const e of Array.isArray(expenses) ? expenses : []) {
+    if (!e || e.inv || String(e.date || '').slice(0, 7) !== activeMonth) continue
+    const a = Number(e.amount) || 0
+    all += a
+    if (isEssentialExpense(e)) essential += a
+  }
+  const share = all > 0 ? essential / all : 1
+  return Math.max(0, (Number(fallback) || 0) * share)
 }
 
 /**

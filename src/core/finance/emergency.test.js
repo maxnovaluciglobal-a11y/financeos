@@ -25,6 +25,10 @@ describe('emergencyMonthlyBase: una sola base para Coach, IQ Score, Asesor y Met
     expect(emergencyMonthlyBase({ expenses: [e('2026-12-01', 50)], activeMonth: '2026-12', fallback: 700 })).toBe(700)
     expect(emergencyMonthlyBase({ expenses: [], activeMonth: '2026-01' })).toBe(0)
   })
+  it('sin historia, el fallback se recorta a la parte esencial de lo registrado en el mes', () => {
+    const expenses = [e('2026-12-01', 600, { type: 'Necesidad' }), e('2026-12-02', 400, { type: 'Deseo' })]
+    expect(emergencyMonthlyBase({ expenses, activeMonth: '2026-12', fallback: 1000 })).toBe(600)
+  })
   it('cruza el año', () => {
     expect(emergencyMonthlyBase({ expenses: [e('2025-12-15', 600)], activeMonth: '2026-01' })).toBe(600)
   })

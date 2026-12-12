@@ -7,6 +7,7 @@
 import { isOwed } from './debtDirection.js'
 import { projectEndOfMonth } from './projection.js'
 import { NON_CONSUMER_DEBT_TYPES } from '../core/finance/policy.js'
+import { referenceIncome } from '../core/finance/income.js'
 
 export const isInvestment = (r) => !!(r && r.inv)
 
@@ -75,7 +76,8 @@ export function personalDebtRatio(debts, monthlyIncome) {
 // pendingTotals(monthPlan)). Sin `pending`, antes del cobro el ingreso
 // proyectado era 0 y el Asesor marcaba la carga al 100 % en rojo mientras el
 // score daba 15 de 20 (auditoría 360, G2-N5; regresión parcial de FIN-11).
-export function monthDebtLoad({ debts, incomes, expenses, activeMonth, pending = null, now = null }) {
+// D6: un perfil independiente (`settings`) usa el ingreso promedio de 3 meses.
+export function monthDebtLoad({ debts, incomes, expenses, activeMonth, pending = null, now = null, settings = null }) {
   const { projInc } = projectEndOfMonth({ incomes, expenses, activeMonth, pending, now })
-  return personalDebtRatio(debts, projInc)
+  return personalDebtRatio(debts, referenceIncome({ incomes, activeMonth, settings, fallback: projInc }))
 }

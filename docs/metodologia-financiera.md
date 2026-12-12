@@ -24,9 +24,19 @@ Origen: auditoría de reglas del 08-dic-2026 (`02 - MOY IQ/01 - Estrategia e Inv
 | Gasto sin culpa (deseos) | máximo 35 % del **ingreso** | gastos con `type: 'Deseo'` / ingreso del mes; Asesor y Reportes avisan por encima | D1 (antes 30 %, regla 50/30/20) |
 | Reportes, "Plan de gasto consciente" | págate primero ≥ meta · fijos ≤ 60 % · gasto sin culpa ≤ 35 % | `reportsModel.js` `spendingPlanRows`, la misma cuenta en pantalla y PDF | D1 (el PDF sumaba además la deuda total a las necesidades) |
 | Metas | por **ritmo**, no por porcentaje | ¿lo disponible del mes alcanza el aporte que pide la fecha? (`goalStatus.js`) | UI-Q5 |
+| IQ Score v2 | flujo de caja 30 · colchón 20 · deuda 20 · metas 15 · margen para disfrutar 10 · datos al día 5 | `SCORE_WEIGHTS`, `utils/financialScore.js` | D5, 12-dic-2026 (antes 30/20/20/15/15, sin margen) |
+| IQ Score, metas | 15 × (metas fechadas al ritmo o cumplidas) / metas fechadas; sin metas fechadas, 5 si alguna tiene ahorro | el mismo `goalStatuses` que Metas y el Coach, con lo disponible del mes | D5 (antes daba 15 con tener $1 ahorrado en cualquier meta) |
+| IQ Score, margen para disfrutar | ≥ 20 % del ingreso → 10 · ≥ 10 % → 5 · menos → 0 | 1 − gasto esencial (base del fondo) / ingreso − max(meta de ahorro, piso) | Sethi (gasto sin culpa, piso 20 %) y CFPB (bienestar financiero) · D5 |
+| IQ Score, datos al día | categorizado 3 (≥ 95 %) / 2 (≥ 80 %) / 1 (≥ 50 %) + sync 2 (al día o desactivado) / 1 (≤ 7 días) | `% categorizado` sobre ingresos y gastos del mes | D5 (antes valía 15 de 100) |
+| Ingreso de referencia, perfil independiente | promedio de los últimos 3 meses completos con ingresos | `core/finance/income.js`; lo usan la carga de deuda (Coach, IQ Score, Asesor) y el margen para disfrutar | D6 |
+| Provisión de impuestos | Freelancer 15 % · Pyme 12 % del ingreso (presupuesto sugerido de la plantilla); alerta si no hay gasto en `Provisión impuestos` / `Impuestos negocio` en el mes | `TAX_PROVISION_CATEGORIES` | D6 |
+| Perfil "Salir de deudas" | modo deuda primero: con deuda cara, el Coach prioriza la deuda sobre las metas (salvo el primer mes de fondo) | Coach `debt_first` | D6 |
+| Alertas de plantilla | cada una de las 21 tiene su condición; las 2 que la app no puede medir (gasto del negocio mezclado, ingreso por miembro de la pareja) no se muestran | `core/finance/templateAlerts.js`, Coach `profile_alerts` | D6 (inconsistencia #8: antes se guardaban y nunca se evaluaban) |
 
 **Necesidad o deseo.** Un gasto nuevo se marca 'Deseo' si su categoría está en `LIFESTYLE_CATEGORIES`: Entretención, Ropa, Viajes, Deporte, Educación, Streaming, Música y Delivery. El resto se marca 'Necesidad'. Se cambia en Movimientos. El asistente de Presupuestos usa la misma separación. "Educación hijos" es necesidad.
 
 ## Decisiones aplicadas (12-dic-2026)
 
-D1, D2, D3 y D4 están aplicadas. D5 (IQ Score v2), D6 (perfiles), D7 (tono) y D8 (Inversiones) se documentan abajo a medida que entran.
+D1 a D6 están aplicadas. D7 (tono) y D8 (Inversiones) se documentan abajo a medida que entran.
+
+**Aviso del cambio de IQ Score.** La tarjeta del IQ Score muestra hasta el 28-feb-2027 que el puntaje cambió de fórmula, para que una baja no se lea como un empeoramiento (`score.v2Changed`).

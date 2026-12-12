@@ -420,7 +420,7 @@ export default function Advisor() {
   // G2-N5: con los fijos pendientes (el sueldo previsto), como el IQ Score.
   const plan = useMemo(() => monthPlan(rules || [], activeMonth, { incomes: _incAll || [], expenses: _expAll || [], today: localDateStr() }), [rules, activeMonth, _incAll, _expAll])
   const pending = useMemo(() => pendingTotals(plan), [plan])
-  const { totalDebt, ratio: debtRatio } = monthDebtLoad({ debts, incomes, expenses, activeMonth, pending })
+  const { totalDebt, ratio: debtRatio } = monthDebtLoad({ debts, incomes, expenses, activeMonth, pending, settings })
   const totalMinPayments = personalDebts(debts).reduce((s, d) => s + (d.minPayment || 0), 0)
 
   // Presupuestos excedidos

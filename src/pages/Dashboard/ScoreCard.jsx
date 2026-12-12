@@ -45,7 +45,9 @@ function Sparkline({ history, color }) {
 }
 
 // Aviso del cambio de método del IQ Score (FIN-2 y FIN-11, 19-oct-2026).
-const SCORE_METHOD_NOTICE_UNTIL = new Date(2026, 11, 31).getTime()
+// D5 (IQ Score v2, 12-dic-2026): aviso del cambio de método por dos meses
+// desde la entrega. Ajustar si el despliegue se atrasa.
+const SCORE_METHOD_NOTICE_UNTIL = new Date(2027, 1, 28).getTime()
 
 export default function ScoreCard({ healthScore, activeMonth, isCurrentMonth, setPage, compact = false, linkPage = 'panorama', linkLabelKey = 'home.score.viewPanorama' }) {
   const { t } = useT()
@@ -159,7 +161,7 @@ export default function ScoreCard({ healthScore, activeMonth, isCurrentMonth, se
         })}
       </div>
       {Date.now() < SCORE_METHOD_NOTICE_UNTIL && (
-        <p style={{ fontSize: 'var(--t-footnote)', color: 'var(--tm)', lineHeight: 1.5, margin: '10px 0 0' }}>{t('score.debtLoadChanged')}</p>
+        <p style={{ fontSize: 'var(--t-footnote)', color: 'var(--tm)', lineHeight: 1.5, margin: '10px 0 0' }}>{t('score.v2Changed')}</p>
       )}
     </section>
   )

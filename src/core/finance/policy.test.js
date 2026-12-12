@@ -167,6 +167,30 @@ describe('Coach con la política', () => {
     expect(clean).not.toContain('debt_before_invest')
   })
 
+  it('perfil deudas (D6): modo deuda primero solo con deuda cara', () => {
+    const debts = [{ debtType: 'Crédito', creditor: 'Banco', balance: 1000, minPayment: 100, rate: 40 }]
+    const deudas = { ...settings, activeTemplateId: 'deudas' }
+    expect(ids(calcCoachMetrics({ ...base, settings: deudas, incomes: inc, expenses: [], debts }))).toContain('debt_first')
+    expect(ids(calcCoachMetrics({ ...base, incomes: inc, expenses: [], debts }))).not.toContain('debt_first')
+    const cheap = [{ ...debts[0], rate: 5 }]
+    expect(ids(calcCoachMetrics({ ...base, settings: deudas, incomes: inc, expenses: [], debts: cheap }))).not.toContain('debt_first')
+  })
+
+  it('perfil freelancer (D6): carga de deuda sobre el ingreso promedio de 3 meses y alertas de plantilla', () => {
+    const fl = { ...settings, activeTemplateId: 'freelancer' }
+    const incomes = [
+      { date: '2026-09-01', amount: 2000 }, { date: '2026-10-01', amount: 2000 }, { date: '2026-11-01', amount: 2000 },
+      { date: `${month}-01`, amount: 500 },
+    ]
+    const debts = [{ debtType: 'Crédito', balance: 3000, minPayment: 200, rate: 8 }]
+    const m = calcCoachMetrics({ ...base, settings: fl, incomes, expenses: [], debts })
+    expect(m.debtLoad).toBeCloseTo(0.10) // 200 / 2000, no 200 / 500
+    expect(m.templateAlerts).toEqual(expect.arrayContaining(['tpl.freelancer.alert.0', 'tpl.freelancer.alert.1']))
+    expect(ids(m)).toContain('profile_alerts')
+    const personal = calcCoachMetrics({ ...base, incomes, expenses: [], debts })
+    expect(personal.templateAlerts).toEqual([])
+  })
+
   it('ahorro entre el piso y la meta: va en camino (D2)', () => {
     const m = calcCoachMetrics({ ...base, incomes: inc, expenses: [{ date: `${month}-02`, amount: 880, category: 'Vivienda' }] })
     expect(ids(m)).toContain('savings_on_way')

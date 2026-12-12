@@ -43,7 +43,7 @@ const LANGUAGES = [
   { code: 'de', name: 'Deutsch' },
 ]
 // Página a la que lleva cada factor del IQ Score en "siguiente paso sugerido"
-const NEXT_PAGE = { cashFlow: 'income', emergencyCushion: 'goals', debtLoad: 'debts', goalsProgress: 'goals', dataConsistency: 'movements' }
+const NEXT_PAGE = { cashFlow: 'income', emergencyCushion: 'goals', debtLoad: 'debts', goalsProgress: 'goals', enjoyMargin: 'budgets', dataConsistency: 'movements' }
 const PAGE_LABEL = { income: 'nav.income', goals: 'nav.goals', debts: 'nav.debts', movements: 'nav.expenses' }
 
 // ── Progreso en localStorage ────────────────────────────────────────────────

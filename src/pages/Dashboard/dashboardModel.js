@@ -255,6 +255,7 @@ export const FACTOR_PAGE = {
   emergencyCushion: 'goals',
   debtLoad: 'debts',
   goalsProgress: 'goals',
+  enjoyMargin: 'budgets',
   dataConsistency: 'movements',
 }
 

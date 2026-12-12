@@ -159,6 +159,38 @@ export function spendingPlanSplit(income, savingsRate = SAVINGS.targetRate) {
 }
 
 /**
+ * Ingreso de referencia de un perfil independiente (D6): promedio de los
+ * últimos 3 meses completos con ingresos (core/finance/income.js).
+ * Provisión de impuestos (D6): la plantilla Freelancer sugiere apartar 15 %
+ * del ingreso; Pyme, 12 % (data/templates.js). Las categorías que cuentan
+ * como provisión son las de las dos plantillas.
+ */
+export const INCOME = Object.freeze({ averageMonths: 3 })
+export const TAX_PROVISION_CATEGORIES = Object.freeze(new Set(['Provisión impuestos', 'Impuestos negocio', 'Impuestos']))
+
+/** Perfil "Salir de deudas" (D6): modo deuda primero. */
+export const isDebtFirstProfile = (settings) => settings?.activeTemplateId === 'deudas'
+
+/**
+ * Margen para disfrutar (D5, IQ Score v2): la cuarta parte del bienestar
+ * financiero del CFPB ("libertad para disfrutar la vida"). Lo que queda del
+ * ingreso proyectado después de los costos fijos y de la meta de ahorro.
+ * Con el piso del gasto sin culpa (20 %) o más, completo; desde 10 %, la mitad.
+ */
+export const ENJOY = Object.freeze({
+  fullMargin: SPENDING_PLAN.guiltFree.min,
+  partialMargin: 0.10,
+})
+
+/**
+ * Pesos del IQ Score v2 (D5, 12-dic-2026). Suman 100. Los datos bajan de 15 a
+ * 5 (categorizar no es salud financiera, R6) y entra el margen para disfrutar.
+ */
+export const SCORE_WEIGHTS = Object.freeze({
+  cashFlow: 30, emergencyCushion: 20, debtLoad: 20, goalsProgress: 15, enjoyMargin: 10, dataConsistency: 5,
+})
+
+/**
  * Gastos marcados como 'Deseo' = gasto sin culpa (D1), sobre el INGRESO del
  * mes: el plan lo deja entre 20 y 35 %; por encima, el Asesor y Reportes avisan.
  */

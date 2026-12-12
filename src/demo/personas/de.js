@@ -33,7 +33,9 @@ const HARD_INCOMES = [{ ...salary('de-i1', M0), amount: 1610.58, notes: 'Kurzarb
 const GOOD_INCOMES = [
   salary('de-ix1', M0),
   { id: d('de-ix2'), date: day(M0, 9),  source: 'Steuererstattung Finanzamt', amount: 612.00, category: 'Otro',      recurrence: 'Único', notes: 'Einkommensteuer Vorjahr' },
-  { id: d('de-ix3'), date: day(M0, 20), source: 'Nachhilfe Mathematik',       amount: 180.00, category: 'Freelance', recurrence: 'Único', notes: '' },
+  // D2 (12-dic-2026): con la reparación del auto el mes bueno ahorraba 14 %,
+  // bajo la meta de 15 %; más horas de clases lo dejan en la meta.
+  { id: d('de-ix3'), date: day(M0, 20), source: 'Nachhilfe Mathematik',       amount: 240.00, category: 'Freelance', recurrence: 'Único', notes: '' },
   ...PAST_INCOMES,
 ]
 
