@@ -1,0 +1,16 @@
+# Android, iOS y sync en la nube (detalle)
+
+> Movido desde `CLAUDE.md` el 13-dic-2026 sin cambios de contenido (recorte del CLAUDE.md). Las reglas no negociables siguen resumidas en `CLAUDE.md`.
+
+## Android e iOS (envoltorios fuera de git; detalle en `docs/moviles.md`)
+
+- **Android (TWA):** `05 - Producto/moyiq-android-twa/` (no `~/moyiq-android-twa/`, que ya no existe). **Package real `app.moyiq.app.twa`** (`twa-manifest.json`, `app/build.gradle`), no `com.moyiq.app.twa`. Desde el 21-oct-2026 (OPS-7) `public/.well-known/assetlinks.json` declara `app.moyiq.app.twa` con el SHA-256 del certificado de subida (`B4:3F:…:88:5F`, leído del APK firmado con `apksigner`) y mantiene `com.moyiq.app.twa` mientras no se fije el ID definitivo antes de Play (C-28/D-09); test en `scripts/assetlinks.test.js`. Al activar Play App Signing hay que sumar la huella de la clave de firma de Google (Play Console → Integridad de la app). El keystore está en esa carpeta y no tiene respaldo fuera de la Mac (OPS-8).
+- **iOS y Android (Capacitor 8, rama `feat/bundled-capacitor` de `05 - Producto/moyiq-ios-capacitor/`, desde el 19-nov-2026):** empaqueta el `dist/app` de ESTE repo (`npm run sync` allá), sin `server.url`. Bundle/applicationId `app.moyiq`. Este repo solo lleva el lado web (`src/native/`): `platform.js` (`isNativeApp`, `apiBase`), `storePolicy.js` (en la app de tienda no hay checkout de Stripe, precio, clave de licencia ni enlaces a #pricing; en iOS no hay Google sin Sign in with Apple), `nativeLinks.js` (`moyiq://add|open|demo|auth-callback` y enlaces universales), `bridge.js` (barras, hápticos, splash, atrás de Android; se descarga solo dentro de la app), `backStack.js` (atrás de Android: primero cierra la hoja/diálogo/menú de arriba —`useDialogA11y` y `useBackDismiss` los registran—, después vuelve de pantalla o de pestaña a Inicio, y en Inicio la app va al fondo) y `saveFile.js` (todo archivo que la app guarda —respaldo, CSV, PDF— pasa por `saveBlob()`: en la app nativa `<a download>` no guarda nada; Android usa el "Guardar como" del sistema y iOS la hoja de compartir; devuelve `'saved'`/`'cancelled'` y lanza si falla, y "Último respaldo" se marca solo con `'saved'`). Código nativo, firma y llaves: nunca acá (repo público). Detalle: `04 - Marca y Diseno/rebrand-startup-2026-11/auditoria-2026-11-19-movil/NATIVO-CAPACITOR.md`.
+- Nada está publicado en tiendas ni se publica hasta tener 10 pagos (D-09). Las dos rutas tienen espacios: citarlas siempre.
+
+## Sync en la nube: apagado y con candado
+
+El sync que está en uso es `src/core/sync.js` (por licencia + sesión). **Desde el 20-oct-2026 (C-21 / D-05) tiene frase de paso:** activarlo desde cero crea una frase (PBKDF2-SHA256 600 000 it.; blob `fnos2:`), quien ya sincronizaba con la licencia (v1) sigue igual hasta migrar en Ajustes (respaldo previo, verificación y vuelta a la copia v1 si falla) y puede volver a v1. Un blob que el dispositivo no puede leer nunca se pisa. `user_entitlements.license_key` guarda el hash salvo mientras exista un blob v1. Diseño, reglas, rollback y tests: `docs/sync-frase-de-paso.md`.
+
+`src/core/cloudSync.js` es otro stub (v2.0, apagado): `CLOUD_ENCRYPTION_READY = false` bloquea `cloudPush` sin cifrar. El resultado de la auditoría de seguridad del 18-oct está en `docs/historial.md`.
+
