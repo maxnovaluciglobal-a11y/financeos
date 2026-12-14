@@ -19,7 +19,7 @@ const EPS = 0.005
 export function sceneVerdict(dep) {
   if (!dep || dep.pct == null || !Number.isFinite(dep.pct)) return null
   const dir = dep.pct > EPS / 100 && dep.gain > EPS ? 'up' : dep.pct < -EPS / 100 && dep.gain < -EPS ? 'down' : 'flat'
-  const base = dep.basis === 'cost' ? 'cost' : 'put'
+  const base = dep.basis === 'cost' ? 'cost' : dep.basis === 'purchases' ? 'paid' : 'put'
   return { dir, base, pct: Math.abs(dep.pct) }
 }
 
@@ -187,7 +187,9 @@ export function askAnswer(key, { dep, rows, total, money }) {
   return { k: 'invest.scene.ask.none' }
 }
 
-const ASK_KEYS = ['weight', 'dollar', 'today']
+// "¿Le gané al dólar guardado?" solo con depósitos registrados: sin ellos no
+// hay "dinero puesto" contra el cual comparar.
+const askKeys = (dep) => (dep?.basis === 'deposits' ? ['weight', 'dollar', 'today'] : ['weight', 'today'])
 export function SceneAsk({ dep, rows, total, money }) {
   const { t } = useT()
   const [q, setQ] = useState(null)
@@ -196,7 +198,7 @@ export function SceneAsk({ dep, rows, total, money }) {
     <section className={s.card} aria-labelledby="hoy-ask-title">
       <h2 id="hoy-ask-title" className={s.cardTitle}>{t('invest.scene.ask.title')}</h2>
       <div className={s.chips} role="group" aria-label={t('invest.scene.ask.title')}>
-        {ASK_KEYS.map(k => (
+        {askKeys(dep).map(k => (
           <button key={k} type="button" className={s.chip} aria-pressed={q === k} onClick={() => setQ(q === k ? null : k)}>{t(`invest.scene.ask.${k}`)}</button>
         ))}
       </div>

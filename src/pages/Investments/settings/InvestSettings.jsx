@@ -32,6 +32,7 @@ import { useInvSetT } from './dict.js'
 import { SUPPORT_EMAIL, eraseOutcome, profileAnswers, profileSummary, pushView } from './model.js'
 import { ViewToggle } from '../esencial/ViewToggle.jsx'
 import { useInvestView } from '../esencial/useInvestView.js'
+import { investSceneHere } from '../../../utils/uiFlags.js'
 import s from './investSettings.module.css'
 
 const InvestHelp = lazy(() => import('../help/InvestHelp.jsx'))
@@ -62,6 +63,7 @@ function Screen({ setPage, onOpenFeatures, isDemo = false }) {
   const access = useInvestAccess()
   const [help, setHelp] = useState(false)
   const [epoch, setEpoch] = useState(0)
+  const [scene] = useState(investSceneHere)
   const helpBtn = useRef(null)
 
   const go = (fn) => { fn(); setPage?.('investments') }
@@ -85,7 +87,7 @@ function Screen({ setPage, onOpenFeatures, isDemo = false }) {
       {status === 'no-account' && !demo && <p className={s.notice} role="note">{t('is.noAccount')}</p>}
 
       {hasAccount && <ProfileBlock t={t} lang={lang} demo={demo} access={access} />}
-      {hasAccount && <ViewBlock t={t} />}
+      {hasAccount && scene && <ViewBlock t={t} />}
       {(status === 'granted' || demo)
         ? <BookBlocks key={epoch} t={t} demo={demo} go={go} alerts={<AlertsBlock t={t} demo={demo} go={go} />} />
         : hasAccount && (

@@ -300,7 +300,7 @@
 .card[data-scene] .keyInv { border-top-color: var(--on-grad-text); }
 .card[data-scene] .keyIx { border-top: 2px dotted var(--on-grad-text); }
 .card[data-scene] .skeleton { background: var(--on-grad-chip); }
-.card[data-scene] .btn { color: var(--on-grad-text); }
+.card[data-scene] .btn { background: var(--gray-0, #fff); color: var(--purple-700, #3C2282); }
 .card[data-scene] summary, .card[data-scene] details { color: var(--on-grad-text-2); }
 .card[data-scene] .pvhPlot:focus-visible { outline: 2px solid var(--on-grad-text); outline-offset: 2px; }
 

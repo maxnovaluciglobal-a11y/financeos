@@ -10,6 +10,8 @@
 import { normalize } from '../../components/ui/listboxKeys.js'
 
 // Secciones de la raíz, en orden. Cada una agrupa filas (ids de SETTINGS_GROUPS).
+import { investSceneHere } from '../../utils/uiFlags.js'
+
 export const SETTINGS_SECTIONS = [
   { id: 'prefs',   title: 'settings.section.prefs',   groups: ['profile', 'currency', 'appearance', 'templates', 'categories', 'features', 'investments', 'autoEntry'] },
   { id: 'dataSec', title: 'settings.section.dataSec', groups: ['data', 'security', 'notifications'] },
@@ -53,7 +55,8 @@ export const SETTINGS_GROUPS = [
   // La pantalla es diferida (InvestScreen.jsx → Investments/settings).
   { id: 'investments', items: [
     { id: 'invProfile', label: 'settings.inv.profile' },
-    { id: 'invView',    label: 'settings.inv.view' },
+    // "Vista completa" vive acá solo con la escena (uiFlags.investScene).
+    ...(investSceneHere() ? [{ id: 'invView', label: 'settings.inv.view' }] : []),
     { id: 'invRule',    label: 'settings.inv.rule' },
     { id: 'invAlerts',  label: 'settings.inv.alerts', kw: 'settings.inv.alerts.kw' },
     { id: 'invData',    label: 'settings.inv.data', kw: 'settings.inv.data.kw' },

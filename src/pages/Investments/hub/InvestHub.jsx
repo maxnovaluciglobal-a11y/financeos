@@ -109,8 +109,9 @@ export default function InvestHub({ setPage, demo = false }) {
     return () => window.removeEventListener(OPEN_EVENT, onOpen)
   }, [])
 
-  function onKey(e) {
-    const next = tabKeyTarget(e.key, tab, tabs)
+  // Desde la pestaña enfocada (con Mercado abierta no hay ninguna elegida).
+  function onKey(e, from = tab) {
+    const next = tabKeyTarget(e.key, from, tabs)
     if (!next) return
     e.preventDefault()
     setTab(next)
@@ -136,7 +137,7 @@ export default function InvestHub({ setPage, demo = false }) {
       {tabs.map(k => (
         <button key={k} ref={el => { refs.current[k] = el }} type="button" role="tab" id={`invest-tab-${k}`}
           aria-selected={tab === k} aria-controls={`invest-panel-${k}`} tabIndex={stop === k ? 0 : -1}
-          className={s.tab} onClick={() => setTab(k)} onKeyDown={onKey}>
+          className={s.tab} onClick={() => setTab(k)} onKeyDown={e => onKey(e, k)}>
           {t(`invest.hub.tab.${k}`)}
         </button>
       ))}
@@ -180,7 +181,7 @@ export default function InvestHub({ setPage, demo = false }) {
 
       <div role="tabpanel" id={`invest-panel-${tab}`} aria-labelledby={tabs.includes(tab) ? `invest-tab-${tab}` : undefined} aria-label={tabs.includes(tab) ? undefined : t(`invest.hub.tab.${tab}`)} tabIndex={0}>
         {tab === 'resumen'
-          ? <Suspense fallback={loadingHoy}><Hoy demo={demo} onOpen={open} onTab={go} view={view} scene={scene} tabs={inScene ? sceneTabs : null} tools={inScene ? searchToggle : null} /></Suspense>
+          ? <Suspense fallback={loadingHoy}><Hoy demo={demo} onOpen={open} onTab={go} view={view} scene={scene} tabs={inScene ? sceneTabs : null} tools={inScene ? searchToggle : null} head={inScene ? head : null} /></Suspense>
           : tab === 'portafolio'
             ? <PortfolioTab setPage={setPage} demo={demo} view={view} />
             : tab === 'mercado'

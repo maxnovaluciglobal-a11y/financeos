@@ -471,14 +471,14 @@ function EmptyHoy({ onAdd, onImport, onSample }) {
 // ── Pantalla ──────────────────────────────────────────────────────
 export { usdFmt, stripValue }
 
-export default function Hoy({ demo = false, onOpen, onTab, useData = useHoyData, view = 'esencial', scene = false, tabs = null, tools = null }) {
+export default function Hoy({ demo = false, onOpen, onTab, useData = useHoyData, view = 'esencial', scene = false, tabs = null, tools = null, head = null }) {
   const [sample, setSample] = useState(false)
   // Al entrar o salir del ejemplo se monta de nuevo: nada del ejemplo se mezcla
   // con los datos reales (ni historias ni cinta).
-  return <HoyView key={demo || sample ? 'sample' : 'live'} demo={demo} sample={sample} setSample={setSample} onOpen={onOpen} onTab={onTab} useData={useData} view={view} scene={scene} tabs={tabs} tools={tools} />
+  return <HoyView key={demo || sample ? 'sample' : 'live'} demo={demo} sample={sample} setSample={setSample} onOpen={onOpen} onTab={onTab} useData={useData} view={view} scene={scene} tabs={tabs} tools={tools} head={head} />
 }
 
-function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene, tabs, tools }) {
+function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene, tabs, tools, head }) {
   const { t } = useT()
   const app = useApp() || {}
   const appSettings = app.settings
@@ -698,11 +698,11 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
   const goOpp = (split = false) => { queueOpp({ usd: split && oppFree > 0 ? oppFree : null, focus: split ? 'split' : null }); onTab('planificar') }
 
   // ── Estados de carga y error ──
-  if (d.phase === 'loading') return <>{tabs}<p className={s.muted} role="status">{t('invest.card.loading')}</p></>
+  if (d.phase === 'loading') return <>{head}<p className={s.muted} role="status">{t('invest.card.loading')}</p></>
   if (d.phase === 'error') {
     return (
       <div className={s.hoy}>
-        {tabs}
+        {head}
         <p className={s.text} role="alert">{offline ? t('invest.card.errorOffline') : t('invest.card.error')}</p>
         <button type="button" className={s.btn} onClick={d.reload}>{t('invest.card.retry')}</button>
         <EduNotice />
@@ -731,7 +731,7 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
   if (!d.holdings.length) {
     return (
       <div className={s.hoy}>
-        {tabs}
+        {head}
         {banner}
         {B?.usesCash && <CashBlock B={B} money={money} onTab={onTab} />}
         <EmptyHoy onAdd={() => intent('add')} onImport={() => intent('import')} onSample={() => setSample(true)} />
@@ -830,8 +830,10 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
     )
   }
 
+  // Sin escena (no hay cifra de depositado): la cabecera completa del hub arriba.
   return (
     <div className={s.hoy}>
+      {head}
       {sample && (
         <div className={s.sampleBar} role="note">
           <span><FlaskConical size={14} aria-hidden="true" />{t('invest.hoy.sample.note')}</span>
