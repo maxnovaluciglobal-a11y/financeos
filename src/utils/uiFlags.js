@@ -34,10 +34,10 @@ export const UI_FLAGS = {
   // Inversiones con escena (14-dic-2026, prototipo aprobado por Walter):
   // Resumen abre con la escena del Inicio (valor, veredicto, gráfico montaña
   // con lupa y 4 acciones), 4 pestañas (Mercado en una línea de Resumen) y
-  // "Vista completa" en Ajustes › Inversiones. APAGADO en producción hasta el
-  // OK de Walter; demo y desarrollo local lo muestran. `?ui=invest-escena` /
-  // `?ui=invest-clasico` lo fijan en la pestaña. Ver investSceneOn().
-  investScene: false,
+  // "Vista completa" en Ajustes › Inversiones. Encendido para todos el
+  // 14-dic-2026 (OK de Walter). `?ui=invest-clasico` vuelve a la versión
+  // anterior en la pestaña; `?ui=invest-escena` la fuerza. Ver investSceneOn().
+  investScene: true,
 }
 
 export function registroAutomaticoOn({ isDemo = false, isDev = false } = {}) {

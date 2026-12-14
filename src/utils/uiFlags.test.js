@@ -60,10 +60,10 @@ describe('uiFlags.investFull (Invest completo, F0)', () => {
 })
 
 describe('uiFlags.investScene (Inversiones con escena, 14-dic-2026)', () => {
-  it('apagado en producción hasta el OK de Walter', async () => {
+  it('encendido en producción desde el 14-dic-2026 (OK de Walter)', async () => {
     const { investSceneOn } = await import('./uiFlags.js')
-    expect(UI_FLAGS.investScene).toBe(false)
-    expect(investSceneOn({})).toBe(false)
+    expect(UI_FLAGS.investScene).toBe(true)
+    expect(investSceneOn({})).toBe(true)
   })
   it('encendido en el demo y en desarrollo local', async () => {
     const { investSceneOn } = await import('./uiFlags.js')
