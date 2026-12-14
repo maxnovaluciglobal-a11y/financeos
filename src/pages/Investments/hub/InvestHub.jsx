@@ -14,8 +14,13 @@
 // devuelve el foco a la lupa. El "?" de la barra de arriba es la ayuda de la
 // pantalla; la ayuda propia de Inversiones (help/InvestHelp.jsx) queda en el
 // pie de cada pestaña, junto al aviso educativo (Resumen ya trae el suyo).
+// Con la escena (uiFlags.investScene, 14-dic-2026): 4 pestañas (Mercado se
+// abre desde su línea en Resumen y sigue llegando por ?open=invest-mercado),
+// la lupa al final de la fila de pestañas, "Vista completa" en Ajustes ›
+// Inversiones, y en Resumen las pestañas van DEBAJO de la escena (Hoy las
+// recibe en `tabs`), como Ingresos/Gastos debajo de la escena del Inicio.
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { CircleHelp, Hammer, Search, X } from 'lucide-react'
+import { ChevronLeft, CircleHelp, Hammer, Search, X } from 'lucide-react'
 import { useT } from '../../../i18n/useT.js'
 import { INVEST_TABS, OPEN_EVENT, bootTab, isTab, normTab, openAsset, rememberTab, tabKeyTarget } from '../../../utils/investNav.js'
 import { demoInvestRows } from '../../../demo/demoInvest.js'
@@ -23,6 +28,7 @@ import PortfolioTab from '../portfolio/PortfolioTab.jsx'
 import TickerSearch from './TickerSearch.jsx'
 import { EduNotice, ViewToggle } from '../esencial/ViewToggle.jsx'
 import { useInvestView } from '../esencial/useInvestView.js'
+import { investSceneHere } from '../../../utils/uiFlags.js'
 import s from './hub.module.css'
 
 // Pestañas que no entran (letra grande, 360 px): fundido en el borde que tiene
@@ -77,6 +83,9 @@ export function Wip({ id, text }) {
 export default function InvestHub({ setPage, demo = false }) {
   const { t } = useT()
   const [tab, setTab] = useState(() => bootTab({ storage: safeStorage }))
+  const [scene] = useState(investSceneHere)
+  const tabs = scene ? INVEST_TABS.filter(k => k !== 'mercado') : INVEST_TABS
+  const fadeRef = useTabsFade()
   const [view, setView] = useInvestView()
   const [help, setHelp] = useState(false)
   const helpBtn = useRef(null)
@@ -101,7 +110,7 @@ export default function InvestHub({ setPage, demo = false }) {
   }, [])
 
   function onKey(e) {
-    const next = tabKeyTarget(e.key, tab)
+    const next = tabKeyTarget(e.key, tab, tabs)
     if (!next) return
     e.preventDefault()
     setTab(next)
@@ -119,32 +128,59 @@ export default function InvestHub({ setPage, demo = false }) {
     else setTimeout(() => refs.current[next]?.focus(), 0)
   }, [])
 
+  // Mercado (oculta con la escena) no deja ninguna pestaña elegida: la primera
+  // recibe la parada de Tab.
+  const stop = tabs.includes(tab) ? tab : tabs[0]
+  const tabBar = (
+    <div role="tablist" aria-label={t('invest.hub.tabsLabel')} className={s.tabs} data-tour="inv-tabs" data-count={tabs.length} ref={fadeRef}>
+      {tabs.map(k => (
+        <button key={k} ref={el => { refs.current[k] = el }} type="button" role="tab" id={`invest-tab-${k}`}
+          aria-selected={tab === k} aria-controls={`invest-panel-${k}`} tabIndex={stop === k ? 0 : -1}
+          className={s.tab} onClick={() => setTab(k)} onKeyDown={onKey}>
+          {t(`invest.hub.tab.${k}`)}
+        </button>
+      ))}
+    </div>
+  )
+  const searchToggle = (
+    <button ref={searchBtn} type="button" className={s.searchBtn} onClick={() => (search ? closeSearch() : setSearch(true))}
+      aria-label={t('invest.search.label')} title={t('invest.search.label')} aria-expanded={search} aria-controls="invest-search">
+      {search ? <X size={20} strokeWidth={2} aria-hidden="true" /> : <Search size={20} strokeWidth={2} aria-hidden="true" />}
+    </button>
+  )
+  const searchPanel = (
+    <div id="invest-search" hidden={!search}>
+      {search && <TickerSearch onOpen={open} demo={demo} demoTickers={demo ? demoInvestRows().map(r => r.t) : []} focusOnMount onClose={closeSearch} hideLabel />}
+    </div>
+  )
+  const head = scene
+    ? <><div className={s.tabRow}>{tabBar}{searchToggle}</div>{searchPanel}</>
+    : (
+      <>
+        {tabBar}
+        <div className={s.toolRow} data-tour="inv-tools">
+          <ViewToggle view={view} onChange={setView} compact />
+          {searchToggle}
+        </div>
+        {searchPanel}
+      </>
+    )
+  const inScene = scene && tab === 'resumen'
+  const sceneTabs = <>{tabBar}{searchPanel}</>
+  const loadingHoy = <>{inScene && head}<p className={s.wipBody} role="status">{t('invest.card.loading')}</p></>
+
   return (
     <div className={s.hub}>
-      <div role="tablist" aria-label={t('invest.hub.tabsLabel')} className={s.tabs} data-tour="inv-tabs" ref={useTabsFade()}>
-        {INVEST_TABS.map(k => (
-          <button key={k} ref={el => { refs.current[k] = el }} type="button" role="tab" id={`invest-tab-${k}`}
-            aria-selected={tab === k} aria-controls={`invest-panel-${k}`} tabIndex={tab === k ? 0 : -1}
-            className={s.tab} onClick={() => setTab(k)} onKeyDown={onKey}>
-            {t(`invest.hub.tab.${k}`)}
-          </button>
-        ))}
-      </div>
-
-      <div className={s.toolRow} data-tour="inv-tools">
-        <ViewToggle view={view} onChange={setView} compact />
-        <button ref={searchBtn} type="button" className={s.searchBtn} onClick={() => (search ? closeSearch() : setSearch(true))}
-          aria-label={t('invest.search.label')} title={t('invest.search.label')} aria-expanded={search} aria-controls="invest-search">
-          {search ? <X size={20} strokeWidth={2} aria-hidden="true" /> : <Search size={20} strokeWidth={2} aria-hidden="true" />}
+      {!inScene && head}
+      {scene && tab === 'mercado' && (
+        <button type="button" className={s.back} onClick={() => go('resumen')}>
+          <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />{t('invest.hub.tab.resumen')}
         </button>
-      </div>
-      <div id="invest-search" hidden={!search}>
-        {search && <TickerSearch onOpen={open} demo={demo} demoTickers={demo ? demoInvestRows().map(r => r.t) : []} focusOnMount onClose={closeSearch} hideLabel />}
-      </div>
+      )}
 
-      <div role="tabpanel" id={`invest-panel-${tab}`} aria-labelledby={`invest-tab-${tab}`} tabIndex={0}>
+      <div role="tabpanel" id={`invest-panel-${tab}`} aria-labelledby={tabs.includes(tab) ? `invest-tab-${tab}` : undefined} aria-label={tabs.includes(tab) ? undefined : t(`invest.hub.tab.${tab}`)} tabIndex={0}>
         {tab === 'resumen'
-          ? <Suspense fallback={<p className={s.wipBody} role="status">{t('invest.card.loading')}</p>}><Hoy demo={demo} onOpen={open} onTab={go} view={view} /></Suspense>
+          ? <Suspense fallback={loadingHoy}><Hoy demo={demo} onOpen={open} onTab={go} view={view} scene={scene} tabs={inScene ? sceneTabs : null} tools={inScene ? searchToggle : null} /></Suspense>
           : tab === 'portafolio'
             ? <PortfolioTab setPage={setPage} demo={demo} view={view} />
             : tab === 'mercado'

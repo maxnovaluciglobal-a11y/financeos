@@ -58,6 +58,8 @@ import { commitAporte, readAporte } from './aporteStore.js'
 import { queuePlanAporte } from '../../../utils/investNav.js'
 import { isSample } from '../../../demo/demoMarketApi.js'
 import ValueChart from './ValueChart.jsx'
+import SceneHero, { SceneAsk, SceneCards, SceneMix, SceneSources, mixOf } from './SceneHero.jsx'
+import { queueFollow } from '../../../utils/investNav.js'
 import { useHoyData } from './useHoyData.js'
 import TusReglasHoy from '../reglas/TusReglasHoy.jsx'
 import { queueOpp } from '../oportunidades/queue.js'
@@ -469,14 +471,14 @@ function EmptyHoy({ onAdd, onImport, onSample }) {
 // ── Pantalla ──────────────────────────────────────────────────────
 export { usdFmt, stripValue }
 
-export default function Hoy({ demo = false, onOpen, onTab, useData = useHoyData, view = 'esencial' }) {
+export default function Hoy({ demo = false, onOpen, onTab, useData = useHoyData, view = 'esencial', scene = false, tabs = null, tools = null }) {
   const [sample, setSample] = useState(false)
   // Al entrar o salir del ejemplo se monta de nuevo: nada del ejemplo se mezcla
   // con los datos reales (ni historias ni cinta).
-  return <HoyView key={demo || sample ? 'sample' : 'live'} demo={demo} sample={sample} setSample={setSample} onOpen={onOpen} onTab={onTab} useData={useData} view={view} />
+  return <HoyView key={demo || sample ? 'sample' : 'live'} demo={demo} sample={sample} setSample={setSample} onOpen={onOpen} onTab={onTab} useData={useData} view={view} scene={scene} tabs={tabs} tools={tools} />
 }
 
-function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view }) {
+function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene, tabs, tools }) {
   const { t } = useT()
   const app = useApp() || {}
   const appSettings = app.settings
@@ -696,10 +698,11 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view }) {
   const goOpp = (split = false) => { queueOpp({ usd: split && oppFree > 0 ? oppFree : null, focus: split ? 'split' : null }); onTab('planificar') }
 
   // ── Estados de carga y error ──
-  if (d.phase === 'loading') return <p className={s.muted} role="status">{t('invest.card.loading')}</p>
+  if (d.phase === 'loading') return <>{tabs}<p className={s.muted} role="status">{t('invest.card.loading')}</p></>
   if (d.phase === 'error') {
     return (
       <div className={s.hoy}>
+        {tabs}
         <p className={s.text} role="alert">{offline ? t('invest.card.errorOffline') : t('invest.card.error')}</p>
         <button type="button" className={s.btn} onClick={d.reload}>{t('invest.card.retry')}</button>
         <EduNotice />
@@ -728,6 +731,7 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view }) {
   if (!d.holdings.length) {
     return (
       <div className={s.hoy}>
+        {tabs}
         {banner}
         {B?.usesCash && <CashBlock B={B} money={money} onTab={onTab} />}
         <EmptyHoy onAdd={() => intent('add')} onImport={() => intent('import')} onSample={() => setSample(true)} />
@@ -749,6 +753,82 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view }) {
     ? t('invest.hoy.band.contrib', { v: money(B.contributed), pct: B.returnPct == null ? '—' : fmtPct(B.returnPct, { signed: true }) })
     : null
   const links = <BandLinks cash={cashFree} money={money} onSplit={splitCash} why={whyText} whyOpen={whyOpen} onWhy={() => setWhyOpen(o => !o)} whyId="hoy-why" />
+
+  const valueChart = (
+    <ValueChart points={chart.pts} index={chart.index} invested={chart.invested} range={range} cmp={cmp} cmpOptions={cmpOptions}
+      onRange={pickRange} onCmp={pickCmp} state={chart.state} notes={chartNotes} calcNotes={calcNotes} money={money} money0={money0}
+      onRetry={chart.state === 'error' || chart.state === 'short' ? d.retryHistory : null} scene={!!(scene && dep)} />
+  )
+  const fxNotes = (
+    <>
+      {conv.excluded.length > 0 && (
+        <p className={s.note} role="note"><AlertTriangle size={14} aria-hidden="true" />
+          {t(conv.excluded.length === 1 ? 'invest.hoy.fx.exclOne' : 'invest.hoy.fx.exclMany', { n: conv.excluded.length, list: [...new Set(conv.excluded.map(h => h.ccy || '?'))].join(', ') })}
+        </p>
+      )}
+      {Math.abs(T.fxEffect) >= 0.5 && <p className={s.note} role="note"><Money>{t('invest.hoy.fx.effect', { v: money(T.fxEffect, true) })}</Money></p>}
+      {T.fxUnknown > 0 && <p className={s.note} role="note">{t(T.fxUnknown === 1 ? 'invest.hoy.fx.unknownOne' : 'invest.hoy.fx.unknownMany', { n: T.fxUnknown })}</p>}
+    </>
+  )
+  const reglas = (
+    <TusReglasHoy items={oppItems} spyRows={spy} vix={vix} demo={demo} sample={fake || histSample} onSee={() => goOpp(false)} onRetry={d.retryHistory}
+      split={oppItems.length ? (
+        <button type="button" className={s.link} onClick={() => goOpp(true)}>
+          <Money>{oppFree > 0 ? t('invest.hoy.opp.split', { v: money(oppFree) }) : t('invest.hoy.opp.splitAny')}</Money><ChevronRight size={14} aria-hidden="true" />
+        </button>
+      ) : null} />
+  )
+
+  // ── Inversiones con escena (uiFlags.investScene, 14-dic-2026) ──
+  // Escena (valor, veredicto, gráfico montaña con lupa, 4 acciones) →
+  // pestañas → Depositado/Ganancia → de dónde viene y cómo se reparte →
+  // Pregúntale → posiciones → reglas y Mercado en una línea cada uno.
+  if (scene && dep) {
+    const goAlert = () => { queueFollow({ sub: 'lista' }); onTab('siguiendo') }
+    return (
+      <div className={s.hoy}>
+        {sample && (
+          <div className={s.sampleBar} role="note">
+            <span><FlaskConical size={14} aria-hidden="true" />{t('invest.hoy.sample.note')}</span>
+            <button type="button" className={s.btn} onClick={() => setSample(false)}>{t('invest.hoy.sample.exit')}</button>
+          </div>
+        )}
+        <SceneHero dep={dep} sub={bandSub} money={money} tools={tools}
+          links={<BandLinks cash={cashFree} money={money} onSplit={splitCash} why={null} />}
+          onTrade={() => intent('add')} onDeposit={() => intent('deposit')} onAlert={goAlert} onImport={() => intent('import')}>
+          {valueChart}
+        </SceneHero>
+        {tabs}
+        <Freshness sample={pricesSample} fresh={fresh} hasCrypto={hasCrypto} hasStocks={hasStocks} />
+        {banner}
+        <SceneCards dep={dep} money={money} open={whyOpen} onToggle={() => setWhyOpen(o => !o)} whyId="hoy-why" />
+        <div id="hoy-why" className={s.why} hidden={!whyOpen}>
+          <p className={s.muted}>{t(putExplainKey(dep))}</p>
+          {annual?.ok && <p className={s.muted}>{t('invest.dep.annualSub', { d: fmtMonthYear(annual.since) })}</p>}
+          {annual && !annual.ok && annual.reason === 'short' && <p className={s.muted}>{t('invest.dep.annualShort', { d: fmtMonthYear(annual.since) })}</p>}
+          {contribLine && <p className={s.muted}><Money>{contribLine}</Money></p>}
+          {costRes && <p className={s.muted}><Money>{`${t('invest.dep.costResult')}: ${money(costRes.abs, true)} · ${fmtPct(costRes.pct, { signed: true })}`}</Money></p>}
+        </div>
+        <CashNotes B={B?.usesCash ? B : null} />
+        <SceneSources parts={put?.parts} money={money} />
+        <SceneMix items={mixOf(rows, cashFree)} money={money} />
+        <SceneAsk dep={dep} rows={rows} total={dep.value} money={money} />
+        <TopPositions top={top} total={rows.filter(r => r.valueUsd != null).length} money={money} onOpen={onOpen} onTab={onTab} showRisk={shows(view, 'stop')}
+          sparks={Object.keys(topSparks).length ? topSparks : null} rangeName={t(`invest.hoy.pvh.rangeName.${range}`)} />
+        {(shows(view, 'stop') || shows(view, 'review')) && (
+          <div className={s.top}>
+            {shows(view, 'stop') && <RiskCard rs={rs} limit={limit} real={realStops} money={money} onTab={onTab} />}
+            {shows(view, 'review') && <ReviewCard review={review} onOpen={openReview} onRetry={d.retryHistory} labelOf={(x) => ownTicker.get(x) || x} />}
+          </div>
+        )}
+        {fxNotes}
+        {reglas}
+        {shows(view, 'strip') && <Strip market={d.market} sparks={d.sparks} sample={stripSample} pageSample={pricesSample} onTab={onTab} />}
+        <ContextLine regime={regime} vix={vix} done={ctxDone} onTab={onTab} sample={ctxSample && !pricesSample} />
+        {footer}
+      </div>
+    )
+  }
 
   return (
     <div className={s.hoy}>
@@ -791,9 +871,7 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view }) {
       )}
 
       {/* 3. Valor en el tiempo. */}
-      <ValueChart points={chart.pts} index={chart.index} invested={chart.invested} range={range} cmp={cmp} cmpOptions={cmpOptions}
-        onRange={pickRange} onCmp={pickCmp} state={chart.state} notes={chartNotes} calcNotes={calcNotes} money={money} money0={money0}
-        onRetry={chart.state === 'error' || chart.state === 'short' ? d.retryHistory : null} />
+      {valueChart}
 
       {conv.excluded.length > 0 && (
         <p className={s.note} role="note"><AlertTriangle size={14} aria-hidden="true" />

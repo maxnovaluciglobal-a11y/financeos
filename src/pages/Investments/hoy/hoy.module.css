@@ -255,3 +255,103 @@
 @media (prefers-reduced-motion: reduce) { .bandChev { transition: none; } }
 .why { display: flex; flex-direction: column; gap: 8px; }
 .why[hidden] { display: none; }
+
+/* ── Escena de Resumen (uiFlags.investScene, 14-dic-2026) ──
+   La banda morada crece: valor, línea de hoy y ganancia, píldora del
+   veredicto, el gráfico montaña (ValueChart con data-scene) y 4 acciones. */
+.scene { gap: 6px; padding: 18px 16px 20px; }
+.sceneLine { margin: 2px 0 0; font-size: var(--t-subhead); font-variant-numeric: tabular-nums; color: var(--on-grad-text); }
+.scenePill {
+  align-self: flex-start; display: inline-flex; align-items: stretch; max-width: 100%; margin: 8px 0 4px;
+  border-radius: 999px; background: var(--on-grad-chip); box-shadow: inset 0 0 0 1px var(--on-grad-track);
+  font-size: var(--t-footnote); font-weight: 600; line-height: 1.3;
+}
+.scenePillKey { display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 999px 0 0 999px; background: var(--on-grad-accent); color: var(--text-on-accent); white-space: nowrap; }
+.scenePillText { display: inline-flex; align-items: center; padding: 5px 12px; min-width: 0; }
+.sceneActs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.sceneAct {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none;
+  color: var(--on-grad-text); font: inherit; font-size: var(--t-footnote); font-weight: 600; cursor: pointer; text-align: center;
+}
+.sceneActIc {
+  display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 999px;
+  background: var(--gray-0, #fff); color: var(--purple-700, #3C2282); box-shadow: var(--sh-1, none);
+}
+.sceneAct:focus-visible { outline: 2px solid var(--on-grad-text); outline-offset: 2px; border-radius: 12px; }
+
+/* El gráfico dentro de la escena: sin tarjeta, en blanco y lima. */
+.card[data-scene] { padding: 6px 0 0; background: transparent; border: 0; box-shadow: none; color: var(--on-grad-text); }
+.card[data-scene] .cardTitle { color: var(--on-grad-text); font-size: var(--t-subhead); }
+.card[data-scene] .muted, .card[data-scene] .pvhMeta, .card[data-scene] .pvhKeys { color: var(--on-grad-text-2); }
+.card[data-scene] .pvhValue { color: var(--on-grad-text); }
+.card[data-scene] .tone, .card[data-scene] [data-tone] { color: var(--on-grad-text); }
+.card[data-scene] .chip { background: var(--on-grad-chip); border-color: var(--on-grad-track); color: var(--on-grad-text); }
+.card[data-scene] .chip[aria-pressed="true"] { background: var(--gray-0, #fff); color: var(--purple-700, #3C2282); border-color: transparent; box-shadow: none; }
+.card[data-scene] .pvhGrid { stroke: var(--on-grad-track); }
+.card[data-scene] .pvhAxis { fill: var(--on-grad-text-2); }
+.card[data-scene] .pvhArea { fill: var(--on-grad-accent); opacity: .18; }
+.card[data-scene] .pvhLine { stroke: var(--on-grad-accent); stroke-width: 2.5; }
+.card[data-scene] .pvhInv { stroke: var(--on-grad-text); opacity: .7; }
+.card[data-scene] .pvhIx { stroke: var(--on-grad-text); stroke-dasharray: 1 3; stroke-linecap: round; }
+.card[data-scene] .pvhCursor { stroke: var(--on-grad-text); opacity: .7; }
+.card[data-scene] .pvhDot { fill: var(--on-grad-accent); stroke: var(--impulso-0, #2D1D59); }
+.card[data-scene] .pvhDotIx { fill: var(--on-grad-text); stroke: var(--impulso-0, #2D1D59); }
+.card[data-scene] .keyLine { border-top-color: var(--on-grad-accent); }
+.card[data-scene] .keyInv { border-top-color: var(--on-grad-text); }
+.card[data-scene] .keyIx { border-top: 2px dotted var(--on-grad-text); }
+.card[data-scene] .skeleton { background: var(--on-grad-chip); }
+.card[data-scene] .btn { color: var(--on-grad-text); }
+.card[data-scene] summary, .card[data-scene] details { color: var(--on-grad-text-2); }
+.card[data-scene] .pvhPlot:focus-visible { outline: 2px solid var(--on-grad-text); outline-offset: 2px; }
+
+/* Depositado y Ganancia debajo de la escena, como Ingresos y Gastos del Inicio. */
+.sceneCards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.sceneCard {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; min-height: 44px; padding: 14px;
+  border: 0; border-radius: 16px; background: var(--fill); color: var(--tx); font: inherit; text-align: left; cursor: pointer;
+}
+.sceneCardLabel { display: inline-flex; align-items: center; gap: 2px; font-size: var(--t-footnote); font-weight: 600; color: var(--th); }
+.sceneCardValue { font-family: var(--display); font-size: var(--t-title-3, 20px); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.sceneCardValue[data-tone="up"] { color: var(--pos); }
+.sceneCardValue[data-tone="down"] { color: var(--neg); }
+.sceneCardSub { font-size: var(--t-footnote); color: var(--th); }
+.sceneCard:focus-visible { outline: 2px solid var(--focus, var(--tx)); outline-offset: 2px; }
+
+/* Cómo se reparte. */
+.mixBar { display: flex; gap: 2px; height: 14px; border-radius: 999px; overflow: hidden; }
+.mixSeg { display: block; flex-basis: 0; min-width: 4px; height: 100%; }
+.mixList { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.mixItem { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; font-size: var(--t-subhead); font-variant-numeric: tabular-nums; }
+.mixDot { width: 10px; height: 10px; border-radius: 3px; }
+.mixName { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mixPct { font-weight: 600; }
+.mixVal { color: var(--th); min-width: 0; text-align: right; }
+[data-tone="0"].mixSeg, [data-tone="0"].mixDot { background: var(--purple-700, #3C2282); }
+[data-tone="1"].mixSeg, [data-tone="1"].mixDot { background: var(--impulso-59, #8620D0); }
+[data-tone="2"].mixSeg, [data-tone="2"].mixDot { background: var(--impulso-100, #7A21FF); }
+[data-tone="3"].mixSeg, [data-tone="3"].mixDot { background: var(--purple-200, #CBBFEA); }
+[data-tone="others"].mixSeg, [data-tone="others"].mixDot { background: var(--gray-400); }
+[data-tone="cash"].mixSeg, [data-tone="cash"].mixDot { background: var(--lime-400, #D0F06E); }
+
+/* De dónde viene la ganancia (barras) y la respuesta de "Pregúntale". */
+.srcList { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.srcItem { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; }
+.srcName { font-size: var(--t-subhead); font-weight: 600; color: var(--tx); }
+.srcVal { margin: 0; font-size: var(--t-subhead); font-weight: 600; font-variant-numeric: tabular-nums; }
+.srcVal[data-tone="up"] { color: var(--pos); }
+.srcVal[data-tone="down"] { color: var(--neg); }
+.srcTrack { grid-column: 1 / -1; display: block; height: 8px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+.srcBar { display: block; height: 100%; border-radius: 999px; background: var(--pos); }
+.srcBar[data-tone="down"] { background: var(--neg); }
+.askAnswer { margin: 0; min-height: 1.4em; font-size: var(--t-subhead); line-height: var(--t-subhead-lh, 1.4); color: var(--tx); }
+.askAnswer:empty { display: none; }
+.sceneHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: -6px 0 -4px; }
+.sceneTools button { background: var(--gray-0, #fff); color: var(--purple-700, #3C2282); }
+.sceneTools button[aria-expanded="true"] { background: var(--on-grad-accent); color: var(--text-on-accent); box-shadow: none; }
+.sceneTools button:focus-visible { outline: 2px solid var(--on-grad-text); outline-offset: 2px; }
+.card[data-scene] [data-testid="pvh-calc"], .card[data-scene] [data-testid="pvh-calc"] * { color: var(--on-grad-text-2); }
+.card[data-scene] .cardHead { justify-content: flex-start; }
+/* Los 6 períodos en una fila dentro de la escena (desliza si no entran). */
+.card[data-scene] .pvhBottom .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.card[data-scene] .pvhBottom .chips::-webkit-scrollbar { display: none; }
+.card[data-scene] .pvhBottom .chip { flex: none; padding: 0 10px; }

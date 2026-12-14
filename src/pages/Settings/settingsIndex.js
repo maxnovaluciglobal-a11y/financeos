@@ -53,6 +53,7 @@ export const SETTINGS_GROUPS = [
   // La pantalla es diferida (InvestScreen.jsx → Investments/settings).
   { id: 'investments', items: [
     { id: 'invProfile', label: 'settings.inv.profile' },
+    { id: 'invView',    label: 'settings.inv.view' },
     { id: 'invRule',    label: 'settings.inv.rule' },
     { id: 'invAlerts',  label: 'settings.inv.alerts', kw: 'settings.inv.alerts.kw' },
     { id: 'invData',    label: 'settings.inv.data', kw: 'settings.inv.data.kw' },

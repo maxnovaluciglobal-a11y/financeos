@@ -38,7 +38,9 @@ describe('searchMatches (gsMatches de Invest)', () => {
 // aviso educativo y la ayuda de Inversiones al pie.
 describe('encabezado de Inversiones', () => {
   const hub = fs.readFileSync(new URL('./InvestHub.jsx', import.meta.url), 'utf8')
-  const row = hub.slice(hub.indexOf('className={s.toolRow}'), hub.indexOf('role="tabpanel"'))
+  // Desde 14-dic-2026 la lupa y el buscador se arman una vez (searchToggle,
+  // searchPanel) y van en la fila clásica o, con la escena, junto a las pestañas.
+  const row = hub.slice(hub.indexOf('const searchToggle'), hub.indexOf('role="tabpanel"'))
   it('una fila: interruptor compacto y lupa que despliega el buscador', () => {
     expect(row).toContain('<ViewToggle view={view} onChange={setView} compact />')
     expect(row).toMatch(/className=\{s\.searchBtn\}[\s\S]*aria-label=\{t\('invest\.search\.label'\)\}[\s\S]*aria-expanded=\{search\}[\s\S]*aria-controls="invest-search"/)
@@ -48,6 +50,12 @@ describe('encabezado de Inversiones', () => {
     // Ni "Ayuda" ni el aviso educativo en la fila de arriba.
     expect(row).not.toContain('helpBtn')
     expect(row).not.toContain('<EduNotice')
+  })
+  it('con la escena: 4 pestañas (sin Mercado), la lupa en la fila de pestañas y sin el interruptor', () => {
+    expect(hub).toContain("const tabs = scene ? INVEST_TABS.filter(k => k !== 'mercado') : INVEST_TABS")
+    expect(hub).toContain('<div className={s.tabRow}>{tabBar}{searchToggle}</div>')
+    const sceneHead = hub.slice(hub.indexOf('const head = scene'), hub.indexOf(': ('))
+    expect(sceneHead).not.toContain('ViewToggle')
   })
   it('al pie: el aviso educativo (salvo Resumen, que trae el suyo) y la ayuda de Inversiones', () => {
     const foot = hub.slice(hub.indexOf('className={s.foot}'))

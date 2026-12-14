@@ -31,6 +31,13 @@ export const UI_FLAGS = {
   // / `?ui=invest-simple` lo fijan en la pestaña. Apagado, Inversiones queda
   // exactamente como antes. Ver investFullOn().
   investFull: true,
+  // Inversiones con escena (14-dic-2026, prototipo aprobado por Walter):
+  // Resumen abre con la escena del Inicio (valor, veredicto, gráfico montaña
+  // con lupa y 4 acciones), 4 pestañas (Mercado en una línea de Resumen) y
+  // "Vista completa" en Ajustes › Inversiones. APAGADO en producción hasta el
+  // OK de Walter; demo y desarrollo local lo muestran. `?ui=invest-escena` /
+  // `?ui=invest-clasico` lo fijan en la pestaña. Ver investSceneOn().
+  investScene: false,
 }
 
 export function registroAutomaticoOn({ isDemo = false, isDev = false } = {}) {
@@ -103,4 +110,28 @@ export function investFullHere() {
   let isDev = false
   try { isDev = !!import.meta.env?.DEV } catch { isDev = false }
   return investFullOn({ isDemo: /[?&]demo=true\b/.test(search), isDev, search, session })
+}
+
+// ¿Inversiones con escena? Mismo orden que investFullOn.
+export const INVEST_SCENE_KEY = 'fos_ui_invest_scene'
+export function investSceneOn({ isDemo = false, isDev = false, search = '', session = null } = {}) {
+  const ui = new URLSearchParams(search || '').get('ui')
+  if (ui === 'invest-escena' || ui === 'invest-clasico') {
+    try { session?.setItem(INVEST_SCENE_KEY, ui === 'invest-escena' ? '1' : '0') } catch { /* modo privado: vale solo para esta carga */ }
+    return ui === 'invest-escena'
+  }
+  let saved = null
+  try { saved = session?.getItem(INVEST_SCENE_KEY) ?? null } catch { saved = null }
+  if (saved === '1' || saved === '0') return saved === '1'
+  if (isDemo || isDev) return true
+  return UI_FLAGS.investScene === true
+}
+
+export function investSceneHere() {
+  let session = null
+  try { session = typeof sessionStorage !== 'undefined' ? sessionStorage : null } catch { session = null }
+  const search = typeof location !== 'undefined' ? location.search : ''
+  let isDev = false
+  try { isDev = !!import.meta.env?.DEV } catch { isDev = false }
+  return investSceneOn({ isDemo: /[?&]demo=true\b/.test(search), isDev, search, session })
 }

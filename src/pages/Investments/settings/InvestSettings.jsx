@@ -30,6 +30,8 @@ import { notifPermission, usePushOffer } from '../follow/shared.js'
 import { ruleDecimals } from '../planificar/Calculator.jsx'
 import { useInvSetT } from './dict.js'
 import { SUPPORT_EMAIL, eraseOutcome, profileAnswers, profileSummary, pushView } from './model.js'
+import { ViewToggle } from '../esencial/ViewToggle.jsx'
+import { useInvestView } from '../esencial/useInvestView.js'
 import s from './investSettings.module.css'
 
 const InvestHelp = lazy(() => import('../help/InvestHelp.jsx'))
@@ -83,6 +85,7 @@ function Screen({ setPage, onOpenFeatures, isDemo = false }) {
       {status === 'no-account' && !demo && <p className={s.notice} role="note">{t('is.noAccount')}</p>}
 
       {hasAccount && <ProfileBlock t={t} lang={lang} demo={demo} access={access} />}
+      {hasAccount && <ViewBlock t={t} />}
       {(status === 'granted' || demo)
         ? <BookBlocks key={epoch} t={t} demo={demo} go={go} alerts={<AlertsBlock t={t} demo={demo} go={go} />} />
         : hasAccount && (
@@ -107,6 +110,19 @@ function Screen({ setPage, onOpenFeatures, isDemo = false }) {
       )}
       <p className={s.foot} role="note">{t('is.foot')}</p>
     </div>
+  )
+}
+
+// "Vista completa" (14-dic-2026, decisión de Walter): con la escena de
+// Resumen (uiFlags.investScene) el interruptor sale del encabezado de
+// Inversiones y vive acá. Es el mismo valor (utils/investView.js) que la ficha
+// de cada activo sigue mostrando al pie.
+function ViewBlock({ t }) {
+  const [view, setView] = useInvestView()
+  return (
+    <Block id="invView" title={t('settings.inv.view')}>
+      <ViewToggle view={view} onChange={setView} />
+    </Block>
   )
 }
 

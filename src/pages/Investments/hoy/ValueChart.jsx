@@ -7,6 +7,8 @@
 // RePág/AvPág 10, Inicio/Fin; Escape vuelve al resumen). El lector de pantalla
 // lee la fecha y el valor de cada paso en aria-valuetext, y hay un resumen en
 // texto del período.
+// `scene` (uiFlags.investScene, 14-dic-2026): dibujado dentro de la escena
+// morada de Resumen, sin tarjeta, con la línea en lima (hoy.module.css).
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, Equal, RefreshCw } from 'lucide-react'
 import { useT } from '../../../i18n/useT.js'
@@ -45,7 +47,7 @@ function useWidth(ref) {
 
 // points: serie ya recortada al período; index: rebasada o null; invested: US$.
 // state: 'loading' · 'error' · 'short' (sin historia suficiente) · 'ready'.
-export default function ValueChart({ points, index, invested, range, cmp, cmpOptions, onRange, onCmp, state, notes = [], calcNotes = [], money, money0, onRetry }) {
+export default function ValueChart({ points, index, invested, range, cmp, cmpOptions, onRange, onCmp, state, notes = [], calcNotes = [], money, money0, onRetry, scene = false }) {
   const { t } = useT()
   const { m } = useMoney()
   const box = useRef(null)
@@ -110,9 +112,9 @@ export default function ValueChart({ points, index, invested, range, cmp, cmpOpt
   const vsStart = p && points[0].v > 0 ? (p.v - points[0].v) / points[0].v : 0
 
   return (
-    <section className={s.card} aria-labelledby="hoy-pvh-title">
+    <section className={s.card} aria-labelledby="hoy-pvh-title" data-scene={scene || undefined}>
       <div className={s.cardHead}>
-        <h2 id="hoy-pvh-title" className={s.cardTitle}>{t('invest.hoy.pvh.title')}</h2>
+        <h2 id="hoy-pvh-title" className={scene ? 'sr-only' : s.cardTitle}>{t('invest.hoy.pvh.title')}</h2>
         <div className={s.chips} role="group" aria-label={t('invest.hoy.pvh.cmpLabel')}>
           {(cmpOptions || PVH_CMP).map(c => (
             <button key={c || 'none'} type="button" className={s.chip} aria-pressed={cmp === c} onClick={() => onCmp(c)}>
@@ -133,7 +135,8 @@ export default function ValueChart({ points, index, invested, range, cmp, cmpOpt
           </>
         ) : ch ? (
           <>
-            <span className={s.pvhValue}>{m(money0(ch.to))}</span>
+            {/* En la escena la cifra grande ya está arriba (con el efectivo): solo el cambio del período. */}
+            {!scene && <span className={s.pvhValue}>{m(money0(ch.to))}</span>}
             <span className={s.tone} data-tone={dirOf(ch.abs)}><Arrow n={ch.abs} />{m(money(ch.abs, true))} · {fmtPct(ch.pct, { signed: true })}</span>
             <span className={s.pvhMeta}>{rangeLabel}</span>
             {invested > 0 && <span className={s.pvhMeta}><i className={s.keyInv} />{t('invest.hoy.pvh.invested')} {m(money0(invested))}</span>}

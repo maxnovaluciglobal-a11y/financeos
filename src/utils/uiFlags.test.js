@@ -58,3 +58,26 @@ describe('uiFlags.investFull (Invest completo, F0)', () => {
     expect(investFullOn({ session: boom })).toBe(true)
   })
 })
+
+describe('uiFlags.investScene (Inversiones con escena, 14-dic-2026)', () => {
+  it('apagado en producción hasta el OK de Walter', async () => {
+    const { investSceneOn } = await import('./uiFlags.js')
+    expect(UI_FLAGS.investScene).toBe(false)
+    expect(investSceneOn({})).toBe(false)
+  })
+  it('encendido en el demo y en desarrollo local', async () => {
+    const { investSceneOn } = await import('./uiFlags.js')
+    expect(investSceneOn({ isDemo: true })).toBe(true)
+    expect(investSceneOn({ isDev: true })).toBe(true)
+  })
+  it('?ui=invest-escena lo enciende en la pestaña; ?ui=invest-clasico lo apaga aunque sea el demo', async () => {
+    const { investSceneOn, INVEST_SCENE_KEY } = await import('./uiFlags.js')
+    const s = mem()
+    expect(investSceneOn({ search: '?ui=invest-escena', session: s })).toBe(true)
+    expect(s.m.get(INVEST_SCENE_KEY)).toBe('1')
+    expect(investSceneOn({ session: s })).toBe(true)
+    const d = mem()
+    expect(investSceneOn({ isDemo: true, search: '?demo=true&ui=invest-clasico', session: d })).toBe(false)
+    expect(investSceneOn({ isDemo: true, session: d })).toBe(false)
+  })
+})

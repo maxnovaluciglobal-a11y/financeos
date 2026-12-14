@@ -3106,6 +3106,7 @@ export const de = {
     "settings.group.investments.kw": "Investments, Anleger, Portfolio, Regel, Risiko, Kapital, Alarme, Benachrichtigungen, exportieren, CSV, JSON, Sicherung, löschen, Hilfe",
     "settings.inv.profile": "Anlegerprofil",
     "settings.inv.rule": "Risikoregel und Kapital",
+    "settings.inv.view": "Vollansicht",
     "settings.inv.alerts": "Preisalarme",
     "settings.inv.alerts.kw": "Benachrichtigungen, Push",
     "settings.inv.data": "Ihre Investments-Daten",

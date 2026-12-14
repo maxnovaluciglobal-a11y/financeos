@@ -131,7 +131,7 @@ describe('Ajustes › Inversiones: pantalla', () => {
     expect(src).toContain("from '../../../core/investErase.js'")
     expect(src).toMatch(/lazy\(\(\) => import\('\.\.\/help\/InvestHelp\.jsx'\)\)/)
     expect(src).not.toMatch(/holdingsCsv|operationsCsv|backupJson|\.delete\(\)/)
-    for (const id of ['invProfile', 'invRule', 'invAlerts', 'invData', 'invDelete', 'invHelp']) expect(src).toContain(`id="${id}"`)
+    for (const id of ['invProfile', 'invView', 'invRule', 'invAlerts', 'invData', 'invDelete', 'invHelp']) expect(src).toContain(`id="${id}"`)
   })
   it('en el demo: aviso, sin perfil guardado, avisos de demo, todos los bloques y el pie', () => {
     const html = text(renderToStaticMarkup(withApp({ isDemo: true, language: 'es' }, h(InvestSettings, { isDemo: true, setPage: () => {} }))))
