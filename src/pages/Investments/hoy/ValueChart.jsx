@@ -31,6 +31,17 @@ const fmtMonth = (ts) => {
   try { return new Date(ts * 1000).toLocaleDateString(dateLocale(), { month: 'short', year: 'numeric', timeZone: 'UTC' }) } catch { return '' }
 }
 
+// Cuántas fechas entran en el eje sin pisarse (14-dic-2026: en 375 px
+// "ago 2026" y "dic 2026" quedaban pegadas). Hasta 4, bajando a 3 y a 2. La
+// pareja más apretada es la penúltima (centrada) contra la última (alineada a
+// la derecha): necesitan un paso de 1,5 etiquetas más 8 px de aire.
+export function axisIndexes(n, iw, labelW) {
+  if (n < 2) return n === 1 ? [0] : []
+  let k = Math.min(4, n)
+  while (k > 2 && iw / (k - 1) < 1.5 * labelW + 8) k--
+  return Array.from({ length: k }, (_, j) => Math.round((j * (n - 1)) / (k - 1)))
+}
+
 function useWidth(ref) {
   const [w, setW] = useState(0)
   useEffect(() => {
@@ -76,8 +87,9 @@ export default function ValueChart({ points, index, invested, range, cmp, cmpOpt
     const line = path(points)
     const area = `${line}L${X(n - 1).toFixed(1)} ${pt + ih}L${X(0).toFixed(1)} ${pt + ih}Z`
     const long = range === '1A' || range === 'MAX'
-    const xi = n >= 4 ? [0, Math.round((n - 1) / 3), Math.round((2 * (n - 1)) / 3), n - 1] : [0, n - 1]
-    return { W, H, pl, pt, ih, iw, n, X, Y, ticks, line, area, ixLine: index ? path(index) : null, long, xi }
+    const fmtX = (i) => (long ? fmtMonth(points[i].ts) : fmtDay(points[i].ts))
+    const xi = axisIndexes(n, iw, Math.max(fmtX(0).length, fmtX(n - 1).length) * 6.6)
+    return { W, H, pl, pt, ih, iw, n, X, Y, ticks, line, area, ixLine: index ? path(index) : null, long, xi, fmtX }
   }, [ready, width, points, index, invested, range, money0])
 
   const ch = ready ? change(points) : null
@@ -164,7 +176,7 @@ export default function ValueChart({ points, index, invested, range, cmp, cmpOpt
             })}
             {view.xi.map((i, k) => (
               <text key={i} className={s.pvhAxis} x={view.X(i).toFixed(1)} y={view.H - 6} textAnchor={k === 0 ? 'start' : k === view.xi.length - 1 ? 'end' : 'middle'}>
-                {view.long ? fmtMonth(points[i].ts) : fmtDay(points[i].ts)}
+                {view.fmtX(i)}
               </text>
             ))}
             <path className={s.pvhArea} d={view.area} />

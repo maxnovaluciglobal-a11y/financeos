@@ -58,3 +58,18 @@ describe('cableado', () => {
     expect(read('../../Settings/settingsIndex.js')).toContain("...(investSceneHere() ? [{ id: 'invView', label: 'settings.inv.view' }] : [])")
   })
 })
+
+describe('axisIndexes (fechas del eje sin pisarse)', async () => {
+  const { axisIndexes } = await import('./ValueChart.jsx')
+  it('4 fechas cuando hay lugar, como antes', () => {
+    expect(axisIndexes(250, 560, 53)).toEqual([0, 83, 166, 249])
+  })
+  it('3 en un teléfono angosto (escena a 375 px) y 2 si tampoco entran', () => {
+    expect(axisIndexes(250, 240, 53)).toEqual([0, 125, 249])
+    expect(axisIndexes(250, 140, 53)).toEqual([0, 249])
+  })
+  it('series cortas', () => {
+    expect(axisIndexes(2, 300, 53)).toEqual([0, 1])
+    expect(axisIndexes(3, 600, 53)).toEqual([0, 1, 2])
+  })
+})
