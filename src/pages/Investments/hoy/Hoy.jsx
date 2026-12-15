@@ -59,7 +59,7 @@ import { queuePlanAporte } from '../../../utils/investNav.js'
 import { isSample } from '../../../demo/demoMarketApi.js'
 import ValueChart from './ValueChart.jsx'
 import SceneHero, { SceneAsk, SceneCards, SceneMix, SceneSources, mixOf } from './SceneHero.jsx'
-import { queueFollow } from '../../../utils/investNav.js'
+import { queueNewAlert } from '../../../utils/investNav.js'
 import { useHoyData } from './useHoyData.js'
 import TusReglasHoy from '../reglas/TusReglasHoy.jsx'
 import { queueOpp } from '../oportunidades/queue.js'
@@ -787,7 +787,7 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
   // pestañas → Depositado/Ganancia → de dónde viene y cómo se reparte →
   // Pregúntale → posiciones → reglas y Mercado en una línea cada uno.
   if (scene && dep) {
-    const goAlert = () => { queueFollow({ sub: 'lista' }); onTab('siguiendo') }
+    const goAlert = () => { queueNewAlert(); onTab('siguiendo') }
     return (
       <div className={s.hoy}>
         {sample && (
