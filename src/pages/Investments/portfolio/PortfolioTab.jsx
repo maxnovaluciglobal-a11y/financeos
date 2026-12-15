@@ -41,7 +41,7 @@ export default function PortfolioTab({ setPage, demo = false, view = 'esencial' 
 
   // Moneda de las cifras (USD, CLP, MXN, COP, ARS, PEN). Es una preferencia,
   // no un dato del portafolio.
-  const [dispCcy, setDispCcyState] = useState(() => initialDisplayCcy(safeStorage.getItem(DISPLAY_CCY_KEY), settings.currency))
+  const [dispCcy, setDispCcyState] = useState(() => initialDisplayCcy(safeStorage.getItem(DISPLAY_CCY_KEY)))
   const setDispCcy = (c) => { safeStorage.setItem(DISPLAY_CCY_KEY, c); setDispCcyState(c) }
   const disp = useMemo(() => displayRate(dispCcy, pb.market.latam, pb.rates.ars) || { ccy: 'USD', rate: 1, fallback: false, missing: dispCcy !== 'USD' }, [dispCcy, pb.market.latam, pb.rates.ars])
   const fmt = useMemo(() => makeFmt({ disp, currency: settings.currency, language: settings.language }), [disp, settings.currency, settings.language])

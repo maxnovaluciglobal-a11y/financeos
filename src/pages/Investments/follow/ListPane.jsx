@@ -167,7 +167,7 @@ export default function ListPane({ t, d, full, demo = false, push, now = Date.no
       <div className={`${s.sectionHead} ${f.head}`}>
         <h2 id={`${id}-h`} className={s.sectionTitle} tabIndex={-1}>{t('fl.list.title')}</h2>
         {rows.length > 0 && (
-          <button type="button" className={`${s.link} ${f.editBtn}`} onClick={() => setEditing(v => !v)} aria-pressed={editing}>
+          <button type="button" className={`${s.link} ${f.editBtn}`} onClick={() => setEditing(v => !v)}>
             {editing ? t('fl.list.editDone') : t('fl.list.edit')}
           </button>
         )}

@@ -206,7 +206,8 @@ describe('piezas de Siguiendo', () => {
     expect(raw).not.toMatch(/>SPY<\/span><span class="[^"]*">SPY</)
     expect(raw).not.toContain(t('fl.row.remove', { t: 'SPY' }))
     expect(raw).toContain(t('fl.list.edit'))
-    expect(raw).toMatch(/aria-pressed="false"[^>]*>Editar lista</)
+    expect(raw).toMatch(/>Editar lista</)
+    expect(raw).not.toMatch(/aria-pressed="false"[^>]*>Editar lista</)
     // El nombre de la fila dice la alerta (la línea visible va recortada).
     expect(raw).toMatch(/aria-label="Abrir la ficha de SPY[^"]*Alerta: baja a/)
     // La explicación larga de la regla ya no va en la fila (queda en la ficha y en "Cómo funciona").
