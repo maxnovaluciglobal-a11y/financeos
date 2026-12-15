@@ -35,11 +35,11 @@
 .sum > p { margin: 0; }
 .sumKv { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 4px 14px; }
 .statBig { font-family: var(--display); font-size: clamp(20px, 5.5vw, 24px); }
-.lime { color: var(--lime-400, #D0F06E); }
 .bar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: rgb(255 255 255 / .22); }
 .bar i { display: block; height: 100%; }
-.bar i[data-k="today"] { background: var(--lime-400, #D0F06E); }
-.bar i[data-k="wait"] { background: rgb(255 255 255 / .55); }
+/* Neutro a propósito: es un estado del cálculo, no una señal positiva. */
+.bar i[data-k="today"] { background: rgb(255 255 255 / .9); }
+.bar i[data-k="wait"] { background: rgb(255 255 255 / .45); }
 
 /* Matriz */
 .tw { overflow: visible; margin: 0 -4px; padding: 0 4px; border-radius: 14px; }

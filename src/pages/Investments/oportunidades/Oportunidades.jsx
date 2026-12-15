@@ -190,9 +190,9 @@ export default function Oportunidades({ pb, fmt, demo, capital, targets, arriveU
         {amountErr && <p id="opp-amount-err" className={p.error}>{t('opp.cap.err.amount')}</p>}
         {(free > 0 || cash > 0) && (
           <div className={s.chips}>
-            {free > 0 && <button type="button" className={s.chip} aria-pressed={src === 'free'} aria-label={t('opp.cap.fromFreeAria', { v: m(fmt.money(free)) })}
+            {free > 0 && <button type="button" className={s.chip} aria-pressed={src === 'free'}
               onClick={() => { setRaw(String(free)); setSrc('free') }}>{t('opp.cap.fromFree', { v: m(fmt.money(free)) })}</button>}
-            {cash > 0 && <button type="button" className={s.chip} aria-pressed={src === 'cash'} aria-label={t('opp.cap.fromCashAria', { v: m(fmt.money(cash)) })}
+            {cash > 0 && <button type="button" className={s.chip} aria-pressed={src === 'cash'}
               onClick={() => { setRaw(String(Math.round(cash * 100) / 100)); setSrc('cash') }}>{t('opp.cap.fromCash', { v: m(fmt.money(cash)) })}</button>}
           </div>
         )}
@@ -256,7 +256,7 @@ export default function Oportunidades({ pb, fmt, demo, capital, targets, arriveU
           <div className={`${p.result} ${s.sum}`} role="group" aria-label={t('opp.res.title', { v: m(fmt.money(plan.total)) })}>
             <p className={p.resultLabel}>{t('opp.res.title', { v: m(fmt.money(plan.total)) })}</p>
             <div className={s.sumKv}>
-              <div className={p.stat}><span className={p.resultLabel}>{t('opp.res.today')}</span><span className={`${p.statValue} ${s.statBig} ${s.lime}`}>{money(plan.today)}</span></div>
+              <div className={p.stat}><span className={p.resultLabel}>{t('opp.res.today')}</span><span className={`${p.statValue} ${s.statBig}`}>{money(plan.today)}</span></div>
               <div className={p.stat}><span className={p.resultLabel}>{t('opp.res.wait')}</span><span className={`${p.statValue} ${s.statBig}`}>{money(plan.wait)}</span></div>
               {plan.noData > 0 && <div className={p.stat}><span className={p.resultLabel}>{t('opp.res.noData')}</span><span className={`${p.statValue} ${s.statBig}`}>{money(plan.noData)}</span></div>}
             </div>

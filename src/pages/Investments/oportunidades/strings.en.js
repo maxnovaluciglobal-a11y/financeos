@@ -22,10 +22,10 @@ export default {
 
   'opp.cap.amount': 'Amount to split (US$)',
   'opp.cap.err.amount': 'Enter an amount greater than 0.',
-  'opp.cap.fromFree': "Free in your capital {v}",
-  'opp.cap.fromCash': 'Cash {v}',
+  'opp.cap.fromFree': 'Use what is free in your capital ({v})',
+  'opp.cap.fromCash': 'Use your cash ({v})',
   'opp.cap.arrived': 'Amount brought from Summary: {v}.',
-  'opp.cap.lumpNote': 'This is a one-off split of money you already have: whatever waits stays uninvested until the price reaches its average. With a monthly contribution that matters less, because next month new money comes in anyway.',
+  'opp.cap.lumpNote': 'This is a one-off split of money you already have: under your rule, the unassigned part stays pending until the price reaches its average. With a monthly contribution, new money comes in the following month anyway.',
 
   'opp.cap.between': 'Across assets',
   'opp.cap.m.targets': 'Towards your targets',
@@ -50,11 +50,11 @@ export default {
 
   'opp.res.title': 'Split of {v}',
   'opp.res.today': 'At or below its average today',
-  'opp.res.wait': 'Waiting',
+  'opp.res.wait': 'Unassigned under your rule',
   'opp.res.noData': 'No average reading',
   'opp.res.pending': 'Reading the averages of {list}…',
   'opp.res.st.today': 'At or below the average',
-  'opp.res.st.wait': 'Waiting: the price is {p} above the average',
+  'opp.res.st.wait': 'Unassigned: the price is {p} above the average',
   'opp.res.st.rsi': 'Price at or below the average, but the RSI ({v}) is outside 30–45',
   'opp.res.st.rsiNone': 'Price at or below the average, but no RSI data: not counted as met',
   'opp.res.st.none': 'No average: its share went to the other tranches',
@@ -78,8 +78,6 @@ export default {
   'opp.math.step3Rsi': '3. A tranche is marked today if today’s price is lower than or equal to its average and the RSI is between 30 and 45.',
   'opp.math.cents': 'Rounding cents go to the part with the largest remainder: the sum is exact.',
 
-  'opp.cap.fromFreeAria': "Use what is free in your reference capital ({v})",
-  'opp.cap.fromCashAria': 'Use your cash ({v})',
   'opp.set.m.targets': 'Towards your targets',
   'opp.set.m.equal': 'Equal across assets',
   'opp.set.m.manual': 'By hand across assets',
@@ -88,7 +86,7 @@ export default {
   'opp.set.rsiOff': 'RSI off',
   'opp.set.change': 'Change',
   'opp.set.close': 'Done',
-  'opp.tbl.caption': 'Split by asset and tranche, in US$. Each cell: the tranche amount and, if it waits, how far the price is above that average.',
+  'opp.tbl.caption': 'Split by asset and tranche, in US$. Each cell: the tranche amount and, if it stays unassigned, how far the price is above that average.',
   'opp.tbl.captionDist': 'How far the price is from each average, by asset. Enter an amount to see the split in US$.',
   'opp.tbl.asset': 'Asset',
   'opp.tbl.colShort': '{n} d',
@@ -111,7 +109,7 @@ export default {
   'opp.tbl.sr.at': 'right at the average',
   'opp.tbl.sr.none': 'no average: not enough closes',
   'opp.leg.today': 'price at or below the average',
-  'opp.leg.wait': 'waiting: % above the average',
+  'opp.leg.wait': 'unassigned: % above the average',
   'opp.leg.rsi': 'price at or below the average, RSI outside 30–45',
   'opp.leg.none': 'no average (few closes)',
 
@@ -120,7 +118,7 @@ export default {
   'opp.tbl.price': 'Price',
   'opp.tbl.dd': '{p} below its 1-year high',
   'opp.tbl.ddZero': 'at its 1-year high',
-  'opp.tbl.sr.row': 'Today {a} · waiting {b}',
+  'opp.tbl.sr.row': 'Today {a} · unassigned {b}',
   'opp.tbl.noDataNote': 'The total includes {v} from assets without enough history: it goes into no tranche and no column.',
 
   'opp.teaser.title': 'Your tranches by your moving averages',
