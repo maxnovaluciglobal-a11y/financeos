@@ -54,8 +54,8 @@ export default function SceneHero({ dep, sub, money, tools = null, links = null,
           <span className={s.scenePillText}>{t(`invest.scene.verdict.${v.dir}.${v.base}`, { pct: fmtPct(v.pct) })}</span>
         </p>
       )}
-      {children}
-      {links}
+      {/* Las 4 acciones antes del gráfico (15-dic-2026): debajo quedaban en el
+          px 1026 de 844, fuera de la primera pantalla. */}
       {actions.length > 0 && (
         <div className={s.sceneActs} role="group" aria-label={t('invest.scene.act.label')}>
           {actions.map(a => {
@@ -69,6 +69,8 @@ export default function SceneHero({ dep, sub, money, tools = null, links = null,
           })}
         </div>
       )}
+      {children}
+      {links}
     </section>
   )
 }

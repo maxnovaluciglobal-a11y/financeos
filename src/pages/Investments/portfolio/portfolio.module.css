@@ -8,7 +8,7 @@
 .subtabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: 0 -2px; }
 .subtabs::-webkit-scrollbar { display: none; }
 /* 4 sub-pestañas en 390 px: "Objetivos" quedaba cortada (456 de 358). */
-@media (max-width: 440px) { .subtabs { gap: 4px; } .subtabs > .subtab { padding-inline: 10px; font-size: var(--t-footnote); } }
+@media (max-width: 440px) { .subtabs { gap: 2px; } .subtabs > .subtab { padding-inline: 8px; font-size: var(--t-footnote); } }
 .subtab {
   flex: 0 0 auto; min-height: 44px; padding: 8px 14px; border: 1px solid var(--brd); border-radius: 999px;
   background: var(--sur); color: var(--tm); font: inherit; font-size: var(--t-subhead); cursor: pointer; white-space: nowrap;
