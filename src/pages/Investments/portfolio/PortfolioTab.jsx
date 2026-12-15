@@ -101,10 +101,12 @@ export default function PortfolioTab({ setPage, demo = false, view = 'esencial' 
     else if (closeRow) toast(t('pf.toast.soldAll', { t: tk }))
     else if (e.kind === 'create') toast(t('pf.toast.created', { t: tk }))
     else if (e.kind === 'lots') toast(t('pf.toast.lots', { t: tk, n: e.count }), 'error')
-    else toast(t('pf.toast.opSaved'))
+    // Se queda en la sub-pestaña donde estaba (antes saltaba a Movimientos):
+    // el aviso ofrece ir a verla.
+    else if (sub === 'movimientos') toast(t('pf.toast.opSaved'))
+    else toast(t('pf.toast.opSaved'), 'ok', { label: t('pf.toast.seeMov'), onAction: () => setSub('movimientos') })
     // Vendió todo: se pregunta si quita la posición (Invest abría "Eliminar").
     if (closeRow) setDel(closeRow)
-    else setSub('movimientos')
     return r
   }
   async function deleteOperation() {
@@ -161,6 +163,8 @@ export default function PortfolioTab({ setPage, demo = false, view = 'esencial' 
     if (it === 'deposit') { setSub('movimientos'); setTrade({ type: 'deposit' }) }
     else if (it === 'import') { if (canImportFile()) setImp('csv'); else announceInvestLimit('import') }
     else if (it === 'add') setPos({ prev: null, prefill: null })
+    else if (it === 'trade') setTrade({ type: 'buy' })
+    else if (it === 'posiciones' || it === 'movimientos') setSub(it)
   }, [])
 
   const knownTickers = useMemo(() => [...new Set(pb.holdings.map(h => h.t))], [pb.holdings])

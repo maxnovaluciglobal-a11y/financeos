@@ -228,7 +228,7 @@ function RiskCard({ rs, limit, real, money, onTab }) {
     <section className={s.card} aria-labelledby="hoy-risk-title">
       <div className={s.cardHead}>
         <h2 id="hoy-risk-title" className={s.cardTitle}>{t('invest.hoy.risk.title')}</h2>
-        <button type="button" className={s.link} onClick={() => onTab('portafolio')}>{t('invest.hoy.risk.see')}<ChevronRight size={14} aria-hidden="true" /></button>
+        <button type="button" className={s.link} onClick={() => { queuePortIntent('posiciones'); onTab('portafolio') }}>{t('invest.hoy.risk.see')}<ChevronRight size={14} aria-hidden="true" /></button>
       </div>
       <p className={s.riskValue} data-tone={rs.totalRisk > 0 ? 'down' : 'flat'}><Money>{rs.totalRisk > 0 ? money(-rs.totalRisk, true) : money(0)}</Money></p>
       <p className={s.muted}>{t(rs.base === 'capital' ? 'invest.hoy.risk.pctCapital' : 'invest.hoy.risk.pctPortfolio', { pct: fmtPct(rs.totalRiskPct, { decimals: 1 }) })}</p>
@@ -299,7 +299,7 @@ function TopPositions({ top, total, money, onOpen, onTab, showRisk = true, spark
           <p className={s.muted}>{total > top.length ? t('invest.hoy.top.sub', { n: total }) : t('invest.hoy.top.sorted')}</p>
           {sparks && rangeName && <p className={s.muted}>{t('invest.hoy.top.sparkRange', { range: rangeName })}</p>}
         </div>
-        <button type="button" className={s.link} onClick={() => onTab('portafolio')}>{t('invest.card.view')}<ChevronRight size={14} aria-hidden="true" /></button>
+        <button type="button" className={s.link} onClick={() => { queuePortIntent('posiciones'); onTab('portafolio') }}>{t('invest.card.view')}<ChevronRight size={14} aria-hidden="true" /></button>
       </div>
       <ul className={s.topList}>
         {top.map((r, i) => {
@@ -327,13 +327,15 @@ function TopPositions({ top, total, money, onOpen, onTab, showRisk = true, spark
                   </span>
                   <span className={s.muted}>{[r.name, t(`invest.type.${typeKey(r.type)}`)].filter(Boolean).join(' · ')}</span>
                 </span>
-                <span className={s.topCell}><span className={s.cellLabel}>{t('invest.detail.value')}</span><Money>{money(r.valueUsd)}</Money></span>
-                <span className={s.topCell}>
+                <span className={`${s.topCell} ${s.topValue}`}><span className={s.cellLabel}>{t('invest.detail.value')}</span><Money>{money(r.valueUsd)}</Money></span>
+                <span className={`${s.topCell} ${s.topResult}`}>
                   <span className={s.cellLabel}>{t('invest.hoy.top.result')}</span>
                   {r.plUsd == null
                     ? <span className={s.muted}>{t('invest.port.atCost')}</span>
                     : <span className={s.tone} data-tone={dirOf(r.plUsd)}><Arrow n={r.plUsd} /><Money>{money(r.plUsd, true)}</Money> · {fmtPct(r.plPct, { signed: true })}</span>}
                 </span>
+                {/* Peso y riesgo en una sola línea chica en el teléfono (15-dic-2026). */}
+                <span className={s.topFoot}>
                 <span className={s.topCell}>
                   <span className={s.cellLabel}>{t('invest.hoy.top.weight')}</span>
                   {r.weight != null ? fmtPct(r.weight, { decimals: 0 }) : '—'}
@@ -345,6 +347,7 @@ function TopPositions({ top, total, money, onOpen, onTab, showRisk = true, spark
                     <span data-tone={rk && !rk.noStop && rk.riskAtStop > 0 ? 'down' : 'flat'} className={s.tone}><Money>{riskText}</Money></span>
                   </span>
                 )}
+                </span>
               </button>
             </li>
           )
@@ -390,7 +393,7 @@ function CashBlock({ B, money, onTab }) {
     <section className={s.card} aria-labelledby="hoy-cash-title">
       <div className={s.cardHead}>
         <h2 id="hoy-cash-title" className={s.cardTitle}>{t('invest.hoy.cash.title')}</h2>
-        <button type="button" className={s.link} onClick={() => onTab('portafolio')}>{t('invest.hoy.cash.see')}<ChevronRight size={14} aria-hidden="true" /></button>
+        <button type="button" className={s.link} onClick={() => { queuePortIntent('movimientos'); onTab('portafolio') }}>{t('invest.hoy.cash.see')}<ChevronRight size={14} aria-hidden="true" /></button>
       </div>
       <dl className={s.cashGrid}>
         <div><dt>{t('invest.hoy.cash.cash')}</dt><dd data-tone={B.cash < 0 ? 'down' : 'flat'}><Money>{money(B.cash)}</Money></dd><dd className={s.muted}><Money>{ccyLine}</Money></dd></div>
@@ -795,7 +798,7 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
         )}
         <SceneHero dep={dep} sub={bandSub} money={money} tools={tools}
           links={<BandLinks cash={cashFree} money={money} onSplit={splitCash} why={null} />}
-          onTrade={() => intent('add')} onDeposit={() => intent('deposit')} onAlert={goAlert} onImport={() => intent('import')}>
+          onTrade={() => intent('trade')} onDeposit={() => intent('deposit')} onAlert={goAlert} onImport={() => intent('import')}>
           {valueChart}
         </SceneHero>
         {tabs}

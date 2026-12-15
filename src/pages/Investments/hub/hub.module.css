@@ -106,3 +106,6 @@
 .back:focus-visible { outline: 2px solid var(--focus, var(--tx)); outline-offset: 2px; }
 /* 4 pestañas en 390 px: un poco menos de aire para que entren sin fundido. */
 .tabs[data-count="4"] .tab { padding: 8px 6px; }
+/* Con la lupa al lado (todas las pestañas salvo Resumen) las 4 no entraban a
+   390 px (330 de 302, "Planificar" cortada; 15-dic-2026): letra de 13 px. */
+@media (max-width: 440px) { .tabRow > .tabs[data-count="4"] .tab { padding: 8px 4px; font-size: var(--t-footnote); } }

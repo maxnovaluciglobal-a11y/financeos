@@ -178,7 +178,20 @@
 .topTicker { font-size: var(--t-body); font-weight: 600; }
 .topCell { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; min-width: 0; font-size: var(--t-subhead); font-variant-numeric: tabular-nums; }
 .cellLabel { font-size: var(--t-footnote); color: var(--th); }
+/* Teléfono (15-dic-2026: medía 153-174 px): ticker y valor arriba, nombre y
+   resultado abajo, peso y riesgo en una línea chica. Las etiquetas "Valor" y
+   "Resultado" se ocultan: la posición en la fila ya lo dice. */
+@media (max-width: 719.98px) {
+  .topRow { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'main value' 'main result' 'foot foot'; gap: 2px 12px; }
+  .topMain { grid-area: main; grid-column: auto; }
+  .topValue { grid-area: value; justify-content: flex-end; font-weight: 600; font-size: var(--t-body); }
+  .topResult { grid-area: result; justify-content: flex-end; }
+  .topValue .cellLabel, .topResult .cellLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .topFoot { grid-area: foot; display: flex; flex-wrap: wrap; gap: 0 14px; }
+  .topFoot .topCell { font-size: var(--t-footnote); color: var(--th); }
+}
 @media (min-width: 720px) {
+  .topFoot { display: contents; }
   .topRow { grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr)); align-items: center; }
   .topRow[data-cols="3"] { grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); }
   .topMain { grid-column: auto; }

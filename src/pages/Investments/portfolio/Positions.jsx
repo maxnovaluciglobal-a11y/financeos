@@ -43,8 +43,9 @@ function PositionRow({ r, fmt, t, actions, limit }) {
       <button type="button" className={`${s.rowHead} ${s.rowOpen}`} aria-label={t('pf.pos.openA', { t: r.t })} aria-describedby={`${id}-m ${id}-r`} onClick={() => actions.openAsset(r.t, { tab: 'mine' })}>
         <span className={s.badge} aria-hidden="true">{r.t.replace(/-USD$/, '').slice(0, 4)}</span>
         <span className={s.rowMain} id={`${id}-m`}>
-          <span className={s.rowTitle}>{r.t}{r.name ? <span className={s.rowSub}> · {r.name}</span> : null}</span>
-          <span className={s.rowSub}>
+          <span className={s.rowTitle}>{r.t}{r.name ? <span className={`${s.rowSub} ${s.rowNameWide}`}> · {r.name}</span> : null}</span>
+          {r.name && <span className={`${s.rowSub} ${s.rowNameNarrow}`}>{r.name}</span>}
+          <span className={`${s.rowSub} ${s.rowLine}`}>
             {t(`pf.type.${r.type}`)} · {t(unitKey('pf.pos.units', r.sh), { n: fmt.units(r.sh) })}
             {r.weight != null && <> · {t('pf.pos.weight', { p: fmt.pct(r.weight, { decimals: 1 }) })}</>}
           </span>
@@ -137,13 +138,14 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
     { id: 'pos', icon: <Plus size={20} aria-hidden="true" />, label: t('pf.add.position'), sub: t('pf.add.positionSub'), onPick: () => actions.addPosition() },
     { id: 'op', icon: <ListPlus size={20} aria-hidden="true" />, label: t('pf.add.trade'), sub: t('pf.add.tradeSub'), onPick: () => actions.openTrade({ type: 'buy' }) },
     { id: 'csv', icon: <Upload size={20} aria-hidden="true" />, label: t('pf.add.csv'), sub: t('pf.add.csvSub'), onPick: actions.importCsv },
-    { id: 'json', icon: <FileJson size={20} aria-hidden="true" />, label: t('pf.add.json'), sub: t('pf.add.jsonSub'), onPick: actions.restore },
   ]
   addMenu.cancelLabel = t('pf.close')
   const exportMenu = [
     { id: 'pos', icon: <Download size={20} aria-hidden="true" />, label: t('pf.exp.positions'), sub: t('pf.exp.positionsSub'), onPick: actions.exportPositions, disabled: !rows.length },
     { id: 'ops', icon: <Download size={20} aria-hidden="true" />, label: t('pf.exp.ops'), sub: t('pf.exp.opsSub'), onPick: actions.exportOperations, disabled: !pb.ops.length },
     { id: 'json', icon: <FileJson size={20} aria-hidden="true" />, label: t('pf.exp.json'), sub: t('pf.exp.jsonSub'), onPick: actions.exportBackup },
+    // Restaurar va junto a la copia que lo genera (15-dic-2026; antes estaba en Agregar).
+    { id: 'restore', icon: <FileJson size={20} aria-hidden="true" />, label: t('pf.add.json'), sub: t('pf.add.jsonSub'), onPick: actions.restore },
   ]
   exportMenu.cancelLabel = t('pf.close')
 

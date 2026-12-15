@@ -210,7 +210,7 @@ export default function ValueChart({ points, index, invested, range, cmp, cmpOpt
           ))}
         </div>
         <p className={s.pvhKeys} aria-hidden="true">
-          <span><i className={s.keyLine} />{t('invest.hoy.pvh.key.value')}</span>
+          <span><i className={s.keyLine} />{t(scene ? 'invest.hoy.pvh.key.positions' : 'invest.hoy.pvh.key.value')}</span>
           <span><i className={s.keyInv} />{t('invest.hoy.pvh.invested')}</span>
           {cmp && <span><i className={s.keyIx} />{t('invest.hoy.pvh.key.index', { ix: cmpLabel })}</span>}
         </p>

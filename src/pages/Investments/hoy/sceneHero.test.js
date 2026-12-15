@@ -2,7 +2,7 @@
 // que la revisión independiente marcó antes de publicar.
 import fs from 'node:fs'
 import { describe, it, expect } from 'vitest'
-import { askAnswer, mixOf, sceneVerdict } from './SceneHero.jsx'
+import { askAnswer, askKeys, mixOf, sceneVerdict } from './SceneHero.jsx'
 
 const money = (v, signed) => `${signed && v > 0 ? '+' : ''}US$${v}`
 
@@ -47,7 +47,15 @@ describe('askAnswer', () => {
 describe('cableado', () => {
   const read = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8')
   it('"¿Le gané al dólar guardado?" solo con depósitos registrados', () => {
-    expect(read('./SceneHero.jsx')).toContain("dep?.basis === 'deposits' ? ['weight', 'dollar', 'today'] : ['weight', 'today']")
+    // Solo la pregunta que no repite lo que ya está a la vista (15-dic-2026).
+    expect(askKeys({ basis: 'deposits' })).toEqual(['dollar'])
+    expect(askKeys({ basis: 'cost' })).toEqual([])
+    expect(askKeys(null)).toEqual([])
+  })
+  it('Operación abre el registro de operación, no "Agregar posición"', () => {
+    const src = read('./Hoy.jsx')
+    expect(src).toContain("onTrade={() => intent('trade')}")
+    expect(read('../portfolio/PortfolioTab.jsx')).toContain("it === 'trade') setTrade({ type: 'buy' })")
   })
   it('sin escena, Resumen pinta la cabecera completa del hub (pestañas y lupa nunca desaparecen)', () => {
     const src = read('./Hoy.jsx')

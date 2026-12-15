@@ -192,7 +192,7 @@ describe('<Hoy>', () => {
   it('sin posiciones: estado vacío con los 3 caminos, sin cinta ni gráfico', () => {
     const out = text(render(sampleData({ holdings: [], quotes: {}, ops: [] })))
     expect(out).toContain('Empieza con tu portafolio')
-    for (const k of ['Agregar mi primera posición', 'Importar CSV', 'Ver un ejemplo']) expect(out).toContain(k)
+    for (const k of ['Agregar mi primera posición', 'Importar archivo', 'Ver un ejemplo']) expect(out).toContain(k)
     expect(out).not.toContain('Valor en el tiempo')
     expect(out).not.toContain('Dow 30')
   })

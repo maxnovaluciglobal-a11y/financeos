@@ -7,12 +7,11 @@ import { CASH_CCYS } from '../../../utils/investTrade.js'
 
 export const DISPLAY_CCY_KEY = 'fos_invest_display_ccy'
 
-// Moneda de las cifras: la elegida antes; si no, la de la persona en moyiq si
-// Inversiones la sabe mostrar; si no, US$.
-export function initialDisplayCcy(saved, userCcy) {
-  if (DISPLAY_CCY.includes(saved)) return saved
-  const u = String(userCcy || '').toUpperCase()
-  return DISPLAY_CCY.includes(u) ? u : 'USD'
+// Moneda de las cifras: la elegida antes; si no, US$, como Resumen (15-dic-2026:
+// Portafolio abría en la moneda de la persona y Resumen en US$, dos números
+// grandes distintos para lo mismo). La moneda local queda a un toque.
+export function initialDisplayCcy(saved) {
+  return DISPLAY_CCY.includes(saved) ? saved : 'USD'
 }
 
 // Banda de Movimientos: resultado realizado (la MISMA cuenta que la tabla de

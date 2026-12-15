@@ -11,4 +11,10 @@ describe('intentQueue', () => {
     queuePortIntent('borrar-todo')
     expect(takePortIntent()).toBeNull()
   })
+  it('Operación abre "Registrar operación" y los enlaces "Ver…" eligen la sub-pestaña', () => {
+    for (const k of ['trade', 'posiciones', 'movimientos']) {
+      queuePortIntent(k)
+      expect(takePortIntent()).toBe(k)
+    }
+  })
 })

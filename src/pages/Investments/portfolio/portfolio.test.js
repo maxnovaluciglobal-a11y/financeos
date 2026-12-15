@@ -25,11 +25,11 @@ const usd = (v, c) => toUsd(v, c, RATES)
 const ccyOf = (t) => currencyOf(t)
 
 describe('moneda de las cifras', () => {
-  it('la guardada, si no la de moyiq, si no USD', () => {
-    expect(initialDisplayCcy('CLP', 'MXN')).toBe('CLP')
-    expect(initialDisplayCcy(null, 'mxn')).toBe('MXN')
-    expect(initialDisplayCcy('EUR', 'VES')).toBe('USD')
-    expect(initialDisplayCcy(undefined, undefined)).toBe('USD')
+  it('la guardada; si no, USD como Resumen', () => {
+    expect(initialDisplayCcy('CLP')).toBe('CLP')
+    expect(initialDisplayCcy(null)).toBe('USD')
+    expect(initialDisplayCcy('VES')).toBe('USD')
+    expect(initialDisplayCcy(undefined)).toBe('USD')
   })
 })
 

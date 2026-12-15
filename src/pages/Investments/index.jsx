@@ -13,7 +13,7 @@ import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
 import { useInvestAccess } from '../../hooks/useInvestAccess.js'
 import { moduleOn } from '../../utils/modules.js'
-import { investFullHere } from '../../utils/uiFlags.js'
+import { investFullHere, investSceneHere } from '../../utils/uiFlags.js'
 import { queueInvestTab } from '../../utils/investNav.js'
 import Portfolio from './Portfolio.jsx'
 import InvestHub from './hub/InvestHub.jsx'
@@ -87,7 +87,8 @@ function InvestmentsPage({ setPage }) {
 
   return (
     <div className={s.page}>
-      <PageHeader title={t('nav.investments')} sub={t('invest.page.sub')} />
+      {/* Con la escena, sin subtítulo: la banda morada ya dice qué es (15-dic-2026). */}
+      <PageHeader title={t('nav.investments')} sub={investSceneHere() ? undefined : t('invest.page.sub')} />
       {body}
       {status === 'needs-profile' && <ProfileSheet open={asking} onClose={() => setAsking(false)} onSave={save} />}
       <InvestLimitSheet setPage={setPage} />

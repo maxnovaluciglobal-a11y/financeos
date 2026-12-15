@@ -27,7 +27,6 @@ export default function SceneHero({ dep, sub, money, tools = null, links = null,
   const { t } = useT()
   if (!dep) return null
   const v = sceneVerdict(dep)
-  const lost = dep.gain < -EPS
   const actions = [
     { key: 'trade', Ic: Plus, run: onTrade },
     { key: 'deposit', Ic: ArrowLeftRight, run: onDeposit },
@@ -42,13 +41,13 @@ export default function SceneHero({ dep, sub, money, tools = null, links = null,
       </div>
       <div className={s.bandValue}><Money>{money(dep.value)}</Money></div>
       {sub && <div className={s.bandSub}>{sub}</div>}
-      <p className={s.sceneLine}>
-        {dep.day != null && (
+      {/* Solo el día: la ganancia ya está en la píldora y en la tarjeta Ganancia
+          (15-dic-2026, salía tres veces). */}
+      {dep.day != null && (
+        <p className={s.sceneLine}>
           <span><Money>{t('invest.scene.today', { v: money(dep.day, true), pct: dep.dayPct != null ? fmtPct(dep.dayPct, { signed: true }) : '' })}</Money></span>
-        )}
-        {dep.day != null && <span aria-hidden="true">{' · '}</span>}
-        <span><Money>{t(lost ? 'invest.scene.loss' : 'invest.scene.gain', { v: lost ? money(Math.abs(dep.gain)) : money(dep.gain, true) })}</Money></span>
-      </p>
+        </p>
+      )}
       {v && (
         <p className={s.scenePill}>
           <span className={s.scenePillKey}>{t(`invest.scene.verdict.${v.dir}`)}</span>
@@ -187,13 +186,16 @@ export function askAnswer(key, { dep, rows, total, money }) {
   return { k: 'invest.scene.ask.none' }
 }
 
-// "¿Le gané al dólar guardado?" solo con depósitos registrados: sin ellos no
-// hay "dinero puesto" contra el cual comparar.
-const askKeys = (dep) => (dep?.basis === 'deposits' ? ['weight', 'dollar', 'today'] : ['weight', 'today'])
+// Solo lo que no está a la vista (15-dic-2026): "qué pesa más" ya es la
+// primera barra de "Cómo se reparte" y "qué se movió hoy", la línea Hoy de la
+// escena. "¿Le gané al dólar guardado?" pide depósitos registrados: sin ellos
+// no hay dinero puesto contra el cual comparar, y la sección no se muestra.
+export const askKeys = (dep) => (dep?.basis === 'deposits' ? ['dollar'] : [])
 export function SceneAsk({ dep, rows, total, money }) {
   const { t } = useT()
   const [q, setQ] = useState(null)
   const a = q ? askAnswer(q, { dep, rows, total, money }) : null
+  if (!askKeys(dep).length) return null
   return (
     <section className={s.card} aria-labelledby="hoy-ask-title">
       <h2 id="hoy-ask-title" className={s.cardTitle}>{t('invest.scene.ask.title')}</h2>
