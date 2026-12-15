@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import {
   INVEST_TABS, LEGACY_TABS, normTab, PORT_TABS, PORT_TAB_KEY, bootPortTab, rememberPortTab, queueInvestTab, initialTab, tabFromOpen, tabFromSearch, tabKeyTarget, normAssetTicker, bootTab, rememberTab,
   openAsset, currentAssetTicker, TAB_KEY, ASSET_PAGE, __resetInvestNav,
-  assetView, rememberAssetView, ASSET_VIEW_TABS, ASSET_VIEW_RANGES, bootFollowTab, followFromOpen, FOLLOW_TAB_KEY, takeFollowFocus,
+  assetView, rememberAssetView, ASSET_VIEW_TABS, ASSET_VIEW_RANGES, bootFollowTab, followFromOpen, FOLLOW_TAB_KEY, takeFollowFocus, queueNewAlert, takeNewAlert, queueFollow,
 } from './investNav.js'
 import { pageFromSearch } from './deepLink.js'
 
@@ -167,5 +167,24 @@ describe('aviso de una alerta de precio (?open=invest-alertas)', () => {
     globalThis.history.state = { invTab: 'mercado' }
     expect(bootTab({ search: '?open=invest-alertas', storage: mem() })).toBe('mercado')
     expect(bootFollowTab({ storage: mem() })).toBe('lista')
+  })
+})
+
+describe('"Alerta" desde Resumen (queueNewAlert)', () => {
+  beforeEach(() => { __resetInvestNav(); globalThis.history = fakeHistory() })
+  it('abre Siguiendo › Mi lista con la hoja "Nueva alerta", una sola vez', () => {
+    const st = mem(); st.setItem(FOLLOW_TAB_KEY, 'descubrir')
+    queueNewAlert()
+    expect(bootTab({ search: '', storage: mem() })).toBe('siguiendo')
+    expect(bootFollowTab({ storage: st })).toBe('lista')
+    expect(takeFollowFocus()).toBeNull()
+    expect(takeNewAlert()).toBe(true)
+    expect(takeNewAlert()).toBe(false)
+  })
+  it('sin pedido, o con otro pedido de Siguiendo, no abre la hoja', () => {
+    expect(takeNewAlert()).toBe(false)
+    queueNewAlert()
+    queueFollow({ sub: 'lista' })
+    expect(takeNewAlert()).toBe(false)
   })
 })

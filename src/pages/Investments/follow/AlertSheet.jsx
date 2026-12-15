@@ -4,7 +4,8 @@
 // elimina y se pasa a otra alerta del mismo activo o a una nueva. Muestra el precio de ahora,
 // lo que falta, niveles sugeridos con tus datos (Invest alSugerencias) y las
 // otras alertas del mismo activo. Guarda con onSave(prev, input), que llega
-// a core/investAlerts.js (o al estado del demo).
+// a core/investAlerts.js (o al estado del demo). Sin símbolo escrito, ofrece
+// en chips los activos que tienes o sigues (pick): un toque lo elige.
 import { useEffect, useId, useRef, useState } from 'react'
 import Sheet from '../../../components/ui/Sheet.jsx'
 import { ALERT_CONDITIONS, conditionMet, normSymbol, suggestLevels, validateAlert, SYMBOL_RE } from '../../../utils/investAlerts.js'
@@ -12,8 +13,9 @@ import { fmtDecimal } from '../../../utils/index.js'
 import { fmtPx } from '../asset/format.js'
 import { currencyOf } from '../../../utils/investValuation.js'
 import { useFollowT } from './dict.js'
-import { alertErrorKey, pctOrDash } from './shared.js'
+import { alertErrorKey, focusLater, pctOrDash } from './shared.js'
 import s from '../portfolio/portfolio.module.css'
+import f from './follow.module.css'
 
 // Precio en la moneda del activo. Sin moneda conocida (sufijo que no conocemos
 // y sin cotización) va la cifra sola: nunca "US$" para un nivel en BRL o GBp.
@@ -23,7 +25,7 @@ const condLabel = (t, a, ccy) => (a.condition === 'pct_move'
   : t(`fl.al.cond.${a.condition}`, { lvl: pxOrPlain(a.threshold, ccy) }))
 export { condLabel }
 
-export default function AlertSheet({ open, onClose, prev = null, symbol = '', lockSymbol = false, quoteOf, avgCost = null, alerts = [], onSave, onSaved, pushState = null, onToggle = null, onDelete = null, onPick = null }) {
+export default function AlertSheet({ open, onClose, prev = null, symbol = '', lockSymbol = false, quoteOf, avgCost = null, alerts = [], onSave, onSaved, pushState = null, onToggle = null, onDelete = null, onPick = null, pick = [] }) {
   const { t } = useFollowT()
   const id = useId()
   const titleRef = useRef(null)
@@ -78,7 +80,10 @@ export default function AlertSheet({ open, onClose, prev = null, symbol = '', lo
   // Demo sin respuesta de la API: el precio de referencia es de ejemplo.
   if (price && quote?.sample) hint = `${hint} ${t('fl.sampleData')}`
 
-  const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }))
+  const set = (k) => (e) => setForm(x => ({ ...x, [k]: e.target.value }))
+  // Chips de tus activos: solo al crear, con el campo vacío.
+  const chips = !prev && !lockSymbol && !form.symbol.trim() ? [...new Set((pick || []).map(normSymbol).filter(x => SYMBOL_RE.test(x)))].slice(0, 12) : []
+  const choose = (tk) => { setForm(x => ({ ...x, symbol: tk })); focusLater(`${id}-lvl`) }
   async function submit(e) {
     e.preventDefault()
     if (!v.ok) { setFields(v.fields); setMsg(null); return }
@@ -109,6 +114,11 @@ export default function AlertSheet({ open, onClose, prev = null, symbol = '', lo
             autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={15} inputMode="text"
             aria-invalid={fields.symbol ? 'true' : undefined} aria-describedby={desc('symbol', `${id}-sym-hint`)} />
           <p id={`${id}-sym-hint`} className={s.hint}>{t('fl.sheet.assetHint')}</p>
+          {chips.length > 0 && (
+            <div className={s.actionsRow} role="group" aria-label={t('fl.sheet.pick')}>
+              {chips.map(tk => <button key={tk} type="button" className={f.chip} onClick={() => choose(tk)} aria-label={t('fl.sheet.pickOne', { t: tk })}>{tk}</button>)}
+            </div>
+          )}
           {err('symbol') && <p id={`${id}-symbol-err`} className={s.error}>{err('symbol')}</p>}
         </div>
 
@@ -138,7 +148,7 @@ export default function AlertSheet({ open, onClose, prev = null, symbol = '', lo
             <span id={`${id}-sugg`} className={s.fieldLabel}>{t('fl.sheet.sugg')}</span>
             <div className={s.actionsRow} role="group" aria-labelledby={`${id}-sugg`}>
               {sugg.map(x => (
-                <button key={`${x.kind}-${x.value}`} type="button" className={s.btn} onClick={() => setForm(f => ({ ...f, threshold: String(x.value) }))}>
+                <button key={`${x.kind}-${x.value}`} type="button" className={s.btn} onClick={() => setForm(y => ({ ...y, threshold: String(x.value) }))}>
                   {t(`fl.sugg.${x.kind}`, { v: x.kind === 'pct' ? fmtDecimal(x.value, 0) : pxOrPlain(x.value, ccy) })}
                 </button>
               ))}

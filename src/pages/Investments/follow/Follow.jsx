@@ -8,11 +8,15 @@
 // (./strings.<idioma>.js): nada de esto entra al JS inicial. La sub-pestaña
 // vive en la entrada del historial y en fos_invest_follow_tab (investNav).
 // Lo técnico (tendencia, RSI, MACD, volumen, 52 semanas, Sharpe, correlación)
-// solo en Vista completa.
+// solo en Vista completa. Desde Resumen, "Alerta" (queueNewAlert) llega a Mi
+// lista con la hoja "Nueva alerta" abierta. Tus posiciones (solo sus símbolos,
+// en memoria) alimentan la búsqueda de "Seguir" y los chips de la hoja.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../../../context/AppContext.jsx'
 import { investApi } from '../../../core/investApi.js'
-import { FOLLOW_TABS, OPEN_EVENT, bootFollowTab, rememberFollowTab, tabKeyTarget, takeFollowFocus, takeQueuedCompare } from '../../../utils/investNav.js'
+import { FOLLOW_TABS, OPEN_EVENT, bootFollowTab, rememberFollowTab, tabKeyTarget, takeFollowFocus, takeNewAlert, takeQueuedCompare } from '../../../utils/investNav.js'
+import { investData } from '../../../core/investData.js'
+import { sharedDemoInvestStore } from '../../../demo/demoInvestBook.js'
 import { shows } from '../../../utils/investView.js'
 import { alertsBySymbol } from '../../../utils/investAlerts.js'
 import { DEFAULT_COMPARE } from '../../../utils/investFollow.js'
@@ -21,7 +25,7 @@ import Sheet from '../../../components/ui/Sheet.jsx'
 import { useFollowT } from './dict.js'
 import { useFollowData } from './useFollowData.js'
 import { alertErrorKey, pushResultText, safeStorage, usePushOffer } from './shared.js'
-import { useAlertActions } from './AlertParts.jsx'
+import { AlertPickList, bellTarget, useAlertActions } from './AlertParts.jsx'
 import AlertSheet from './AlertSheet.jsx'
 import ListPane from './ListPane.jsx'
 import DiscoverPane from './DiscoverPane.jsx'
@@ -36,6 +40,14 @@ export function compareFromList(list) {
   return l.length >= 2 ? l : DEFAULT_COMPARE.tickers
 }
 
+// Símbolos de tus posiciones (sin repetir), o [] si no se pudieron leer.
+export async function heldTickers(demo) {
+  try {
+    const r = await (demo ? sharedDemoInvestStore() : investData).listHoldings()
+    return r?.ok ? [...new Set((r.data || []).map(x => String(x.t || '').toUpperCase()).filter(Boolean))] : []
+  } catch { return [] }
+}
+
 export default function Follow({ demo = false, view = 'esencial', onOpen }) {
   const { t, ready } = useFollowT()
   const app = useApp() || {}
@@ -46,6 +58,12 @@ export default function Follow({ demo = false, view = 'esencial', onOpen }) {
   const [sub, setSub] = useState(() => bootFollowTab({ storage: safeStorage }))
   const [focus, setFocus] = useState(() => takeFollowFocus())
   const [sheet, setSheet] = useState(null) // { prev, symbol }
+  const [picker, setPicker] = useState(null) // { symbol } — la campana con 2+ alertas
+  const pickTitle = useRef(null)
+  // "Alerta" desde Resumen: Mi lista abre la hoja nueva al llegar (una vez).
+  const [wantNew, setWantNew] = useState(() => takeNewAlert())
+  const [held, setHeld] = useState([])
+  useEffect(() => { let ok = true; heldTickers(demo).then(l => { if (ok) setHeld(l) }); return () => { ok = false } }, [demo])
   // Comparar: los activos con que abre la hoja (desde la ficha llegan en cola).
   const [cmp, setCmp] = useState(() => { const q = takeQueuedCompare(); return q ? { list: q, n: 1 } : null })
   const refs = useRef({})
@@ -78,12 +96,17 @@ export default function Follow({ demo = false, view = 'esencial', onOpen }) {
 
   const quoteOf = useCallback(async (sym) => (d.quotes[sym] || await (demo ? demoMarketApi : investApi).quote(sym)), [demo, d.quotes])
   const bySym = useMemo(() => alertsBySymbol(d.alerts.list), [d.alerts.list])
-  // La campana de una fila: la hoja de ese activo, con el símbolo puesto. Sin
-  // alertas, para crear; con alertas, edita la primera (la hoja lista las demás).
+  // La campana de una fila: sin alertas, la hoja para crear con el símbolo
+  // puesto; con una, la edita; con 2 o más, la lista de sus alertas.
   const onBell = (tk) => {
-    const list = bySym.get(tk) || []
-    setSheet({ prev: list[0] || null, symbol: tk })
+    const b = bellTarget(bySym.get(tk))
+    if (b.kind === 'pick') setPicker({ symbol: tk })
+    else setSheet({ prev: b.alert || null, symbol: tk })
   }
+  const pickList = picker ? bySym.get(picker.symbol) || [] : []
+  // Si al pausar o borrar quedan menos de 2, la lista ya no hace falta.
+  useEffect(() => { if (picker && pickList.length < 2) setPicker(null) }, [picker, pickList.length])
+  const pickFrom = useMemo(() => [...new Set([...held, ...d.watch.list])], [held, d.watch.list])
   async function onFollow(tk) {
     const r = await d.follow(tk)
     if (!r.ok) { sayErr(r.error); return }
@@ -131,7 +154,8 @@ export default function Follow({ demo = false, view = 'esencial', onOpen }) {
 
       <div role="tabpanel" id={`fl-panel-${sub}`} aria-labelledby={`fl-tab-${sub}`}>
         {sub === 'lista' && (
-          <ListPane t={t} d={d} full={full} demo={demo} push={push} focusAlerts={focus === 'alertas'} onFocused={() => setFocus(null)} onOpen={onOpen} onAlert={onBell}
+          <ListPane t={t} d={d} full={full} demo={demo} push={push} held={held} focusAlerts={focus === 'alertas'} onFocused={() => setFocus(null)}
+            openNew={wantNew} onNewOpened={() => setWantNew(false)} onOpen={onOpen} onAlert={onBell}
             onNewAlert={(sym) => setSheet({ prev: null, symbol: sym })} onCompare={(list) => setCmp(c => ({ list: compareFromList(list), n: (c?.n || 0) + 1 }))}
             onSay={say} onErr={sayErr} />
         )}
@@ -139,10 +163,19 @@ export default function Follow({ demo = false, view = 'esencial', onOpen }) {
       </div>
 
       <AlertSheet open={!!sheet} onClose={() => setSheet(null)} prev={sheet?.prev || null} symbol={sheet?.symbol || ''}
-        quoteOf={quoteOf} alerts={d.alerts.list} onSave={d.saveAlert} onSaved={onSaved} pushState={push.state}
+        quoteOf={quoteOf} alerts={d.alerts.list} onSave={d.saveAlert} onSaved={onSaved} pushState={push.state} pick={pickFrom}
         onToggle={(a) => { setSheet(null); acts.toggle(a) }}
         onDelete={(a) => { setSheet(null); acts.del(a); keepFocus() }}
         onPick={(a) => setSheet(cur => ({ prev: a, symbol: a?.symbol || cur?.symbol || '' }))} />
+
+      <Sheet open={!!picker} onClose={() => setPicker(null)} ariaLabel={picker ? t('fl.pick.title', { t: picker.symbol }) : ''} initialFocusRef={pickTitle}>
+        {picker && (
+          <AlertPickList t={t} symbol={picker.symbol} list={pickList} quote={d.quotes[picker.symbol] || null} titleRef={pickTitle}
+            onNew={() => { const sym = picker.symbol; setPicker(null); setSheet({ prev: null, symbol: sym }) }}
+            onEdit={(a) => { setPicker(null); setSheet({ prev: a, symbol: a.symbol }) }}
+            onClose={() => setPicker(null)} />
+        )}
+      </Sheet>
 
       <Sheet open={!!cmp} onClose={() => setCmp(null)} ariaLabel={t('fl.cmp.title')} maxWidth={640}>
         {cmp && (

@@ -24,7 +24,8 @@
 // cada fila) y Descubrir (invFollow y `fos_invest_follow_tab`). Las viejas
 // Alertas y Comparar caen en Mi lista (LEGACY_FOLLOW). Desde la ficha se puede
 // pedir "Comparar" con ese activo (queueFollow, una vez, en memoria): abre la
-// hoja de Comparar sobre Mi lista.
+// hoja de Comparar sobre Mi lista. Desde Resumen, "Alerta" (queueNewAlert)
+// abre Mi lista con la hoja "Nueva alerta".
 import { bootInitialSearch } from './deepLink.js'
 
 export const INVEST_TABS = ['resumen', 'portafolio', 'siguiendo', 'planificar', 'mercado']
@@ -138,7 +139,7 @@ export function bootTab({ search = bootSearch(), storage = null } = {}) {
   // Como cualquier enlace: si esta entrada del historial ya tiene pestaña
   // (recarga, Atrás), manda esa. Si no, el aviso abre Siguiendo › Alertas.
   if (linkFollow && !normTab(readHistoryState()?.invTab)) {
-    followQueued = { sub: linkFollow, compare: null }
+    followQueued = { sub: linkFollow, compare: null, focus: null, newAlert: false }
     mergeHistoryState({ invTab: linkTab })
     return linkTab
   }
@@ -175,8 +176,20 @@ let followQueued = null
 export function queueFollow({ sub = null, compare = null } = {}) {
   const list = Array.isArray(compare) ? compare.map(normAssetTicker).filter(Boolean).slice(0, 4) : null
   // La sub-pestaña puede venir con su nombre viejo ('alertas', 'comparar').
-  followQueued = { sub: normFollowTab(sub) ? sub : null, compare: list && list.length ? list : null, focus: null }
+  followQueued = { sub: normFollowTab(sub) ? sub : null, compare: list && list.length ? list : null, focus: null, newAlert: false }
   queueInvestTab('siguiendo')
+}
+// "Alerta" desde Resumen: Siguiendo › Mi lista con la hoja "Nueva alerta"
+// abierta al llegar (sin símbolo: la hoja ofrece tus activos para elegir).
+// Se lee una sola vez (takeNewAlert).
+export function queueNewAlert() {
+  queueFollow({ sub: 'lista' })
+  followQueued = { ...followQueued, newAlert: true }
+}
+export function takeNewAlert() {
+  const n = !!followQueued?.newAlert
+  if (followQueued) followQueued = { ...followQueued, newAlert: false }
+  return n
 }
 // Planificar › Aportes pedido desde Resumen ("Repartir" el aporte del mes):
 // abre esa parte con el monto (también en el ejemplo, donde no se guarda).
