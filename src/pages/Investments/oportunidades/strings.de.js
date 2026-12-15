@@ -22,10 +22,10 @@ export default {
 
   'opp.cap.amount': 'Aufzuteilender Betrag (US$)',
   'opp.cap.err.amount': 'Geben Sie einen Betrag größer als 0 ein.',
-  'opp.cap.fromFree': "Freies Kapital {v}",
-  'opp.cap.fromCash': 'Bargeld {v}',
+  'opp.cap.fromFree': 'Freies Kapital verwenden ({v})',
+  'opp.cap.fromCash': 'Ihr Bargeld verwenden ({v})',
   'opp.cap.arrived': 'Betrag aus der Übersicht: {v}.',
-  'opp.cap.lumpNote': 'Das ist eine einmalige Aufteilung von Geld, das Sie schon haben: Was wartet, bleibt uninvestiert, bis der Kurs seinen Durchschnitt erreicht. Bei einer monatlichen Einzahlung fällt das weniger ins Gewicht, weil im nächsten Monat ohnehin neues Geld kommt.',
+  'opp.cap.lumpNote': 'Das ist eine einmalige Aufteilung von Geld, das Sie schon haben: Nach Ihrer Regel bleibt der nicht zugeteilte Teil offen, bis der Kurs seinen Durchschnitt erreicht. Bei einer monatlichen Einzahlung kommt im nächsten Monat ohnehin neues Geld hinzu.',
 
   'opp.cap.between': 'Zwischen den Werten',
   'opp.cap.m.targets': 'Richtung Ihrer Ziele',
@@ -50,11 +50,11 @@ export default {
 
   'opp.res.title': 'Aufteilung von {v}',
   'opp.res.today': 'Heute auf oder unter dem Durchschnitt',
-  'opp.res.wait': 'Wartet',
+  'opp.res.wait': 'Nach Ihrer Regel nicht zugeteilt',
   'opp.res.noData': 'Ohne Auswertung der Durchschnitte',
   'opp.res.pending': 'Durchschnitte von {list} werden gelesen…',
   'opp.res.st.today': 'Auf oder unter dem Durchschnitt',
-  'opp.res.st.wait': 'Wartet: Der Kurs liegt {p} über dem Durchschnitt',
+  'opp.res.st.wait': 'Nicht zugeteilt: Der Kurs liegt {p} über dem Durchschnitt',
   'opp.res.st.rsi': 'Kurs auf oder unter dem Durchschnitt, aber der RSI ({v}) liegt außerhalb von 30–45',
   'opp.res.st.rsiNone': 'Kurs auf oder unter dem Durchschnitt, aber kein RSI-Wert: wird nicht markiert',
   'opp.res.st.none': 'Kein Durchschnitt: Sein Anteil ging an die anderen Tranchen',
@@ -78,8 +78,6 @@ export default {
   'opp.math.step3Rsi': '3. Eine Tranche ist heute markiert, wenn der heutige Kurs kleiner oder gleich ihrem Durchschnitt ist und der RSI zwischen 30 und 45 liegt.',
   'opp.math.cents': 'Die Rundungscents gehen an den Teil mit dem größten Rest: Die Summe stimmt genau.',
 
-  'opp.cap.fromFreeAria': "Freien Teil Ihres Referenzkapitals verwenden ({v})",
-  'opp.cap.fromCashAria': 'Ihr Bargeld verwenden ({v})',
   'opp.set.m.targets': 'Richtung Ihrer Ziele',
   'opp.set.m.equal': 'Gleichmäßig auf die Werte',
   'opp.set.m.manual': 'Von Hand auf die Werte',
@@ -88,7 +86,7 @@ export default {
   'opp.set.rsiOff': 'RSI aus',
   'opp.set.change': 'Ändern',
   'opp.set.close': 'Fertig',
-  'opp.tbl.caption': 'Aufteilung nach Wert und Tranche, in US$. Jede Zelle: Betrag der Tranche und, wenn sie wartet, wie weit der Kurs über diesem Durchschnitt liegt.',
+  'opp.tbl.caption': 'Aufteilung nach Wert und Tranche, in US$. Jede Zelle: Betrag der Tranche und, wenn sie nicht zugeteilt ist, wie weit der Kurs über diesem Durchschnitt liegt.',
   'opp.tbl.captionDist': 'Abstand des Kurses zu jedem Durchschnitt, nach Wert. Geben Sie einen Betrag ein, um die Aufteilung in US$ zu sehen.',
   'opp.tbl.asset': 'Wert',
   'opp.tbl.colShort': '{n} T',
@@ -111,7 +109,7 @@ export default {
   'opp.tbl.sr.at': 'genau auf dem Durchschnitt',
   'opp.tbl.sr.none': 'kein Durchschnitt: zu wenige Schlusskurse',
   'opp.leg.today': 'Kurs auf oder unter dem Durchschnitt',
-  'opp.leg.wait': 'wartet: % über dem Durchschnitt',
+  'opp.leg.wait': 'nicht zugeteilt: % über dem Durchschnitt',
   'opp.leg.rsi': 'Kurs auf oder unter dem Durchschnitt, RSI außerhalb von 30–45',
   'opp.leg.none': 'kein Durchschnitt (wenige Schlusskurse)',
 
@@ -120,7 +118,7 @@ export default {
   'opp.tbl.price': 'Kurs',
   'opp.tbl.dd': '{p} unter dem 1-Jahres-Hoch',
   'opp.tbl.ddZero': 'auf dem 1-Jahres-Hoch',
-  'opp.tbl.sr.row': 'Heute {a} · wartet {b}',
+  'opp.tbl.sr.row': 'Heute {a} · nicht zugeteilt {b}',
   'opp.tbl.noDataNote': 'Die Summe enthält {v} von Werten ohne ausreichenden Verlauf: Sie fließen in keine Tranche und keine Spalte ein.',
 
   'opp.teaser.title': 'Ihre Tranchen nach Ihren gleitenden Durchschnitten',

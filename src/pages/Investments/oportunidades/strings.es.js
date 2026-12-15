@@ -26,10 +26,10 @@ export default {
 
   'opp.cap.amount': 'Monto a repartir (US$)',
   'opp.cap.err.amount': 'Escribe un monto mayor que 0.',
-  'opp.cap.fromFree': "Libre de tu capital {v}",
-  'opp.cap.fromCash': 'Efectivo {v}',
+  'opp.cap.fromFree': 'Usar lo libre de tu capital ({v})',
+  'opp.cap.fromCash': 'Usar tu efectivo ({v})',
   'opp.cap.arrived': 'Monto traído desde Resumen: {v}.',
-  'opp.cap.lumpNote': 'Es un reparto único de dinero que ya tienes: lo que espera queda sin invertir hasta que el precio llegue a su media. Con un aporte mensual eso no pesa, porque el mes siguiente entra dinero igual.',
+  'opp.cap.lumpNote': 'Es un reparto único de dinero que ya tienes: según tu regla, la parte sin asignar queda pendiente hasta que el precio llegue a su media. En un aporte mensual, el mes siguiente entra dinero nuevo de todos modos.',
 
   'opp.cap.between': 'Entre activos',
   'opp.cap.m.targets': 'Hacia tus objetivos',
@@ -54,11 +54,11 @@ export default {
 
   'opp.res.title': 'Reparto de {v}',
   'opp.res.today': 'En o bajo su media hoy',
-  'opp.res.wait': 'Espera',
+  'opp.res.wait': 'Sin asignar con tu regla',
   'opp.res.noData': 'Sin lectura de medias',
   'opp.res.pending': 'Leyendo las medias de {list}…',
   'opp.res.st.today': 'En o bajo la media',
-  'opp.res.st.wait': 'Espera: el precio está {p} sobre la media',
+  'opp.res.st.wait': 'Sin asignar: el precio está {p} sobre la media',
   'opp.res.st.rsi': 'Precio en o bajo la media, pero el RSI ({v}) está fuera de 30–45',
   'opp.res.st.rsiNone': 'Precio en o bajo la media, pero sin dato de RSI: no se marca',
   'opp.res.st.none': 'Sin media: su parte pasó a los otros tramos',
@@ -82,8 +82,6 @@ export default {
   'opp.math.step3Rsi': '3. Un tramo se marca hoy si el precio de hoy es menor o igual que su media y el RSI está entre 30 y 45.',
   'opp.math.cents': 'Los centavos del redondeo van a la parte con mayor resto: la suma es exacta.',
 
-  'opp.cap.fromFreeAria': "Usar lo libre de tu capital de referencia ({v})",
-  'opp.cap.fromCashAria': 'Usar tu efectivo ({v})',
   'opp.set.m.targets': 'Hacia tus objetivos',
   'opp.set.m.equal': 'Parejo entre activos',
   'opp.set.m.manual': 'A mano entre activos',
@@ -92,7 +90,7 @@ export default {
   'opp.set.rsiOff': 'RSI apagado',
   'opp.set.change': 'Cambiar',
   'opp.set.close': 'Listo',
-  'opp.tbl.caption': 'Reparto por activo y tramo, en US$. Cada celda: monto del tramo y, si espera, cuánto está el precio sobre esa media.',
+  'opp.tbl.caption': 'Reparto por activo y tramo, en US$. Cada celda: monto del tramo y, si queda sin asignar, cuánto está el precio sobre esa media.',
   'opp.tbl.captionDist': 'Distancia del precio a cada media, por activo. Escribe un monto para ver el reparto en US$.',
   'opp.tbl.asset': 'Activo',
   'opp.tbl.colShort': '{n} d',
@@ -115,7 +113,7 @@ export default {
   'opp.tbl.sr.at': 'justo en la media',
   'opp.tbl.sr.none': 'sin media: faltan cierres',
   'opp.leg.today': 'precio en o bajo la media',
-  'opp.leg.wait': 'espera: % sobre la media',
+  'opp.leg.wait': 'sin asignar: % sobre la media',
   'opp.leg.rsi': 'precio en o bajo la media, RSI fuera de 30–45',
   'opp.leg.none': 'sin media (pocos cierres)',
 
@@ -124,7 +122,7 @@ export default {
   'opp.tbl.price': 'Precio',
   'opp.tbl.dd': '{p} bajo su máximo de 1 año',
   'opp.tbl.ddZero': 'en su máximo de 1 año',
-  'opp.tbl.sr.row': 'Hoy {a} · espera {b}',
+  'opp.tbl.sr.row': 'Hoy {a} · sin asignar {b}',
   'opp.tbl.noDataNote': 'El total incluye {v} de activos sin historia suficiente: no entran en ningún tramo ni en las columnas.',
 
   'opp.teaser.title': 'Tus tramos según tus medias',

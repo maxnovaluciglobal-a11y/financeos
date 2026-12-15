@@ -22,10 +22,10 @@ export default {
 
   'opp.cap.amount': 'Valor a distribuir (US$)',
   'opp.cap.err.amount': 'Digite um valor maior que 0.',
-  'opp.cap.fromFree': "Livre do seu capital {v}",
-  'opp.cap.fromCash': 'Caixa {v}',
+  'opp.cap.fromFree': 'Usar o livre do seu capital ({v})',
+  'opp.cap.fromCash': 'Usar seu caixa ({v})',
   'opp.cap.arrived': 'Valor trazido do Resumo: {v}.',
-  'opp.cap.lumpNote': 'É uma distribuição única de dinheiro que você já tem: o que espera fica sem investir até o preço chegar à média. Com um aporte mensal isso pesa menos, porque no mês seguinte entra dinheiro de qualquer forma.',
+  'opp.cap.lumpNote': 'É uma distribuição única de dinheiro que você já tem: pela sua regra, a parte sem alocar fica pendente até o preço chegar à média. Com um aporte mensal, no mês seguinte entra dinheiro novo de qualquer forma.',
 
   'opp.cap.between': 'Entre ativos',
   'opp.cap.m.targets': 'Rumo às suas metas',
@@ -50,11 +50,11 @@ export default {
 
   'opp.res.title': 'Distribuição de {v}',
   'opp.res.today': 'Na média ou abaixo hoje',
-  'opp.res.wait': 'Espera',
+  'opp.res.wait': 'Sem alocar pela sua regra',
   'opp.res.noData': 'Sem leitura de médias',
   'opp.res.pending': 'Lendo as médias de {list}…',
   'opp.res.st.today': 'Na média ou abaixo',
-  'opp.res.st.wait': 'Espera: o preço está {p} acima da média',
+  'opp.res.st.wait': 'Sem alocar: o preço está {p} acima da média',
   'opp.res.st.rsi': 'Preço na média ou abaixo, mas o RSI ({v}) está fora de 30–45',
   'opp.res.st.rsiNone': 'Preço na média ou abaixo, mas sem dado de RSI: não é marcada',
   'opp.res.st.none': 'Sem média: a parte dela foi para as outras faixas',
@@ -78,8 +78,6 @@ export default {
   'opp.math.step3Rsi': '3. Uma faixa é marcada hoje se o preço de hoje é menor ou igual à média e o RSI está entre 30 e 45.',
   'opp.math.cents': 'Os centavos do arredondamento vão para a parte com maior resto: a soma é exata.',
 
-  'opp.cap.fromFreeAria': "Usar o que está livre do seu capital de referência ({v})",
-  'opp.cap.fromCashAria': 'Usar seu dinheiro em caixa ({v})',
   'opp.set.m.targets': 'Rumo às suas metas',
   'opp.set.m.equal': 'Igual entre ativos',
   'opp.set.m.manual': 'Manual entre ativos',
@@ -88,7 +86,7 @@ export default {
   'opp.set.rsiOff': 'RSI desligado',
   'opp.set.change': 'Alterar',
   'opp.set.close': 'Pronto',
-  'opp.tbl.caption': 'Distribuição por ativo e faixa, em US$. Cada célula: valor da faixa e, se espera, quanto o preço está acima dessa média.',
+  'opp.tbl.caption': 'Distribuição por ativo e faixa, em US$. Cada célula: valor da faixa e, se fica sem alocar, quanto o preço está acima dessa média.',
   'opp.tbl.captionDist': 'Distância do preço a cada média, por ativo. Digite um valor para ver a distribuição em US$.',
   'opp.tbl.asset': 'Ativo',
   'opp.tbl.colShort': '{n} d',
@@ -111,7 +109,7 @@ export default {
   'opp.tbl.sr.at': 'exatamente na média',
   'opp.tbl.sr.none': 'sem média: faltam fechamentos',
   'opp.leg.today': 'preço na média ou abaixo',
-  'opp.leg.wait': 'espera: % acima da média',
+  'opp.leg.wait': 'sem alocar: % acima da média',
   'opp.leg.rsi': 'preço na média ou abaixo, RSI fora de 30–45',
   'opp.leg.none': 'sem média (poucos fechamentos)',
 
@@ -120,7 +118,7 @@ export default {
   'opp.tbl.price': 'Preço',
   'opp.tbl.dd': '{p} abaixo da máxima de 1 ano',
   'opp.tbl.ddZero': 'na máxima de 1 ano',
-  'opp.tbl.sr.row': 'Hoje {a} · espera {b}',
+  'opp.tbl.sr.row': 'Hoje {a} · sem alocar {b}',
   'opp.tbl.noDataNote': 'O total inclui {v} de ativos sem histórico suficiente: não entra em nenhuma faixa nem nas colunas.',
 
   'opp.teaser.title': 'Suas faixas pelas suas médias',
