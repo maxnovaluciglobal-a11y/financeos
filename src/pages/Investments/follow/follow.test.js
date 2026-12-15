@@ -18,7 +18,9 @@ import { FOLLOW_TABS } from '../../../utils/investNav.js'
 import { DEMO_WATCH, demoAlerts, demoFollowHistory, demoFollowQuotes } from '../../../demo/demoInvestFollow.js'
 import { sampleQuote } from '../../../demo/demoInvestAsset.js'
 import ListPane from './ListPane.jsx'
-import { PushOffer, alertLineText } from './AlertParts.jsx'
+import { AlertPickList, PushOffer, alertLineText, bellTarget } from './AlertParts.jsx'
+import AlertSheet from './AlertSheet.jsx'
+import { followGroups } from './FollowSearch.jsx'
 import { compareFromList } from './Follow.jsx'
 import { compareChart } from './ComparePane.jsx'
 import { __resetDemoFollow, demoAlertList, demoSaveAlert } from './useFollowData.js'
@@ -48,7 +50,7 @@ describe('textos de Siguiendo', () => {
       'fl.col.alert', 'fl.al.sum.reachedSub', 'fl.al.edit', 'fl.sheet.cancel', 'fl.sheet.asset', 'fl.disc.lists', 'fl.disc.list.dividends', 'fl.disc.list.chile',
       'fl.disc.list.mexico', 'fl.disc.filters', 'fl.disc.meta', 'fl.cmp.chartSummary', 'fl.cmp.c.pair', 'fl.sugg.pct', 'fl.rsi.mid', 'fl.disc.follow', 'fl.sheet.level',
       'fl.list.addBtn', 'fl.cmp.period', 'fl.al.sum.assets', 'fl.sheet.edit', 'fl.disc.trend', 'fl.col.trend', 'fl.col.asset', 'fl.sheet.existing', 'fl.cmp.c.corr', 'fl.disc.failed',
-      'fl.trend.all', 'fl.cell.calc', 'fl.al.pause', 'fl.disc.list.brasil', 'fl.disc.followT', 'fl.disc.csv', 'fl.cmp.p.3M', 'fl.cmp.p.6M', 'fl.cmp.c.sharpe'])
+      'fl.trend.all', 'fl.cell.calc', 'fl.find.follow', 'fl.pick.title', 'fl.al.pause', 'fl.disc.list.brasil', 'fl.disc.followT', 'fl.disc.csv', 'fl.cmp.p.3M', 'fl.cmp.p.6M', 'fl.cmp.c.sharpe'])
     expect(Object.keys(es).filter(k => !same.has(k) && pt[k] === es[k])).toEqual([])
   })
   it('sin consejos de compra o venta; aviso de datos en Comparar', () => {
@@ -198,6 +200,52 @@ describe('piezas de Siguiendo', () => {
     expect(html).not.toContain('US$')
     // Con cuenta (fuera del demo) se ofrece traer las alertas de la versión anterior.
     expect(html).toContain(t('fl.imp.title'))
+  })
+  it('fila compacta: sin el cuadro con el símbolo, regla en punto + palabra, alerta en una línea; dejar de seguir solo en "Editar lista"', () => {
+    const raw = renderToStaticMarkup(h(ListPane, { t, d: data(), full: false, demo: true, push, onOpen: noop, onAlert: noop, onNewAlert: noop, onCompare: noop, onSay: noop, onErr: noop }))
+    expect(raw).not.toMatch(/>SPY<\/span><span class="[^"]*">SPY</)
+    expect(raw).not.toContain(t('fl.row.remove', { t: 'SPY' }))
+    expect(raw).toContain(t('fl.list.edit'))
+    expect(raw).toMatch(/aria-pressed="false"[^>]*>Editar lista</)
+    // El nombre de la fila dice la alerta (la línea visible va recortada).
+    expect(raw).toMatch(/aria-label="Abrir la ficha de SPY[^"]*Alerta: baja a/)
+    // La explicación larga de la regla ya no va en la fila (queda en la ficha y en "Cómo funciona").
+    expect(raw).not.toContain('class="_rule')
+    // Pie en una línea + "Cómo funciona" plegado.
+    expect(raw).toMatch(/<details[^>]*><summary[^>]*>Cómo funciona<\/summary>/)
+    expect(text(raw)).toContain(t('fl.list.foot3'))
+  })
+  it('la campana: sin alertas crea, con una la edita, con 2 o más las lista', () => {
+    const a = (id) => ({ id, symbol: 'SPY', condition: 'above', threshold: 500, active: true })
+    expect(bellTarget([])).toEqual({ kind: 'new' })
+    expect(bellTarget(undefined)).toEqual({ kind: 'new' })
+    expect(bellTarget([a('1')])).toEqual({ kind: 'edit', alert: a('1') })
+    expect(bellTarget([a('1'), a('2')])).toMatchObject({ kind: 'pick' })
+    const list = [a('1'), { ...a('2'), condition: 'below', threshold: 400, active: false }]
+    const html = renderToStaticMarkup(h(AlertPickList, { t, symbol: 'SPY', list, quote: { price: 450, currency: 'USD' }, onNew: noop, onEdit: noop, onClose: noop }))
+    const txt = text(html)
+    expect(txt).toContain(t('fl.pick.title', { t: 'SPY' }))
+    // "+ Nueva alerta" arriba, antes de las alertas.
+    expect(txt.indexOf(t('fl.al.new'))).toBeGreaterThan(-1)
+    expect(txt.indexOf(t('fl.al.new'))).toBeLessThan(txt.indexOf(t('fl.pick.hint')))
+    expect((html.match(/aria-label="Editar · /g) || []).length).toBe(2)
+    expect(html).toContain(`· ${t('fl.al.paused')}"`)
+  })
+  it('la hoja nueva sin símbolo ofrece en chips tus activos (sin repetir y solo símbolos válidos)', () => {
+    const base = { open: true, onClose: noop, quoteOf: async () => null, onSave: async () => ({ ok: true }), pick: ['VOO', 'spy', 'VOO', 'x y'] }
+    const html = renderToStaticMarkup(h(AlertSheet, base))
+    expect(html).toContain(`aria-label="${t('fl.sheet.pick')}"`)
+    expect(html).toContain(`aria-label="${t('fl.sheet.pickOne', { t: 'VOO' })}"`)
+    expect(html).toContain(`aria-label="${t('fl.sheet.pickOne', { t: 'SPY' })}"`)
+    expect((html.match(/Elegir VOO/g) || []).length).toBe(1)
+    expect(html).not.toContain('Elegir X Y')
+    expect(renderToStaticMarkup(h(AlertSheet, { ...base, lockSymbol: true }))).not.toContain(t('fl.sheet.pick'))
+  })
+  it('"Seguir" busca entre tu portafolio y los conocidos, sin lo que ya sigues', () => {
+    const g = followGroups(['VOO', 'SPY', 'VOO'], ['SPY'])
+    expect(g[0]).toEqual({ key: 'portfolio', items: [{ t: 'VOO' }] })
+    expect(g[1].items.some(x => x.t === 'SPY')).toBe(false)
+    expect(g[1].items.some(x => x.t === 'AAPL')).toBe(true)
   })
   it('Comparar desde Mi lista: los activos de la lista (hasta 4), o la comparación de siempre', () => {
     expect(compareFromList(['SPY', 'QQQ', 'NVDA'])).toEqual(['SPY', 'QQQ', 'NVDA'])

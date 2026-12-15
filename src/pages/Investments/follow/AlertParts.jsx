@@ -8,13 +8,15 @@
 //  · OrphanAlerts: alertas de activos que no están en la lista (nada se pierde).
 //  · ImportOld: el traspaso desde un archivo de la versión anterior.
 //  · useAlertActions: pausar, reanudar y eliminar con deshacer (desde la hoja).
+//  · bellTarget / AlertPickList: la campana de un activo con 2 o más alertas
+//    abre la lista de sus alertas ("+ Nueva alerta" arriba; tocar una la edita).
 import { useCallback, useId, useRef, useState } from 'react'
-import { Bell, BellRing } from 'lucide-react'
+import { Bell, BellRing, ChevronRight, Plus } from 'lucide-react'
 import { alertStatus, alertsSummary, parseLegacyAlerts } from '../../../utils/investAlerts.js'
 import { currencyOf } from '../../../utils/investValuation.js'
 import { moneyLocale } from '../../../utils/index.js'
 import { canPushAlerts } from '../../../utils/investLimits.js'
-import { pxOrPlain } from './AlertSheet.jsx'
+import { condLabel, pxOrPlain } from './AlertSheet.jsx'
 import { pctOrDash } from './shared.js'
 import s from '../portfolio/portfolio.module.css'
 import f from './follow.module.css'
@@ -50,9 +52,22 @@ export function alertLineText(t, list, quote, now = Date.now()) {
   return { lead: `${t('fl.row.alertOne')}:`, rest: parts.join(' · '), reached: a.active && st.reached, paused: !a.active }
 }
 
-export function AlertLine({ t, list, quote, now }) {
+export function AlertLine({ t, list, quote, now, compact = false }) {
   const x = alertLineText(t, list, quote, now)
   if (!x) return null
+  // Fila compacta de Mi lista: una línea con campana chica y puntos suspensivos;
+  // "Alerta:" queda para el lector de pantalla (la campana ya lo dice).
+  if (compact) {
+    const one = list.length === 1
+    return (
+      <span className={f.alertMini} data-tone={x.reached ? 'up' : undefined} data-paused={x.paused ? 'true' : undefined}>
+        <Bell size={12} strokeWidth={2.2} aria-hidden="true" className={f.alertIcon} />
+        <span className={f.alertText}>
+          {one ? <span className={s.srOnly}>{x.lead}</span> : <strong>{x.lead}</strong>}{x.rest ? ` ${x.rest}` : ''}
+        </span>
+      </span>
+    )
+  }
   return (
     <span className={f.alertLine} data-tone={x.reached ? 'up' : undefined} data-paused={x.paused ? 'true' : undefined}>
       <strong>{x.lead}</strong>{x.rest ? ` ${x.rest}` : ''}
@@ -60,7 +75,46 @@ export function AlertLine({ t, list, quote, now }) {
   )
 }
 
-// Campana de una fila: sin alertas, crea; con alertas, edita (la hoja lista las demás).
+// Qué abre la campana de un activo: sin alertas, crear; con una, editarla;
+// con 2 o más, la lista de sus alertas para elegir.
+export function bellTarget(list) {
+  const l = list || []
+  if (!l.length) return { kind: 'new' }
+  if (l.length === 1) return { kind: 'edit', alert: l[0] }
+  return { kind: 'pick', list: l }
+}
+
+// Lista de las alertas de un activo (la campana con 2 o más): "+ Nueva alerta"
+// arriba y cada alerta como un botón que la edita.
+export function AlertPickList({ t, symbol, list, quote = null, titleRef = null, titleId, onNew, onEdit, onClose }) {
+  const ccy = currencyOf(symbol, quote?.currency)
+  return (
+    <div className={s.form}>
+      <h2 ref={titleRef} id={titleId} tabIndex={-1} className={s.formTitle}>{t('fl.pick.title', { t: symbol })}</h2>
+      <div className={s.actionsRow}>
+        <button type="button" className={`${s.btn} ${s.btnPrimary}`} onClick={onNew}>
+          <Plus size={16} strokeWidth={2.4} aria-hidden="true" />{t('fl.al.new')}
+        </button>
+      </div>
+      <p className={s.hint}>{t('fl.pick.hint')}</p>
+      <ul className={s.list}>
+        {list.map(a => (
+          <li key={a.id} className={s.item}>
+            <button type="button" className={f.pickRow} onClick={() => onEdit(a)} aria-label={`${t('fl.al.edit')} · ${condLabel(t, a, ccy)}${a.active ? '' : ` · ${t('fl.al.paused')}`}`}>
+              <span className={f.pickText}>{condLabel(t, a, ccy)}{!a.active && <span className={f.pickMuted}> · {t('fl.al.paused')}</span>}</span>
+              <ChevronRight size={16} aria-hidden="true" className={f.pickChev} />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className={s.actionsRow} style={{ justifyContent: 'flex-end' }}>
+        <button type="button" className={s.btn} onClick={onClose}>{t('fl.cmp.close')}</button>
+      </div>
+    </div>
+  )
+}
+
+// Campana de una fila: sin alertas, crea; con una, la edita; con más, las lista.
 export function BellBtn({ t, tk, n, onClick }) {
   const Ic = n ? BellRing : Bell
   return (
@@ -130,13 +184,13 @@ export function OrphanAlerts({ t, d, watch, now = Date.now(), onOpen, onBell }) 
       <ul className={s.list} aria-labelledby={`${id}-h`}>
         {syms.map(sym => {
           const list = d.alerts.list.filter(a => a.symbol === sym)
+          const x = alertLineText(t, list, d.quotes[sym] || null, now)
           return (
             <li key={sym} className={`${s.item} ${f.listRow}`}>
-              <button type="button" className={`${s.rowHead} ${f.rowHead2}`} onClick={() => onOpen(sym)} aria-label={t('fl.row.open', { t: sym })}>
-                <span className={s.badge} aria-hidden="true">{sym.slice(0, 4)}</span>
-                <span className={s.rowMain}>
-                  <span className={s.rowTitle}>{sym}</span>
-                  <AlertLine t={t} list={list} quote={d.quotes[sym] || null} now={now} />
+              <button type="button" className={f.row} onClick={() => onOpen(sym)} aria-label={`${t('fl.row.open', { t: sym })}${x ? `. ${x.lead}${x.rest ? ` ${x.rest}` : ''}` : ''}`}>
+                <span className={f.rowMain}>
+                  <span className={f.line}><span className={f.tk}>{sym}</span></span>
+                  <span className={f.line}><AlertLine t={t} list={list} quote={d.quotes[sym] || null} now={now} compact /></span>
                 </span>
               </button>
               <span className={f.rowActs}><BellBtn t={t} tk={sym} n={list.length} onClick={() => onBell(sym)} /></span>

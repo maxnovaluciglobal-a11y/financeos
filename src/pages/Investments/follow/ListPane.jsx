@@ -1,20 +1,25 @@
 // Mi lista (F4): los activos que sigues (tabla watchlist, RLS por cuenta) con
 // precio y cambio del día, y debajo de cada uno su alerta de precio (desde el
 // 26-nov-2026 las alertas ya no son otra sub-pestaña). Arriba, una fila con
-// "+ Seguir", "Nueva alerta" y "Comparar". La campana abre la hoja de alerta de
-// ese activo con el símbolo puesto; tocar la fila (o su alerta) abre la ficha.
+// "+ Seguir" (con la búsqueda real, FollowSearch), "Nueva alerta" y "Comparar".
+// La campana abre la hoja de alerta de ese activo con el símbolo puesto; tocar
+// la fila (o su alerta) abre la ficha. Desde el 15-dic-2026 cada fila es
+// compacta (≈ 64 px en un teléfono de 390 px): símbolo y nombre en una línea,
+// el estado de tu regla en punto + palabra y la alerta en otra; dejar de seguir
+// vive en "Editar lista" y la letra larga del pie, en "Cómo funciona".
 // En Vista completa, además tendencia, RSI, MACD, volumen y rango de 52
 // semanas, con un año de cierres diarios (Invest renderWatch, :4379) y el
 // filtro por tendencia.
 import { useEffect, useId, useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, Equal, Plus, X } from 'lucide-react'
 import Money from '../../../components/Money.jsx'
-import { TICKER_RE, TREND_FILTERS, byTrend, followRow, trendCounts } from '../../../utils/investFollow.js'
+import { TREND_FILTERS, byTrend, followRow, trendCounts } from '../../../utils/investFollow.js'
 import { alertsBySymbol } from '../../../utils/investAlerts.js'
 import { fmtDecimal } from '../../../utils/index.js'
 import { fmtPx } from '../asset/format.js'
 import { dirOf, focusLater, pctOrDash } from './shared.js'
-import { AlertLine, AlertsBar, BellBtn, ImportOld, OrphanAlerts } from './AlertParts.jsx'
+import { AlertLine, AlertsBar, BellBtn, ImportOld, OrphanAlerts, alertLineText } from './AlertParts.jsx'
+import FollowSearch from './FollowSearch.jsx'
 import { ruleByTicker } from '../reglas/rules.js'
 import { readRule } from '../reglas/rulePrefs.js'
 import { useReglasT } from '../reglas/dict.js'
@@ -49,11 +54,13 @@ export function macdText(t, r) {
   return r.macd.fading ? t('fl.macd.fading', { s: sgn }) : sgn
 }
 
-export default function ListPane({ t, d, full, demo = false, push, now = Date.now(), focusAlerts = false, onFocused, onOpen, onAlert, onNewAlert, onCompare, onSay, onErr }) {
+// Estados de tu regla que se muestran en la fila (punto + palabra corta).
+const RULE_DOT = ['meets', 'near', 'far']
+
+export default function ListPane({ t, d, full, demo = false, push, now = Date.now(), held = [], focusAlerts = false, onFocused, openNew = false, onNewOpened, onOpen, onAlert, onNewAlert, onCompare, onSay, onErr }) {
   const id = useId()
   const [adding, setAdding] = useState(false)
-  const [input, setInput] = useState('')
-  const [err, setErr] = useState(null)
+  const [editing, setEditing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [trend, setTrend] = useState('all')
   const bySym = useMemo(() => alertsBySymbol(d.alerts.list), [d.alerts.list])
@@ -70,6 +77,7 @@ export default function ListPane({ t, d, full, demo = false, push, now = Date.no
     const label = rt(`rul.st.${r.state}`)
     return r.state === 'none' ? `. ${label}` : `. ${label}: ${factText(r, rt)}`
   }
+  // Vista completa (tabla): la etiqueta con su dato, como en Tus reglas hoy.
   const pill = (tk) => {
     const r = ruleOf[tk]
     if (!rulesReady || !r) return null
@@ -80,6 +88,17 @@ export default function ListPane({ t, d, full, demo = false, push, now = Date.no
         {r.state !== 'loading' && r.state !== 'none' && <span className={s.rowSub}>{factText(r, rt)}</span>}
       </span>
     )
+  }
+  // Fila compacta: punto de color + una palabra (el dato completo va en el
+  // nombre accesible de la fila y en la ficha).
+  const dot = (tk) => {
+    const r = ruleOf[tk]
+    if (!rulesReady || !r || !RULE_DOT.includes(r.state)) return null
+    return <span className={f.rs} data-state={r.state} aria-hidden="true"><span className={f.dot} />{t(`fl.rs.${r.state}`)}</span>
+  }
+  const alertAria = (tk) => {
+    const x = alertLineText(t, bySym.get(tk), d.quotes[tk] || null, now)
+    return x ? `. ${x.lead}${x.rest ? ` ${x.rest}` : ''}` : ''
   }
   const shown = full ? byTrend(rows, trend) : rows
   const empty = d.watch.phase !== 'loading' && d.watch.phase !== 'error' && !rows.length
@@ -96,23 +115,30 @@ export default function ListPane({ t, d, full, demo = false, push, now = Date.no
     try { if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => document.getElementById(sumId)?.scrollIntoView?.({ block: 'center' })) } catch { /* sin DOM */ }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- onFocused cambia en cada render
   }, [focusAlerts, sumId])
+  // Llegada desde Resumen ("Alerta"): la hoja "Nueva alerta" abierta, una vez,
+  // cuando ya se sabe si las alertas se pueden crear.
+  useEffect(() => {
+    if (!openNew || d.alerts.phase === 'loading') return
+    onNewOpened?.()
+    if (!alertsOff) onNewAlert('')
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- onNewOpened y onNewAlert cambian en cada render
+  }, [openNew, d.alerts.phase, alertsOff])
+  // Sin filas no hay nada que editar.
+  useEffect(() => { if (!rows.length && editing) setEditing(false) }, [rows.length, editing])
   function toggleAdd() {
     setAdding(v => !v)
     if (!adding) focusLater(`${id}-add`)
   }
 
-  async function add(e) {
-    e.preventDefault()
-    const tk = input.toUpperCase().trim()
-    if (!tk) { setErr(t('fl.cmp.err.empty')); return }
-    if (!TICKER_RE.test(tk)) { setErr(t('fl.cmp.err.invalid')); return }
-    setErr(null); setBusy(true)
+  // Seguir lo elegido en la búsqueda. Devuelve false si no se pudo.
+  async function add(tk) {
+    setBusy(true)
     const r = await d.follow(tk)
     setBusy(false)
-    if (!r.ok) { onErr(r.error); return }
-    setInput('')
+    if (!r.ok) { onErr(r.error); return false }
     setAdding(false)
     onSay(t(r.data?.existed ? 'fl.list.exists' : 'fl.list.added', { t: tk }))
+    return true
   }
   async function remove(tk) {
     const idx = d.watch.list.indexOf(tk)
@@ -127,6 +153,7 @@ export default function ListPane({ t, d, full, demo = false, push, now = Date.no
 
   const bell = (tk) => <BellBtn t={t} tk={tk} n={(bySym.get(tk) || []).length} onClick={() => onAlert(tk)} />
   const line = (tk) => <AlertLine t={t} list={bySym.get(tk)} quote={d.quotes[tk] || null} now={now} />
+  const compactLine = (tk) => <AlertLine t={t} list={bySym.get(tk)} quote={d.quotes[tk] || null} now={now} compact />
   const rmId = (tk) => `${id}-rm-${tk}`
   const removeBtn = (tk) => (
     <button type="button" id={rmId(tk)} className={s.iconBtn} onClick={() => remove(tk)} aria-label={t('fl.row.remove', { t: tk })}>
@@ -137,8 +164,13 @@ export default function ListPane({ t, d, full, demo = false, push, now = Date.no
 
   return (
     <section className={s.section} aria-labelledby={`${id}-h`}>
-      <div className={s.sectionHead}>
+      <div className={`${s.sectionHead} ${f.head}`}>
         <h2 id={`${id}-h`} className={s.sectionTitle} tabIndex={-1}>{t('fl.list.title')}</h2>
+        {rows.length > 0 && (
+          <button type="button" className={`${s.link} ${f.editBtn}`} onClick={() => setEditing(v => !v)} aria-pressed={editing}>
+            {editing ? t('fl.list.editDone') : t('fl.list.edit')}
+          </button>
+        )}
       </div>
       <div className={s.actionsRow} role="group" aria-label={t('fl.bar.label')}>
         <button type="button" className={`${s.btn} ${s.btnPrimary}`} onClick={toggleAdd} aria-expanded={formOpen} aria-controls={`${id}-form`} disabled={empty}>
@@ -148,19 +180,12 @@ export default function ListPane({ t, d, full, demo = false, push, now = Date.no
         <button type="button" className={s.btn} onClick={() => onCompare(d.watch.list)}>{t('fl.bar.compare')}</button>
       </div>
 
-      {formOpen && <>
-      <form id={`${id}-form`} className={s.inline} onSubmit={add} noValidate>
-        <div className={s.field}>
-          <label htmlFor={`${id}-add`} className={s.fieldLabel}>{t('fl.list.addLabel')}</label>
-          <input id={`${id}-add`} className={s.input} value={input} onChange={e => { setInput(e.target.value); setErr(null) }}
-            autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={15}
-            aria-invalid={err ? 'true' : undefined} aria-describedby={`${id}-add-hint${err ? ` ${id}-add-err` : ''}`} />
+      {formOpen && d.watch.phase !== 'error' && (
+        <div id={`${id}-form`}>
+          <FollowSearch t={t} inputId={`${id}-add`} held={held} watch={d.watch.list} demo={demo} busy={busy}
+            onFollow={add} onClose={empty ? null : () => { setAdding(false); focusLater(`${id}-h`) }} />
         </div>
-        <button type="submit" className={`${s.btn} ${s.btnPrimary}`} disabled={busy || d.watch.phase === 'error'}>{t('fl.list.addBtn')}</button>
-      </form>
-      <p id={`${id}-add-hint`} className={s.hint}>{t('fl.list.addHint')}</p>
-      {err && <p id={`${id}-add-err`} className={s.error} role="alert">{err}</p>}
-      </>}
+      )}
 
       {d.watch.phase === 'loading' && <p className={s.note} role="status">{t('fl.loading')}</p>}
       {d.watch.phase === 'error' && (
@@ -191,20 +216,22 @@ export default function ListPane({ t, d, full, demo = false, push, now = Date.no
         <ul className={s.list}>
           {shown.map(r => (
             <li key={r.t} className={`${s.item} ${f.listRow}`}>
-              <button type="button" className={`${s.rowHead} ${f.rowHead2}`} onClick={() => onOpen(r.t)} aria-label={`${t('fl.row.open', { t: r.t })}${ruleAria(r.t)}`}>
-                <span className={s.badge} aria-hidden="true">{r.t.slice(0, 4)}</span>
-                <span className={s.rowMain}>
-                  <span className={s.rowTitle}>{r.t}</span>
-                  {r.name && r.name !== r.t && <span className={s.rowSub}>{r.name}</span>}
-                  {line(r.t)}
-                  {pill(r.t)}
+              <button type="button" className={f.row} onClick={() => onOpen(r.t)} aria-label={`${t('fl.row.open', { t: r.t })}${ruleAria(r.t)}${alertAria(r.t)}`}>
+                <span className={f.rowMain}>
+                  <span className={f.line}>
+                    <span className={f.tk}>{r.t}</span>
+                    {r.name && r.name !== r.t && <span className={f.name}>{r.name}</span>}
+                  </span>
+                  {(dot(r.t) || bySym.get(r.t)?.length > 0) && (
+                    <span className={f.line}>{dot(r.t)}{compactLine(r.t)}</span>
+                  )}
                 </span>
-                <span className={s.rowRight}>
+                <span className={f.rowRight}>
                   <span className={s.rowValue}>{price(r)}</span>
                   <Day v={r.changePct} />
                 </span>
               </button>
-              <span className={f.rowActs}>{bell(r.t)}{removeBtn(r.t)}</span>
+              <span className={f.rowActs}>{bell(r.t)}{editing && removeBtn(r.t)}</span>
             </li>
           ))}
         </ul>
@@ -250,7 +277,7 @@ export default function ListPane({ t, d, full, demo = false, push, now = Date.no
                         </span>
                       ) : <Cell t={t} scored={r.scored} missing={missing}>{t('fl.cell.na')}</Cell>}
                     </td>
-                    <td><span className={f.rowActs}>{bell(r.t)}{removeBtn(r.t)}</span></td>
+                    <td><span className={f.rowActs}>{bell(r.t)}{editing && removeBtn(r.t)}</span></td>
                   </tr>
                 )
               })}
@@ -271,10 +298,19 @@ export default function ListPane({ t, d, full, demo = false, push, now = Date.no
       <AlertsBar t={t} d={d} push={push || { state: demo ? 'demo' : 'off', enable: () => {} }} now={now} sumId={sumId} />
       <OrphanAlerts t={t} d={d} watch={d.watch.list} now={now} onOpen={onOpen} onBell={onAlert} />
 
-      <p className={s.note}>
-        {full && `${t('fl.list.introFull')} `}{t('fl.list.foot2')} {rulesReady && `${t('fl.rule.note', { lad: rt(`rul.lad.${rule.ladder}`) })} ${rt('rul.edu')}`} {d.alerts.list.length > 0 && `${t('fl.al.how')} ${t('fl.al.foot')} `}{t('fl.source')}
-      </p>
-      {!demo && !alertsOff && d.alerts.phase === 'ready' && <ImportOld t={t} d={d} onErr={onErr} />}
+      {/* Pie en una línea; el resto, plegado en "Cómo funciona". */}
+      <p className={s.note}>{t('fl.list.foot3')}</p>
+      <details className={f.details}>
+        <summary className={f.summary}>{t('fl.list.how')}</summary>
+        <div className={f.detailsBody}>
+          {full && <p className={s.note}>{t('fl.list.introFull')}</p>}
+          <p className={s.note}>{t('fl.list.foot2')}</p>
+          {rulesReady && <p className={s.note}>{t('fl.rule.note', { lad: rt(`rul.lad.${rule.ladder}`) })} {rt('rul.edu')}</p>}
+          {d.alerts.list.length > 0 && <p className={s.note}>{t('fl.al.how')} {t('fl.al.foot')}</p>}
+          <p className={s.note}>{t('fl.source')}</p>
+          {!demo && !alertsOff && d.alerts.phase === 'ready' && <ImportOld t={t} d={d} onErr={onErr} />}
+        </div>
+      </details>
     </section>
   )
 }
