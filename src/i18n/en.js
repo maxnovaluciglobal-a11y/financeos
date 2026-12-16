@@ -3135,6 +3135,7 @@ export const en = {
     "invShort.empty": "Add your portfolio",
     "invShort.loading": "Updating prices",
     "invShort.aria": "Investments, your holdings: {v}. {day}",
+    "invShort.ariaAccount": "Investments: {v}. {day}",
     "invInvite.title": "Investments, free",
     "invInvite.body": "Track your portfolio next to your finances: value, gain and price alerts. It is stored in your account on our server; your personal finances stay on your device.",
     "invInvite.cta": "Turn on in Features",

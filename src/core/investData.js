@@ -29,6 +29,7 @@ import { holdingFromRowFull } from '../utils/investValuation.js'
 import { logRejection } from '../utils/errorLog.js'
 import { investApi } from './investApi.js'
 import { currentInvestLimits, canAddMore, announceInvestLimit } from '../utils/investLimits.js'
+import { OPERATION_COLUMNS, rowToOp } from '../utils/investOps.js'
 import { PLANS_KEY, applyPlanChange, plansPayload, readPlans, validatePlans } from '../utils/investPlan.js'
 
 export const TICKER_RE = /^[A-Z0-9.\-^=]{1,15}$/
@@ -41,7 +42,6 @@ export const RULE_DEFAULTS = { risk: 1, limit: 25 }
 export const LEGACY_RULE_KEY = 'invest_rule'
 export const HOLDING_COLUMNS = 'id,ticker,asset_type,shares,avg_cost,note,stop,fx_at_cost'
 const HOLDING_BASE_COLUMNS = 'id,ticker,asset_type,shares,avg_cost,note'
-export const OPERATION_COLUMNS = 'id,seq,type,ticker,op_date,currency,price,qty,amount,fx,pnl,rsi,note,cash,reinvested,edited,source'
 const TIMEOUT_MS = 8000
 const CACHE_MS = 30 * 1000
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
@@ -141,14 +141,7 @@ export function opToRow(op, userId) {
     cash: op.cash == null ? null : !!op.cash, reinvested: !!op.reinvested, edited: !!op.edited, source: op.source || null,
   }
 }
-const nn = (v) => (v == null ? null : Number(v))
-export function rowToOp(r) {
-  return {
-    id: Number(r.seq), uid: r.id, ticker: r.ticker, type: r.type, date: r.op_date, currency: r.currency,
-    price: nn(r.price), qty: nn(r.qty), amount: Number(r.amount), fx: nn(r.fx), rsi: nn(r.rsi), note: r.note || '', pnl: nn(r.pnl),
-    cash: r.cash, reinvested: !!r.reinvested, edited: !!r.edited, source: r.source || null, synced: true,
-  }
-}
+export { OPERATION_COLUMNS, rowToOp }
 
 export function newOperationUid(cryptoImpl = globalThis.crypto) {
   if (cryptoImpl?.randomUUID) return cryptoImpl.randomUUID()

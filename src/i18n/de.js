@@ -3134,6 +3134,7 @@ export const de = {
     "invShort.empty": "Portfolio erfassen",
     "invShort.loading": "Kurse werden aktualisiert",
     "invShort.aria": "Investments, Ihre Positionen: {v}. {day}",
+    "invShort.ariaAccount": "Investments: {v}. {day}",
     "invInvite.title": "Investments, kostenlos",
     "invInvite.body": "Verfolgen Sie Ihr Portfolio neben Ihren Finanzen: Wert, Gewinn und Kursalarme. Es wird in Ihrem Konto auf unserem Server gespeichert; Ihre persönlichen Finanzen bleiben auf Ihrem Gerät.",
     "invInvite.cta": "Unter Funktionen einschalten",

@@ -9,7 +9,8 @@
 // (demoInvestHoldings), de la misma fuente (demoMarketApi: real primero,
 // ejemplo marcado si falla, con su caché en memoria) y de la misma regla de
 // valuación que usa la app con sesión (buildSnapshot, core/investBridge.js).
-import { demoInvestHoldings, demoInvestFx } from './demoInvestBook.js'
+import { demoInvestHoldings, demoInvestFx, demoInvestOps } from './demoInvestBook.js'
+import { accountValueUsd } from '../utils/investAccount.js'
 import { demoMarketApi, isSample, mergePrices } from './demoMarketApi.js'
 import { buildSnapshot, realRates } from '../utils/investValuation.js'
 import { quoteLists } from '../utils/investPositions.js'
@@ -30,7 +31,8 @@ export async function buildDemoInvestSnapshot({ api = demoMarketApi, now = Date.
   const rates = fxSample ? { ...latam.rates } : realRates(latam.rates, latam.sources)
   const at = latam.updatedAt ? Date.parse(latam.updatedAt) || now : now
   const snap = buildSnapshot({ holdings, quotes, rates, ratesAt: at, now })
-  return { ...snap, demo: true, sample: Object.values(quotes).some(x => x?.sample) || fxSample, pricesAt: snap.pricesAt || now }
+  const accountUsd = accountValueUsd({ holdings, quotes, rates, ops: demoInvestOps(now) })
+  return { ...snap, ...(accountUsd == null ? {} : { accountUsd }), demo: true, sample: Object.values(quotes).some(x => x?.sample) || fxSample, pricesAt: snap.pricesAt || now }
 }
 
 // Una sola carga por sesión del demo (cinco minutos, como el snapshot real).

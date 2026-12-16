@@ -3135,6 +3135,7 @@ export const pt = {
     "invShort.empty": "Cadastre sua carteira",
     "invShort.loading": "Atualizando preços",
     "invShort.aria": "Investimentos, suas posições: {v}. {day}",
+    "invShort.ariaAccount": "Investimentos: {v}. {day}",
     "invInvite.title": "Investimentos, grátis",
     "invInvite.body": "Acompanhe sua carteira junto às suas finanças: valor, ganho e alertas de preço. Fica na sua conta, no nosso servidor; suas finanças pessoais continuam no seu dispositivo.",
     "invInvite.cta": "Ativar em Funções",

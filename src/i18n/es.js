@@ -3135,6 +3135,7 @@ export const es = {
     "invShort.empty": "Carga tu portafolio",
     "invShort.loading": "Actualizando precios",
     "invShort.aria": "Inversiones, tus posiciones: {v}. {day}",
+    "invShort.ariaAccount": "Inversiones: {v}. {day}",
     "invInvite.title": "Inversiones, gratis",
     "invInvite.body": "Sigue tu portafolio junto a tus finanzas: valor, ganancia y alertas de precio. Se guarda en tu cuenta, en nuestro servidor; tus finanzas personales siguen en tu dispositivo.",
     "invInvite.cta": "Activar en Funciones",

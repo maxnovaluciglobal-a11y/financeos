@@ -21,7 +21,7 @@ describe('shortcutView', () => {
   })
   it('valor y cambio de hoy, con su tono', () => {
     expect(shortcutView({ phase: 'ready', snapshot: { status: 'live', valueUsd: 12500, dayUsd: 50, dayPct: 0.004 } }))
-      .toEqual({ kind: 'value', value: 12500, day: 50, dayPct: 0.004, tone: 'up' })
+      .toEqual({ kind: 'value', scope: 'positions', value: 12500, day: 50, dayPct: 0.004, tone: 'up' })
     expect(shortcutView({ phase: 'ready', snapshot: { status: 'live', valueUsd: 100, dayUsd: -3, dayPct: -0.03 } }).tone).toBe('down')
     expect(shortcutView({ phase: 'ready', snapshot: { status: 'cost', valueUsd: 100, dayUsd: null } })).toMatchObject({ day: null, tone: 'flat' })
   })
@@ -35,9 +35,14 @@ describe('shortcutView', () => {
 
 describe('cableado', () => {
   const read = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8')
+  it('con el valor de la cuenta muestra esa cifra (la de la escena); si no, las posiciones', () => {
+    const base = { status: 'live', valueUsd: 12500, dayUsd: 50, dayPct: 0.004 }
+    expect(shortcutView({ phase: 'ready', snapshot: { ...base, accountUsd: 13562 } })).toMatchObject({ scope: 'account', value: 13562 })
+    expect(shortcutView({ phase: 'ready', snapshot: base })).toMatchObject({ scope: 'positions', value: 12500 })
+  })
   it('el nombre accesible pasa por la máscara de "Ocultar montos"', () => {
     const src = read('./InvestShortcut.jsx')
-    expect(src).toContain("t('invShort.aria', { v: m(fmtUsd(v.value, ccy))")
+    expect(src).toContain("'invShort.ariaAccount', { v: m(fmtUsd(v.value, ccy))")
   })
   it('la invitación dice que se guarda en el servidor y nunca "teléfono"', () => {
     const es = read('../../i18n/es.js')

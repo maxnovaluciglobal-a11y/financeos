@@ -6,15 +6,20 @@ const memStorage = () => {
   return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) }
 }
 
-function client({ rows = [], error = null, uid = 'u1' } = {}) {
+function client({ rows = [], error = null, uid = 'u1', ops = [], opsError = null } = {}) {
+  // Cada tabla devuelve lo suyo: posiciones (rows) y libro de operaciones (ops).
   const eq = vi.fn(async () => ({ data: rows, error }))
+  const opsEq = vi.fn(async () => ({ data: ops, error: opsError }))
   const select = vi.fn(() => ({ eq }))
-  const from = vi.fn(() => ({ select }))
+  const opsSelect = vi.fn(() => ({ eq: opsEq }))
+  const from = vi.fn((table) => (table === 'invest_operations' ? { select: opsSelect } : { select }))
   return {
     from, eq,
     auth: { getSession: async () => ({ data: { session: uid ? { user: { id: uid } } : null } }) },
   }
 }
+// Pedidos del portafolio (posiciones); el libro de operaciones va aparte.
+const holdingCalls = (c) => c.from.mock.calls.filter(([t]) => t === 'portfolio_holdings').length
 const ok = (body) => ({ ok: true, json: async () => body })
 function api(routes) {
   return vi.fn(async (url) => {
@@ -49,6 +54,23 @@ describe('fetchSnapshot', () => {
     expect(s.coingecko).toBe(true)
     expect(s.fx.rates).toEqual({ CLP: 940 })
     expect(s.fx.at).toBe(Date.parse(FX.updatedAt))
+  })
+  it('con el libro de operaciones guarda también el valor de la cuenta (posiciones + efectivo)', async () => {
+    const op = (seq, type, f) => ({ id: `00000000-0000-4000-8000-00000000000${seq}`, seq, type, ticker: null, op_date: `2026-01-0${seq}`, currency: 'USD', price: null, qty: null, amount: 0, fx: null, pnl: null, rsi: null, note: '', cash: null, reinvested: false, edited: false, source: null, ...f })
+    const c = client({
+      rows: [{ ticker: 'AAPL', asset_type: 'Stock', shares: 5, avg_cost: 100, fx_at_cost: null }],
+      ops: [op(1, 'deposit', { amount: 1000 }), op(2, 'buy', { ticker: 'AAPL', qty: 5, price: 100, amount: 500 })],
+    })
+    const s = await fetchSnapshot({ client: c, fetchImpl: api([[/api\/quote/, QUOTES], [/fx-latam/, FX]]) })
+    expect(c.from).toHaveBeenCalledWith('invest_operations')
+    expect(s.valueUsd).toBeCloseTo(600)
+    expect(s.accountUsd).toBeCloseTo(1100)
+  })
+  it('si el libro falla, la foto sale igual y sin el valor de la cuenta', async () => {
+    const c = client({ rows: [{ ticker: 'AAPL', asset_type: 'Stock', shares: 5, avg_cost: 100, fx_at_cost: null }], ops: null, opsError: { code: '42P01' } })
+    const s = await fetchSnapshot({ client: c, fetchImpl: api([[/api\/quote/, QUOTES], [/fx-latam/, FX]]) })
+    expect(s.valueUsd).toBeCloseTo(600)
+    expect('accountUsd' in s).toBe(false)
   })
   it('sin posiciones no llama a ninguna API de mercado', async () => {
     const f = api([])
@@ -99,19 +121,19 @@ describe('loadSnapshot', () => {
     await loadSnapshot({ storage, client: c, fetchImpl: f })
     expect(readSnapshot(storage).status).toBe('live')
     await loadSnapshot({ storage, client: c, fetchImpl: f })
-    expect(c.from).toHaveBeenCalledTimes(1)
+    expect(holdingCalls(c)).toBe(1)
   })
   it('vencido o forzado vuelve a pedir', async () => {
     const c = client({ rows: [] })
     storage.setItem(SNAPSHOT_KEY, JSON.stringify({ v: 1, at: Date.now() - SNAPSHOT_TTL_MS - 1, status: 'empty' }))
     await loadSnapshot({ storage, client: c, fetchImpl: api([]) })
     await loadSnapshot({ storage, client: c, fetchImpl: api([]), force: true })
-    expect(c.from).toHaveBeenCalledTimes(2)
+    expect(holdingCalls(c)).toBe(2)
   })
   it('dos pantallas a la vez hacen una sola carga', async () => {
     const c = client({ rows: [] })
     await Promise.all([loadSnapshot({ storage, client: c, fetchImpl: api([]) }), loadSnapshot({ storage, client: c, fetchImpl: api([]) })])
-    expect(c.from).toHaveBeenCalledTimes(1)
+    expect(holdingCalls(c)).toBe(1)
   })
   it('un fallo no borra el último valor guardado', async () => {
     storage.setItem(SNAPSHOT_KEY, JSON.stringify({ v: 1, at: 1, status: 'live', valueUsd: 5 }))
@@ -135,7 +157,7 @@ describe('un solo pedido del portafolio a la vez (coherencia 360 I-20)', () => {
       fetchPortfolioDetail({ storage, client: c, fetchImpl: f }),
       loadSnapshot({ storage, client: c, fetchImpl: f, force: true }),
     ])
-    expect(c.from).toHaveBeenCalledTimes(1)
+    expect(holdingCalls(c)).toBe(1)
     expect(snap.valueUsd).toBeCloseTo(detail.snapshot.valueUsd)
     const sumRows = detail.rows.filter(r => r.valueUsd != null).reduce((a, r) => a + r.valueUsd, 0)
     expect(sumRows).toBeCloseTo(detail.snapshot.valueUsd)
@@ -144,6 +166,6 @@ describe('un solo pedido del portafolio a la vez (coherencia 360 I-20)', () => {
     const c = client({ rows: [] })
     await fetchSnapshot({ client: c, fetchImpl: api([]) })
     await fetchSnapshot({ client: c, fetchImpl: api([]) })
-    expect(c.from).toHaveBeenCalledTimes(2)
+    expect(holdingCalls(c)).toBe(2)
   })
 })

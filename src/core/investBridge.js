@@ -6,6 +6,8 @@
 // nada de lo que moyiq tiene en el dispositivo. El resultado se guarda como
 // totales en una clave `fos_*`, que es de la cuenta (core/deviceOwner.js).
 import { authClient } from './authClient.js'
+import { accountValueUsd } from '../utils/investAccount.js'
+import { OPERATION_COLUMNS, rowToOp } from '../utils/investOps.js'
 import { arsRate, buildSnapshot, currencyOf, holdingFromRow, holdingRows, quoteBatches, realRates, SNAPSHOT_VERSION } from '../utils/investValuation.js'
 
 export const INVEST_ORIGIN = (import.meta.env.VITE_INVEST_URL || 'https://invest.moyiq.app').replace(/\/$/, '')
@@ -95,15 +97,32 @@ async function fetchRawOnce({ client, fetchImpl }) {
   )
   if (error) throw new Error('holdings_failed')
   const holdings = (data || []).map(holdingFromRow).filter(h => h.t && h.sh > 0)
-  if (holdings.length === 0) return { uid, holdings, quotes: {}, rates: {}, ratesAt: null }
-  const quotes = await fetchQuotes(holdings, fetchImpl)
+  if (holdings.length === 0) return { uid, holdings, quotes: {}, rates: {}, ratesAt: null, ops: null }
+  // El libro de operaciones va en paralelo con los precios: solo hace falta para
+  // el efectivo de la cuenta (accountUsd). Si falla, la foto sigue sin él.
+  const [quotes, ops] = await Promise.all([fetchQuotes(holdings, fetchImpl), fetchOps(client, uid)])
   const { rates, at } = await fetchRates(holdings, quotes, fetchImpl)
-  return { uid, holdings, quotes, rates, ratesAt: at }
+  return { uid, holdings, quotes, rates, ratesAt: at, ops }
+}
+
+async function fetchOps(client, uid) {
+  try {
+    const { data, error } = await withTimeout(client.from('invest_operations').select(OPERATION_COLUMNS).eq('user_id', uid), HOLDINGS_TIMEOUT_MS)
+    return error || !Array.isArray(data) ? null : data.map(rowToOp)
+  } catch { return null /* tabla sin aplicar o red: la foto sale sin el efectivo */ }
+}
+
+// Totales que se guardan en el dispositivo: los de buildSnapshot más el valor de
+// la cuenta con efectivo (solo un número; las operaciones no se guardan).
+function snapshotOf(raw, now) {
+  const snap = buildSnapshot({ ...raw, now })
+  const accountUsd = accountValueUsd(raw)
+  return accountUsd == null ? snap : { ...snap, accountUsd }
 }
 
 export async function fetchSnapshot({ now = Date.now, ...deps } = {}) {
   const raw = await fetchRaw(deps)
-  return buildSnapshot({ ...raw, now: now() })
+  return snapshotOf(raw, now())
 }
 
 // Pantalla de Inversiones: totales + una fila por posición. Las filas quedan
@@ -111,7 +130,7 @@ export async function fetchSnapshot({ now = Date.now, ...deps } = {}) {
 // de totales sí se guarda y avisa a la tarjeta de Panorama y a Patrimonio.
 export async function fetchPortfolioDetail({ now = Date.now, storage = localStorage, ...deps } = {}) {
   const raw = await fetchRaw(deps)
-  const snapshot = buildSnapshot({ ...raw, now: now() })
+  const snapshot = snapshotOf(raw, now())
   writeSnapshot(snapshot, storage)
   for (const fn of listeners) fn(snapshot)
   return { snapshot, rows: holdingRows(raw.holdings, raw.quotes, raw.rates) }

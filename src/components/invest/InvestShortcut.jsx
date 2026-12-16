@@ -1,8 +1,8 @@
 // src/components/invest/InvestShortcut.jsx — acceso a Inversiones fuera del
 // módulo (15-dic-2026, pedido de Walter: "más visibilidad a Invest").
 //
-// - InvestShortcut: con el módulo encendido, una fila con el valor de las
-//   posiciones y el cambio de hoy que abre Inversiones › Resumen. Va en el
+// - InvestShortcut: con el módulo encendido, una fila con el valor de la cuenta
+//   (el mismo número que la escena de Resumen) y el cambio de hoy que abre Inversiones › Resumen. Va en el
 //   Inicio (tarjeta) y arriba de todo en Más (fila destacada). Usa la misma foto
 //   que Patrimonio (useInvestPortfolio): no pide precios aparte.
 // - InvestInvite: con el módulo apagado, una invitación que se cierra para
@@ -36,12 +36,15 @@ export function shortcutView(p) {
   if (snap && snap.status === 'empty') return { kind: 'empty' }
   // Sin tipo de cambio para ninguna posición no hay cifra que esperar.
   if (snap && snap.status === 'nofx') return { kind: 'open' }
-  const value = Number.isFinite(snap?.valueUsd) ? snap.valueUsd : null
+  // La misma cifra que la escena de Resumen (posiciones + efectivo) cuando la
+  // foto la trae; si no, las posiciones, y la fila lo dice ("Tus posiciones").
+  const account = Number.isFinite(snap?.accountUsd)
+  const value = account ? snap.accountUsd : Number.isFinite(snap?.valueUsd) ? snap.valueUsd : null
   if (value == null) return { kind: p.phase === 'error' ? 'error' : 'loading' }
   const day = Number.isFinite(snap.dayUsd) ? snap.dayUsd : null
   const tone = day == null || Math.abs(day) < EPS ? 'flat' : day > 0 ? 'up' : 'down'
   // Un cambio menor a medio centavo se lee como sin cambio, no como "+US$0,00".
-  return { kind: 'value', value, day: tone === 'flat' && day != null ? 0 : day, dayPct: Number.isFinite(snap.dayPct) ? snap.dayPct : null, tone }
+  return { kind: 'value', scope: account ? 'account' : 'positions', value, day: tone === 'flat' && day != null ? 0 : day, dayPct: Number.isFinite(snap.dayPct) ? snap.dayPct : null, tone }
 }
 
 export function InvestShortcut({ setPage, variant = 'card' }) {
@@ -58,12 +61,12 @@ export function InvestShortcut({ setPage, variant = 'card' }) {
     : ''
   // La cifra es la de las posiciones (como Patrimonio), sin el efectivo que
   // suma la escena: se dice para que no parezca el mismo número (15-dic-2026).
-  const sub = v.kind === 'value' ? t('invShort.positions')
+  const sub = v.kind === 'value' ? (v.scope === 'positions' ? t('invShort.positions') : '')
     : v.kind === 'empty' ? t('invShort.empty')
       : v.kind === 'loading' ? t('invShort.loading')
         : v.kind === 'open' ? '' : t('invShort.open')
   // Con "Ocultar montos" el lector de pantalla tampoco recibe las cifras (m enmascara).
-  const aria = v.kind === 'value' ? t('invShort.aria', { v: m(fmtUsd(v.value, ccy)), day: dayText }) : [t('invShort.label'), sub].filter(Boolean).join('. ')
+  const aria = v.kind === 'value' ? t(v.scope === 'positions' ? 'invShort.aria' : 'invShort.ariaAccount', { v: m(fmtUsd(v.value, ccy)), day: dayText }) : [t('invShort.label'), sub].filter(Boolean).join('. ')
   return (
     <button type="button" className={s.row} data-variant={variant} onClick={open} aria-label={aria}>
       <span className={s.ic} aria-hidden="true"><TrendingUp size={18} strokeWidth={2} /></span>
