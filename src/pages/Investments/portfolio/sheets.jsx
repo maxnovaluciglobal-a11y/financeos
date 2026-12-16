@@ -160,7 +160,9 @@ export function PositionSheet({ open, onClose, prev, prefill, onSave, rates, dem
 // ── Registrar operación ──
 const TYPE_ORDER = ['buy', 'sell', 'dividend', 'bonus', 'deposit', 'withdrawal']
 const SHOWN = ['type', 'ticker', 'price', 'qty', 'amount', 'rsi', 'date', 'note']
-export function TradeSheet({ open, onClose, prefill, onSave, tickers = [], hasDeposits = false, knownTickers = [] }) {
+// Fase 3: la ficha del activo usa esta misma hoja con `lockTicker` (el símbolo
+// de la ficha, de solo lectura) y `extra` (lo que tienes de ese activo).
+export function TradeSheet({ open, onClose, prefill, onSave, tickers = [], hasDeposits = false, knownTickers = [], lockTicker = false, extra = null }) {
   const { t } = usePT()
   const ref = useRef(null)
   const [f, setF] = useState({})
@@ -204,6 +206,7 @@ export function TradeSheet({ open, onClose, prefill, onSave, tickers = [], hasDe
         <div>
           <h2 ref={ref} tabIndex={-1} className={s.formTitle}>{title}</h2>
           <p className={s.formSub}>{t('pf.trade.sub')}</p>
+          {extra && <p className={s.formSub}>{extra}</p>}
         </div>
         <Field id="pf-tr-type" label={t('pf.f.opType')}>
           <SheetSelect className={s.select} id="pf-tr-type" value={type} onChange={set('type')}>
@@ -212,7 +215,7 @@ export function TradeSheet({ open, onClose, prefill, onSave, tickers = [], hasDe
         </Field>
         {!cashOnly && (
           <Field id="pf-tr-t" label={t('pf.f.ticker')} error={errors.ticker}>
-            <input className={s.input} {...aria('pf-tr-t', errors.ticker)} list="pf-tr-tickers" value={f.ticker || ''} onChange={set('ticker')} autoCapitalize="characters" autoComplete="off" spellCheck="false" maxLength={15} placeholder="AAPL" />
+            <input className={s.input} {...aria('pf-tr-t', errors.ticker)} list="pf-tr-tickers" value={f.ticker || ''} onChange={set('ticker')} readOnly={lockTicker} autoCapitalize="characters" autoComplete="off" spellCheck="false" maxLength={15} placeholder="AAPL" />
             <datalist id="pf-tr-tickers">{tickers.map(x => <option key={x} value={x}>{x}</option>)}</datalist>
           </Field>
         )}

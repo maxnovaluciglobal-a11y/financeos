@@ -67,6 +67,7 @@ import { queueOpp } from '../oportunidades/queue.js'
 import { uninvested } from '../oportunidades/capital.js'
 import s from './hoy.module.css'
 import { unitKey } from '../units.js'
+import { investV3Here } from '../../../utils/uiFlags.js'
 
 const readKey = (k) => { try { return localStorage.getItem(k) } catch { return null } }
 const writeKey = (k, v) => { try { localStorage.setItem(k, v) } catch { /* modo privado: vale solo en esta visita */ } }
@@ -502,6 +503,8 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
   const settings = useMemo(() => appSettings || {}, [appSettings])
   const currency = settings.currency
   const { money, money0 } = useMemo(() => usdFmt(currency), [currency])
+  // Fase 3: "De dónde viene la ganancia" enlaza a Portafolio › Dividendos.
+  const [v3] = useState(investV3Here)
   const [range, setRange] = useState(() => (PVH_RANGES.includes(readKey(RANGE_KEY)) ? readKey(RANGE_KEY) : '1A'))
   const cmpOptions = pvhCmpFor(settings.country)
   const [cmp, setCmp] = useState(() => (cmpOptions.includes(readKey(CMP_KEY)) ? readKey(CMP_KEY) : ''))
@@ -835,7 +838,7 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
           {costRes && <p className={s.muted}><Money>{`${t('invest.dep.costResult')}: ${money(costRes.abs, true)} · ${fmtPct(costRes.pct, { signed: true })}`}</Money></p>}
         </div>
         <CashNotes B={B?.usesCash ? B : null} />
-        <SceneSources parts={put?.parts} money={money} />
+        <SceneSources parts={put?.parts} money={money} onDividends={v3 ? () => intent('dividendos') : null} />
         <SceneMix items={mixOf(rows, cashFree)} money={money} />
         <SceneAsk dep={dep} rows={rows} total={dep.value} money={money} />
         <TopPositions top={top} total={rows.filter(r => r.valueUsd != null).length} money={money} onOpen={onOpen} onTab={onTab} showRisk={shows(view, 'stop')}

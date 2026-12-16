@@ -12,7 +12,7 @@ describe('intentQueue', () => {
     expect(takePortIntent()).toBeNull()
   })
   it('Operación abre "Registrar operación" y los enlaces "Ver…" eligen la sub-pestaña', () => {
-    for (const k of ['trade', 'posiciones', 'movimientos']) {
+    for (const k of ['trade', 'posiciones', 'movimientos', 'dividendos']) {
       queuePortIntent(k)
       expect(takePortIntent()).toBe(k)
     }

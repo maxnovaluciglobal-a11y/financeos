@@ -22,6 +22,7 @@ import Dividends from './Dividends.jsx'
 import Targets from './Targets.jsx'
 import s from './portfolio.module.css'
 import { canImportFile, announceInvestLimit } from '../../../utils/investLimits.js'
+import { investV3Here } from '../../../utils/uiFlags.js'
 
 const safeStorage = {
   getItem: (k) => { try { return localStorage.getItem(k) } catch { return null } },
@@ -35,6 +36,8 @@ export default function PortfolioTab({ setPage, demo = false, view = 'esencial' 
   const showToast = app.showToast
   const toast = useCallback((msg, type = 'ok', action = null) => showToast?.(msg, type, action), [showToast])
   const pb = usePortfolioBook({ demo })
+  // Fase 3: Dividendos es el único lugar de lo cobrado (Movimientos enlaza).
+  const [v3] = useState(investV3Here)
   const [sub, setSub] = useState(() => bootPortTab({ storage: safeStorage }))
   const refs = useRef({})
   useEffect(() => { rememberPortTab(sub, safeStorage) }, [sub])
@@ -152,6 +155,7 @@ export default function PortfolioTab({ setPage, demo = false, view = 'esencial' 
     openAsset: (tk, opts) => openAsset(setPage, tk, opts),
     goTargets: () => setSub('objetivos'),
     goPositions: () => setSub('posiciones'),
+    goDividends: () => setSub('dividendos'),
     setDispCcy,
     dispCcy,
   }
@@ -164,7 +168,7 @@ export default function PortfolioTab({ setPage, demo = false, view = 'esencial' 
     else if (it === 'import') { if (canImportFile()) setImp('csv'); else announceInvestLimit('import') }
     else if (it === 'add') setPos({ prev: null, prefill: null })
     else if (it === 'trade') setTrade({ type: 'buy' })
-    else if (it === 'posiciones' || it === 'movimientos') setSub(it)
+    else if (it === 'posiciones' || it === 'movimientos' || it === 'dividendos') setSub(it)
   }, [])
 
   const knownTickers = useMemo(() => [...new Set(pb.holdings.map(h => h.t))], [pb.holdings])
@@ -186,8 +190,8 @@ export default function PortfolioTab({ setPage, demo = false, view = 'esencial' 
 
       <div role="tabpanel" id={`pf-panel-${sub}`} aria-labelledby={`pf-tab-${sub}`} className={s.wrap}>
         {sub === 'posiciones' && <Positions {...common} actions={actions} targets={targets} />}
-        {sub === 'movimientos' && <Movements {...common} actions={actions} expenses={app.expenses} setAsides={app.setAsides} />}
-        {sub === 'dividendos' && <Dividends {...common} actions={actions} />}
+        {sub === 'movimientos' && <Movements {...common} v3={v3} actions={actions} expenses={app.expenses} setAsides={app.setAsides} />}
+        {sub === 'dividendos' && <Dividends {...common} v3={v3} actions={actions} />}
         {sub === 'objetivos' && <Targets {...common} actions={actions} targets={targets} setTargets={setTargets} />}
       </div>
 

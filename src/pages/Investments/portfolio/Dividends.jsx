@@ -4,11 +4,16 @@
 // (utils/investDividends.js): de la fuente o de los pagos que la persona
 // registró; sin ninguno de los dos, el monto queda "sin calendario" y no se
 // reparte en meses inventados (error de Invest corregido).
+// Fase 3 (uiFlags.investV3, prop `v3`): Dividendos es el único lugar de los
+// dividendos. Arriba lo cobrado (total, pagos, por activo y los últimos, con
+// "Registrar un dividendo"), que antes vivía en Movimientos; debajo la
+// proyección. Movimientos deja la lista de operaciones y un enlace aquí.
 import { useEffect, useMemo } from 'react'
-import { RefreshCw } from 'lucide-react'
+import { ListPlus, RefreshCw } from 'lucide-react'
 import Money, { useMoney } from '../../../components/Money.jsx'
 import { projectDividends } from '../../../utils/investDividends.js'
-import { fundamentalSources, monthsSummary } from './view.js'
+import { sortOpsDesc } from '../../../utils/investLedger.js'
+import { fundamentalSources, monthsSummary, movementTotals } from './view.js'
 import Sources from './Sources.jsx'
 import { moneyLocale } from '../../../utils/index.js'
 import s from './portfolio.module.css'
@@ -43,7 +48,98 @@ export function pickBarLabels(values, minShare = 0.35) {
   return out
 }
 
-export default function Dividends({ pb, fmt, demo, t, actions }) {
+// Últimos pagos que se muestran en "Cobrados" (la lista completa sigue en
+// Movimientos, filtrable por tipo).
+export const RECENT_DIVIDENDS = 5
+export function recentDividends(ops, n = RECENT_DIVIDENDS) {
+  return sortOpsDesc((ops || []).filter(o => o.type === 'dividend')).slice(0, n)
+}
+
+// Lo cobrado: total y pagos en la moneda elegida, por activo y los últimos.
+function Collected({ pb, fmt, t, actions }) {
+  const mt = useMemo(() => movementTotals(pb.ops, pb.ccyOf, pb.toUsd), [pb.ops, pb.ccyOf, pb.toUsd])
+  const recent = useMemo(() => recentDividends(pb.ops), [pb.ops])
+  const record = (
+    <div className={s.actionsRow}>
+      <button type="button" className={`${s.btn} ${s.btnPrimary}`} onClick={() => actions.openTrade({ type: 'dividend' })}>
+        <ListPlus size={18} aria-hidden="true" />{t('pf.div.got.record')}
+      </button>
+    </div>
+  )
+  let body
+  if (pb.opsState === 'loading') body = <p className={s.note} role="status">{t('pf.loading')}</p>
+  else if (pb.opsState === 'missing') body = <p className={s.note}>{t('pf.mov.missing')}</p>
+  else if (pb.opsState === 'error') body = <p className={s.note} role="alert">{t('pf.mov.loadError')}</p>
+  else if (!mt.dividendPays) body = <><p className={s.note}>{t('pf.div.got.empty')}</p>{record}</>
+  else {
+    body = (
+      <>
+        <div className={s.cells}>
+          <div className={s.cell}>
+            <span className={s.cellLabel}>{t('pf.div.got.total')}</span>
+            <span className={s.cellValue}><Money>{fmt.money(mt.dividends)}</Money></span>
+            <span className={s.cellSub}>{t(mt.dividendPays === 1 ? 'pf.div.got.pays.one' : 'pf.div.got.pays.many', { n: mt.dividendPays })}</span>
+          </div>
+          <div className={s.cell}>
+            <span className={s.cellLabel}>{t('pf.div.got.assets')}</span>
+            <span className={s.cellValue}>{mt.divRows.length}</span>
+          </div>
+        </div>
+        {record}
+        <div className={s.tableScroll}>
+          <table className={s.table}>
+            <caption>{t('pf.div.got.byAsset')}</caption>
+            <thead><tr><th scope="col">{t('pf.col.asset')}</th><th scope="col">{t('pf.col.pays')}</th><th scope="col">{t('pf.col.total', { ccy: fmt.dccy })}</th></tr></thead>
+            <tbody>{mt.divRows.map(r => <tr key={r.t}><th scope="row">{r.t}</th><td>{r.n}</td><td><Money>{fmt.money(r.usd)}</Money></td></tr>)}</tbody>
+          </table>
+        </div>
+        <h3 className={s.sectionTitle}>{t('pf.div.got.recent')}</h3>
+        <ul className={s.list}>
+          {recent.map(o => {
+            const ccy = o.currency || (o.ticker ? pb.ccyOf(o.ticker) : 'USD') || 'USD'
+            return (
+              <li key={o.uid} className={s.item}>
+                <div className={s.divRow}>
+                  <div className={s.rowMain}>
+                    <span className={s.rowTitle}>{o.ticker || '—'}</span>
+                    <span className={s.rowSub}>{fmt.date(o.date)} · {t(o.reinvested ? 'pf.op.drip' : 'pf.op.dividend')}</span>
+                  </div>
+                  <div className={s.rowRight}>
+                    <span className={s.rowValue}><Money>{fmt.inCcy(Number(o.amount) || 0, ccy, { signed: false })}</Money></span>
+                  </div>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+        {mt.excluded > 0 && <p className={s.note}>{t('pf.div.got.noFx')}</p>}
+        <p className={s.note}>{t('pf.div.got.note')}</p>
+      </>
+    )
+  }
+  return (
+    <section className={s.section} aria-labelledby="pf-div-got">
+      <h2 id="pf-div-got" className={s.sectionTitle}>{t('pf.div.got.title')}</h2>
+      {body}
+    </section>
+  )
+}
+
+export default function Dividends({ pb, fmt, demo, t, actions, v3 = false }) {
+  if (v3 && pb.phase === 'loading') return <p className={s.note} role="status">{t('pf.loading')}</p>
+  const got = v3 ? <Collected pb={pb} fmt={fmt} t={t} actions={actions} /> : null
+  const proj = <Projection pb={pb} fmt={fmt} demo={demo} t={t} actions={actions} v3={v3} />
+  if (!got) return proj
+  return (
+    <>
+      {got}
+      <h2 className={s.sectionTitle}>{t('pf.div.proj.title')}</h2>
+      {proj}
+    </>
+  )
+}
+
+function Projection({ pb, fmt, demo, t, actions, v3 }) {
   const { m } = useMoney()
   const { loadFundamentals } = pb
   useEffect(() => { if (pb.phase === 'ready') loadFundamentals() }, [pb.phase, loadFundamentals])
@@ -128,7 +224,7 @@ export default function Dividends({ pb, fmt, demo, t, actions }) {
           </div>
         ) : <p className={s.note}>{t('pf.div.noCalendar')}</p>}
         {proj.unscheduledUsd > 0 && (
-          <p className={s.note}>{t('pf.div.unscheduled', { amount: m(fmt.money(proj.unscheduledUsd)), list: proj.rows.filter(r => !r.months?.length).map(r => r.t).join(', ') })}</p>
+          <p className={s.note}>{t(v3 ? 'pf.div.unscheduledHere' : 'pf.div.unscheduled', { amount: m(fmt.money(proj.unscheduledUsd)), list: proj.rows.filter(r => !r.months?.length).map(r => r.t).join(', ') })}</p>
         )}
         <p className={s.note}>{t('pf.div.note')}</p>
       </section>

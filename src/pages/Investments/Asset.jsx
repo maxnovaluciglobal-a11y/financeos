@@ -26,6 +26,12 @@
 // El ticker vive en la entrada del historial (utils/investNav.js); la pestaña y
 // el rango también. Nada de la posición ni del ticker se guarda en el
 // dispositivo. Textos: ./asset/strings.<idioma>.js (cargados con la ficha).
+// Fase 3 (uiFlags.investV3): "Registrar operación" abre la hoja de Portafolio
+// (compra, venta, dividendo, bono, depósito y retiro; DRIP) con el símbolo,
+// el precio y el RSI de la ficha, y guarda por el mismo camino
+// (portfolio/recordOperation.js): misma validación, avisos y libro de
+// efectivo. Si vendiste todo, se sigue preguntando si quitas la posición.
+// Apagado, la hoja corta de la ficha (asset/Sheets.jsx) como antes.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, BarChart3, Bell, Check, ClipboardList, Equal, MoreHorizontal, Pencil, Plus, Scale, Share2 } from 'lucide-react'
 import { PageHeader } from '../../components/ui/index.jsx'
@@ -33,7 +39,7 @@ import Money from '../../components/Money.jsx'
 import { useApp } from '../../context/AppContext.jsx'
 import { investApi } from '../../core/investApi.js'
 import { investData, newOperationUid } from '../../core/investData.js'
-import { ASSET_EVENT, assetView, currentAssetTicker, queueFollow, rememberAssetView, tabKeyTarget } from '../../utils/investNav.js'
+import { ASSET_EVENT, assetView, currentAssetTicker, queueFollow, queueInvestTab, rememberAssetView, tabKeyTarget } from '../../utils/investNav.js'
 import { investAlerts } from '../../core/investAlerts.js'
 import { useInvestAccess } from '../../hooks/useInvestAccess.js'
 import { investFullHere, investV3Here } from '../../utils/uiFlags.js'
@@ -41,7 +47,8 @@ import { readChartLayers, writeChartLayers, chartLayersStorage } from '../../uti
 import { fmtPct } from '../../utils/index.js'
 import { assetRates, currencyOf, rateOf } from '../../utils/investValuation.js'
 import { DEFAULT_RANGE, compareWith, historyRangeFor, pickTab, positionLine, rangeOf, scoreAsset, shareParts, visibleTabs } from '../../utils/investAsset.js'
-import { buildTrade } from '../../utils/investTrade.js'
+import { buildTrade, CASH_CCYS, localToday } from '../../utils/investTrade.js'
+import { sharedDemoInvestStore } from '../../demo/demoInvestBook.js'
 import { freshnessKey, freshnessTone, isUsEquity, marketStatus, quoteFreshness } from '../../utils/investQuoteMeta.js'
 import { demoRow } from '../../demo/demoInvestAsset.js'
 import { demoMarketApi, isSample } from '../../demo/demoMarketApi.js'
@@ -64,6 +71,26 @@ import hub from './hub/hub.module.css'
 import s from './asset/asset.module.css'
 import InvestLimitSheet from './InvestLimitSheet.jsx'
 import { unitKey } from './units.js'
+import { TradeSheet as PortTradeSheet } from './portfolio/sheets.jsx'
+import { arsKindHere, recordNotice, recordOperation } from './portfolio/recordOperation.js'
+import { usePT } from './portfolio/text.js'
+
+// Lo que la hoja de Portafolio recibe al abrirse desde la ficha: el símbolo,
+// el precio de la ficha, el tipo del activo y el RSI (descriptivo, como lo
+// guardaba la hoja corta). Compra por defecto.
+export function assetTradePrefill({ ticker, price, assetType, rsi, type = 'buy', hasDeposits = false }) {
+  const px = Number(price) > 0 ? String(+Number(price).toFixed(Number(price) < 1 ? 6 : 2)) : ''
+  return {
+    type, ticker, assetType: assetType || 'Stock', price: px,
+    rsi: Number.isFinite(Number(rsi)) && rsi != null && Number(rsi) >= 0 ? String(Math.round(Number(rsi))) : '',
+    cash: !!hasDeposits,
+  }
+}
+// Moneda de la operación: la del efectivo en depósitos y retiros; si no, la del activo.
+export function opCurrency(form, assetCcy) {
+  const cashOnly = form?.type === 'deposit' || form?.type === 'withdrawal'
+  return cashOnly ? (CASH_CCYS.includes(form.currency) ? form.currency : 'USD') : assetCcy
+}
 
 // Qué muestra la ficha: 'ready' con un ticker y acceso, 'loading' mientras se
 // revisa la cuenta (antes decía por un instante "No hay un activo elegido") y
@@ -109,6 +136,8 @@ function InvestAssetPage({ setPage }) {
   const picked = useAssetTicker()
   const { status } = useInvestAccess()
   const [investFull] = useState(investFullHere)
+  const [v3] = useState(investV3Here)
+  const pt = usePT().t
   // Misma puerta que Inversiones: sin el interruptor o sin acceso, no hay ficha.
   const gate = assetGate({ full: investFull, demo, status, picked })
   const ticker = gate === 'ready' ? picked : null
@@ -124,6 +153,8 @@ function InvestAssetPage({ setPage }) {
   const [editLot, setEditLot] = useState(null) // lote que se edita (varios lotes)
   const [delLot, setDelLot] = useState(null) // lote que se va a eliminar
   const [closeAsk, setCloseAsk] = useState(false)
+  const [trade3, setTrade3] = useState(null) // fase 3: { prefill, hasDeposits } | null
+  const [closeLot, setCloseLot] = useState(null) // fase 3: la posición que quedó en 0
   const [alertSheet, setAlertSheet] = useState(false)
   const [alerts, setAlerts] = useState([])
   const ft = useFollowT().t
@@ -136,6 +167,7 @@ function InvestAssetPage({ setPage }) {
     const v = assetView()
     setView({ tab: v.tab, range: v.range || DEFAULT_RANGE })
     setSheet(null); setCloseAsk(false); setAlertSheet(false); setEditLot(null); setDelLot(null)
+    setTrade3(null); setCloseLot(null)
     setBench({ phase: 'idle', rows: null, t: null })
   }, [ticker])
   useEffect(() => { rememberAssetView(view) }, [view])
@@ -301,6 +333,47 @@ function InvestAssetPage({ setPage }) {
     return null
   }
 
+  // ── Fase 3: la hoja de Portafolio y su mismo camino de guardado ──
+  const store = demo ? sharedDemoInvestStore() : investData
+  async function openTradeV3(opType = 'buy') {
+    setCloseAsk(false); setCloseLot(null)
+    const o = await store.listOperations()
+    const hasDeposits = !!(o.ok && o.data.some(x => x.type === 'deposit'))
+    setTrade3({ hasDeposits, prefill: assetTradePrefill({ ticker, price, assetType: type, rsi: score?.rsi, type: opType, hasDeposits }) })
+  }
+  async function saveTradeV3(form) {
+    const [h, o] = await Promise.all([store.listHoldings({ force: true }), store.listOperations()])
+    if (!h.ok) return h
+    if (!o.ok) return o
+    const today = localToday()
+    const opCcy = opCurrency(form, ccy)
+    let rates = {}
+    if (opCcy && opCcy !== 'USD' && form.date === today) {
+      const api = demo ? demoMarketApi : investApi
+      const [latam, ars] = await Promise.all([api.fxLatam(), opCcy === 'ARS' ? api.fxArs() : null])
+      rates = assetRates(latam, ars, arsKindHere()).rates
+    }
+    const same = String(form.ticker || '').toUpperCase().trim() === ticker
+    const r = await recordOperation(store, form, { holdings: h.data, ops: o.data, quoteCcy: same ? q?.currency : null, rates, today })
+    if (!r.ok) return r
+    setTrade3(null)
+    d.refreshMine()
+    const n = recordNotice(r)
+    if (n.close) { setCloseLot(r.effect.prev || null); toast(pt(n.key, n.vars)) }
+    else if (n.key === 'pf.toast.opSaved') toast(pt(n.key), 'ok', { label: pt('pf.toast.seeMov'), onAction: () => { queueInvestTab('portafolio', 'movimientos'); setPage?.('investments') } })
+    else toast(pt(n.key, n.vars), n.tone)
+    return r
+  }
+  async function answerCloseV3(remove) {
+    const lot = closeLot
+    setCloseLot(null)
+    if (!remove || !lot) return
+    const r = await store.deleteHolding(lot.id)
+    if (!r.ok) { toast(t(errorKey(r.error)), 'error'); return }
+    toast(t('asset.trade.removed', { t: ticker }))
+    d.refreshMine()
+  }
+
   // Editar desde Mi posición (un lote o uno de varios) y desde "Más acciones".
   function openEdit(lot = null) { setEditLot(lot); setSheet('pos') }
   // Eliminar (antes en la fila de Portafolio): confirma y ofrece Deshacer.
@@ -460,7 +533,7 @@ function InvestAssetPage({ setPage }) {
       <section aria-labelledby={actsId}>
         <h2 id={actsId} className="sr-only">{t('asset.act.group', { t: ticker })}</h2>
         <div className={s.actions}>
-          <button type="button" className={`${s.act} ${s.actMain}`} onClick={() => { setCloseAsk(false); setSheet('trade') }} disabled={lotsLoading}>
+          <button type="button" className={`${s.act} ${s.actMain}`} onClick={v3 ? () => openTradeV3('buy') : () => { setCloseAsk(false); setSheet('trade') }} disabled={lotsLoading}>
             <ClipboardList size={18} strokeWidth={2} aria-hidden="true" />{t('asset.act.trade')}
           </button>
           <button type="button" className={`${s.act} ${s.actSm}`} aria-haspopup="dialog" aria-label={t('asset.act.alert')} onClick={openAlert}>
@@ -513,7 +586,17 @@ function InvestAssetPage({ setPage }) {
         confirmLabel={t('asset.del.confirm')} cancelLabel={t('asset.cancel')} />
       <PositionSheet open={sheet === 'pos'} onClose={() => { setSheet(null); setEditLot(null) }} ticker={ticker} ccy={ccy} prev={editLot || (lots.length === 1 ? lots[0] : null)}
         defaultType={type} price={price} onSave={savePosition} />
-      <TradeSheet open={sheet === 'trade'} onClose={() => { setSheet(null); setCloseAsk(false) }} ticker={ticker} ccy={ccy} holding={lots[0] || null}
+      {v3 && (
+        <>
+          <PortTradeSheet open={!!trade3} onClose={() => setTrade3(null)} prefill={trade3?.prefill || null} onSave={saveTradeV3}
+            tickers={[ticker]} knownTickers={hasPos ? [ticker] : []} hasDeposits={!!trade3?.hasDeposits} lockTicker
+            extra={hasPos && lots[0]?.sh > 0 && lots.length === 1 ? <Money>{t('asset.trade.have', { n: fmtUnits(lots[0].sh) })}</Money> : null} />
+          <ConfirmSheet open={!!closeLot} onClose={() => answerCloseV3(false)} onConfirm={() => answerCloseV3(true)}
+            title={t('asset.trade.closed', { t: ticker })} body={t('asset.trade.closeAsk', { t: ticker })}
+            confirmLabel={t('asset.trade.remove')} cancelLabel={t('asset.trade.keep')} />
+        </>
+      )}
+      <TradeSheet open={!v3 && sheet === 'trade'} onClose={() => { setSheet(null); setCloseAsk(false) }} ticker={ticker} ccy={ccy} holding={lots[0] || null}
         price={price} rsi={score?.rsi} onSave={saveTrade} closeAsk={closeAsk} onCloseAnswer={answerClose} />
       <CompareSheet open={sheet === 'cmp'} onClose={() => setSheet(null)} a={ticker} b={benchT} rowsA={chartRows} phaseA={chartPhase} rowsB={bench.rows} phaseB={bench.phase}
         n={range.n} rangeLabel={t(`asset.range.long.${range.key}`)} demo={chartSample || !!bench.sample} onMore={compareMore} />

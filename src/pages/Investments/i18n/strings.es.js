@@ -32,6 +32,7 @@ export default {
   "invest.scene.src.price": "Precio",
   "invest.scene.src.dividends": "Dividendos",
   "invest.scene.src.fx": "Dólar",
+  "invest.scene.src.seeDividends": "Ver dividendos",
   "invest.scene.ask.title": "Pregúntale a moyiq sobre tu portafolio",
   "invest.scene.ask.weight": "¿Qué pesa más?",
   "invest.scene.ask.dollar": "¿Le gané al dólar guardado?",
