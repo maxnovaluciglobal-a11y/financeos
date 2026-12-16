@@ -2,39 +2,51 @@ import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import { createElement as h } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import SceneTicker, { nextTick, ROTATE_MS } from './SceneTicker.jsx'
+import SceneTicker, { tickerDuration, SEC_PER_ITEM } from './SceneTicker.jsx'
 
 const read = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8')
 const items = [
   { sym: '^GSPC', name: 'S&P 500', value: '6.893', pct: '−1,30 %', dir: 'down', spark: null },
   { sym: '^DJI', name: 'Dow 30', value: '47.714', pct: '+0,20 %', dir: 'up', spark: null },
 ]
+const props = { items, label: 'Mercado', aria: 'Mercado, con retraso: S&P 500 6.893 −1,30 %; Dow 30 47.714 +0,20 %. Abrir Mercado', onOpen: () => {}, pauseLabel: 'Pausar', playLabel: 'Reanudar' }
 
-describe('SceneTicker', () => {
-  it('rota de a uno y vuelve al primero pasando por su copia', () => {
-    expect(nextTick(0, 3)).toBe(1)
-    expect(nextTick(2, 3)).toBe(3) // la copia del primero
-    expect(nextTick(3, 3)).toBe(1) // ya saltó al 0 sin animación
-    expect(nextTick(0, 1)).toBe(0)
-    expect(ROTATE_MS).toBeGreaterThanOrEqual(3000) // pausado, no urgente
+describe('SceneTicker (cinta horizontal)', () => {
+  it('la velocidad no depende de cuántos índices haya', () => {
+    expect(tickerDuration(10)).toBe(10 * SEC_PER_ITEM)
+    expect(tickerDuration(0)).toBe(SEC_PER_ITEM)
+    expect(SEC_PER_ITEM).toBeGreaterThanOrEqual(2.5) // legible, no urgente
   })
   it('el lector de pantalla oye todo de una vez; lo que se mueve va oculto', () => {
-    const out = renderToStaticMarkup(h(SceneTicker, { items, label: 'Mercado', aria: 'Mercado, con retraso: S&P 500 6.893 −1,30 %; Dow 30 47.714 +0,20 %. Abrir Mercado', onOpen: () => {} }))
+    const out = renderToStaticMarkup(h(SceneTicker, props))
     expect(out).toContain('aria-label="Mercado, con retraso: S&amp;P 500')
-    expect(out.match(/aria-hidden="true"/g).length).toBeGreaterThanOrEqual(2)
-    // copia del primero al final para el giro continuo
-    expect(out.match(/S&amp;P 500/g).length).toBe(3)
+    // dos copias seguidas para que el giro no muestre el corte
+    expect(out.match(/>S&amp;P 500</g).length).toBe(2)
+    expect(out).toMatch(/class="[^"]*tickWindow[^"]*" aria-hidden="true"/)
+  })
+  it('tiene su propio botón de pausa, fuera del que abre Mercado (WCAG 2.2.2)', () => {
+    const out = renderToStaticMarkup(h(SceneTicker, props))
+    expect(out.match(/<button/g).length).toBe(2)
+    expect(out).toContain('aria-label="Pausar"')
+    expect(out).toContain('aria-pressed="false"')
+    expect(out).not.toMatch(/<button[^>]*>(?:(?!<\/button>).)*<button/s) // no anidados
+  })
+  it('con un solo índice no corre ni muestra pausa', () => {
+    const out = renderToStaticMarkup(h(SceneTicker, { ...props, items: items.slice(0, 1) }))
+    expect(out.match(/<button/g).length).toBe(1)
+    expect(out).not.toContain('data-run')
   })
   it('sin índices no ocupa lugar; cargando deja el alto reservado', () => {
-    expect(renderToStaticMarkup(h(SceneTicker, { items: [], label: 'Mercado', aria: '' }))).toBe('')
-    expect(renderToStaticMarkup(h(SceneTicker, { items: [], loading: true, label: 'Mercado', aria: '' }))).toContain('aria-hidden="true"')
+    expect(renderToStaticMarkup(h(SceneTicker, { ...props, items: [] }))).toBe('')
+    expect(renderToStaticMarkup(h(SceneTicker, { ...props, items: [], loading: true }))).toContain('aria-hidden="true"')
   })
-  it('va dentro de la escena y abre Mercado', () => {
+  it('va dentro de la escena, abre Mercado y respeta reducir movimiento', () => {
     const hoy = read('./Hoy.jsx')
     expect(hoy).toContain('ticker={tickerNode}')
     expect(hoy).toContain("onOpen={() => onTab('mercado')}")
     expect(read('./SceneHero.jsx')).toContain('{ticker}')
-    expect(read('./SceneTicker.jsx')).toContain('setDone(true)') // una vuelta y queda fijo (WCAG 2.2.2)
-    expect(read('./hoy.module.css')).toMatch(/prefers-reduced-motion: reduce\) \{ \.tickTrack/)
+    const css = read('./hoy.module.css')
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.tickTrack\[data-run\] \{ animation: none/)
+    expect(css).toMatch(/\.tick:hover \.tickTrack/)
   })
 })
