@@ -23,7 +23,7 @@ export function sceneVerdict(dep) {
   return { dir, base, pct: Math.abs(dep.pct) }
 }
 
-export default function SceneHero({ dep, sub, money, tools = null, links = null, onTrade, onDeposit, onAlert, onImport, children }) {
+export default function SceneHero({ dep, sub, money, tools = null, links = null, ticker = null, onTrade, onDeposit, onAlert, onImport, children }) {
   const { t } = useT()
   if (!dep) return null
   const v = sceneVerdict(dep)
@@ -48,6 +48,8 @@ export default function SceneHero({ dep, sub, money, tools = null, links = null,
           <span><Money>{t('invest.scene.today', { v: money(dep.day, true), pct: dep.dayPct != null ? fmtPct(dep.dayPct, { signed: true }) : '' })}</Money></span>
         </p>
       )}
+      {/* El mercado en una línea que rota (SceneTicker, 15-dic-2026). */}
+      {ticker}
       {v && (
         <p className={s.scenePill}>
           <span className={s.scenePillKey}>{t(`invest.scene.verdict.${v.dir}`)}</span>

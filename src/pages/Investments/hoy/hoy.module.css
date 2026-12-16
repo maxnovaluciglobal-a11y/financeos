@@ -368,3 +368,35 @@
 .card[data-scene] .pvhBottom .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
 .card[data-scene] .pvhBottom .chips::-webkit-scrollbar { display: none; }
 .card[data-scene] .pvhBottom .chip { flex: none; padding: 0 10px; }
+
+/* ── Mercado en la escena: una línea que rota en vertical (SceneTicker) ── */
+.tick {
+  --tick-h: 24px;
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin-top: 4px; padding: 0 10px 0 12px;
+  border: 0; border-radius: 12px; background: color-mix(in srgb, var(--on-grad-text) 12%, transparent);
+  color: var(--on-grad-text); font: inherit; text-align: left; cursor: pointer;
+}
+.tick:focus-visible { outline: 2px solid var(--on-grad-text); outline-offset: 2px; }
+.tickSkeleton { opacity: .5; }
+.tickLabel { flex: none; font-size: var(--t-caption, 12px); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .85; }
+.tickWindow { position: relative; flex: 1; min-width: 0; height: var(--tick-h); overflow: hidden; }
+.tickTrack { display: flex; flex-direction: column; will-change: transform; }
+.tickTrack[data-anim] { transition: transform 450ms cubic-bezier(.2, .8, .2, 1); }
+.tickItem { display: flex; align-items: center; gap: 8px; height: var(--tick-h); min-width: 0; font-size: var(--t-footnote); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tickName { min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.tickValue, .tickPct { flex: none; }
+.tickIc { display: none; flex: none; opacity: .85; }
+@media (max-width: 440px) {
+  .tickLabel { display: none; }
+  .tickIc { display: block; }
+  .tickSpark { display: none; }
+}
+.tickValue { font-weight: 700; }
+.tickPct { display: inline-flex; align-items: center; gap: 2px; }
+.tickItem svg { flex: none; }
+.tickChev { flex: none; opacity: .8; }
+@media (prefers-reduced-motion: reduce) { .tickTrack[data-anim] { transition: none; } }
+/* Sobre Impulso el verde y el rojo chicos no llegan al contraste: la minigráfica
+   va en el color de la escena y la dirección la dicen la flecha y el signo. */
+.tickItem svg path { stroke: var(--on-grad-text); }
+.tickItem svg circle { fill: var(--on-grad-text); }

@@ -58,6 +58,7 @@ import { commitAporte, readAporte } from './aporteStore.js'
 import { queuePlanAporte } from '../../../utils/investNav.js'
 import { isSample } from '../../../demo/demoMarketApi.js'
 import ValueChart from './ValueChart.jsx'
+import SceneTicker from './SceneTicker.jsx'
 import SceneHero, { SceneAsk, SceneCards, SceneMix, SceneSources, mixOf } from './SceneHero.jsx'
 import { queueNewAlert } from '../../../utils/investNav.js'
 import { useHoyData } from './useHoyData.js'
@@ -164,6 +165,21 @@ function Strip({ market, sparks, sample, pageSample = false, onTab }) {
       {!(sample && pageSample) && <p className={s.muted}>{sample ? t('invest.state.sample') : market.fetchedAt ? t('invest.hoy.strip.delay', { at: hhmm(Date.parse(market.fetchedAt) || market.fetchedAt) }) : t('invest.hoy.strip.delayNoTime')}</p>}
     </section>
   )
+}
+
+// Los índices de la cinta, listos para la línea que rota en la escena.
+const TICKER_SHORT = new Set(['oil', 'tnx'])
+function tickerOf(market, sparks, t) {
+  const items = STRIP_SYMS.map(sym => (market?.items || []).find(it => it.sym === sym)).filter(it => it && it.price != null)
+  return items.map(it => ({
+    sym: it.sym,
+    // Nombre corto donde el de la cinta no entra en una línea de teléfono.
+    name: t(TICKER_SHORT.has(STRIP_KEY[it.sym]) ? `invest.hoy.ticker.short.${STRIP_KEY[it.sym]}` : `invest.hoy.strip.sym.${STRIP_KEY[it.sym]}`),
+    value: stripValue(it.sym, it.price),
+    pct: fmtPct(it.changePct || 0, { signed: true, decimals: 2 }),
+    dir: dirOf(it.changePct),
+    spark: sparks?.[it.sym] || null,
+  }))
 }
 
 // ── Aviso de aportes marcados en moyiq ────────────────────────────
@@ -787,6 +803,13 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
   // pestañas → Depositado/Ganancia → de dónde viene y cómo se reparte →
   // Pregúntale → posiciones → reglas y Mercado en una línea cada uno.
   if (scene && dep) {
+    const tick = tickerOf(d.market, d.sparks, t)
+    const tickDelay = stripSample ? t('invest.state.sample') : d.market?.fetchedAt ? t('invest.hoy.strip.delay', { at: hhmm(Date.parse(d.market.fetchedAt) || d.market.fetchedAt) }) : t('invest.hoy.strip.delayNoTime')
+    const tickerNode = (
+      <SceneTicker items={tick} loading={d.market?.phase === 'loading'} label={t('invest.hoy.ticker.label')}
+        aria={t('invest.hoy.ticker.aria', { list: tick.map(x => `${x.name} ${x.value} ${x.pct}`).join('; '), delay: tickDelay })}
+        onOpen={() => onTab('mercado')} />
+    )
     const goAlert = () => { queueNewAlert(); onTab('siguiendo') }
     return (
       <div className={s.hoy}>
@@ -796,7 +819,7 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
             <button type="button" className={s.btn} onClick={() => setSample(false)}>{t('invest.hoy.sample.exit')}</button>
           </div>
         )}
-        <SceneHero dep={dep} sub={bandSub} money={money} tools={tools}
+        <SceneHero dep={dep} sub={bandSub} money={money} tools={tools} ticker={tickerNode}
           links={<BandLinks cash={cashFree} money={money} onSplit={splitCash} why={null} />}
           onTrade={() => intent('trade')} onDeposit={() => intent('deposit')} onAlert={goAlert} onImport={() => intent('import')}>
           {valueChart}
