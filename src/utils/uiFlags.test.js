@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { UI_FLAGS, inicioLupaOn, INICIO_LUPA_KEY } from './uiFlags.js'
+import { UI_FLAGS, inicioLupaOn, INICIO_LUPA_KEY, investV3On } from './uiFlags.js'
 
 const mem = () => { const m = new Map(); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), m } }
 
@@ -79,5 +79,21 @@ describe('uiFlags.investScene (Inversiones con escena, 14-dic-2026)', () => {
     const d = mem()
     expect(investSceneOn({ isDemo: true, search: '?demo=true&ui=invest-clasico', session: d })).toBe(false)
     expect(investSceneOn({ isDemo: true, session: d })).toBe(false)
+  })
+})
+
+describe('investV3On (fase 3 de Inversiones)', () => {
+  it('apagado en producción, encendido en demo y desarrollo', () => {
+    expect(UI_FLAGS.investV3).toBe(false)
+    expect(investV3On({})).toBe(false)
+    expect(investV3On({ isDemo: true })).toBe(true)
+    expect(investV3On({ isDev: true })).toBe(true)
+  })
+  it('?ui=invest-v3 / invest-v2 lo fijan en la pestaña', () => {
+    const s = mem()
+    expect(investV3On({ search: '?ui=invest-v3', session: s })).toBe(true)
+    expect(investV3On({ session: s })).toBe(true)
+    expect(investV3On({ search: '?ui=invest-v2', session: s, isDemo: true })).toBe(false)
+    expect(investV3On({ session: s, isDemo: true })).toBe(false)
   })
 })

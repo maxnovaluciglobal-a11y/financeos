@@ -38,6 +38,14 @@ export const UI_FLAGS = {
   // 14-dic-2026 (OK de Walter). `?ui=invest-clasico` vuelve a la versión
   // anterior en la pestaña; `?ui=invest-escena` la fuerza. Ver investSceneOn().
   investScene: true,
+  // Inversiones, fase 3 (16-dic-2026, pedido de Walter: "haz la fase 3"):
+  // Planificar sin sub-pestañas ("Repartir un monto" con "Escalonar"),
+  // Objetivos dentro de Planificar y guardados en la cuenta, Dividendos en un
+  // solo lugar, una sola hoja de operación (ficha y Portafolio), próximos
+  // resultados de lo que sigues en Mi lista y "Vista completa" solo en Ajustes.
+  // APAGADO en producción hasta el OK de Walter; encendido en demo y desarrollo.
+  // `?ui=invest-v3` / `?ui=invest-v2` lo fijan en la pestaña. Ver investV3On().
+  investV3: false,
 }
 
 export function registroAutomaticoOn({ isDemo = false, isDev = false } = {}) {
@@ -134,4 +142,27 @@ export function investSceneHere() {
   let isDev = false
   try { isDev = !!import.meta.env?.DEV } catch { isDev = false }
   return investSceneOn({ isDemo: /[?&]demo=true\b/.test(search), isDev, search, session })
+}
+
+// ¿Inversiones fase 3? Mismo orden que investSceneOn.
+export const INVEST_V3_KEY = 'fos_ui_invest_v3'
+export function investV3On({ isDemo = false, isDev = false, search = '', session = null } = {}) {
+  const ui = new URLSearchParams(search || '').get('ui')
+  if (ui === 'invest-v3' || ui === 'invest-v2') {
+    try { session?.setItem(INVEST_V3_KEY, ui === 'invest-v3' ? '1' : '0') } catch { /* modo privado: vale solo para esta carga */ }
+    return ui === 'invest-v3'
+  }
+  let saved = null
+  try { saved = session?.getItem(INVEST_V3_KEY) ?? null } catch { saved = null }
+  if (saved === '1' || saved === '0') return saved === '1'
+  if (isDemo || isDev) return true
+  return UI_FLAGS.investV3 === true
+}
+export function investV3Here() {
+  let session = null
+  try { session = typeof sessionStorage !== 'undefined' ? sessionStorage : null } catch { session = null }
+  const search = typeof location !== 'undefined' ? location.search : ''
+  let isDev = false
+  try { isDev = !!import.meta.env?.DEV } catch { isDev = false }
+  return investV3On({ isDemo: /[?&]demo=true\b/.test(search), isDev, search, session })
 }
