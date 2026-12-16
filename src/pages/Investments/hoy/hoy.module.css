@@ -368,6 +368,13 @@
 .card[data-scene] .pvhBottom .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
 .card[data-scene] .pvhBottom .chips::-webkit-scrollbar { display: none; }
 .card[data-scene] .pvhBottom .chip { flex: none; padding: 0 10px; }
+/* Teléfono: los 6 períodos ocupan el ancho entero y entran sin deslizar
+   (a 375 px «Todo» quedaba medio cortado, 16-dic-2026). Si la pantalla es
+   más angosta todavía, la fila sigue pudiendo deslizarse. */
+@media (max-width: 480px) {
+  .card[data-scene] .pvhBottom .chips { width: 100%; gap: 4px; }
+  .card[data-scene] .pvhBottom .chip { flex: 1 0 auto; justify-content: center; padding: 0 6px; }
+}
 
 /* ── Mercado en la escena: una línea que rota en vertical (SceneTicker) ── */
 .tick {
