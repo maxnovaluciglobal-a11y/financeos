@@ -8,8 +8,10 @@ const read = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8')
 const items = [
   { sym: '^GSPC', name: 'S&P 500', value: '6.893', pct: '−1,30 %', dir: 'down', spark: null },
   { sym: '^DJI', name: 'Dow 30', value: '47.714', pct: '+0,20 %', dir: 'up', spark: null },
+  { sym: '^IXIC', name: 'Nasdaq', value: '19.480', pct: '+0,58 %', dir: 'up', spark: null },
+  { sym: 'GC=F', name: 'Oro', value: 'US$4.052', pct: '+0,54 %', dir: 'up', spark: null },
 ]
-const props = { items, label: 'Mercado', aria: 'Mercado, con retraso: S&P 500 6.893 −1,30 %; Dow 30 47.714 +0,20 %. Abrir Mercado', onOpen: () => {}, pauseLabel: 'Pausar', playLabel: 'Reanudar' }
+const props = { items, label: 'Mercado', aria: 'Mercado, con retraso: S&P 500 6.893 −1,30 %; Dow 30 47.714 +0,20 %. Abrir Mercado', onOpen: () => {}, pauseLabel: 'Pausar' }
 
 describe('SceneTicker (cinta horizontal)', () => {
   it('la velocidad no depende de cuántos índices haya', () => {
@@ -31,8 +33,8 @@ describe('SceneTicker (cinta horizontal)', () => {
     expect(out).toContain('aria-pressed="false"')
     expect(out).not.toMatch(/<button[^>]*>(?:(?!<\/button>).)*<button/s) // no anidados
   })
-  it('con un solo índice no corre ni muestra pausa', () => {
-    const out = renderToStaticMarkup(h(SceneTicker, { ...props, items: items.slice(0, 1) }))
+  it('con pocos índices no corre ni muestra pausa (no deja hueco)', () => {
+    const out = renderToStaticMarkup(h(SceneTicker, { ...props, items: items.slice(0, 3) }))
     expect(out.match(/<button/g).length).toBe(1)
     expect(out).not.toContain('data-run')
   })
@@ -47,6 +49,8 @@ describe('SceneTicker (cinta horizontal)', () => {
     expect(read('./SceneHero.jsx')).toContain('{ticker}')
     const css = read('./hoy.module.css')
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.tickTrack\[data-run\] \{ animation: none/)
-    expect(css).toMatch(/\.tick:hover \.tickTrack/)
+    // Reanudar tiene que reanudar: nada de :focus-within ni :hover táctil.
+    expect(css).not.toMatch(/\.tick:focus-within/)
+    expect(css).toMatch(/@media \(hover: hover\) \{ \.tickOpen:hover \.tickTrack/)
   })
 })

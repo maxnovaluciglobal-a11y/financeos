@@ -806,7 +806,7 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
     const tickerNode = (
       <SceneTicker items={tick} loading={d.market?.phase === 'loading'} label={t('invest.hoy.ticker.label')}
         aria={t('invest.hoy.ticker.aria', { list: tick.map(x => `${x.name} ${x.value} ${x.pct}`).join('; '), delay: tickDelay.charAt(0).toLowerCase() + tickDelay.slice(1) })}
-        pauseLabel={t('invest.hoy.ticker.pause')} playLabel={t('invest.hoy.ticker.play')}
+        pauseLabel={t('invest.hoy.ticker.pause')}
         onOpen={() => onTab('mercado')} />
     )
     const goAlert = () => { queueNewAlert(); onTab('siguiendo') }

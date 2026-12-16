@@ -124,7 +124,6 @@ export default {
   "invest.hoy.ticker.label": "Market",
   "invest.hoy.ticker.aria": "Market, {delay}: {list}. Open Market",
   "invest.hoy.ticker.pause": "Pause the market ticker",
-  "invest.hoy.ticker.play": "Resume the market ticker",
   "invest.hoy.strip.delay": "With the source delay · checked {at}",
   "invest.hoy.strip.delayNoTime": "With the source delay",
   "invest.hoy.strip.sym.gspc": "S&P 500",

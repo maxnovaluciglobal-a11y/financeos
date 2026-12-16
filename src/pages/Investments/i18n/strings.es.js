@@ -127,7 +127,6 @@ export default {
   "invest.hoy.ticker.label": "Mercado",
   "invest.hoy.ticker.aria": "Mercado, {delay}: {list}. Abrir Mercado",
   "invest.hoy.ticker.pause": "Pausar la cinta del mercado",
-  "invest.hoy.ticker.play": "Reanudar la cinta del mercado",
   "invest.hoy.strip.delay": "Con el retraso de la fuente · consultado {at}",
   "invest.hoy.strip.delayNoTime": "Con el retraso de la fuente",
   "invest.hoy.strip.sym.gspc": "S&P 500",

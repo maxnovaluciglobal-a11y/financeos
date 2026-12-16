@@ -390,13 +390,16 @@
 }
 .tickTrack { display: flex; width: max-content; }
 .tickTrack[data-run] { animation: tickMarquee 40s linear infinite; will-change: transform; }
-.tickTrack[data-paused], .tick:hover .tickTrack, .tick:focus-within .tickTrack { animation-play-state: paused; }
+/* Pausa: botón propio, foco de teclado en la línea y puntero encima (solo con
+   mouse; en táctil el :hover queda "pegado" y frenaba la cinta tras Reanudar). */
+.tickTrack[data-paused], .tickOpen:focus-visible .tickTrack { animation-play-state: paused; }
+@media (hover: hover) { .tickOpen:hover .tickTrack { animation-play-state: paused; } }
 @keyframes tickMarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .tickItem {
   display: flex; align-items: center; gap: 8px; height: 24px; padding-right: 28px;
   font-size: var(--t-footnote); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-.tickName { font-weight: 600; }
+.tickName { max-width: 16ch; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 .tickValue { font-weight: 700; }
 .tickPct { display: inline-flex; align-items: center; gap: 2px; }
 .tickItem svg { flex: none; }
