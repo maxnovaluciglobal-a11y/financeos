@@ -29,11 +29,16 @@ describe('shortcutView', () => {
     expect(shortcutView({ phase: 'ready', snapshot: { status: 'empty', valueUsd: null } }).kind).toBe('empty')
     expect(shortcutView({ phase: 'loading', snapshot: null }).kind).toBe('loading')
     expect(shortcutView({ phase: 'error', snapshot: null }).kind).toBe('error')
+    expect(shortcutView({ phase: 'ready', snapshot: { status: 'nofx', valueUsd: null } }).kind).toBe('open')
   })
 })
 
 describe('cableado', () => {
   const read = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8')
+  it('el nombre accesible pasa por la máscara de "Ocultar montos"', () => {
+    const src = read('./InvestShortcut.jsx')
+    expect(src).toContain("t('invShort.aria', { v: m(fmtUsd(v.value, ccy))")
+  })
   it('la invitación dice que se guarda en el servidor y nunca "teléfono"', () => {
     const es = read('../../i18n/es.js')
     const body = es.match(/"invInvite\.body": "([^"]+)"/)[1]

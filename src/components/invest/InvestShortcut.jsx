@@ -12,7 +12,7 @@
 // Inversiones no aparece ninguna.
 import { useState } from 'react'
 import { ChevronRight, TrendingUp, X } from 'lucide-react'
-import Money from '../Money.jsx'
+import Money, { useMoney } from '../Money.jsx'
 import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
 import { useInvestPortfolio } from '../../hooks/useInvestPortfolio.js'
@@ -34,29 +34,34 @@ export function shortcutView(p) {
   if (p.phase === 'locked') return { kind: 'open' }
   const snap = p.snapshot
   if (snap && snap.status === 'empty') return { kind: 'empty' }
+  // Sin tipo de cambio para ninguna posición no hay cifra que esperar.
+  if (snap && snap.status === 'nofx') return { kind: 'open' }
   const value = Number.isFinite(snap?.valueUsd) ? snap.valueUsd : null
   if (value == null) return { kind: p.phase === 'error' ? 'error' : 'loading' }
   const day = Number.isFinite(snap.dayUsd) ? snap.dayUsd : null
   const tone = day == null || Math.abs(day) < EPS ? 'flat' : day > 0 ? 'up' : 'down'
-  return { kind: 'value', value, day, dayPct: Number.isFinite(snap.dayPct) ? snap.dayPct : null, tone }
+  // Un cambio menor a medio centavo se lee como sin cambio, no como "+US$0,00".
+  return { kind: 'value', value, day: tone === 'flat' && day != null ? 0 : day, dayPct: Number.isFinite(snap.dayPct) ? snap.dayPct : null, tone }
 }
 
 export function InvestShortcut({ setPage, variant = 'card' }) {
   const { t } = useT()
   const { settings } = useApp() || {}
   const p = useInvestPortfolio()
+  const { m } = useMoney()
   const v = shortcutView(p)
   if (!v || !setPage || (v.kind === 'open' && variant !== 'more')) return null
   const ccy = settings?.currency
   const open = () => { queueInvestTab('resumen'); setPage('investments') }
   const dayText = v.kind === 'value' && v.day != null
-    ? t('invShort.today', { v: `${v.day < 0 ? '−' : '+'}${fmtUsd(v.day, ccy)}`, pct: fmtPct(v.dayPct ?? 0, { signed: true }) })
+    ? t('invShort.today', { v: m(`${v.day < 0 ? '−' : '+'}${fmtUsd(v.day, ccy)}`), pct: fmtPct(v.dayPct ?? 0, { signed: true }) })
     : ''
   const sub = v.kind === 'value' ? ''
     : v.kind === 'empty' ? t('invShort.empty')
       : v.kind === 'loading' ? t('invShort.loading')
-        : t('invShort.open')
-  const aria = v.kind === 'value' ? t('invShort.aria', { v: fmtUsd(v.value, ccy), day: dayText }) : `${t('invShort.label')}. ${sub}`
+        : v.kind === 'open' ? '' : t('invShort.open')
+  // Con "Ocultar montos" el lector de pantalla tampoco recibe las cifras (m enmascara).
+  const aria = v.kind === 'value' ? t('invShort.aria', { v: m(fmtUsd(v.value, ccy)), day: dayText }) : [t('invShort.label'), sub].filter(Boolean).join('. ')
   return (
     <button type="button" className={s.row} data-variant={variant} onClick={open} aria-label={aria}>
       <span className={s.ic} aria-hidden="true"><TrendingUp size={18} strokeWidth={2} /></span>
