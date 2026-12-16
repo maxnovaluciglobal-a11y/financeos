@@ -1,0 +1,99 @@
+// src/components/invest/InvestShortcut.jsx — acceso a Inversiones fuera del
+// módulo (15-dic-2026, pedido de Walter: "más visibilidad a Invest").
+//
+// - InvestShortcut: con el módulo encendido, una fila con el valor de las
+//   posiciones y el cambio de hoy que abre Inversiones › Resumen. Va en el
+//   Inicio (tarjeta) y arriba de todo en Más (fila destacada). Usa la misma foto
+//   que Patrimonio (useInvestPortfolio): no pide precios aparte.
+// - InvestInvite: con el módulo apagado, una invitación que se cierra para
+//   siempre. Dice dónde se guardan los datos antes del toque, porque encender
+//   Inversiones es lo único de moyiq que guarda en el servidor.
+// Las dos respetan moduleOn/canShowInvestments: en la app de tienda sin
+// Inversiones no aparece ninguna.
+import { useState } from 'react'
+import { ChevronRight, TrendingUp, X } from 'lucide-react'
+import Money from '../Money.jsx'
+import { useApp } from '../../context/AppContext.jsx'
+import { useT } from '../../i18n/useT.js'
+import { useInvestPortfolio } from '../../hooks/useInvestPortfolio.js'
+import { canShowInvestments } from '../../native/storePolicy.js'
+import { moduleOn } from '../../utils/modules.js'
+import { fmtUsd } from '../../utils/investNetWorth.js'
+import { queueInvestTab } from '../../utils/investNav.js'
+import { fmtPct } from '../../utils/index.js'
+import s from './investShortcut.module.css'
+
+const INVITE_KEY = 'fos_invest_invite_closed'
+const EPS = 0.005
+
+// Lo que muestra la fila, puro para probarlo sin DOM.
+export function shortcutView(p) {
+  if (!p || p.phase === 'off' || p.phase === 'locked') return null
+  const snap = p.snapshot
+  if (snap && snap.status === 'empty') return { kind: 'empty' }
+  const value = Number.isFinite(snap?.valueUsd) ? snap.valueUsd : null
+  if (value == null) return { kind: p.phase === 'error' ? 'error' : 'loading' }
+  const day = Number.isFinite(snap.dayUsd) ? snap.dayUsd : null
+  const tone = day == null || Math.abs(day) < EPS ? 'flat' : day > 0 ? 'up' : 'down'
+  return { kind: 'value', value, day, dayPct: Number.isFinite(snap.dayPct) ? snap.dayPct : null, tone }
+}
+
+export function InvestShortcut({ setPage, variant = 'card' }) {
+  const { t } = useT()
+  const { settings } = useApp() || {}
+  const p = useInvestPortfolio()
+  const v = shortcutView(p)
+  if (!v || !setPage) return null
+  const ccy = settings?.currency
+  const open = () => { queueInvestTab('resumen'); setPage('investments') }
+  const dayText = v.kind === 'value' && v.day != null
+    ? t('invShort.today', { v: `${v.day < 0 ? '−' : '+'}${fmtUsd(v.day, ccy)}`, pct: fmtPct(v.dayPct ?? 0, { signed: true }) })
+    : ''
+  const sub = v.kind === 'value' ? ''
+    : v.kind === 'empty' ? t('invShort.empty')
+      : v.kind === 'loading' ? t('invShort.loading')
+        : t('invShort.open')
+  const aria = v.kind === 'value' ? t('invShort.aria', { v: fmtUsd(v.value, ccy), day: dayText }) : `${t('invShort.label')}. ${sub}`
+  return (
+    <button type="button" className={s.row} data-variant={variant} onClick={open} aria-label={aria}>
+      <span className={s.ic} aria-hidden="true"><TrendingUp size={18} strokeWidth={2} /></span>
+      <span className={s.main}>
+        <span className={s.label}>{t('invShort.label')}</span>
+        {sub && <span className={s.sub}>{sub}</span>}
+      </span>
+      {v.kind === 'value' && (
+        <span className={s.right}>
+          <span className={`num ${s.value}`}><Money>{fmtUsd(v.value, ccy)}</Money></span>
+          {v.day != null && <span className={s.day} data-tone={v.tone}>{t('invShort.dayPct', { pct: fmtPct(v.dayPct ?? 0, { signed: true }) })}</span>}
+        </span>
+      )}
+      <ChevronRight size={16} strokeWidth={1.8} aria-hidden="true" className={s.chev} />
+    </button>
+  )
+}
+
+const readClosed = () => { try { return localStorage.getItem(INVITE_KEY) === '1' } catch { return false } }
+
+export function InvestInvite({ onEnable }) {
+  const { t } = useT()
+  const { settings } = useApp() || {}
+  const [closed, setClosed] = useState(readClosed)
+  if (closed || !onEnable || settings?.isDemo || !canShowInvestments() || moduleOn(settings, 'investments')) return null
+  const close = () => {
+    try { localStorage.setItem(INVITE_KEY, '1') } catch { /* almacenamiento o API del navegador no disponible: se sigue sin ello */ }
+    setClosed(true)
+  }
+  return (
+    <section className={s.invite} aria-labelledby="inv-invite-title">
+      <div className={s.inviteHead}>
+        <span className={s.ic} aria-hidden="true"><TrendingUp size={18} strokeWidth={2} /></span>
+        <h2 id="inv-invite-title" className={s.inviteTitle}>{t('invInvite.title')}</h2>
+        <button type="button" className={s.close} onClick={close} aria-label={t('invInvite.close')}>
+          <X size={18} strokeWidth={2} aria-hidden="true" />
+        </button>
+      </div>
+      <p className={s.inviteBody}>{t('invInvite.body')}</p>
+      <button type="button" className={s.cta} onClick={onEnable}>{t('invInvite.cta')}</button>
+    </section>
+  )
+}

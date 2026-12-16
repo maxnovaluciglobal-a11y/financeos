@@ -1,0 +1,62 @@
+// Acceso a Inversiones fuera del módulo (15-dic-2026): qué muestra la fila.
+import { describe, it, expect, beforeEach } from 'vitest'
+import fs from 'node:fs'
+import { createElement as h } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { AppContext } from '../../context/AppContext.jsx'
+import { shortcutView, InvestInvite } from './InvestShortcut.jsx'
+
+// Node sin DOM: un localStorage mínimo para la marca de "cerrada".
+const mem = new Map()
+globalThis.localStorage = globalThis.localStorage || { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) }
+const invite = (settings) => renderToStaticMarkup(h(AppContext.Provider, { value: { settings } }, h(InvestInvite, { onEnable: () => {} })))
+
+describe('shortcutView', () => {
+  it('no aparece con el módulo apagado o sin acceso', () => {
+    expect(shortcutView(null)).toBeNull()
+    expect(shortcutView({ phase: 'off' })).toBeNull()
+    expect(shortcutView({ phase: 'locked' })).toBeNull()
+  })
+  it('valor y cambio de hoy, con su tono', () => {
+    expect(shortcutView({ phase: 'ready', snapshot: { status: 'live', valueUsd: 12500, dayUsd: 50, dayPct: 0.004 } }))
+      .toEqual({ kind: 'value', value: 12500, day: 50, dayPct: 0.004, tone: 'up' })
+    expect(shortcutView({ phase: 'ready', snapshot: { status: 'live', valueUsd: 100, dayUsd: -3, dayPct: -0.03 } }).tone).toBe('down')
+    expect(shortcutView({ phase: 'ready', snapshot: { status: 'cost', valueUsd: 100, dayUsd: null } })).toMatchObject({ day: null, tone: 'flat' })
+  })
+  it('sin posiciones invita a cargar; sin cifra todavía, cargando o error', () => {
+    expect(shortcutView({ phase: 'ready', snapshot: { status: 'empty', valueUsd: null } }).kind).toBe('empty')
+    expect(shortcutView({ phase: 'loading', snapshot: null }).kind).toBe('loading')
+    expect(shortcutView({ phase: 'error', snapshot: null }).kind).toBe('error')
+  })
+})
+
+describe('cableado', () => {
+  const read = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8')
+  it('la invitación dice que se guarda en el servidor y nunca "teléfono"', () => {
+    const es = read('../../i18n/es.js')
+    const body = es.match(/"invInvite\.body": "([^"]+)"/)[1]
+    expect(body).toMatch(/servidor/)
+    expect(body).not.toMatch(/teléfono/)
+  })
+  it('Más no repite Inversiones en Herramientas cuando ya va arriba', () => {
+    const more = read('../../pages/More/index.jsx')
+    expect(more).toContain("it.id !== 'investments'")
+    expect(more).toContain('<InvestShortcut setPage={setPage} variant="more" />')
+  })
+})
+
+describe('InvestInvite', () => {
+  beforeEach(() => { try { localStorage.removeItem('fos_invest_invite_closed') } catch { /* sin almacenamiento */ } })
+  it('aparece con el módulo apagado y dice dónde se guarda', () => {
+    const out = invite({ modules: { investments: false } })
+    expect(out).toContain('Inversiones, gratis')
+    expect(out).toContain('Activar en Funciones')
+    expect(out).toContain('Cerrar la invitación a Inversiones')
+  })
+  it('no aparece con el módulo encendido, en el demo ni después de cerrarla', () => {
+    expect(invite({ modules: { investments: true } })).toBe('')
+    expect(invite({ isDemo: true })).toBe('')
+    localStorage.setItem('fos_invest_invite_closed', '1')
+    expect(invite({ modules: { investments: false } })).toBe('')
+  })
+})

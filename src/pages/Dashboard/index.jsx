@@ -35,6 +35,7 @@ import BudgetByCategory from './BudgetByCategory.jsx'
 import UpcomingPayments from './UpcomingPayments.jsx'
 import ScoreCard from './ScoreCard.jsx'
 import NetWorthCard from './NetWorthCard.jsx'
+import { InvestShortcut } from '../../components/invest/InvestShortcut.jsx'
 import ProjectionCard from './ProjectionCard.jsx'
 import { useHomeData } from './useHomeData.jsx'
 import { HOME_CARDS, homeCardOn, toggleHomeCard } from './homeCards.js'
@@ -418,6 +419,9 @@ export default function Dashboard({ setPage }) {
               })}
             </div>
           )}
+          {/* Inversiones a un toque, debajo de Ingresos y Gastos, solo con el
+              módulo encendido (15-dic-2026). */}
+          <InvestShortcut setPage={setPage} variant="card" />
           {lupa && <ReviewInbox sym={sym} />}
           {lupa && <div data-tour="home-ask"><AskCard onAsk={openAsk} t={t} activeMonth={activeMonth} /></div>}
 

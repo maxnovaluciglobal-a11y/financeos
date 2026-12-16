@@ -31,6 +31,8 @@ import { useResolvedTheme } from '../../hooks/useResolvedTheme.js'
 const SHOW_FIRMA = true
 // Invita a alguien (24-nov-2026): compartir sin recompensas.
 import InviteButton from '../../extras/InviteButton.jsx'
+import { InvestShortcut, InvestInvite } from '../../components/invest/InvestShortcut.jsx'
+import { moduleOn } from '../../utils/modules.js'
 
 function AccountHeader({ setPage }) {
   const { t: tt } = useTrialUiT()
@@ -100,6 +102,7 @@ export default function More({ setPage }) {
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   const [countrySheet, setCountrySheet] = useState(null)
   const plan = getLicensePlan()
+  const investOn = moduleOn(settings, 'investments')
 
   function toggleTheme() {
     updateSettings({ ...settings, theme: isDark ? 'light' : 'dark' })
@@ -117,7 +120,15 @@ export default function More({ setPage }) {
 
       <AccountHeader setPage={setPage} />
 
-      {moreSections(settings.country, settings).map(g => (
+      {/* Inversiones primero, con su cifra (15-dic-2026). Encendida sale de
+          Herramientas para no repetirse; apagada, una invitación que se cierra. */}
+      <InvestShortcut setPage={setPage} variant="more" />
+      <InvestInvite onEnable={() => { requestSettingsSub('features'); setPage('settings') }} />
+
+      {moreSections(settings.country, settings)
+        .map(g => (investOn ? { ...g, items: g.items.filter(it => it.id !== 'investments') } : g))
+        .filter(g => g.items.length > 0)
+        .map(g => (
         <div key={g.sec} className={s.group}>
           <h2 className={s.groupTitle}>{t(g.sec)}</h2>
           <div className={s.list}>
