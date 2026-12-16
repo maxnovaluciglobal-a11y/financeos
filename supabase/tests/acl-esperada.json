@@ -10,6 +10,11 @@
    "service_role": "",
    "rls": true
   },
+  "private.cron_job_seen": {
+   "authenticated": "",
+   "service_role": "",
+   "rls": true
+  },
   "private.funnel_weekly": {
    "authenticated": "",
    "service_role": "",
