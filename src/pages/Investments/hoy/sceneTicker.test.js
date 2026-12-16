@@ -34,6 +34,7 @@ describe('SceneTicker', () => {
     expect(hoy).toContain('ticker={tickerNode}')
     expect(hoy).toContain("onOpen={() => onTab('mercado')}")
     expect(read('./SceneHero.jsx')).toContain('{ticker}')
+    expect(read('./SceneTicker.jsx')).toContain('setDone(true)') // una vuelta y queda fijo (WCAG 2.2.2)
     expect(read('./hoy.module.css')).toMatch(/prefers-reduced-motion: reduce\) \{ \.tickTrack/)
   })
 })

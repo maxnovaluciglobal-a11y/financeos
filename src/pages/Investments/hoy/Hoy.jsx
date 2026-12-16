@@ -807,7 +807,7 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
     const tickDelay = stripSample ? t('invest.state.sample') : d.market?.fetchedAt ? t('invest.hoy.strip.delay', { at: hhmm(Date.parse(d.market.fetchedAt) || d.market.fetchedAt) }) : t('invest.hoy.strip.delayNoTime')
     const tickerNode = (
       <SceneTicker items={tick} loading={d.market?.phase === 'loading'} label={t('invest.hoy.ticker.label')}
-        aria={t('invest.hoy.ticker.aria', { list: tick.map(x => `${x.name} ${x.value} ${x.pct}`).join('; '), delay: tickDelay })}
+        aria={t('invest.hoy.ticker.aria', { list: tick.map(x => `${x.name} ${x.value} ${x.pct}`).join('; '), delay: tickDelay.charAt(0).toLowerCase() + tickDelay.slice(1) })}
         onOpen={() => onTab('mercado')} />
     )
     const goAlert = () => { queueNewAlert(); onTab('siguiendo') }

@@ -5,11 +5,14 @@
 //
 // - Mismos datos que la cinta de Mercado (d.market y d.sparks): no pide nada.
 // - Solo describe el índice (valor y cambio de hoy), nunca qué hacer.
-// - Se detiene con el dedo o el puntero encima, con el foco, con la pestaña en
-//   segundo plano y con "reducir movimiento" (ahí queda fijo el primero).
+// - Da UNA vuelta por todos los índices y queda fijo en el primero (WCAG 2.2.2:
+//   en el teléfono no hay cómo pausar sin salir de la pantalla). Vuelve a girar
+//   cada vez que se entra a Resumen.
+// - Se detiene con el puntero encima, con el foco, con la pestaña en segundo
+//   plano y con "reducir movimiento" (también si se activa con la app abierta).
 // - El lector de pantalla no oye la rotación: el botón dice todos los índices
 //   y el retraso de la fuente de una vez; lo que se mueve va aria-hidden.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Activity, ArrowDown, ArrowUp, ChevronRight, Minus } from 'lucide-react'
 import Sparkline from '../../../components/charts/Sparkline.jsx'
 import s from './hoy.module.css'
@@ -24,8 +27,18 @@ export function nextTick(i, n) {
   return i >= n ? 1 : i + 1
 }
 
-function reducedMotion() {
-  try { return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches } catch { return false }
+const RM = '(prefers-reduced-motion: reduce)'
+function useReducedMotion() {
+  const [rm, setRm] = useState(() => { try { return !!window.matchMedia?.(RM).matches } catch { return false } })
+  useEffect(() => {
+    let mq = null
+    try { mq = window.matchMedia?.(RM) } catch { mq = null }
+    if (!mq?.addEventListener) return undefined
+    const on = (e) => setRm(e.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  return rm
 }
 
 function Item({ it }) {
@@ -43,38 +56,38 @@ function Item({ it }) {
 export default function SceneTicker({ items, loading = false, label, aria, onOpen }) {
   const [i, setI] = useState(0)
   const [anim, setAnim] = useState(true)
-  const [paused, setPaused] = useState(false)
-  const still = useRef(false)
+  const [hover, setHover] = useState(false)
+  const [focus, setFocus] = useState(false)
+  const [done, setDone] = useState(false)
+  const still = useReducedMotion()
   const n = items?.length || 0
 
-  useEffect(() => { still.current = reducedMotion() }, [])
-  useEffect(() => { setI(0) }, [n])
+  useEffect(() => { setI(0); setDone(false) }, [n])
 
   // Avanza; al llegar a la copia del primero, vuelve al 0 sin animación.
   useEffect(() => {
-    if (n <= 1 || paused || still.current) return undefined
+    if (n <= 1 || hover || focus || still || done) return undefined
     const id = setInterval(() => {
       if (typeof document !== 'undefined' && document.hidden) return
       setAnim(true)
       setI(x => nextTick(x, n))
     }, ROTATE_MS)
     return () => clearInterval(id)
-  }, [n, paused])
+  }, [n, hover, focus, still, done])
   useEffect(() => {
     if (i !== n || n <= 1) return undefined
-    const id = setTimeout(() => { setAnim(false); setI(0) }, SLIDE_MS + 30)
+    // Vuelta completa: queda fijo en el primero.
+    const id = setTimeout(() => { setAnim(false); setI(0); setDone(true) }, SLIDE_MS + 30)
     return () => clearTimeout(id)
   }, [i, n])
 
   if (loading) return <div className={`${s.tick} ${s.tickSkeleton}`} aria-hidden="true" />
   if (!n) return null
   const list = n > 1 ? [...items, items[0]] : items
-  const hold = () => setPaused(true)
-  const go = () => setPaused(false)
   return (
     <button type="button" className={s.tick} onClick={onOpen} aria-label={aria}
-      onPointerEnter={hold} onPointerLeave={go} onPointerDown={hold} onPointerCancel={go}
-      onFocus={hold} onBlur={go}>
+      onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)} onPointerCancel={() => setHover(false)}
+      onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}>
       {/* En el teléfono la etiqueta cede su lugar a un ícono: el nombre del
           índice no se corta (a 390 px "Petróleo (WTI)" quedaba en "P"). */}
       <span className={s.tickLabel} aria-hidden="true">{label}</span>
