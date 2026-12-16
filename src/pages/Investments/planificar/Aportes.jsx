@@ -203,11 +203,21 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
           {cash > 0 && <button type="button" className={s.link} onClick={() => pickAmount(cash, 'cash')}>{t('plan.ap.fromCash', { v: m(fmt.money(cash)) })}</button>}
         </div>
         {source === 'capital' && <p className={s.note}>{t('plan.ap.fromCapitalNote', { v: m(fmt.money(amount)) })}</p>}
+        {v3 && onStagger && (
+          <>
+            <StaggerSwitch t={t} on={stagger} onChange={onStagger} />
+            <p id="plan-stagger-help" className={s.note}>{t('plan.v3.staggerHelp')}</p>
+          </>
+        )}
 
         <Segs label={t('plan.ap.cad.label')} id="plan-ap-cad" value={cad} onChange={setCad}
           options={CADENCES.map(c => ({ value: c, label: t(`plan.ap.cad.${c}`) }))} />
         {perOne > 0 && <p className={s.note}>{t('plan.ap.cad.note', { v: m(fmt.money(perOne)) })}</p>}
       </section>
+
+      {/* Con "Escalonar" encendido, la tabla de tramos va justo debajo del
+          monto (como "Tus tramos" antes): se ve sin bajar hasta el reparto. */}
+      {v3 && stagger && renderStagger && renderStagger({ amount: amount > 0 ? amount : null, alloc: cleanAlloc })}
 
       <section className={s.card} aria-labelledby="plan-alloc-title">
         <div className={s.between}>
@@ -251,13 +261,7 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
         </form>
         {add.err && <p className={s.error} role="alert">{t(`plan.ap.alloc.err.${add.err}`)}</p>}
 
-        {v3 && onStagger && (
-          <>
-            <StaggerSwitch t={t} on={stagger} onChange={onStagger} />
-            <p id="plan-stagger-help" className={s.note}>{t('plan.v3.staggerHelp')}</p>
-          </>
-        )}
-        {v3 && stagger && renderStagger ? renderStagger({ amount: amount > 0 ? amount : null, alloc: cleanAlloc }) : <div className={s.wrap} aria-live="polite">
+        {v3 && stagger && renderStagger ? null : <div className={s.wrap} aria-live="polite">
           {!split.ok ? (
             alloc.length > 0 && <p className={s.note}>{split.error === 'sum' ? t('plan.ap.res.sum', { sum: pctTxt(sum) }) : t('plan.ap.res.none')}</p>
           ) : (

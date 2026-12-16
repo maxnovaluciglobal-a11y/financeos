@@ -75,7 +75,9 @@ export function normPlanArrival(sub, { usd = null, focus = null } = {}) {
 }
 export const STAGGER_KEY = 'fos_invest_plan_stagger'
 export function readStagger(storage) {
-  try { return storage?.getItem(STAGGER_KEY) === '1' } catch { return false }
+  // Encendido por defecto (16-dic-2026, Walter): el reparto por medias es lo
+  // primero que se ve, como en "Tus tramos". Solo '0' (apagado a mano) lo apaga.
+  try { return storage?.getItem(STAGGER_KEY) !== '0' } catch { return true }
 }
 const localStore = () => { try { return typeof localStorage !== 'undefined' ? localStorage : null } catch { return null } }
 

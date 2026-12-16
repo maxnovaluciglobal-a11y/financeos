@@ -62,8 +62,21 @@ describe('Planificar: lo que pedía cada parte vieja, en la vista única', () =>
     expect(STAGGER_KEY).toBe('fos_invest_plan_stagger')
     expect(readStagger({ getItem: () => '1' })).toBe(true)
     expect(readStagger({ getItem: () => '0' })).toBe(false)
-    expect(readStagger(null)).toBe(false)
-    expect(readStagger({ getItem: () => { throw new Error('privado') } })).toBe(false)
+    // Encendido por defecto: sin dato guardado (o sin almacenamiento) se ve la tabla de tramos.
+    expect(readStagger({ getItem: () => null })).toBe(true)
+    expect(readStagger(null)).toBe(true)
+    expect(readStagger({ getItem: () => { throw new Error('privado') } })).toBe(true)
+  })
+  it('el interruptor va bajo el monto y la tabla de tramos antes de "Cómo lo repartes"', async () => {
+    const { readFileSync } = await import('node:fs')
+    const src = readFileSync(new URL('./Aportes.jsx', import.meta.url), 'utf8')
+    const iSwitch = src.indexOf('<StaggerSwitch')
+    const iCad = src.indexOf("label={t('plan.ap.cad.label')}")
+    const iTable = src.indexOf('renderStagger({')
+    const iAlloc = src.indexOf('aria-labelledby="plan-alloc-title"')
+    expect(iSwitch).toBeGreaterThan(0)
+    expect(iSwitch).toBeLessThan(iCad)
+    expect(iTable).toBeLessThan(iAlloc)
   })
   it('Resumen y Portafolio piden una sección una sola vez', () => {
     __resetInvestNav()
