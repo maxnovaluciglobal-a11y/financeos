@@ -74,6 +74,14 @@ export const DISCOVER_LISTS = [
   { id: 'chile', tickers: ['SQM-B.SN', 'BCI.SN', 'FALABELLA.SN', 'COPEC.SN', 'ENELCHILE.SN', 'CCU.SN', 'CMPC.SN'] },
 ]
 export const DISCOVER_MAX = 30
+// Los ETF que Mercado ya muestra con su índice (market/Market.jsx INDEX_ETF).
+// Con la fase 3 (investV3) "ETF amplios" no los repite.
+export const MARKET_ETFS = ['SPY', 'DIA', 'QQQ', 'IWM', 'GLD', 'SLV', 'USO', 'IEF']
+export function discoverTickers(id, { v3 = false } = {}) {
+  const l = discoverList(id)
+  if (!l) return []
+  return v3 && id === 'etfBroad' ? l.tickers.filter(t => !MARKET_ETFS.includes(t)) : l.tickers.slice()
+}
 export const discoverList = (id) => DISCOVER_LISTS.find(l => l.id === id) || null
 
 // Texto libre → tickers válidos, en mayúsculas, sin repetir, hasta `max`.

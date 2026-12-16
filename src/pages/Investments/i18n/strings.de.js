@@ -416,6 +416,8 @@ export default {
   "invest.mkt.earn.capped": "Es werden die ersten {n} Unternehmen abgefragt.",
   "invest.mkt.earn.open": "Seite von {t} öffnen. Zahlen am {date}, {when}",
   "invest.mkt.earn.inPortfolio": "In Ihrem Portfolio",
+  "invest.mkt.earn.held": "Nur die Unternehmen, die Sie halten, von vor 2 Tagen bis in 45 Tagen. Die aus Ihrer Liste stehen unter Verfolgt › Meine Liste.",
+  "invest.mkt.earn.toList": "Termine Ihrer verfolgten Werte ansehen",
   "invest.mkt.earn.inList": "Verfolgt",
   "invest.mkt.earn.source": "Termine: {source}",
   "invest.mkt.earn.privacy": "Für die Termine wird jedes Symbol abgefragt, wie bei den Kursen.",

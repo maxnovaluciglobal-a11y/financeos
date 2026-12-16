@@ -9,7 +9,7 @@ import Money from '../../../components/Money.jsx'
 import { investApi } from '../../../core/investApi.js'
 import { runLimited } from '../../../utils/investHoy.js'
 import {
-  DEFAULT_FILTERS, DISCOVER_LISTS, DISCOVER_MAX, TREND_FILTERS, applyFilters, discoverCsv, discoverList, followRow, parseTickers,
+  DEFAULT_FILTERS, DISCOVER_LISTS, DISCOVER_MAX, TREND_FILTERS, applyFilters, discoverCsv, discoverTickers, followRow, parseTickers,
 } from '../../../utils/investFollow.js'
 import { demoMarketApi, isSample } from '../../../demo/demoMarketApi.js'
 import { fmtPx } from '../asset/format.js'
@@ -40,7 +40,7 @@ export function useDiscover(demo) {
   return { ...st, sample, load }
 }
 
-export default function DiscoverPane({ t, full, demo, watch, onOpen, onFollow, onSay }) {
+export default function DiscoverPane({ t, full, demo, watch, onOpen, onFollow, onSay, v3 = false }) {
   const id = useId()
   const dz = useDiscover(demo)
   const [custom, setCustom] = useState('')
@@ -48,7 +48,7 @@ export default function DiscoverPane({ t, full, demo, watch, onOpen, onFollow, o
   const [filters, setFilters] = useState(DEFAULT_FILTERS)
   const { load } = dz
 
-  useEffect(() => { if (!dz.key) load('etfBroad', discoverList('etfBroad').tickers) }, [dz.key, load])
+  useEffect(() => { if (!dz.key) load('etfBroad', discoverTickers('etfBroad', { v3 })) }, [dz.key, load, v3])
 
   const rows = useMemo(() => dz.tickers.map(tk => followRow(tk, dz.quotes[tk] || null, dz.hist[tk] || null)), [dz.tickers, dz.quotes, dz.hist])
   const shown = full ? applyFilters(rows, filters) : rows
@@ -83,10 +83,11 @@ export default function DiscoverPane({ t, full, demo, watch, onOpen, onFollow, o
 
       <div className={s.actionsRow} role="group" aria-label={t('fl.disc.lists')}>
         {DISCOVER_LISTS.map(l => (
-          <button key={l.id} type="button" className={f.chip} aria-pressed={dz.key === l.id} onClick={() => load(l.id, l.tickers)}>{t(`fl.disc.list.${l.id}`)}</button>
+          <button key={l.id} type="button" className={f.chip} aria-pressed={dz.key === l.id} onClick={() => load(l.id, discoverTickers(l.id, { v3 }))}>{t(`fl.disc.list.${l.id}`)}</button>
         ))}
       </div>
       {listMeta && <p className={s.note}>{t(`fl.disc.desc.${listMeta.id}`)}</p>}
+      {v3 && listMeta?.id === 'etfBroad' && <p className={s.note}>{t('fl.disc.inMarket')}</p>}
 
       {full && (
         <form className={s.inline} onSubmit={runCustom} noValidate>

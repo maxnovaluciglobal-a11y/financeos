@@ -302,4 +302,11 @@ export default {
   'fl.sheet.pickOne': 'Choose {t}',
   'fl.pick.title': 'Alerts for {t}',
   'fl.pick.hint': 'Tap an alert to edit it.',
+  'fl.disc.inMarket': 'Market indexes (SPY, QQQ and others) are in Market: tap the tape in Summary.',
+  'fl.earn.title': 'Upcoming earnings for what you follow',
+  'fl.earn.note': 'From 2 days ago to the next 45, according to the source.',
+  'fl.earn.empty': 'No company on your list reports earnings in the next 45 days.',
+  'fl.earn.loading': 'Looking up earnings dates…',
+  'fl.earn.failed': 'The earnings-date source could not be reached right now.',
+  'fl.earn.open': 'Open {t}. Earnings on {date}, {when}',
 }

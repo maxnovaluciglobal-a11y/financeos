@@ -416,6 +416,8 @@ export default {
   "invest.mkt.earn.capped": "Only the first {n} companies are checked.",
   "invest.mkt.earn.open": "Open the {t} page. Earnings on {date}, {when}",
   "invest.mkt.earn.inPortfolio": "In your portfolio",
+  "invest.mkt.earn.held": "Only the companies you hold, from 2 days ago to the next 45. The ones on your list are in Following › My list.",
+  "invest.mkt.earn.toList": "See dates for what you follow",
   "invest.mkt.earn.inList": "You follow it",
   "invest.mkt.earn.source": "Dates: {source}",
   "invest.mkt.earn.privacy": "To look up the dates each symbol is checked, the same as for prices.",

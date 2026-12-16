@@ -36,7 +36,7 @@ import { investData, newOperationUid } from '../../core/investData.js'
 import { ASSET_EVENT, assetView, currentAssetTicker, queueFollow, rememberAssetView, tabKeyTarget } from '../../utils/investNav.js'
 import { investAlerts } from '../../core/investAlerts.js'
 import { useInvestAccess } from '../../hooks/useInvestAccess.js'
-import { investFullHere } from '../../utils/uiFlags.js'
+import { investFullHere, investV3Here } from '../../utils/uiFlags.js'
 import { readChartLayers, writeChartLayers, chartLayersStorage } from '../../utils/investChartLayers.js'
 import { fmtPct } from '../../utils/index.js'
 import { assetRates, currencyOf, rateOf } from '../../utils/investValuation.js'
@@ -115,6 +115,7 @@ function InvestAssetPage({ setPage }) {
 
   const d = useAssetData(ticker, { demo })
   const [mode, setMode] = useInvestView()
+  const [v3] = useState(() => investV3Here())
   const full = shows(mode, 'indicators')
   // tab null = nadie pidió una: se elige con la posición (pickTab).
   const [view, setView] = useState(() => ({ tab: assetView().tab, range: assetView().range || DEFAULT_RANGE }))
@@ -500,7 +501,8 @@ function InvestAssetPage({ setPage }) {
       {/* Al pie: el interruptor (su explicación queda como descripción accesible,
           no a la vista) y el aviso educativo. */}
       <footer className={s.foot}>
-        <div className={s.viewFoot}><ViewToggle view={mode} onChange={setMode} /></div>
+        {/* Fase 3 (investV3): "Vista completa" vive solo en Ajustes › Inversiones. */}
+        {!v3 && <div className={s.viewFoot}><ViewToggle view={mode} onChange={setMode} /></div>}
         <EduNotice />
       </footer>
 

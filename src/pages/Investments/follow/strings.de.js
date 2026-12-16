@@ -303,4 +303,11 @@ export default {
   'fl.sheet.pickOne': '{t} wählen',
   'fl.pick.title': 'Alarme für {t}',
   'fl.pick.hint': 'Tippen Sie auf einen Alarm, um ihn zu bearbeiten.',
+  'fl.disc.inMarket': 'Die Marktindizes (SPY, QQQ und weitere) stehen unter Markt: Tippen Sie auf das Laufband in der Übersicht.',
+  'fl.earn.title': 'Anstehende Quartalszahlen Ihrer verfolgten Werte',
+  'fl.earn.note': 'Von vor 2 Tagen bis in 45 Tagen, laut Quelle.',
+  'fl.earn.empty': 'Kein Unternehmen auf Ihrer Liste veröffentlicht in den nächsten 45 Tagen Zahlen.',
+  'fl.earn.loading': 'Termine für Quartalszahlen werden gesucht…',
+  'fl.earn.failed': 'Die Quelle für Termine ist gerade nicht erreichbar.',
+  'fl.earn.open': '{t} öffnen. Zahlen am {date}, {when}',
 }

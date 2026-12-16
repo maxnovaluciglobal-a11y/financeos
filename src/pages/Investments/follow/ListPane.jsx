@@ -24,6 +24,7 @@ import { ruleByTicker } from '../reglas/rules.js'
 import { readRule } from '../reglas/rulePrefs.js'
 import { useReglasT } from '../reglas/dict.js'
 import { StatePill, factText } from '../reglas/TusReglasHoy.jsx'
+import ListEarnings from './ListEarnings.jsx'
 import s from '../portfolio/portfolio.module.css'
 import f from './follow.module.css'
 
@@ -57,7 +58,7 @@ export function macdText(t, r) {
 // Estados de tu regla que se muestran en la fila (punto + palabra corta).
 const RULE_DOT = ['meets', 'near', 'far']
 
-export default function ListPane({ t, d, full, demo = false, push, now = Date.now(), held = [], focusAlerts = false, onFocused, openNew = false, onNewOpened, onOpen, onAlert, onNewAlert, onCompare, onSay, onErr }) {
+export default function ListPane({ t, d, full, demo = false, v3 = false, push, now = Date.now(), held = [], focusAlerts = false, onFocused, openNew = false, onNewOpened, onOpen, onAlert, onNewAlert, onCompare, onSay, onErr }) {
   const id = useId()
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -294,6 +295,8 @@ export default function ListPane({ t, d, full, demo = false, push, now = Date.no
           ))}
         </dl>
       )}
+
+      {v3 && rows.length > 0 && <ListEarnings t={t} demo={demo} watch={d.watch.list} onOpen={onOpen} />}
 
       <AlertsBar t={t} d={d} push={push || { state: demo ? 'demo' : 'off', enable: () => {} }} now={now} sumId={sumId} />
       <OrphanAlerts t={t} d={d} watch={d.watch.list} now={now} onOpen={onOpen} onBell={onAlert} />

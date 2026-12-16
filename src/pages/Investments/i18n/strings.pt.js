@@ -416,6 +416,8 @@ export default {
   "invest.mkt.earn.capped": "São consultadas as primeiras {n} empresas.",
   "invest.mkt.earn.open": "Abrir a ficha de {t}. Resultados em {date}, {when}",
   "invest.mkt.earn.inPortfolio": "Na sua carteira",
+  "invest.mkt.earn.held": "Só as empresas que você tem, de 2 dias atrás até os próximos 45. As da sua lista estão em Seguindo › Minha lista.",
+  "invest.mkt.earn.toList": "Ver as datas do que você segue",
   "invest.mkt.earn.inList": "Você segue",
   "invest.mkt.earn.source": "Datas: {source}",
   "invest.mkt.earn.privacy": "Para buscar as datas, cada símbolo é consultado, como nos preços.",

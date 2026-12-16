@@ -18,6 +18,7 @@ import { FOLLOW_TABS, OPEN_EVENT, bootFollowTab, rememberFollowTab, tabKeyTarget
 import { investData } from '../../../core/investData.js'
 import { sharedDemoInvestStore } from '../../../demo/demoInvestBook.js'
 import { shows } from '../../../utils/investView.js'
+import { investV3Here } from '../../../utils/uiFlags.js'
 import { alertsBySymbol } from '../../../utils/investAlerts.js'
 import { DEFAULT_COMPARE } from '../../../utils/investFollow.js'
 import { demoMarketApi } from '../../../demo/demoMarketApi.js'
@@ -50,6 +51,7 @@ export async function heldTickers(demo) {
 
 export default function Follow({ demo = false, view = 'esencial', onOpen }) {
   const { t, ready } = useFollowT()
+  const [v3] = useState(() => investV3Here())
   const app = useApp() || {}
   const showToast = app.showToast
   const full = shows(view, 'indicators')
@@ -154,12 +156,12 @@ export default function Follow({ demo = false, view = 'esencial', onOpen }) {
 
       <div role="tabpanel" id={`fl-panel-${sub}`} aria-labelledby={`fl-tab-${sub}`}>
         {sub === 'lista' && (
-          <ListPane t={t} d={d} full={full} demo={demo} push={push} held={held} focusAlerts={focus === 'alertas'} onFocused={() => setFocus(null)}
+          <ListPane t={t} d={d} full={full} demo={demo} v3={v3} push={push} held={held} focusAlerts={focus === 'alertas'} onFocused={() => setFocus(null)}
             openNew={wantNew} onNewOpened={() => setWantNew(false)} onOpen={onOpen} onAlert={onBell}
             onNewAlert={(sym) => setSheet({ prev: null, symbol: sym })} onCompare={(list) => setCmp(c => ({ list: compareFromList(list), n: (c?.n || 0) + 1 }))}
             onSay={say} onErr={sayErr} />
         )}
-        {sub === 'descubrir' && <DiscoverPane t={t} full={full} demo={demo} watch={d.watch.list} onOpen={onOpen} onFollow={onFollow} onSay={say} />}
+        {sub === 'descubrir' && <DiscoverPane t={t} full={full} demo={demo} v3={v3} watch={d.watch.list} onOpen={onOpen} onFollow={onFollow} onSay={say} />}
       </div>
 
       <AlertSheet open={!!sheet} onClose={() => setSheet(null)} prev={sheet?.prev || null} symbol={sheet?.symbol || ''}

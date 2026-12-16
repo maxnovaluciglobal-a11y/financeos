@@ -28,6 +28,7 @@ import {
 } from '../../../utils/investMarket.js'
 import NewsThumb from '../news/NewsThumb.jsx'
 import { useMarket } from './useMarket.js'
+import { investV3Here } from '../../../utils/uiFlags.js'
 import { INVEST_ORIGIN } from '../../../core/investBridge.js'
 import { rememberFollowTab } from '../../../utils/investNav.js'
 import { shows } from '../../../utils/investView.js'
@@ -304,13 +305,17 @@ export function Indices({ t, rows, sparks, phase, all = false, onAll = () => {},
 }
 
 // ── Próximos resultados ──
-export function Earnings({ t, earn, onOpen, sample, quiet = false }) {
+// v3 (fase 3): Mercado muestra solo lo que tienes; las fechas de lo que sigues
+// viven en Siguiendo › Mi lista (ListEarnings), sin repetirse acá.
+export function Earnings({ t, earn, onOpen, sample, quiet = false, heldOnly = false, onList = null }) {
   const head = <h2 id="mkt-earn-h" className={s.h2}>{t('invest.mkt.earn.title')}</h2>
   if (earn.phase === 'loading' || !earn.result) {
     return <section className={s.sec} aria-labelledby="mkt-earn-h">{head}<p className={s.note} role="status">{t('invest.mkt.earn.loading')}</p></section>
   }
-  const { result: r, universe: u } = earn
-  const note = u?.defaults ? t('invest.mkt.earn.defaults') : t('invest.mkt.earn.mine')
+  const { universe: u } = earn
+  const split = heldOnly && !u?.defaults && u?.watch?.size > 0
+  const r = split ? { ...earn.result, items: earn.result.items.filter(x => u.portfolio?.has(x.ticker)) } : earn.result
+  const note = u?.defaults ? t('invest.mkt.earn.defaults') : split ? t('invest.mkt.earn.held') : t('invest.mkt.earn.mine')
   let body
   if (r.total && r.failed === r.total) body = <p className={s.body}>{t('invest.mkt.earn.failed')}</p>
   else if (!r.items.length) body = <p className={s.body}>{t('invest.mkt.earn.empty')}</p>
@@ -341,6 +346,7 @@ export function Earnings({ t, earn, onOpen, sample, quiet = false }) {
       {r.failed > 0 && r.failed < r.total && <p className={s.note}>{t('invest.mkt.earn.partial', { n: r.failed, total: r.total })}</p>}
       {u?.capped && <p className={s.note}>{t('invest.mkt.earn.capped', { n: EARN_MAX_TICKERS })}</p>}
       {body}
+      {split && onList && <button type="button" className={s.link} onClick={onList}>{t('invest.mkt.earn.toList')}</button>}
       {src && !(sample && quiet) && <p className={s.note}>{t('invest.mkt.earn.source', { source: src })}</p>}
       {!sample && !u?.defaults && <p className={s.note}>{t('invest.mkt.earn.privacy')}</p>}
     </section>
@@ -486,7 +492,7 @@ export const allSample = (m) => !!m.sample && (!m.parts || Object.values(m.parts
 
 // ── Vista completa ──
 export function MarketView({ t, lang = 'es', m, now = Date.now(), onOpen, onTab, filter = 'all', setFilter = () => {}, kind = 'MEP', setKind = () => {}, view = 'completa',
-  idxAll: idxAllProp, setIdxAll: setIdxAllProp, newsAll = false, setNewsAll = () => {}, fxOpen = false, setFxOpen = () => {} }) {
+  idxAll: idxAllProp, setIdxAll: setIdxAllProp, newsAll = false, setNewsAll = () => {}, fxOpen = false, setFxOpen = () => {}, v3 = false }) {
   const essential = !shows(view, 'strip')
   const rows = marketRows(m.bar.data)
   const loading = m.bar.phase === 'loading'
@@ -513,7 +519,7 @@ export function MarketView({ t, lang = 'es', m, now = Date.now(), onOpen, onTab,
       {!essential && <Strip t={t} rows={rows} sparks={m.sparks} loading={loading} onPick={pick} />}
       <Context t={t} m={m} essential={essential} />
       <Indices t={t} rows={rows} sparks={m.sparks} phase={m.bar.phase} all={idxAll} onAll={setIdxAll} onOpen={onOpen} />
-      <Earnings t={t} earn={m.earn} onOpen={onOpen} sample={samplePart(m, 'earn')} quiet={quiet} />
+      <Earnings t={t} earn={m.earn} onOpen={onOpen} sample={samplePart(m, 'earn')} quiet={quiet} heldOnly={v3} onList={toList} />
       <News t={t} news={m.news} filter={filter} setFilter={(f) => { setFilter(f); setNewsAll(false) }} sample={samplePart(m, 'news')} quiet={quiet} all={newsAll} onAll={setNewsAll} />
       <Fx t={t} lang={lang} fx={m.fx} sample={samplePart(m, 'fx')} kind={kind} setKind={setKind} open={fxOpen} onToggle={setFxOpen} />
       <section className={s.foot} aria-label={t('invest.mkt.sources.label')}>
@@ -533,6 +539,7 @@ export function MarketView({ t, lang = 'es', m, now = Date.now(), onOpen, onTab,
 
 export default function Market({ demo = false, onOpen, onTab, view = 'esencial' }) {
   const { t, lang } = useT()
+  const [v3] = useState(() => investV3Here())
   const m = useMarket({ demo, t })
   const [filter, setFilter] = useState('all')
   const [idxAll, setIdxAll] = useState(false)
@@ -548,5 +555,5 @@ export default function Market({ demo = false, onOpen, onTab, view = 'esencial' 
     return () => clearInterval(id)
   }, [])
   return <MarketView t={t} lang={lang} m={m} now={now} onOpen={onOpen} onTab={onTab} filter={filter} setFilter={setFilter} kind={kind} setKind={setKind} view={view}
-    idxAll={idxAll} setIdxAll={setIdxAll} newsAll={newsAll} setNewsAll={setNewsAll} fxOpen={fxOpen} setFxOpen={setFxOpen} />
+    idxAll={idxAll} setIdxAll={setIdxAll} newsAll={newsAll} setNewsAll={setNewsAll} fxOpen={fxOpen} setFxOpen={setFxOpen} v3={v3} />
 }
