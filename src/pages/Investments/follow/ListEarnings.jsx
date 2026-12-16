@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { investApi } from '../../../core/investApi.js'
 import { demoMarketApi } from '../../../demo/demoMarketApi.js'
+import { demoEarnings } from '../../../demo/demoMarket.js'
 import { runLimited } from '../../../utils/investHoy.js'
 import { earningsUniverse, earningsWindow, whenKey } from '../../../utils/investMarket.js'
 import { dateLocale } from '../../../utils/index.js'
@@ -36,7 +37,13 @@ export function useListEarnings({ demo = false, watch = [], enabled = true, api:
       .then((replies) => {
         if (!alive) return
         // Un pedido que falló cuenta como sin dato (earningsWindow lo suma a failed).
-        const got = (replies || []).map((r, i) => r || { ticker: tickers[i], data: null })
+        let got = (replies || []).map((r, i) => r || { ticker: tickers[i], data: null })
+        // Demo: si la fuente no respondió por ninguna empresa, fechas del
+        // ejemplo (como Mercado en useMarket.loadEarningsWith).
+        if (demo && !apiProp && got.every(r => !r.data?.source)) {
+          const ex = demoEarnings(now())
+          got = tickers.map(tk => ({ ticker: tk, data: ex[tk] ? { ...ex[tk], source: 'sample' } : { nextDate: null, source: 'sample' } }))
+        }
         setSt({ key, phase: 'ready', result: earningsWindow(got, now()) })
       })
       .catch(() => { if (alive) setSt({ key, phase: 'error', result: null }) })

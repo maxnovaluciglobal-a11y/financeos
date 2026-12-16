@@ -76,7 +76,7 @@ export function demoSpyHistory(end = Date.UTC(2026, 10, 20), sessions = 504) {
 // Próximos resultados: AAPL y MSFT (las acciones del portafolio de ejemplo).
 export function demoEarnings(now = Date.now()) {
   const at = (days) => new Date(now + days * DAY).toISOString().slice(0, 10)
-  return { AAPL: { nextDate: at(12), source: 'sample' }, MSFT: { nextDate: at(26), source: 'sample' }, VOO: { nextDate: null, source: 'sample' } }
+  return { AAPL: { nextDate: at(12), source: 'sample' }, MSFT: { nextDate: at(26), source: 'sample' }, NVDA: { nextDate: at(19), source: 'sample' }, VOO: { nextDate: null, source: 'sample' } }
 }
 
 // Titulares de ejemplo (textos en el idioma de la interfaz, sin enlace).
