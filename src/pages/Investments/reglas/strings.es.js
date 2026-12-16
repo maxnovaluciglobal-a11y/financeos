@@ -34,6 +34,7 @@ export default {
   'rul.fact.none': 'sin historia suficiente para las medias',
   'rul.fact.loading': 'leyendo las medias',
   'rul.row.aria': '{t}: {state}, {fact}. Abrir Tus tramos',
+  'rul.row.ariaV3': "{t}: {state}, {fact}. Abrir en Planificar",
 
   'rul.loading': 'Leyendo las medias de tus activos…',
   'rul.empty.noPositions': 'Cuando agregues posiciones, aquí verás cuántos tramos tienen hoy el precio en o bajo su media.',

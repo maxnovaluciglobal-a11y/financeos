@@ -3,14 +3,17 @@
 // de <details>/<summary> (mismo acordeón que Mercado). Se carga con lazy()
 // desde el hub de Inversiones (botón "Ayuda") y desde Ajustes › Inversiones:
 // ni la hoja ni sus textos pesan en la carga inicial.
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import Sheet from '../../../components/ui/Sheet.jsx'
-import { HELP_EMAIL, HELP_GROUPS, useHelpT } from './dict.js'
+import { HELP_EMAIL, HELP_GROUPS, helpAnswerKey, useHelpT } from './dict.js'
+import { investV3Here } from '../../../utils/uiFlags.js'
 import s from './help.module.css'
 
 // Cuerpo de la ayuda (sin la hoja), para poder probarlo con renderToStaticMarkup.
-export function HelpBody({ t, titleRef = null, onClose = null }) {
+// `v3`: Inversiones fase 3 (uiFlags.investV3), con las respuestas que
+// describen su orden (4 pestañas, Planificar sin sub-pestañas).
+export function HelpBody({ t, titleRef = null, onClose = null, v3 = false }) {
   return (
     <div className={s.wrap}>
       <div className={s.head}>
@@ -32,7 +35,7 @@ export function HelpBody({ t, titleRef = null, onClose = null }) {
               <details key={q} className={s.item} data-help={q}>
                 <summary>{t(`hlp.q.${q}`)}</summary>
                 <div className={s.answer}>
-                  {String(t(`hlp.a.${q}`)).split('\n\n').map((p, i) => <p key={i}>{p}</p>)}
+                  {String(t(helpAnswerKey(q, v3))).split('\n\n').map((p, i) => <p key={i}>{p}</p>)}
                 </div>
               </details>
             ))}
@@ -50,10 +53,11 @@ export function HelpBody({ t, titleRef = null, onClose = null }) {
 export default function InvestHelp({ open, onClose }) {
   const { t, ready } = useHelpT()
   const titleRef = useRef(null)
+  const [v3] = useState(investV3Here)
   return (
     <Sheet open={open} onClose={onClose} ariaLabel={t('hlp.title')} initialFocusRef={titleRef} maxWidth={560} initialDetent="full">
       {ready
-        ? <HelpBody t={t} titleRef={titleRef} onClose={onClose} />
+        ? <HelpBody t={t} titleRef={titleRef} onClose={onClose} v3={v3} />
         : <p className={s.status} role="status" ref={titleRef} tabIndex={-1}>{t('hlp.loading')}</p>}
     </Sheet>
   )

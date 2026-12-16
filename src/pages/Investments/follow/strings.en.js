@@ -75,6 +75,7 @@ export default {
   'fl.col.actions': 'Actions',
   'fl.col.rule': 'Your rule',
   'fl.rule.note': 'Your rule: your ladder from Your tranches ({lad}) applied to each asset you follow, whether you hold it or not.',
+  'fl.rule.noteV3': "Your rule: your ladder from “Stagger by moving averages” in Plan ({lad}) applied to each asset you follow, whether you hold it or not.",
   'fl.col.trendHint': 'The price versus its 50- and 200-day averages.',
   'fl.col.rsiHint': 'RSI (14): between 30 and 70 is the neutral zone.',
   'fl.col.macdHint': 'MACD (12, 26, 9): whether its histogram is above or below zero.',
