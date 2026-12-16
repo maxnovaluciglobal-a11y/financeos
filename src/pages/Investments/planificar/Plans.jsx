@@ -20,7 +20,7 @@ function dateOf(ts) {
   try { return new Date(ts).toLocaleDateString(moneyLocale(), { day: 'numeric', month: 'short', year: 'numeric' }) } catch { return '' }
 }
 
-export default function Plans({ plans, fmt, t, demo, rates, onOpen, onRename, onDelete, onGoCalc, onRetry, embedded = false }) {
+export default function Plans({ plans, fmt, t, demo, rates, onOpen, onRename, onDelete, onGoCalc, onRetry, embedded = false, v3 = false }) {
   const Box = embedded ? EmbeddedBox : CardBox
   const { m } = useMoney()
   const [renaming, setRenaming] = useState(null) // { id, name }
@@ -46,7 +46,7 @@ export default function Plans({ plans, fmt, t, demo, rates, onOpen, onRename, on
         {plans.phase !== 'error' && (
           <>
             <p className={s.strong}>{t('plan.pl.emptyTitle')}</p>
-            <p className={s.lead}>{t('plan.pl.emptyBody')}</p>
+            <p className={s.lead}>{t(v3 ? 'plan.pl.emptyBodyV3' : 'plan.pl.emptyBody')}</p>
             <div className={s.row}><button type="button" className={`${s.btn} ${s.btnPrimary}`} onClick={onGoCalc}>{t('plan.pl.openCalc')}</button></div>
           </>
         )}

@@ -24,7 +24,7 @@ import ProfileSheet from '../ProfileSheet.jsx'
 import { usePortfolioBook } from '../portfolio/usePortfolioBook.js'
 import { makeFmt } from '../portfolio/format.js'
 import { usePT } from '../portfolio/text.js'
-import { setTargetsValue } from '../portfolio/targetsStore.js'
+import { resetTargetsLocal } from '../portfolio/targetsStore.js'
 import { backupFile, download, operationsFile, positionsFile } from '../portfolio/exports.js'
 import { notifPermission, usePushOffer } from '../follow/shared.js'
 import { ruleDecimals } from '../planificar/Calculator.jsx'
@@ -264,7 +264,7 @@ function AlertsBlock({ t, demo, go }) {
 }
 
 const eraser = createInvestErase({
-  resets: [() => investData.clear(), () => investAlerts.clear(), () => setTargetsValue(null)],
+  resets: [() => investData.clear(), () => investAlerts.clear(), () => resetTargetsLocal()],
 })
 
 export function EraseBlock({ t, demo, erase = eraser.eraseAll, onErased = null }) {

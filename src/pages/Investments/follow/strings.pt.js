@@ -306,7 +306,7 @@ export default {
   'fl.disc.inMarket': 'Os índices do mercado (SPY, QQQ e outros) estão em Mercado: toque na faixa do Resumo.',
   'fl.earn.title': 'Próximos resultados do que você segue',
   'fl.earn.note': 'De 2 dias atrás até os próximos 45, segundo a fonte.',
-  'fl.earn.empty': 'Nenhuma empresa da sua lista divulga resultados nos próximos 45 dias.',
+  'fl.earn.empty': 'Nenhuma das empresas que você segue divulga resultados nos próximos 45 dias.',
   'fl.earn.loading': 'Buscando as datas de resultados…',
   'fl.earn.failed': 'Não foi possível consultar a fonte de datas agora.',
   'fl.earn.open': 'Abrir a ficha de {t}. Resultados em {date}, {when}',

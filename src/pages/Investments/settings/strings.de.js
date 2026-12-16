@@ -66,7 +66,7 @@ export default {
   'is.del.i.ops': 'Ihre Bewegungen: Käufe, Verkäufe, Einzahlungen und Dividenden',
   'is.del.i.watch': 'Die Werte, die Sie verfolgen',
   'is.del.i.alerts': 'Ihre Preisalarme',
-  'is.del.i.plans': 'Ihre gespeicherten Pläne unter Planen',
+  'is.del.i.plans': 'Ihre gespeicherten Pläne und Zielgewichte',
   'is.del.i.local': 'Investments-Daten auf diesem Gerät: die Summen im Überblick, die Einzahlung des Monats und die Ziele im Portfolio',
   'is.del.keep': 'Erhalten bleiben Ihr Konto, Ihre Finanzen, Ihr Abonnement, Ihr Anlegerprofil, Ihre Risikoregel und Ihr Referenzkapital.',
   'is.del.irreversible': 'Das lässt sich nicht rückgängig machen. Wenn Sie eine Kopie möchten, laden Sie sie vorher unter „Ihre Investments-Daten“ herunter.',

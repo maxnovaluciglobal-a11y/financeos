@@ -112,3 +112,14 @@
 .inner { background: var(--fill); border: 0; }
 .subTitle { margin: 0; font-size: var(--t-callout); font-weight: 600; color: var(--tx); }
 .sourcesFoot { margin: 16px 0 0; font-size: var(--t-footnote); }
+
+/* Fase 3: "Escalonar por medias" (interruptor como el de Ajustes, 44 px de alto). */
+.switchRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.switchLabel { font-size: var(--t-subhead); font-weight: 600; color: var(--tx); }
+.switchBtn { flex-shrink: 0; min-height: 44px; padding: 10px 0; border: 0; background: none; cursor: pointer; }
+.switchBtn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 14px; }
+.switchTrack { display: block; position: relative; width: 44px; height: 24px; border-radius: 12px; background: var(--brd2); transition: background .2s; }
+.switchBtn[aria-checked="true"] .switchTrack { background: var(--grn); }
+.switchKnob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.switchBtn[aria-checked="true"] .switchKnob { transform: translateX(20px); }
+@media (prefers-reduced-motion: reduce) { .switchTrack, .switchKnob { transition: none; } }

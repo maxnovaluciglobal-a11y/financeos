@@ -201,4 +201,13 @@ export default {
   'plan.pl.err.notLoaded': 'Ihre gespeicherten Pläne wurden nicht geladen. Damit sie nicht gelöscht werden, laden Sie sie vor dem Speichern erneut.',
   'plan.pl.err.plans_full': 'Sie haben bereits {n} gespeicherte Pläne. Löschen Sie einen, um einen weiteren zu speichern.',
   'plan.pl.err.plans_too_big': 'Ihre Pläne belegen bereits den ganzen verfügbaren Platz in Ihrem Konto. Löschen Sie einen, um einen weiteren zu speichern.',
+
+  // Fase 3 (uiFlags.investV3): una sola vista y Objetivos en Planificar.
+  'plan.v3.title': 'Einen Betrag aufteilen',
+  'plan.v3.amount': 'Betrag (US$)',
+  'plan.v3.stagger': 'Nach Durchschnitten staffeln',
+  'plan.v3.staggerHelp': 'Teilt den Anteil jedes Symbols in Tranchen auf, eine pro gleitendem Durchschnitt (20, 50, 100 und 200 Tage), und zeigt, welche Tranchen heute Ihre Regel erfüllen.',
+  'plan.v3.noTargets': 'Sie haben noch keine Ziele festgelegt. Das geht weiter unten unter Ziele.',
+  'plan.tg.title': 'Ziele',
+  'plan.pl.emptyBodyV3': 'Speichern Sie eine Rechnung aus „Wie viel kann ich verlieren, wenn es schiefgeht?“ oder eine Aufteilung aus „Einen Betrag aufteilen“, um sie später wieder anzusehen.',
 }

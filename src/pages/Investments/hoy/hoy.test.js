@@ -108,7 +108,13 @@ describe('<Hoy> en la vista esencial (por defecto)', () => {
   })
   it('la cabecera trae "sin invertir · Repartir" y "¿De dónde viene la ganancia?" plegado, con el detalle debajo', () => {
     const html = render(sampleData(), { currency: 'USD', language: 'es' }, 'esencial')
-    expect(html).toMatch(/aria-label="Repartir US\$1\.062,00 en Planificar › Aportes"/)
+    // Fase 3 (encendida en desarrollo y pruebas): una sola vista en Planificar.
+    expect(html).toMatch(/aria-label="Repartir US\$1\.062,00 en Planificar › Repartir un monto"/)
+    // Con la fase 3 apagada en la pestaña (?ui=invest-v2), el texto de antes.
+    vi.stubGlobal('location', { search: '?ui=invest-v2' })
+    try {
+      expect(render(sampleData(), { currency: 'USD', language: 'es' }, 'esencial')).toMatch(/aria-label="Repartir US\$1\.062,00 en Planificar › Aportes"/)
+    } finally { vi.unstubAllGlobals() }
     expect(html).toMatch(/aria-expanded="false" aria-controls="hoy-why"[^>]*>¿De dónde viene la ganancia\?/)
     expect(html).toMatch(/id="hoy-why"[^>]*hidden=""/)
     // El detalle (antes una tarjeta aparte) sigue en la página, plegado.

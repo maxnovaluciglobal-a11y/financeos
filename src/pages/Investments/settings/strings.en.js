@@ -66,7 +66,7 @@ export default {
   'is.del.i.ops': 'Your activity: purchases, sales, deposits and dividends',
   'is.del.i.watch': 'The assets you follow',
   'is.del.i.alerts': 'Your price alerts',
-  'is.del.i.plans': 'Your saved plans in Plan',
+  'is.del.i.plans': 'Your saved plans and target weights',
   'is.del.i.local': 'Investments data on this device: the Overview totals, this month\'s contribution and the Portfolio targets',
   'is.del.keep': 'Your account, your finances, your subscription, your investor profile, your risk rule and your reference capital are kept.',
   'is.del.irreversible': 'This cannot be undone. If you want a copy, download it first in "Your Investments data".',

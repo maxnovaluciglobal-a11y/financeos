@@ -1,0 +1,240 @@
+// Inversiones, fase 3 (uiFlags.investV3, 16-dic-2026): Planificar sin
+// sub-pestañas ("Repartir un monto" con "Escalonar por medias"), Objetivos
+// dentro de Planificar y guardados en la cuenta, Portafolio con 3 sub-pestañas.
+// Con la fase apagada todo sigue como antes.
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { createElement as h } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import es from './strings.es.js'
+import { interpolate } from '../../../i18n/translate.js'
+import { makeFmt } from '../portfolio/format.js'
+import { demoInvestHoldings, demoInvestQuotes } from '../../../demo/demoInvestBook.js'
+import Aportes, { startAlloc } from './Aportes.jsx'
+import Plans from './Plans.jsx'
+import { normPlanArrival, normPlanSub, readStagger, STAGGER_KEY } from './Planificar.jsx'
+import { bootPortSub, portTabsFor } from '../portfolio/PortfolioTab.jsx'
+import { targetsSaveNote } from '../portfolio/Targets.jsx'
+import {
+  __resetTargets, flushTargets, getTargets, hydrateTargets, resetTargetsLocal, retryTargetsSave,
+  setTargetsSaver, setTargetsValue, TARGETS_SAVE_DELAY,
+} from '../portfolio/targetsStore.js'
+import { PLAN_SECTIONS, queuePlanAporte, queuePlanSection, takePlanQueue, __resetInvestNav } from '../../../utils/investNav.js'
+import { investV3On, UI_FLAGS } from '../../../utils/uiFlags.js'
+
+const DIR = dirname(fileURLToPath(import.meta.url))
+const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/\s+/g, ' ')
+const t = (k, v) => interpolate(es[k] ?? k, v)
+
+describe('el interruptor de la fase 3', () => {
+  it('apagado en producción; encendido en demo y desarrollo; ?ui= lo fija', () => {
+    expect(UI_FLAGS.investV3).toBe(false)
+    expect(investV3On({})).toBe(false)
+    expect(investV3On({ isDemo: true })).toBe(true)
+    expect(investV3On({ isDev: true })).toBe(true)
+    expect(investV3On({ isDev: true, search: '?ui=invest-v2' })).toBe(false)
+    expect(investV3On({ search: '?ui=invest-v3' })).toBe(true)
+  })
+})
+
+describe('Planificar: lo que pedía cada parte vieja, en la vista única', () => {
+  it('oportunidades enciende "Escalonar"; aportes no lo toca; calc, planes y objetivos abren su sección', () => {
+    expect(normPlanArrival('oportunidades')).toEqual({ stagger: true, calc: false, plans: false, targets: false, focus: false })
+    expect(normPlanArrival('oportunidades', { usd: 500 }).focus).toBe(true)
+    expect(normPlanArrival('oportunidades', { focus: 'split' }).focus).toBe(true)
+    expect(normPlanArrival('aportes', { usd: 750 })).toEqual({ stagger: null, calc: false, plans: false, targets: false, focus: true })
+    expect(normPlanArrival('aportes')).toMatchObject({ stagger: null, focus: false })
+    expect(normPlanArrival('calc')).toMatchObject({ stagger: null, calc: true })
+    expect(normPlanArrival('planes')).toMatchObject({ stagger: null, plans: true })
+    expect(normPlanArrival('objetivos')).toMatchObject({ stagger: null, targets: true })
+    expect(normPlanArrival(undefined)).toEqual({ stagger: null, calc: false, plans: false, targets: false, focus: false })
+    expect(normPlanArrival('cualquiera')).toEqual({ stagger: null, calc: false, plans: false, targets: false, focus: false })
+    // Con la fase apagada, el mapeo de antes no cambia.
+    expect(normPlanSub('calc')).toEqual({ sub: 'oportunidades', calc: true, plans: false })
+    expect(normPlanSub('planes')).toEqual({ sub: 'aportes', calc: false, plans: true })
+  })
+  it('el interruptor se recuerda en el dispositivo como 0/1, sin tickers', () => {
+    expect(STAGGER_KEY).toBe('fos_invest_plan_stagger')
+    expect(readStagger({ getItem: () => '1' })).toBe(true)
+    expect(readStagger({ getItem: () => '0' })).toBe(false)
+    expect(readStagger(null)).toBe(false)
+    expect(readStagger({ getItem: () => { throw new Error('privado') } })).toBe(false)
+  })
+  it('Resumen y Portafolio piden una sección una sola vez', () => {
+    __resetInvestNav()
+    expect(PLAN_SECTIONS).toEqual(expect.arrayContaining(['objetivos', 'calc', 'planes', 'aportes', 'oportunidades']))
+    queuePlanSection('objetivos')
+    expect(takePlanQueue()).toEqual({ sub: 'objetivos', usd: null })
+    expect(takePlanQueue()).toBeNull()
+    queuePlanSection('otra')
+    expect(takePlanQueue()).toBeNull()
+    queuePlanAporte(120.456)
+    expect(takePlanQueue()).toEqual({ sub: 'aportes', usd: 120.46 })
+  })
+  it('Planificar ya no arma sub-pestañas con la fase encendida (sin tablist en la vista única)', () => {
+    const src = readFileSync(join(DIR, 'Planificar.jsx'), 'utf8')
+    const v3 = src.slice(src.indexOf('if (v3) {'), src.indexOf('return (\n    <div className={s.wrap}>\n      {demo'))
+    expect(v3).toContain('<Aportes')
+    expect(v3).not.toContain('role="tablist"')
+    expect(v3).toContain('<Targets')
+    expect(v3).toContain('{calcFold}')
+    expect(v3).toContain('{plansFold}')
+  })
+})
+
+describe('Repartir un monto (Aportes con v3)', () => {
+  const fmt = makeFmt({ disp: { ccy: 'USD', rate: 1 }, currency: 'USD', language: 'es' })
+  const rows = [
+    { t: 'VOO', type: 'ETF', valueUsd: 6000, sh: 10, priceUsd: 600 },
+    { t: 'QQQ', type: 'ETF', valueUsd: 4000, sh: 8, priceUsd: 500 },
+  ]
+  const pb = {
+    holdings: demoInvestHoldings(), market: { quotes: demoInvestQuotes() }, rates: { rates: {} },
+    positions: { rows, totals: { cost: 9000, value: 10000 } }, ledger: { usesCash: true, cash: 380 },
+  }
+  const base = { pb, fmt, t, demo: true, view: 'esencial', capital: 20000, targets: null, onSavePlan: () => {}, onDeposit: () => {}, onTab: () => {} }
+  const render = (props) => renderToStaticMarkup(h(Aportes, { ...base, ...props }))
+
+  it('fase apagada: la tarjeta de siempre, con el enlace a Tus tramos y sin interruptor', () => {
+    const html = render({ onGoOpp: () => {} })
+    expect(text(html)).toContain('Tu aporte mensual')
+    expect(text(html)).toContain('Repartir por tramos según tus medias')
+    expect(html).not.toContain('role="switch"')
+    expect(text(html)).not.toContain('Escalonar por medias')
+  })
+  it('fase encendida: título "Repartir un monto", un solo monto y el interruptor con su etiqueta', () => {
+    const html = render({ v3: true, stagger: false, onStagger: () => {}, onGoOpp: () => {} })
+    expect(text(html)).toContain('Repartir un monto')
+    expect(text(html)).not.toContain('Tu aporte mensual')
+    expect((text(html).match(/Monto \(US\$\)/g) || []).length).toBe(1)
+    expect(html).toMatch(/role="switch" aria-checked="false" aria-labelledby="plan-stagger-l" aria-describedby="plan-stagger-help"/)
+    expect(html).toMatch(/id="plan-stagger-l"[^>]*>Escalonar por medias</)
+    expect(text(html)).not.toContain('Repartir por tramos según tus medias')
+    // "¿Cuánto podrías tener?" sigue en la vista.
+    expect(text(html)).toContain('¿Cuánto podrías tener?')
+  })
+  it('con "Escalonar" encendido, los tramos reciben el mismo monto y reparto (no se repite el formulario)', () => {
+    const renderStagger = vi.fn(() => h('p', null, 'TRAMOS'))
+    const html = render({ v3: true, stagger: true, onStagger: () => {}, renderStagger, arriveUsd: 750 })
+    expect(html).toMatch(/aria-checked="true"/)
+    expect(text(html)).toContain('TRAMOS')
+    expect(renderStagger).toHaveBeenCalled()
+    const arg = renderStagger.mock.calls[0][0]
+    expect(arg).toHaveProperty('amount')
+    expect(Array.isArray(arg.alloc)).toBe(true)
+    // La tabla simple del reparto no se muestra junto a los tramos.
+    expect(text(html)).not.toContain('Escribe el aporte y agrega al menos un símbolo')
+  })
+  it('apagado, no se piden los tramos', () => {
+    const renderStagger = vi.fn(() => h('p', null, 'TRAMOS'))
+    const html = render({ v3: true, stagger: false, onStagger: () => {}, renderStagger })
+    expect(renderStagger).not.toHaveBeenCalled()
+    expect(text(html)).not.toContain('TRAMOS')
+  })
+  it('reparto de partida: hacia tus objetivos si hay, si no parejo; nada sin posiciones', () => {
+    const b = [{ t: 'VOO', valueUsd: 6000 }, { t: 'QQQ', valueUsd: 4000 }]
+    expect(startAlloc([], { VOO: 50 })).toEqual([])
+    const eq = startAlloc(b, null)
+    expect(eq.map(a => a.t).sort()).toEqual(['QQQ', 'VOO'])
+    expect(eq.reduce((s, a) => s + Number(a.p), 0)).toBeCloseTo(100, 0)
+    const tg = startAlloc(b, { VOO: 50, QQQ: 50 })
+    // QQQ está bajo su objetivo: recibe el monto.
+    expect(tg.find(a => a.t === 'QQQ')?.p).toBeGreaterThan(0)
+  })
+  it('planes vacíos: el texto ya no habla de Tus tramos ni de Aportes', () => {
+    const p = { fmt, t, demo: false, rates: {}, embedded: true, plans: { phase: 'ready', list: [] }, onOpen() {}, onRename: async () => true, onDelete() {}, onGoCalc() {} }
+    expect(text(renderToStaticMarkup(h(Plans, { ...p, v3: true })))).toContain('«Repartir un monto»')
+    expect(text(renderToStaticMarkup(h(Plans, p)))).toContain('al pie de Tus tramos')
+  })
+})
+
+describe('Portafolio: Objetivos pasa a Planificar con la fase 3', () => {
+  it('3 sub-pestañas con la fase; 4 sin ella', () => {
+    expect(portTabsFor(true)).toEqual(['posiciones', 'movimientos', 'dividendos'])
+    expect(portTabsFor(false)).toEqual(['posiciones', 'movimientos', 'dividendos', 'objetivos'])
+  })
+  it('una sub-pestaña guardada "objetivos" abre Posiciones con la fase', () => {
+    expect(bootPortSub('objetivos', true)).toBe('posiciones')
+    expect(bootPortSub('objetivos', false)).toBe('objetivos')
+    expect(bootPortSub('dividendos', true)).toBe('dividendos')
+  })
+})
+
+describe('Objetivos guardados en la cuenta (targetsStore)', () => {
+  beforeEach(() => { __resetTargets(); vi.useFakeTimers() })
+  afterEach(() => { vi.useRealTimers(); __resetTargets() })
+
+  it('sin con qué guardar (demo), solo en memoria', async () => {
+    setTargetsValue({ VOO: 60, QQQ: 40 })
+    expect(getTargets()).toEqual({ VOO: 60, QQQ: 40 })
+    await vi.advanceTimersByTimeAsync(TARGETS_SAVE_DELAY * 2)
+    expect(getTargets()).toEqual({ VOO: 60, QQQ: 40 })
+  })
+  it('un cambio se guarda una sola vez tras una pausa (el deslizador cambia muchas veces)', async () => {
+    const save = vi.fn(async (v) => ({ ok: true, data: v }))
+    setTargetsSaver(save)
+    setTargetsValue({ VOO: 50 })
+    setTargetsValue({ VOO: 55 })
+    setTargetsValue({ VOO: 60 })
+    expect(save).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(TARGETS_SAVE_DELAY + 10)
+    expect(save).toHaveBeenCalledTimes(1)
+    expect(save).toHaveBeenCalledWith({ VOO: 60 })
+  })
+  it('volver a los pesos actuales guarda null (los borra de la cuenta)', async () => {
+    const save = vi.fn(async () => ({ ok: true }))
+    setTargetsSaver(save)
+    setTargetsValue(null)
+    await flushTargets()
+    expect(save).toHaveBeenCalledWith(null)
+  })
+  it('lo de la cuenta llega al cargar, pero no pisa un cambio hecho en esta visita', () => {
+    hydrateTargets({ VOO: 70, BND: 30 })
+    expect(getTargets()).toEqual({ VOO: 70, BND: 30 })
+    setTargetsValue({ VOO: 80, BND: 20 })
+    hydrateTargets({ VOO: 70, BND: 30 })
+    expect(getTargets()).toEqual({ VOO: 80, BND: 20 })
+  })
+  it('cargar no escribe en la cuenta', async () => {
+    const save = vi.fn(async () => ({ ok: true }))
+    setTargetsSaver(save)
+    hydrateTargets({ VOO: 100 })
+    await vi.advanceTimersByTimeAsync(TARGETS_SAVE_DELAY * 2)
+    expect(save).not.toHaveBeenCalled()
+  })
+  it('restaurar la copia JSON también guarda (pasa por el mismo setTargets)', async () => {
+    const save = vi.fn(async () => ({ ok: true }))
+    setTargetsSaver(save)
+    const src = readFileSync(join(DIR, '../portfolio/PortfolioTab.jsx'), 'utf8')
+    expect(src).toMatch(/onImportTargets=\{\(tg\) => setTargets\(tg\)\}/)
+    setTargetsValue({ AAPL: 60, MSFT: 40 })
+    await flushTargets()
+    expect(save).toHaveBeenCalledWith({ AAPL: 60, MSFT: 40 })
+  })
+  it('si falla, avisa y se puede reintentar con lo que se ve', async () => {
+    const save = vi.fn(async () => ({ ok: false, error: 'network' }))
+    setTargetsSaver(save)
+    setTargetsValue({ VOO: 100 })
+    await flushTargets()
+    expect(targetsSaveNote({ demo: false, status: 'error', error: 'network' })).toEqual({ key: 'pf.tg.saveErr', error: true })
+    save.mockImplementation(async () => ({ ok: true }))
+    await retryTargetsSave()
+    expect(save).toHaveBeenLastCalledWith({ VOO: 100 })
+  })
+  it('vaciar la memoria (cambio de cuenta, borrar datos) no escribe', async () => {
+    const save = vi.fn(async () => ({ ok: true }))
+    setTargetsSaver(save)
+    setTargetsValue({ VOO: 100 })
+    resetTargetsLocal()
+    await vi.advanceTimersByTimeAsync(TARGETS_SAVE_DELAY * 2)
+    expect(save).not.toHaveBeenCalled()
+    expect(getTargets()).toBeNull()
+  })
+  it('qué dice la nota: en el demo no se guardan; en la cuenta sí; tope de 40', () => {
+    expect(targetsSaveNote({ demo: true, status: 'idle' }).key).toBe('pf.tg.demo')
+    expect(targetsSaveNote({ demo: false, status: 'saved' }).key).toBe('pf.tg.saved')
+    expect(targetsSaveNote({ demo: false, status: 'error', error: 'targets_too_many' }).key).toBe('pf.tg.saveErrMany')
+  })
+})

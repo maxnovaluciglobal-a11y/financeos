@@ -17,6 +17,7 @@ import { positionRows, quoteLists } from '../../../utils/investPositions.js'
 import { book } from '../../../utils/investLedger.js'
 import { localToday } from '../../../utils/investTrade.js'
 import { recordOperation } from './recordOperation.js'
+import { hydrateTargets, setTargetsSaver } from './targetsStore.js'
 
 const readKey = (k) => { try { return localStorage.getItem(k) } catch { return null } }
 
@@ -28,6 +29,9 @@ export function usePortfolioBook({ demo = false, demoApi = demoMarketApi } = {})
   const [arsKind, setArsKindState] = useState(() => readArsKind(readKey))
   const alive = useRef(true)
   useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
+  // Objetivos de peso: se guardan en la cuenta (targetsStore.js); en el demo,
+  // solo en memoria (la tienda de ejemplo no tiene setTargets).
+  useEffect(() => { if (!demo && store.setTargets) setTargetsSaver(store.setTargets) }, [demo, store])
 
   const loadMarket = useCallback(async (holdings) => {
     setMkt(m => ({ ...m, phase: m.at ? 'refreshing' : 'loading' }))
@@ -73,8 +77,9 @@ export function usePortfolioBook({ demo = false, demoApi = demoMarketApi } = {})
       rule: p.ok ? p.data.rule : RULE_DEFAULTS,
       error: null,
     })
+    if (!demo && p.ok) hydrateTargets(p.data.targets ?? null)
     loadMarket(h.data)
-  }, [store, loadMarket])
+  }, [store, loadMarket, demo])
 
   useEffect(() => { load() }, [load])
 

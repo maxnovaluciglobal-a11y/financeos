@@ -203,4 +203,13 @@ export default {
   'plan.pl.err.notLoaded': 'Tus planes guardados no se cargaron. Para no borrarlos, vuelve a cargarlos antes de guardar.',
   'plan.pl.err.plans_full': 'Ya tienes {n} planes guardados. Borra uno para guardar otro.',
   'plan.pl.err.plans_too_big': 'Tus planes ya ocupan todo el espacio disponible en tu cuenta. Borra uno para guardar otro.',
+
+  // Fase 3 (uiFlags.investV3): una sola vista y Objetivos en Planificar.
+  'plan.v3.title': 'Repartir un monto',
+  'plan.v3.amount': 'Monto (US$)',
+  'plan.v3.stagger': 'Escalonar por medias',
+  'plan.v3.staggerHelp': 'Divide la parte de cada símbolo en tramos, uno por media móvil (20, 50, 100 y 200 días), y muestra qué tramos cumplen hoy tu regla.',
+  'plan.v3.noTargets': 'Todavía no defines objetivos. Puedes definirlos en Objetivos, más abajo.',
+  'plan.tg.title': 'Objetivos',
+  'plan.pl.emptyBodyV3': 'Guarda un cálculo de «¿Cuánto puedo perder si sale mal?» o un reparto de «Repartir un monto» para volver a verlo después.',
 }

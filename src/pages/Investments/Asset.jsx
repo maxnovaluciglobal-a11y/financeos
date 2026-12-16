@@ -144,7 +144,6 @@ function InvestAssetPage({ setPage }) {
 
   const d = useAssetData(ticker, { demo })
   const [mode, setMode] = useInvestView()
-  const [v3] = useState(() => investV3Here())
   const full = shows(mode, 'indicators')
   // tab null = nadie pidió una: se elige con la posición (pickTab).
   const [view, setView] = useState(() => ({ tab: assetView().tab, range: assetView().range || DEFAULT_RANGE }))

@@ -201,4 +201,13 @@ export default {
   'plan.pl.err.notLoaded': 'Your saved plans did not load. So they are not erased, load them again before saving.',
   'plan.pl.err.plans_full': 'You already have {n} saved plans. Delete one to save another.',
   'plan.pl.err.plans_too_big': 'Your plans already use all the space available in your account. Delete one to save another.',
+
+  // Fase 3 (uiFlags.investV3): una sola vista y Objetivos en Planificar.
+  'plan.v3.title': 'Split an amount',
+  'plan.v3.amount': 'Amount (US$)',
+  'plan.v3.stagger': 'Stagger by moving averages',
+  'plan.v3.staggerHelp': 'Splits each symbol’s share into tranches, one per moving average (20, 50, 100 and 200 days), and shows which tranches meet your rule today.',
+  'plan.v3.noTargets': 'You have not set targets yet. You can set them in Targets, further down.',
+  'plan.tg.title': 'Targets',
+  'plan.pl.emptyBodyV3': 'Save a calculation from “How much could I lose if it goes wrong?” or a split from “Split an amount” to look at it again later.',
 }

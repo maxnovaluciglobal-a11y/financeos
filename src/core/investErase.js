@@ -7,7 +7,8 @@
 //    (baseline 20261019185000 para holdings y watchlist, 20261120000100 para
 //    alertas, invest-web 20261031120000 para operaciones). No hace falta una
 //    migración ni una función con service_role;
-//  · los planes guardados de Planificar (metadatos de la cuenta, invest_plans);
+//  · los planes guardados de Planificar y los objetivos de peso (metadatos de
+//    la cuenta, invest_plans e invest_targets, en una sola escritura);
 //  · en el dispositivo, el snapshot de totales y el aporte del mes, y las
 //    cachés en memoria (las pasa quien llama: objetivos, investData, alertas).
 // Se conservan el perfil de inversionista, la regla de riesgo y el capital de
@@ -37,7 +38,7 @@
 //    no, queda para el reintento.
 // Respuesta: { ok, error?, done: [tabla], skipped: [tabla], failed: [{ step, error, sent? }] }.
 import { authClient } from './authClient.js'
-import { isMissingTable } from './investData.js'
+import { TARGETS_KEY, isMissingTable } from './investData.js'
 import { PLANS_KEY, plansPayload } from '../utils/investPlan.js'
 
 export const ERASE_TABLES = ['invest_alerts', 'watchlist', 'invest_operations', 'portfolio_holdings']
@@ -141,7 +142,7 @@ export function createInvestErase({ client = authClient, isDemo = isDemoUrl, tim
         const markSent = () => { sent = true }
         try {
           if (step === PLANS_STEP) {
-            const q = client.auth.updateUser({ data: { [PLANS_KEY]: plansPayload([]) } })
+            const q = client.auth.updateUser({ data: { [PLANS_KEY]: plansPayload([]), [TARGETS_KEY]: null } })
             markSent()
             const { error } = await run(q)
             if (!error) r = 'ok'

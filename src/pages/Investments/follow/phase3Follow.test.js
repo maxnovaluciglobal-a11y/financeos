@@ -53,7 +53,7 @@ describe('Próximos resultados de lo que sigues (Mi lista)', () => {
   })
   it('estados: cargando, sin fechas, fuente caída y sin nada que mostrar', () => {
     expect(text(renderToStaticMarkup(h(ListEarningsView, { t, earn: { phase: 'loading' } })))).toContain('Buscando')
-    expect(text(renderToStaticMarkup(h(ListEarningsView, { t, earn: { phase: 'ready', result: { items: [], failed: 0, total: 2 } } })))).toContain('Ninguna empresa de tu lista')
+    expect(text(renderToStaticMarkup(h(ListEarningsView, { t, earn: { phase: 'ready', result: { items: [], failed: 0, total: 2 } } })))).toContain('Ninguna de las empresas que sigues')
     expect(text(renderToStaticMarkup(h(ListEarningsView, { t, earn: { phase: 'ready', result: { items: [], failed: 2, total: 2 } } })))).toContain('No se pudo consultar')
     expect(renderToStaticMarkup(h(ListEarningsView, { t, earn: { phase: 'idle' } }))).toBe('')
   })
@@ -85,6 +85,6 @@ describe('"Vista completa" solo en Ajustes con v3', () => {
   it('la ficha esconde el interruptor cuando v3 está encendido', () => {
     const src = readFileSync(join(DIR, '..', 'Asset.jsx'), 'utf8')
     expect(src).toMatch(/\{!v3 && <div className=\{s\.viewFoot\}><ViewToggle/)
-    expect(src).toMatch(/investV3Here\(\)/)
+    expect(src).toMatch(/useState\(investV3Here\)/)
   })
 })
