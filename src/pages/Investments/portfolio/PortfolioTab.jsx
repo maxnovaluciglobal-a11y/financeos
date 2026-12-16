@@ -1,12 +1,14 @@
 // src/pages/Investments/portfolio/PortfolioTab.jsx — pestaña Portafolio (F1).
 // Cuatro sub-pestañas como en Invest: Posiciones, Movimientos, Dividendos y
-// Objetivos, con las hojas de nueva/editar/eliminar posición, registrar y
+// Objetivos (con la fase 3, uiFlags.investV3, tres: Objetivos pasa a
+// Planificar y "Ver objetivos" lleva allí), con las hojas de nueva/editar/eliminar posición, registrar y
 // eliminar operación, importar CSV, restaurar la copia JSON y exportar.
 // La sub-pestaña vive en la entrada del historial y en fos_invest_port_tab
 // (investNav). Los datos, solo en memoria (usePortfolioBook).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../../../context/AppContext.jsx'
-import { PORT_TABS, bootPortTab, rememberPortTab, tabKeyTarget, openAsset } from '../../../utils/investNav.js'
+import { PORT_TABS, bootPortTab, rememberPortTab, tabKeyTarget, openAsset, queuePlanSection } from '../../../utils/investNav.js'
+import { investV3Here } from '../../../utils/uiFlags.js'
 import { displayRate } from '../../../utils/investValuation.js'
 import { usePortfolioBook } from './usePortfolioBook.js'
 import { makeFmt } from './format.js'
@@ -28,14 +30,20 @@ const safeStorage = {
   setItem: (k, v) => { try { localStorage.setItem(k, v) } catch { /* modo privado: vale para esta visita */ } },
 }
 
-export default function PortfolioTab({ setPage, demo = false, view = 'esencial' }) {
+// Las sub-pestañas que se ven: con la fase 3, sin Objetivos.
+export const portTabsFor = (v3) => (v3 ? PORT_TABS.filter(k => k !== 'objetivos') : PORT_TABS)
+export function bootPortSub(boot, v3) { return portTabsFor(v3).includes(boot) ? boot : 'posiciones' }
+
+export default function PortfolioTab({ setPage, demo = false, view = 'esencial', onTab = null }) {
   const { t } = usePT()
   const app = useApp() || {}
   const settings = app.settings || {}
   const showToast = app.showToast
   const toast = useCallback((msg, type = 'ok', action = null) => showToast?.(msg, type, action), [showToast])
   const pb = usePortfolioBook({ demo })
-  const [sub, setSub] = useState(() => bootPortTab({ storage: safeStorage }))
+  const [v3] = useState(investV3Here)
+  const tabs = portTabsFor(v3)
+  const [sub, setSub] = useState(() => bootPortSub(bootPortTab({ storage: safeStorage }), v3))
   const refs = useRef({})
   useEffect(() => { rememberPortTab(sub, safeStorage) }, [sub])
 
@@ -59,7 +67,7 @@ export default function PortfolioTab({ setPage, demo = false, view = 'esencial' 
   const [imp, setImp] = useState(null) // 'csv' | 'json' | null
 
   function onSubKey(e) {
-    const next = tabKeyTarget(e.key, sub, PORT_TABS)
+    const next = tabKeyTarget(e.key, sub, tabs)
     if (!next) return
     e.preventDefault()
     setSub(next)
@@ -150,7 +158,9 @@ export default function PortfolioTab({ setPage, demo = false, view = 'esencial' 
     // Una posición abre su ficha en "Mi posición" (detalle, stop, Editar,
     // Eliminar); un ticker de Movimientos, en la pestaña útil.
     openAsset: (tk, opts) => openAsset(setPage, tk, opts),
-    goTargets: () => setSub('objetivos'),
+    goTargets: () => {
+      if (v3 && onTab) { queuePlanSection('objetivos'); onTab('planificar') } else setSub('objetivos')
+    },
     goPositions: () => setSub('posiciones'),
     setDispCcy,
     dispCcy,
@@ -172,7 +182,7 @@ export default function PortfolioTab({ setPage, demo = false, view = 'esencial' 
   return (
     <div className={s.wrap}>
       <div role="tablist" aria-label={t('pf.tabsLabel')} className={s.subtabs}>
-        {PORT_TABS.map(k => (
+        {tabs.map(k => (
           <button key={k} ref={el => { refs.current[k] = el }} type="button" role="tab" id={`pf-tab-${k}`}
             aria-selected={sub === k} aria-controls={`pf-panel-${k}`} tabIndex={sub === k ? 0 : -1}
             className={s.subtab} onClick={() => setSub(k)} onKeyDown={onSubKey}>
@@ -188,7 +198,7 @@ export default function PortfolioTab({ setPage, demo = false, view = 'esencial' 
         {sub === 'posiciones' && <Positions {...common} actions={actions} targets={targets} />}
         {sub === 'movimientos' && <Movements {...common} actions={actions} expenses={app.expenses} setAsides={app.setAsides} />}
         {sub === 'dividendos' && <Dividends {...common} actions={actions} />}
-        {sub === 'objetivos' && <Targets {...common} actions={actions} targets={targets} setTargets={setTargets} />}
+        {sub === 'objetivos' && !v3 && <Targets {...common} actions={actions} targets={targets} setTargets={setTargets} />}
       </div>
 
       <PositionSheet open={!!pos} onClose={() => setPos(null)} prev={pos?.prev || null} prefill={pos?.prefill || null}

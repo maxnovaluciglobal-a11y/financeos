@@ -11,6 +11,11 @@
 // 26-nov-2026: una sola tarjeta "Cómo lo repartes" (símbolos, reparto, guardar
 // y el enlace a Tus tramos), sin la regla de riesgo (está en la calculadora de
 // Tus tramos) y "¿Cuánto podrías tener?" plegada.
+// Fase 3 (uiFlags.investV3, prop `v3`): esta tarjeta ES "Repartir un monto",
+// la única vista de Planificar. Un monto, cómo se reparte y el interruptor
+// "Escalonar por medias": encendido, debajo van los tramos (renderStagger, que
+// arma Oportunidades con este monto y este reparto). Sin reparto escrito,
+// arranca según tus objetivos o parejo entre tus posiciones (como Tus tramos).
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import Money, { useMoney } from '../../../components/Money.jsx'
@@ -24,6 +29,7 @@ import { rememberPortTab, tabKeyTarget } from '../../../utils/investNav.js'
 import { moneyLocale } from '../../../utils/index.js'
 import { APORTE_EVENT, readAporte } from '../hoy/aporteStore.js'
 import Fold from './Fold.jsx'
+import { readLadder } from '../reglas/rulePrefs.js'
 import s from './planificar.module.css'
 
 const readKey = (k) => { try { return localStorage.getItem(k) } catch { return null } }
@@ -60,8 +66,31 @@ function Segs({ label, id, value, options, onChange }) {
   )
 }
 
-export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, onSavePlan, onDeposit, onTab, onGoOpp = null, arriveUsd = null }) {
+// Interruptor con su etiqueta visible (patrón de Ajustes: role="switch").
+export function StaggerSwitch({ t, on, onChange }) {
+  return (
+    <div className={s.switchRow}>
+      <span id="plan-stagger-l" className={s.switchLabel}>{t('plan.v3.stagger')}</span>
+      <button type="button" role="switch" aria-checked={!!on} aria-labelledby="plan-stagger-l" aria-describedby="plan-stagger-help"
+        className={s.switchBtn} onClick={() => onChange(!on)}>
+        <span className={s.switchTrack} aria-hidden="true"><span className={s.switchKnob} /></span>
+      </button>
+    </div>
+  )
+}
+
+// Reparto de partida en la vista única: hacia tus objetivos si hay, si no
+// parejo entre tus posiciones. [] sin posiciones.
+export function startAlloc(base, targets) {
+  if (!base.length) return []
+  const byTargets = targets && Object.keys(targets).length ? allocByDrift(base, targets) : []
+  return byTargets.length ? byTargets : equalAlloc(base.map(b => b.t))
+}
+
+export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, onSavePlan, onDeposit, onTab, onGoOpp = null, arriveUsd = null,
+  v3 = false, stagger = false, onStagger = null, renderStagger = null, onGoTargets = null, focusAmount = false, arriveFree = false }) {
   const { m } = useMoney()
+  const amountRef = useRef(null)
   const [monthly, setMonthly] = useState('')
   const [amountErr, setAmountErr] = useState(null)
   const [source, setSource] = useState(null) // 'month' | 'capital' | 'cash' | null
@@ -74,7 +103,9 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
   const [proj, setProj] = useState({ years: String(DEFAULT_PROJ.years), rate: String(DEFAULT_PROJ.rate), initial: '' })
   // El monto que trae "Repartir" de Resumen manda sobre el guardado (en el
   // ejemplo no se guarda: solo viaja así).
-  const [monthAporte, setMonthAporte] = useState(() => arriveUsd || readAporte(readKey))
+  // Fase 3: "Repartir US$… libres de tu capital" (Tus reglas hoy) trae lo
+  // libre del capital, no el aporte del mes (arriveFree).
+  const [monthAporte, setMonthAporte] = useState(() => (arriveFree ? null : arriveUsd) || readAporte(readKey))
   const [projOpen, setProjOpen] = useState(false)
 
   // El aporte del mes que Resumen pasa a Planificar (hoy/aporteStore.js).
@@ -85,6 +116,7 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
   }, [])
   // Al entrar, si llegó un aporte desde Resumen y no hay monto escrito, se usa.
   useEffect(() => {
+    if (arriveFree && arriveUsd > 0 && !seed) { setMonthly(String(arriveUsd)); setSource('capital'); return }
     if (monthAporte && monthly === '' && !seed) { setMonthly(String(monthAporte)); setSource('month') }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps -- solo al montar
 
@@ -98,6 +130,20 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
 
   const amount = amountOf(monthly)
   const base = useMemo(() => rebalanceBase(pb.positions.rows), [pb.positions.rows])
+  // Vista única: un reparto de partida, una sola vez (si luego lo vacías, queda vacío).
+  const started = useRef(false)
+  useEffect(() => {
+    if (!v3 || started.current || seed || !base.length) return
+    started.current = true
+    setAlloc(a => (a.length ? a : startAlloc(base, targets)))
+  }, [v3, seed, base, targets])
+  // Llegada desde Resumen ("Repartir"): el foco va al monto.
+  useEffect(() => {
+    if (!v3 || !focusAmount) return
+    const el = amountRef.current
+    el?.scrollIntoView?.({ block: 'center' })
+    el?.focus?.({ preventScroll: true })
+  }, [v3, focusAmount])
   const invested = pb.positions.totals?.cost || 0
   const free = capital > 0 ? Math.max(0, capital - invested) : null
   const cash = pb.ledger?.usesCash && pb.ledger.cash > 0 ? pb.ledger.cash : null
@@ -137,17 +183,18 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
   // (años y rendimiento) y cada % del reparto dentro de las reglas.
   const projBad = !pr.ok && (pr.fields.years || pr.fields.rate)
   const saveBlock = projBad ? 'proj' : !allocSaveable(cleanAlloc) ? 'alloc' : null
-  const planInput = { m: amount, cad, lad, alloc: cleanAlloc, yrs: num(proj.years), rate: num(proj.rate) }
+  const planInput = { m: amount, cad, lad: v3 && stagger ? readLadder() : lad, alloc: cleanAlloc, yrs: num(proj.years), rate: num(proj.rate) }
+  const goTargets = v3 && onGoTargets ? onGoTargets : onTab ? () => { rememberPortTab('objetivos', safeStore); onTab('portafolio') } : null
 
   return (
     <>
       <section className={s.card} aria-labelledby="plan-ap-title">
-        <h2 id="plan-ap-title" className={s.title}>{t('plan.ap.title')}</h2>
+        <h2 id="plan-ap-title" className={s.title}>{t(v3 ? 'plan.v3.title' : 'plan.ap.title')}</h2>
         {editing && <p className={s.editing}>{t('plan.pl.editing', { name: editing.label })}</p>}
 
         <label className={s.field}>
-          <span className={s.fieldLabel}>{t('plan.ap.amount')}</span>
-          <input className={s.input} value={monthly} onChange={onAmount} inputMode="decimal" autoComplete="off" aria-invalid={!!amountErr || undefined} aria-describedby={amountErr ? 'plan-ap-amount-err' : undefined} />
+          <span className={s.fieldLabel}>{t(v3 ? 'plan.v3.amount' : 'plan.ap.amount')}</span>
+          <input ref={amountRef} className={s.input} value={monthly} onChange={onAmount} inputMode="decimal" autoComplete="off" aria-invalid={!!amountErr || undefined} aria-describedby={amountErr ? 'plan-ap-amount-err' : undefined} />
         </label>
         {amountErr && <p id="plan-ap-amount-err" className={s.error}>{t(`plan.ap.err.${amountErr}`)}</p>}
         <div className={s.row}>
@@ -176,8 +223,8 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
         )}
         {preset && (
           <div className={s.row} aria-live="polite">
-            <p className={preset === 'targetsOk' ? s.ok : s.note}>{t(`plan.ap.alloc.${preset}`)}</p>
-            {preset === 'noTargets' && onTab && <button type="button" className={s.link} onClick={() => { rememberPortTab('objetivos', safeStore); onTab('portafolio') }}>{t('plan.ap.alloc.goTargets')}</button>}
+            <p className={preset === 'targetsOk' ? s.ok : s.note}>{t(v3 && preset === 'noTargets' ? 'plan.v3.noTargets' : `plan.ap.alloc.${preset}`)}</p>
+            {preset === 'noTargets' && goTargets && <button type="button" className={s.link} onClick={goTargets}>{t('plan.ap.alloc.goTargets')}</button>}
           </div>
         )}
         {alloc.length === 0 ? <p className={s.note}>{t('plan.ap.alloc.empty')}</p> : (
@@ -204,7 +251,13 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
         </form>
         {add.err && <p className={s.error} role="alert">{t(`plan.ap.alloc.err.${add.err}`)}</p>}
 
-        <div className={s.wrap} aria-live="polite">
+        {v3 && onStagger && (
+          <>
+            <StaggerSwitch t={t} on={stagger} onChange={onStagger} />
+            <p id="plan-stagger-help" className={s.note}>{t('plan.v3.staggerHelp')}</p>
+          </>
+        )}
+        {v3 && stagger && renderStagger ? renderStagger({ amount: amount > 0 ? amount : null, alloc: cleanAlloc }) : <div className={s.wrap} aria-live="polite">
           {!split.ok ? (
             alloc.length > 0 && <p className={s.note}>{split.error === 'sum' ? t('plan.ap.res.sum', { sum: pctTxt(sum) }) : t('plan.ap.res.none')}</p>
           ) : (
@@ -219,7 +272,7 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
               </div>
             </>
           )}
-        </div>
+        </div>}
         {split.ok && (
           <div className={s.row}>
             <button type="button" className={`${s.btn} ${s.btnPrimary}`} disabled={!!saveBlock} aria-describedby={saveBlock ? 'plan-ap-save-block' : undefined} onClick={() => onSavePlan(planInput)}>{editing ? t('plan.pl.update') : t('plan.ap.savePlan')}</button>
@@ -228,7 +281,7 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
           </div>
         )}
         {split.ok && saveBlock && <p id="plan-ap-save-block" className={s.error}>{t(`plan.ap.saveBlock.${saveBlock}`)}</p>}
-        {onGoOpp
+        {v3 ? null : onGoOpp
           ? <button type="button" className={s.link} onClick={onGoOpp}>{t('plan.ap.ladderHint')}</button>
           : <p className={s.note}>{t('plan.ap.ladderHint')}</p>}
         <p className={s.note}>{t('plan.ap.foot')}</p>

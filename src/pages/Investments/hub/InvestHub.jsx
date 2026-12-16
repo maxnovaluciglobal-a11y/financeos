@@ -183,7 +183,7 @@ export default function InvestHub({ setPage, demo = false }) {
         {tab === 'resumen'
           ? <Suspense fallback={loadingHoy}><Hoy demo={demo} onOpen={open} onTab={go} view={view} scene={scene} tabs={inScene ? sceneTabs : null} tools={inScene ? searchToggle : null} head={inScene ? head : null} /></Suspense>
           : tab === 'portafolio'
-            ? <PortfolioTab setPage={setPage} demo={demo} view={view} />
+            ? <PortfolioTab setPage={setPage} demo={demo} view={view} onTab={go} />
             : tab === 'mercado'
               ? <Suspense fallback={<p className={s.wipBody} role="status">{t('invest.mkt.fresh.loading')}</p>}><Market demo={demo} onOpen={open} onTab={go} view={view} /></Suspense>
               : tab === 'siguiendo'

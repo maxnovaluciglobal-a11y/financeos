@@ -56,6 +56,7 @@ import { shows } from '../../../utils/investView.js'
 import PutSummary from '../esencial/PutSummary.jsx'
 import { commitAporte, readAporte } from './aporteStore.js'
 import { queuePlanAporte } from '../../../utils/investNav.js'
+import { investV3Here } from '../../../utils/uiFlags.js'
 import { isSample } from '../../../demo/demoMarketApi.js'
 import ValueChart from './ValueChart.jsx'
 import SceneTicker from './SceneTicker.jsx'
@@ -192,7 +193,7 @@ function AporteBanner({ a, usd, pending, onGo, onClose, sym, noRate }) {
       <div>
         <h2 id="hoy-aporte-banner" className={s.bannerTitle}>{t('invest.hoy.aporteBanner.title')}</h2>
         <p className={s.bannerBody}>{t(a.n === 1 ? 'invest.hoy.aporteBanner.one' : 'invest.hoy.aporteBanner.many', { n: a.n, amount: amount + approx })}</p>
-        <p className={s.bannerBody}>{done ? t('invest.hoy.aporteBanner.done') : t('invest.hoy.aporteBanner.next')}</p>
+        <p className={s.bannerBody}>{t(`invest.hoy.aporteBanner.${done ? 'done' : 'next'}${investV3Here() ? 'V3' : ''}`)}</p>
         {noRate && <p className={s.fieldErr} role="alert"><AlertTriangle size={14} aria-hidden="true" />{t('invest.hoy.aporteBanner.noRate', { ccy: noRate })}</p>}
       </div>
       <div className={s.bannerActs}>
@@ -436,7 +437,7 @@ function BandLinks({ cash, money, onSplit, why, whyOpen, onWhy, whyId }) {
       <p className={s.bandLine}>
         {has && <><span><Money>{t('invest.hoy.band.uninvested', { v: money(cash) })}</Money></span><span aria-hidden="true">{'\u00a0·\u00a0'}</span></>}
         <button type="button" className={s.bandBtn} onClick={onSplit}
-          aria-label={has ? t('invest.hoy.band.splitAria', { v: money(cash) }) : undefined}>
+          aria-label={has ? t(investV3Here() ? 'invest.hoy.band.splitAriaV3' : 'invest.hoy.band.splitAria', { v: money(cash) }) : undefined}>
           {t(has ? 'invest.hoy.band.split' : 'invest.hoy.band.splitAny')}
         </button>
       </p>

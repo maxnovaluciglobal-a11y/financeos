@@ -151,3 +151,6 @@ button.tk:focus-visible { outline: 2px solid var(--focus, var(--tx)); outline-of
 .how summary:focus-visible { outline: 2px solid var(--focus, var(--tx)); outline-offset: 2px; border-radius: 6px; }
 .how > p, .how > div { margin: 0 0 8px; }
 .how[open] > summary { margin-bottom: 4px; }
+
+/* Fase 3: dentro de "Repartir un monto" (Escalonar por medias), sin tarjeta propia. */
+.ext { container: tramos / inline-size; display: flex; flex-direction: column; gap: 14px; padding-top: 14px; border-top: 1px solid var(--brd); }

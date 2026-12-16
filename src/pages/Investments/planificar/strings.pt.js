@@ -201,4 +201,13 @@ export default {
   'plan.pl.err.notLoaded': 'Seus planos salvos não carregaram. Para não apagá-los, carregue-os de novo antes de salvar.',
   'plan.pl.err.plans_full': 'Você já tem {n} planos salvos. Apague um para salvar outro.',
   'plan.pl.err.plans_too_big': 'Seus planos já ocupam todo o espaço disponível na sua conta. Apague um para salvar outro.',
+
+  // Fase 3 (uiFlags.investV3): una sola vista y Objetivos en Planificar.
+  'plan.v3.title': 'Distribuir um valor',
+  'plan.v3.amount': 'Valor (US$)',
+  'plan.v3.stagger': 'Escalonar pelas médias',
+  'plan.v3.staggerHelp': 'Divide a parte de cada símbolo em faixas, uma por média móvel (20, 50, 100 e 200 dias), e mostra quais faixas cumprem hoje a sua regra.',
+  'plan.v3.noTargets': 'Você ainda não definiu metas. Pode defini-las em Metas, mais abaixo.',
+  'plan.tg.title': 'Metas',
+  'plan.pl.emptyBodyV3': 'Salve um cálculo de «Quanto posso perder se der errado?» ou uma divisão de «Distribuir um valor» para ver de novo depois.',
 }

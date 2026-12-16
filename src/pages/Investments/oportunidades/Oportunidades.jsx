@@ -17,6 +17,10 @@
 //     abre con un toque (las cuentas y el aviso completo adentro).
 // La calculadora "¿Cuánto puedo perder si sale mal?" va debajo de esta
 // tarjeta, plegada (planificar/Planificar.jsx).
+// Fase 3 (uiFlags.investV3, 16-dic-2026): dentro de "Repartir un monto" con
+// "Escalonar por medias" encendido, `ext` trae el monto y el reparto entre
+// activos de esa tarjeta (planificar/Aportes.jsx). Aquí no se repiten: quedan
+// la tabla, la escalera, la regla de RSI y el resumen.
 // Encuadre (Chile, CMF): información educativa; un cálculo con las reglas de la
 // persona, nunca "compra" ni un orden de conveniencia (la lista sigue el orden
 // del portafolio, por valor).
@@ -71,7 +75,7 @@ function Radios({ label, id, value, options, onChange }) {
   )
 }
 
-export default function Oportunidades({ pb, fmt, demo, capital, targets, arriveUsd = null, focus = null, onTab, onOpen, onDeposit }) {
+export default function Oportunidades({ pb, fmt, demo, capital, targets, arriveUsd = null, focus = null, onTab, onOpen, onDeposit, ext = null }) {
   const { t, ready } = useOppT()
   const { m } = useMoney()
 
@@ -90,7 +94,14 @@ export default function Oportunidades({ pb, fmt, demo, capital, targets, arriveU
   }, [demo])
   const watchItems = useMemo(() => watch.filter(w => !mine.some(x => x.t === w)).map(w => ({ t: w, type: /-USD$/.test(w) ? 'Crypto' : 'Stock' })), [watch, mine])
   const items = useMemo(() => [...mine, ...watchItems], [mine, watchItems])
-  const rd = useReadings({ demo, items })
+  // Con `ext`, también los símbolos del reparto que no tienes ni sigues.
+  const extKey = ext ? (ext.alloc || []).map(a => a.t).join(',') : ''
+  const readItems = useMemo(() => {
+    if (!extKey) return items
+    const extra = extKey.split(',').filter(x => x && !items.some(i => i.t === x)).map(x => ({ t: x, type: /-USD$/.test(x) ? 'Crypto' : 'Stock' }))
+    return extra.length ? [...items, ...extra] : items
+  }, [items, extKey])
+  const rd = useReadings({ demo, items: readItems })
 
   // ── Reparto ──
   // Límites de Starter (apagados por defecto: limits = null y no cambia nada).
@@ -121,14 +132,14 @@ export default function Oportunidades({ pb, fmt, demo, capital, targets, arriveU
     }
   }, [focus, ready])
 
-  const amt = amountOf(raw)
-  const amountErr = raw !== '' && !(amt > 0)
+  const amt = ext ? (Number(ext.amount) > 0 ? Number(ext.amount) : NaN) : amountOf(raw)
+  const amountErr = !ext && raw !== '' && !(amt > 0)
   const autoAlloc = useMemo(() => {
     if (method === 'targets') return hasTargets ? allocByDrift(base, targets) : []
     if (method === 'equal') return equalAlloc(base.map(b => b.t))
     return null
   }, [method, hasTargets, base, targets])
-  const alloc = splitForTramos((method === 'manual' ? manual || [] : autoAlloc || []).filter(a => Number(a.p) > 0), limits).shown
+  const alloc = splitForTramos((ext ? ext.alloc || [] : method === 'manual' ? manual || [] : autoAlloc || []).filter(a => Number(a.p) > 0), limits).shown
   function pickMethod(v) {
     if (v === 'manual' && !manual) setManual((autoAlloc && autoAlloc.length ? autoAlloc : equalAlloc(base.map(b => b.t))).map(a => ({ ...a })))
     setMethod(v)
@@ -138,7 +149,7 @@ export default function Oportunidades({ pb, fmt, demo, capital, targets, arriveU
 
   const plan = planCapital({ amount: amt, alloc, readings: rd.readings, ladder: lad, rsiRule })
   const pending = alloc.filter(a => !(a.t in rd.readings)).map(a => a.t)
-  const math = method === 'targets' && hasTargets ? driftMath(base, targets) : null
+  const math = !ext && method === 'targets' && hasTargets ? driftMath(base, targets) : null
   const numTxt = (v) => Number(v).toLocaleString(moneyLocale(), { maximumFractionDigits: 1 })
   const pctTxt = (v) => pctIn(t, numTxt(v))
   const wTxt = (k) => (LADDERS[k] || []).map(w => Math.round(w * 100)).join('/')
@@ -151,8 +162,8 @@ export default function Oportunidades({ pb, fmt, demo, capital, targets, arriveU
   const showTable = !loadingNow && rd.phase !== 'error' && items.length > 0
   const bar = (v) => (plan.ok && plan.total > 0 ? `${(v / plan.total) * 100}%` : '0%')
   return (
-    <section className={`${p.card} ${s.card}`} aria-labelledby="opp-title">
-      <h2 id="opp-title" className={p.title}>{t('opp.title')}</h2>
+    <section className={ext ? s.ext : `${p.card} ${s.card}`} aria-labelledby="opp-title">
+      {ext ? <h3 id="opp-title" className={p.subTitle}>{t('opp.title')}</h3> : <h2 id="opp-title" className={p.title}>{t('opp.title')}</h2>}
 
       {/* 1 · Matriz y leyenda */}
       <div aria-live="polite">
@@ -180,8 +191,8 @@ export default function Oportunidades({ pb, fmt, demo, capital, targets, arriveU
       {/* Un solo aviso de ejemplo por pantalla: en el demo ya lo dice Planificar arriba. */}
       {!demo && sampleList.length > 0 && <p className={p.note}>{t('opp.sample', { list: sampleList.join(', ') })}</p>}
 
-      {/* 2 · Monto y cómo se reparte */}
-      <div ref={capRef} className={s.split}>
+      {/* 2 · Monto y cómo se reparte (con `ext`, en la tarjeta de arriba) */}
+      {!ext && <div ref={capRef} className={s.split}>
         <label className={p.field}>
           <span className={p.fieldLabel}>{t('opp.cap.amount')}</span>
           <input className={p.input} value={raw} onChange={e => { setRaw(e.target.value); setSrc(null) }} inputMode="decimal" autoComplete="off"
@@ -197,12 +208,12 @@ export default function Oportunidades({ pb, fmt, demo, capital, targets, arriveU
           </div>
         )}
         {src === 'arrived' && <p className={p.note}>{t('opp.cap.arrived', { v: m(fmt.money(amt)) })}</p>}
-      </div>
+      </div>}
 
       <div className={s.setRow}>
         <SlidersHorizontal size={18} strokeWidth={2} aria-hidden="true" className={s.setIc} />
         <p className={s.setTxt} id="opp-set-sum">
-          <b>{t(`opp.set.m.${method}`)}</b>{' · '}
+          {!ext && <><b>{t(`opp.set.m.${method}`)}</b>{' · '}</>}
           <span>{t('opp.set.lad', { w: wTxt(lad) })}</span>{' · '}
           <span>{t(rsiRule ? 'opp.set.rsiOn' : 'opp.set.rsiOff')}</span>
         </p>
@@ -210,9 +221,9 @@ export default function Oportunidades({ pb, fmt, demo, capital, targets, arriveU
           onClick={() => setSetOpen(o => !o)}>{t(setOpen ? 'opp.set.close' : 'opp.set.change')}</button>
       </div>
       <div id="opp-settings" className={s.settings} hidden={!setOpen}>
-        <Radios label={t('opp.cap.between')} id="opp-between" value={method} onChange={pickMethod}
-          options={[{ value: 'targets', label: t('opp.cap.m.targets') }, { value: 'equal', label: t('opp.cap.m.equal') }, { value: 'manual', label: t('opp.cap.m.manual') }]} />
-        {method === 'manual' && (
+        {!ext && <Radios label={t('opp.cap.between')} id="opp-between" value={method} onChange={pickMethod}
+          options={[{ value: 'targets', label: t('opp.cap.m.targets') }, { value: 'equal', label: t('opp.cap.m.equal') }, { value: 'manual', label: t('opp.cap.m.manual') }]} />}
+        {!ext && method === 'manual' && (
           <>
             <ul className={p.allocList}>
               {(manual || []).map(a => (
@@ -239,14 +250,14 @@ export default function Oportunidades({ pb, fmt, demo, capital, targets, arriveU
         </label>
         <p id="opp-rsi-help" className={p.note}>{t(rsiRule ? 'opp.cap.rsiHelpOn' : 'opp.cap.rsiHelpOff')}</p>
       </div>
-      {method === 'targets' && !hasTargets && (
+      {!ext && method === 'targets' && !hasTargets && (
         <div className={p.row}>
           <p className={p.note}>{t('opp.cap.noTargets')}</p>
           {onTab && <button type="button" className={p.link} onClick={() => { rememberPortTab('objetivos', safeStore); onTab('portafolio') }}>{t('opp.cap.goTargets')}</button>}
         </div>
       )}
-      {method !== 'manual' && !base.length && <p className={p.note}>{t('opp.cap.noBase')}</p>}
-      {method === 'manual' && alloc.length > 0 && (
+      {!ext && method !== 'manual' && !base.length && <p className={p.note}>{t('opp.cap.noBase')}</p>}
+      {!ext && method === 'manual' && alloc.length > 0 && (
         <p className={allocReady(alloc) ? p.ok : p.error} aria-live="polite">{allocReady(alloc) ? t('opp.cap.sumOk') : t('opp.cap.sumBad', { sum: pctTxt(pctSum(alloc)) })}</p>
       )}
 
@@ -269,7 +280,7 @@ export default function Oportunidades({ pb, fmt, demo, capital, targets, arriveU
         {plan.ok && pending.length > 0 && <p className={p.note} role="status">{t('opp.res.pending', { list: pending.join(', ') })}</p>}
       </div>
       {plan.ok && plan.reassigned && <p className={p.note}>{t('opp.res.reassigned')}</p>}
-      {plan.ok && onDeposit && (
+      {plan.ok && onDeposit && !ext && (
         <button type="button" className={p.link} onClick={() => onDeposit({ type: 'deposit', amount: String(amt), currency: 'USD', source: null })}>{t('opp.res.deposit')}</button>
       )}
 
@@ -282,7 +293,7 @@ export default function Oportunidades({ pb, fmt, demo, capital, targets, arriveU
         <p className={s.edu} role="note">{t('opp.edu')} {t('opp.res.moves')}</p>
         {demo && !sampleList.length && rd.phase === 'ready' && items.length > 0 && <p className={p.note}>{t('opp.live')}</p>}
         <p className={p.note}>{t('opp.cap.lumpNote')}</p>
-        {plan.ok && <MathSteps plan={plan} t={t} fmt={fmt} m={m} pctTxt={pctTxt} numTxt={numTxt} lad={lad} rsiRule={rsiRule} method={method} math={math} alloc={alloc} />}
+        {plan.ok && <MathSteps plan={plan} t={t} fmt={fmt} m={m} pctTxt={pctTxt} numTxt={numTxt} lad={lad} rsiRule={rsiRule} method={ext ? 'manual' : method} math={math} alloc={alloc} />}
         {['sma', 'tramo', 'days', 'rsi', 'data'].map(k => <p key={k} className={p.note}>{t(`opp.how.${k}`)}</p>)}
       </details>
     </section>

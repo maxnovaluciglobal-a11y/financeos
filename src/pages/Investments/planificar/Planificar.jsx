@@ -19,6 +19,14 @@
 // mensual y el reparto de tu capital disponible; stop, R, límite por posición
 // y la escalera de medias móviles, solo en Vista completa. "Repartir" en
 // Resumen abre Aportes con el monto (investNav.queuePlanAporte).
+// Fase 3 (uiFlags.investV3, 16-dic-2026): sin sub-pestañas. Una sola vista,
+// "Repartir un monto" (Aportes.jsx con `v3`): el monto, cómo se reparte y el
+// interruptor "Escalonar por medias", que muestra debajo los tramos de antes
+// (Oportunidades con `ext`). Al pie, plegados: Objetivos (antes en Portafolio,
+// ahora guardados en la cuenta), la calculadora con la regla de riesgo,
+// "¿Cuánto podrías tener?" y los planes guardados. Lo que pedía una parte
+// vieja abre lo suyo (normPlanArrival). El interruptor se recuerda en el
+// dispositivo (STAGGER_KEY: un 0/1, sin tickers).
 import { INVEST_ORIGIN } from '../../../core/investBridge.js'
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../../../context/AppContext.jsx'
@@ -31,6 +39,9 @@ import { validateCapital, validateRiskRule } from '../../../core/investData.js'
 import { amount, applyPlanChange, MAX_PLANS, newPlanId, normalizePlan, tradePlanFrom } from '../../../utils/investPlan.js'
 import { shows } from '../../../utils/investView.js'
 import { takePlanQueue } from '../../../utils/investNav.js'
+import { investV3Here } from '../../../utils/uiFlags.js'
+import Targets from '../portfolio/Targets.jsx'
+import { queuePortIntent } from '../portfolio/intentQueue.js'
 import Calculator, { ruleDecimals } from './Calculator.jsx'
 import Aportes from './Aportes.jsx'
 import Plans, { planLabel } from './Plans.jsx'
@@ -50,6 +61,23 @@ export function normPlanSub(sub) {
   if (sub === 'planes') return { sub: 'aportes', calc: false, plans: true }
   return { sub: PLAN_SUBS.includes(sub) ? sub : DEFAULT_PLAN_SUB, calc: false, plans: false }
 }
+
+// Fase 3: lo que pedía cada parte vieja, en la vista única. stagger: true lo
+// enciende, null deja el que estaba; focus: el monto recibe el foco al llegar.
+export function normPlanArrival(sub, { usd = null, focus = null } = {}) {
+  const out = { stagger: null, calc: false, plans: false, targets: false, focus: false }
+  if (sub === 'oportunidades') { out.stagger = true; out.focus = focus === 'split' || Number(usd) > 0 }
+  else if (sub === 'aportes') out.focus = Number(usd) > 0
+  else if (sub === 'calc') out.calc = true
+  else if (sub === 'planes') out.plans = true
+  else if (sub === 'objetivos') out.targets = true
+  return out
+}
+export const STAGGER_KEY = 'fos_invest_plan_stagger'
+export function readStagger(storage) {
+  try { return storage?.getItem(STAGGER_KEY) === '1' } catch { return false }
+}
+const localStore = () => { try { return typeof localStorage !== 'undefined' ? localStorage : null } catch { return null } }
 
 const USD = { ccy: 'USD', rate: 1, fallback: false, missing: false }
 
@@ -148,13 +176,22 @@ export default function Planificar({ demo = false, view, onTab, onOpen }) {
   const toast = useCallback((msg, type = 'ok', action = null) => showToast?.(msg, type, action), [showToast])
   const pb = usePortfolioBook({ demo })
   const fmt = useMemo(() => makeFmt({ disp: USD, currency: settings.currency, language: settings.language }), [settings.currency, settings.language])
-  const [targets] = useTargets()
   // Lo pedido desde Resumen: Oportunidades (queue.js) o Aportes (investNav).
   const [arrival] = useState(() => { const o = takeOppQueue(); const a = takePlanQueue(); return o || a })
+  const [v3] = useState(investV3Here)
   const [boot] = useState(() => normPlanSub(arrival?.sub))
+  const [arr] = useState(() => normPlanArrival(arrival?.sub, arrival || {}))
   const [sub, setSub] = useState(boot.sub)
-  const [calcOpen, setCalcOpen] = useState(boot.calc)
-  const [plansOpen, setPlansOpen] = useState(boot.plans)
+  const [calcOpen, setCalcOpen] = useState(v3 ? arr.calc : boot.calc)
+  const [plansOpen, setPlansOpen] = useState(v3 ? arr.plans : boot.plans)
+  const [tgOpen, setTgOpen] = useState(arr.targets)
+  const [stagger, setStaggerState] = useState(() => arr.stagger ?? readStagger(localStore()))
+  const setStagger = useCallback((on) => {
+    setStaggerState(on)
+    try { localStore()?.setItem(STAGGER_KEY, on ? '1' : '0') } catch { /* modo privado: vale en esta visita */ }
+  }, [])
+  const [targets, setTargets] = useTargets()
+  const tgHead = useRef(null)
   const refs = useRef({})
   const calcHead = useRef(null)
   const plansHead = useRef(null)
@@ -250,8 +287,24 @@ export default function Planificar({ demo = false, view, onTab, onOpen }) {
     })
   }
 
+  // Fase 3: abre la sección pedida y la lleva a la vista.
+  function goV3(next, { top = false } = {}) {
+    const n = normPlanArrival(next)
+    if (n.stagger) setStagger(true)
+    if (n.calc) setCalcOpen(true)
+    if (n.plans) setPlansOpen(true)
+    if (n.targets) setTgOpen(true)
+    const target = n.calc ? calcHead : n.plans ? plansHead : n.targets ? tgHead : null
+    const run = () => {
+      const el = target?.current || (top || next === 'aportes' || next === 'oportunidades' ? refs.current.v3 : null)
+      el?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
+      el?.focus?.({ preventScroll: true })
+    }
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run)
+  }
   // go('calc') y go('planes') siguen valiendo: abren la sección en su parte.
   function go(next, { top = false } = {}) {
+    if (v3) { goV3(next, { top }); return }
     const n = normPlanSub(next)
     setSub(n.sub)
     if (n.calc) setCalcOpen(true)
@@ -279,6 +332,15 @@ export default function Planificar({ demo = false, view, onTab, onOpen }) {
     if (editing && ((next === 'oportunidades' && editing.k !== 'trade') || (next === 'aportes' && editing.k !== 'aporte'))) setEditing(null)
     setSub(next)
   }
+
+  const loaded = ready && pb.phase !== 'loading' && pb.phase !== 'error'
+  const arrivedScroll = useRef(false)
+  useEffect(() => {
+    if (!v3 || !loaded || arrivedScroll.current) return
+    arrivedScroll.current = true
+    const el = arr.calc ? calcHead.current : arr.plans ? plansHead.current : arr.targets ? tgHead.current : null
+    if (el) { el.scrollIntoView?.({ block: 'start' }); el.focus?.({ preventScroll: true }) }
+  }, [v3, loaded, arr])
 
   async function recordTrade(form) {
     const r = await pb.recordTrade(form)
@@ -308,6 +370,60 @@ export default function Planificar({ demo = false, view, onTab, onOpen }) {
     <div className={s.row}><button type="button" className={s.link} onClick={() => setEditing(null)}>{t('plan.pl.stopEditing')}</button></div>
   )
   const full = shows(view, 'riskR')
+  const calcFold = (
+    <Fold id="plan-calc" title={t(full ? 'plan.calc.titleFull' : 'plan.calc.title')} open={calcOpen} onToggle={() => setCalcOpen(o => !o)} headRef={calcHead}>
+      <RuleCard t={t} fmt={fmt} rule={rule} capital={pb.capital} view={view} demo={demo} onSaveRule={saveRule} onSaveCapital={saveCapital} flat />
+      {stopEditing('trade')}
+      <Calculator {...common} rule={rule} capital={pb.capital} seed={calcSeed} editing={editing?.k === 'trade' ? editing : null}
+        onSavePlan={saveTradePlan} onAddToPortfolio={(prefill) => setTrade(prefill)} embedded />
+    </Fold>
+  )
+  const plansFold = (
+    <Fold id="plan-pl" title={t('plan.pl.title')} count={plans.phase === 'ready' ? plans.list.length : null} open={plansOpen} onToggle={() => setPlansOpen(o => !o)} headRef={plansHead}>
+      <Plans plans={plans} fmt={fmt} t={t} demo={demo} rates={pb.rates.rates} embedded v3={v3}
+        onOpen={openPlan} onRename={renamePlan} onDelete={deletePlan} onGoCalc={() => go('calc')} onRetry={loadPlans} />
+    </Fold>
+  )
+  const sourcesFoot = (
+    <p className={s.sourcesFoot}>
+      <a href={`${INVEST_ORIGIN}/datos-y-licencias.html`} target="_blank" rel="noopener noreferrer" className={s.link}>{t('plan.sources')}</a>
+    </p>
+  )
+  const tradeSheet = (
+    <TradeSheet open={!!trade} onClose={() => setTrade(null)} prefill={trade} onSave={recordTrade}
+      tickers={knownTickers} knownTickers={knownTickers} hasDeposits={pb.ops.some(o => o.type === 'deposit')} />
+  )
+
+  if (v3) {
+    const arriveUsd = arrival?.usd > 0 ? arrival.usd : null
+    const tgActions = { addPosition: () => { queuePortIntent('add'); onTab?.('portafolio') } }
+    return (
+      <div className={s.wrap}>
+        {demo && <p className={s.sample}>{t('plan.sample')}</p>}
+        {/* Destino de "Repartir" (Resumen) y de abrir un plan de aporte: el título de la vista. */}
+        <div ref={el => { refs.current.v3 = el }} tabIndex={-1} className={s.wrap} role="group" aria-labelledby="plan-ap-title">
+          {stopEditing('aporte')}
+          <Aportes {...common} capital={pb.capital} targets={targets} seed={apSeed} editing={editing?.k === 'aporte' ? editing : null}
+            onSavePlan={saveAportePlan} onDeposit={(prefill) => setTrade(prefill)} onTab={onTab} arriveUsd={arriveUsd} arriveFree={arrival?.sub === 'oportunidades'}
+            v3 stagger={stagger} onStagger={setStagger} focusAmount={arr.focus} onGoTargets={() => go('objetivos')}
+            renderStagger={({ amount, alloc }) => (
+              <Suspense fallback={<p className={s.note} role="status">{t('plan.loading')}</p>}>
+                <Oportunidades pb={pb} fmt={fmt} demo={demo} capital={pb.capital} targets={targets} onTab={onTab} onOpen={onOpen}
+                  ext={{ amount, alloc }} />
+              </Suspense>
+            )} />
+        </div>
+        <Fold id="plan-tg" title={t('plan.tg.title')} open={tgOpen} onToggle={() => setTgOpen(o => !o)} headRef={tgHead}>
+          <Targets pb={pb} fmt={fmt} t={tp} actions={tgActions} targets={targets} setTargets={setTargets} demo={demo} nested />
+        </Fold>
+        {calcFold}
+        {plansFold}
+        {sourcesFoot}
+        {tradeSheet}
+      </div>
+    )
+  }
+
   return (
     <div className={s.wrap}>
       {demo && <p className={s.sample}>{t('plan.sample')}</p>}
