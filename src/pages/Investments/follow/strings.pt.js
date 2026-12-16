@@ -76,6 +76,7 @@ export default {
   'fl.col.actions': 'Ações',
   'fl.col.rule': 'Sua regra',
   'fl.rule.note': 'Sua regra: sua escada de Suas faixas ({lad}) aplicada a cada ativo que você segue, tendo-o ou não.',
+  'fl.rule.noteV3': "Sua regra: sua escada de «Escalonar pelas médias», em Planejar ({lad}), aplicada a cada ativo que você segue, tendo-o ou não.",
   'fl.col.trendHint': 'O preço frente às médias de 50 e 200 dias.',
   'fl.col.rsiHint': 'IFR (14): entre 30 e 70 é a zona neutra.',
   'fl.col.macdHint': 'MACD (12, 26, 9): se o histograma está acima ou abaixo de zero.',

@@ -791,7 +791,7 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
     </>
   )
   const reglas = (
-    <TusReglasHoy items={oppItems} spyRows={spy} vix={vix} demo={demo} sample={fake || histSample} onSee={() => goOpp(false)} onRetry={d.retryHistory}
+    <TusReglasHoy items={oppItems} spyRows={spy} vix={vix} demo={demo} sample={fake || histSample} onSee={() => goOpp(false)} onRetry={d.retryHistory} v3={v3}
       split={oppItems.length ? (
         <button type="button" className={s.link} onClick={() => goOpp(true)}>
           <Money>{oppFree > 0 ? t('invest.hoy.opp.split', { v: money(oppFree) }) : t('invest.hoy.opp.splitAny')}</Money><ChevronRight size={14} aria-hidden="true" />
@@ -912,7 +912,7 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
       {T.fxUnknown > 0 && <p className={s.note} role="note">{t(T.fxUnknown === 1 ? 'invest.hoy.fx.unknownOne' : 'invest.hoy.fx.unknownMany', { n: T.fxUnknown })}</p>}
 
       {/* 4. Tus reglas hoy, en una línea (el detalle se despliega). */}
-      <TusReglasHoy items={oppItems} spyRows={spy} vix={vix} demo={demo} sample={fake || histSample} onSee={() => goOpp(false)} onRetry={d.retryHistory}
+      <TusReglasHoy items={oppItems} spyRows={spy} vix={vix} demo={demo} sample={fake || histSample} onSee={() => goOpp(false)} onRetry={d.retryHistory} v3={v3}
         split={oppItems.length ? (
           <button type="button" className={s.link} onClick={() => goOpp(true)}>
             <Money>{oppFree > 0 ? t('invest.hoy.opp.split', { v: money(oppFree) }) : t('invest.hoy.opp.splitAny')}</Money><ChevronRight size={14} aria-hidden="true" />

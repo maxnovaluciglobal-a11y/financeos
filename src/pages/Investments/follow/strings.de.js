@@ -76,6 +76,7 @@ export default {
   'fl.col.actions': 'Aktionen',
   'fl.col.rule': 'Ihre Regel',
   'fl.rule.note': 'Ihre Regel: Ihre Staffel aus Ihre Tranchen ({lad}) auf jeden Wert angewendet, dem Sie folgen, ob Sie ihn halten oder nicht.',
+  'fl.rule.noteV3': "Ihre Regel: Ihre Staffel aus „Nach Durchschnitten staffeln“ unter Planen ({lad}), auf jeden Wert angewendet, dem Sie folgen, ob Sie ihn halten oder nicht.",
   'fl.col.trendHint': 'Der Kurs gegenüber den Durchschnitten von 50 und 200 Tagen.',
   'fl.col.rsiHint': 'RSI (14): zwischen 30 und 70 ist der neutrale Bereich.',
   'fl.col.macdHint': 'MACD (12, 26, 9): ob das Histogramm über oder unter null liegt.',

@@ -29,6 +29,7 @@ export default {
   'rul.fact.none': 'zu wenig Kursverlauf für die Durchschnitte',
   'rul.fact.loading': 'Durchschnitte werden gelesen',
   'rul.row.aria': '{t}: {state}, {fact}. Ihre Tranchen öffnen',
+  'rul.row.ariaV3': "{t}: {state}, {fact}. In Planen öffnen",
 
   'rul.loading': 'Die Durchschnitte Ihrer Werte werden gelesen…',
   'rul.empty.noPositions': 'Sobald Sie Positionen hinzufügen, sehen Sie hier, wie viele Tranchen heute einen Kurs auf oder unter ihrem Durchschnitt haben.',

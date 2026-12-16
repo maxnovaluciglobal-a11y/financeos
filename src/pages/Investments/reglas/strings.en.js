@@ -29,6 +29,7 @@ export default {
   'rul.fact.none': 'not enough history for the averages',
   'rul.fact.loading': 'reading the averages',
   'rul.row.aria': '{t}: {state}, {fact}. Open Your tranches',
+  'rul.row.ariaV3': "{t}: {state}, {fact}. Open in Plan",
 
   'rul.loading': 'Reading the averages of your assets…',
   'rul.empty.noPositions': 'Once you add holdings, you will see here how many tranches have the price at or below their average today.',

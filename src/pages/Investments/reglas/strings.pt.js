@@ -29,6 +29,7 @@ export default {
   'rul.fact.none': 'sem histórico suficiente para as médias',
   'rul.fact.loading': 'lendo as médias',
   'rul.row.aria': '{t}: {state}, {fact}. Abrir Suas faixas',
+  'rul.row.ariaV3': "{t}: {state}, {fact}. Abrir em Planejar",
 
   'rul.loading': 'Lendo as médias dos seus ativos…',
   'rul.empty.noPositions': 'Quando você adicionar posições, verá aqui quantas faixas têm hoje o preço na média ou abaixo dela.',

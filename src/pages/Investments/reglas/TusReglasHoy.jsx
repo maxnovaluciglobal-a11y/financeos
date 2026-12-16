@@ -78,7 +78,7 @@ function marketLine(m, t) {
  * demo / sample: las preferencias de aviso quedan en memoria y no hay
  * notificación del sistema. rule: { ladder, rsiRule } (por defecto, la de Tus tramos).
  */
-export default function TusReglasHoy({ items = [], spyRows, vix = null, demo = false, sample = false, rule = null, onSee, onRetry, pushState = null, native = null, store = null, now = null, split = null, defaultOpen = false }) {
+export default function TusReglasHoy({ items = [], spyRows, vix = null, demo = false, sample = false, rule = null, onSee, onRetry, pushState = null, native = null, store = null, now = null, split = null, defaultOpen = false, v3 = false }) {
   const { t, ready } = useReglasT()
   const detailId = useId()
   const [open, setOpen] = useState(defaultOpen)
@@ -166,7 +166,7 @@ export default function TusReglasHoy({ items = [], spyRows, vix = null, demo = f
               const fact = factText(r, t)
               return (
                 <li key={r.t} className={s.item}>
-                  <button type="button" className={s.row} onClick={onSee} aria-label={t('rul.row.aria', { t: r.label, state: label, fact })}>
+                  <button type="button" className={s.row} onClick={onSee} aria-label={t(v3 ? 'rul.row.ariaV3' : 'rul.row.aria', { t: r.label, state: label, fact })}>
                     <span className={s.tk}>{r.label}</span>
                     <span className={s.fact}>{fact}</span>
                     <StatePill state={r.state} label={label} />

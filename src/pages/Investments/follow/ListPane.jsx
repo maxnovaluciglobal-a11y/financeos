@@ -308,7 +308,7 @@ export default function ListPane({ t, d, full, demo = false, v3 = false, push, n
         <div className={f.detailsBody}>
           {full && <p className={s.note}>{t('fl.list.introFull')}</p>}
           <p className={s.note}>{t('fl.list.foot2')}</p>
-          {rulesReady && <p className={s.note}>{t('fl.rule.note', { lad: rt(`rul.lad.${rule.ladder}`) })} {rt('rul.edu')}</p>}
+          {rulesReady && <p className={s.note}>{t(v3 ? 'fl.rule.noteV3' : 'fl.rule.note', { lad: rt(`rul.lad.${rule.ladder}`) })} {rt('rul.edu')}</p>}
           {d.alerts.list.length > 0 && <p className={s.note}>{t('fl.al.how')} {t('fl.al.foot')}</p>}
           <p className={s.note}>{t('fl.source')}</p>
           {!demo && !alertsOff && d.alerts.phase === 'ready' && <ImportOld t={t} d={d} onErr={onErr} />}
