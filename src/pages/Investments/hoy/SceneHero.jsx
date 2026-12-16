@@ -7,7 +7,7 @@
 // la línea de lo invertido y el índice opcional) y 4 acciones redondas.
 // Las cifras son las de DepositGain (utils/investDeposit.js): no hay cálculo nuevo.
 import { useState } from 'react'
-import { ArrowLeftRight, Bell, Plus, Upload } from 'lucide-react'
+import { ArrowLeftRight, Bell, ChevronRight, Plus, Upload } from 'lucide-react'
 import Money from '../../../components/Money.jsx'
 import { useT } from '../../../i18n/useT.js'
 import { fmtPct } from '../../../utils/index.js'
@@ -141,8 +141,10 @@ export function SceneCards({ dep, money, open, onToggle, whyId }) {
 }
 
 // "De dónde viene la ganancia": precio, dividendos y dólar en barras. Solo
-// con 2 partes o más (si todo es precio, no aporta nada).
-export function SceneSources({ parts, money }) {
+// con 2 partes o más (si todo es precio, no aporta nada). Fase 3
+// (uiFlags.investV3): con dividendos, `onDividends` agrega "Ver dividendos",
+// que abre Portafolio › Dividendos (lo cobrado y la proyección).
+export function SceneSources({ parts, money, onDividends = null }) {
   const { t } = useT()
   const list = parts ? [['price', parts.price], ['dividends', parts.dividends], ['fx', parts.fx]].filter(([, v]) => v != null && Math.abs(v) >= EPS) : []
   if (list.length < 2) return null
@@ -159,6 +161,9 @@ export function SceneSources({ parts, money }) {
           </div>
         ))}
       </dl>
+      {onDividends && list.some(([k]) => k === 'dividends') && (
+        <button type="button" className={s.link} onClick={onDividends}>{t('invest.scene.src.seeDividends')}<ChevronRight size={14} aria-hidden="true" /></button>
+      )}
     </section>
   )
 }

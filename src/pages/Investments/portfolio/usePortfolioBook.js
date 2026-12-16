@@ -15,7 +15,8 @@ import { demoMarketApi, isSample, keepRealQuotes, mergePrices } from '../../../d
 import { assetRates, currencyOf, readArsKind, toUsd } from '../../../utils/investValuation.js'
 import { positionRows, quoteLists } from '../../../utils/investPositions.js'
 import { book } from '../../../utils/investLedger.js'
-import { planTrade, localToday } from '../../../utils/investTrade.js'
+import { localToday } from '../../../utils/investTrade.js'
+import { recordOperation } from './recordOperation.js'
 
 const readKey = (k) => { try { return localStorage.getItem(k) } catch { return null } }
 
@@ -118,20 +119,14 @@ export function usePortfolioBook({ demo = false, demoApi = demoMarketApi } = {})
 
   // Primero la operación; después la posición. Si la posición no se pudo
   // ajustar, la operación queda guardada y se avisa (effectFailed).
+  // El mismo camino que la ficha del activo (recordOperation.js, fase 3).
   const recordTrade = useCallback(async (form) => {
     const t = String(form.ticker || '').toUpperCase().trim()
-    const lots = st.holdings.filter(h => h.t === t)
-    const plan = planTrade(form, { lots, ops: st.ops, quoteCcy: mkt.quotes[t]?.currency, rates: rates.rates, today: localToday(), uid: newOperationUid() })
-    if (!plan.ok) return { ok: false, error: 'invalid', fields: plan.errors }
-    const saved = await store.saveOperations([plan.op])
-    if (!saved.ok) return saved
+    const r = await recordOperation(store, form, { holdings: st.holdings, ops: st.ops, quoteCcy: mkt.quotes[t]?.currency, rates: rates.rates, today: localToday(), uid: newOperationUid() })
+    if (!r.ok) return r
     await refreshOps()
-    const e = plan.effect
-    let effectOk = true
-    if (e.kind === 'create') effectOk = (await store.addHolding(e.input, { allowZeroCost: e.input.cost === 0 })).ok
-    else if (e.kind === 'update') effectOk = (await store.updateHolding(e.prev, e.input)).ok
-    if (e.kind === 'create' || e.kind === 'update') await refreshHoldings()
-    return { ok: true, op: plan.op, effect: e, effectFailed: !effectOk }
+    if (r.effect.kind === 'create' || r.effect.kind === 'update') await refreshHoldings()
+    return r
   }, [st.holdings, st.ops, mkt.quotes, rates.rates, store, refreshOps, refreshHoldings])
 
   const deleteOperation = useCallback(async (op) => {

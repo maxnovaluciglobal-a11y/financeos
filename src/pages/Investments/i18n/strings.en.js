@@ -29,6 +29,7 @@ export default {
   "invest.scene.src.price": "Price",
   "invest.scene.src.dividends": "Dividends",
   "invest.scene.src.fx": "Exchange rate",
+  "invest.scene.src.seeDividends": "See dividends",
   "invest.scene.ask.title": "Ask moyiq about your portfolio",
   "invest.scene.ask.weight": "What weighs the most?",
   "invest.scene.ask.dollar": "Did I beat cash in dollars?",

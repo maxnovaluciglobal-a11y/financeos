@@ -4,8 +4,11 @@
 // misma de la tabla de costo promedio), estadísticas de las ventas, filtros,
 // la lista de operaciones con eliminar, dividendos cobrados y costo promedio.
 // Cifras agregadas en la moneda elegida; cada operación, en la de su activo.
+// Fase 3 (prop `v3`, uiFlags.investV3): lo cobrado en dividendos pasa a
+// Dividendos (un solo lugar); aquí quedan las operaciones de dividendo en la
+// lista y un enlace a esa sub-pestaña.
 import { useMemo, useState } from 'react'
-import { Trash2, ArrowDownToLine, ArrowUpFromLine, ListPlus, Download } from 'lucide-react'
+import { Trash2, ArrowDownToLine, ArrowUpFromLine, ListPlus, Download, ChevronRight } from 'lucide-react'
 import Money from '../../../components/Money.jsx'
 import SheetSelect from '../../../components/ui/SheetSelect.jsx'
 import { currentMonth } from '../../../utils/index.js'
@@ -34,7 +37,7 @@ function opLabel(o, t) {
   return t(`pf.op.${o.type}`)
 }
 
-export default function Movements({ pb, fmt, demo, t, actions, settings, expenses, setAsides }) {
+export default function Movements({ pb, fmt, demo, t, actions, settings, expenses, setAsides, v3 = false }) {
   const [fTicker, setFTicker] = useState('')
   const [fType, setFType] = useState('')
   const [hideAporte, setHideAporte] = useState(false)
@@ -164,8 +167,9 @@ export default function Movements({ pb, fmt, demo, t, actions, settings, expense
             value={mt.realized != null ? <><Dir n={mt.realized} /> <Money>{fmt.money(mt.realized, { signed: true })}</Money></> : '—'}
             sub={t(mt.sells === 1 ? 'pf.mov.sells.one' : 'pf.mov.sells.many', { n: mt.sells })} />
           <Cell label={t('pf.mov.invested')} value={<Money>{fmt.money(mt.invested)}</Money>} sub={t(mt.buys === 1 ? 'pf.mov.buys.one' : 'pf.mov.buys.many', { n: mt.buys })} />
-          <Cell label={t('pf.mov.dividends')} value={<Money>{fmt.money(mt.dividends)}</Money>} sub={t('pf.mov.dividendsSub', { n: mt.dividendPays })} />
+          {!v3 && <Cell label={t('pf.mov.dividends')} value={<Money>{fmt.money(mt.dividends)}</Money>} sub={t('pf.mov.dividendsSub', { n: mt.dividendPays })} />}
         </div>
+        {v3 && <button type="button" className={s.link} onClick={actions.goDividends}>{t('pf.mov.divLink')}<ChevronRight size={14} aria-hidden="true" /></button>}
         {mt.excluded > 0 && <p className={s.note}>{t(mt.excluded === 1 ? 'pf.mov.excluded.one' : 'pf.mov.excluded.many', { n: mt.excluded })}</p>}
         <p className={s.note}>{t('pf.mov.ccyNote', { ccy: fmt.dccy })}</p>
       </section>
@@ -263,7 +267,7 @@ export default function Movements({ pb, fmt, demo, t, actions, settings, expense
         )}
       </section>
 
-      {mt.divRows.length > 0 && (
+      {!v3 && mt.divRows.length > 0 && (
         <section className={s.section} aria-labelledby="pf-divrec">
           <h2 id="pf-divrec" className={s.sectionTitle}>{t('pf.divrec.title')}</h2>
           <div className={s.tableScroll}>
