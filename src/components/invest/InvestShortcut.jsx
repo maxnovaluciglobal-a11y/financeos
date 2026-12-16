@@ -59,8 +59,8 @@ export function InvestShortcut({ setPage, variant = 'card' }) {
   const dayText = v.kind === 'value' && v.day != null
     ? t('invShort.today', { v: m(`${v.day < 0 ? '−' : '+'}${fmtUsd(v.day, ccy)}`), pct: fmtPct(v.dayPct ?? 0, { signed: true }) })
     : ''
-  // La cifra es la de las posiciones (como Patrimonio), sin el efectivo que
-  // suma la escena: se dice para que no parezca el mismo número (15-dic-2026).
+  // Sin valor de la cuenta (libro incompleto o foto vieja) la cifra es la de las
+  // posiciones, como Patrimonio: se dice para que no parezca el total de la escena.
   const sub = v.kind === 'value' ? (v.scope === 'positions' ? t('invShort.positions') : '')
     : v.kind === 'empty' ? t('invShort.empty')
       : v.kind === 'loading' ? t('invShort.loading')
