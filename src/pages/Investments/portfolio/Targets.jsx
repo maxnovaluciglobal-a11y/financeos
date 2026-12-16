@@ -2,20 +2,32 @@
 // El peso que la persona quiere para cada posición y "Ajustes para llegar"
 // con las reglas de Invest (utils/investRebalance.js): suma 100 ± 0,5, nada
 // por debajo de US$10, unidades enteras salvo cripto y nunca vender más de lo
-// que hay. Los objetivos viven en memoria mientras Inversiones está abierta:
-// no hay dónde guardarlos en la cuenta todavía y llevan tickers, que no se
-// guardan en el dispositivo (se pueden llevar en la copia JSON).
+// que hay. Los objetivos se guardan en la cuenta (targetsStore.js, 16-dic-2026);
+// en el demo, solo en memoria. Llevan tickers: nunca en el dispositivo.
+// Con la fase 3 (uiFlags.investV3) viven en Planificar, dentro de una sección
+// plegable (`nested`: títulos h3).
 import { useMemo } from 'react'
 import { CircleCheck, CircleAlert } from 'lucide-react'
+import { retryTargetsSave, useTargetsSave } from './targetsStore.js'
 import Money, { useMoney } from '../../../components/Money.jsx'
 import { clampTarget, currentTargets, rebalanceBase, rebalanceTrades, sumTargets, targetsReady } from '../../../utils/investRebalance.js'
 import { toneOf } from './format.js'
 import { Dir } from './Positions.jsx'
 import s from './portfolio.module.css'
 import { unitKey } from '../units.js'
+import { MAX_TARGETS } from '../../../core/investData.js'
 
-export default function Targets({ pb, fmt, t, actions, targets, setTargets }) {
+// Cómo quedan guardados: en el demo no se guardan; en la cuenta, con aviso si falló.
+export function targetsSaveNote({ demo, status, error }) {
+  if (demo) return { key: 'pf.tg.demo', error: false }
+  if (status === 'error') return { key: error === 'targets_too_many' ? 'pf.tg.saveErrMany' : 'pf.tg.saveErr', error: true }
+  return { key: 'pf.tg.saved', error: false }
+}
+
+export default function Targets({ pb, fmt, t, actions, targets, setTargets, demo = false, nested = false }) {
   const { m } = useMoney()
+  const save = useTargetsSave()
+  const H = nested ? 'h3' : 'h2'
   const base = useMemo(() => rebalanceBase(pb.positions.rows), [pb.positions.rows])
   const defaults = useMemo(() => currentTargets(base), [base])
   const tg = useMemo(() => ({ ...defaults, ...(targets || {}) }), [defaults, targets])
@@ -28,7 +40,7 @@ export default function Targets({ pb, fmt, t, actions, targets, setTargets }) {
   if (!base.length) {
     return (
       <section className={s.empty} aria-labelledby="pf-tg-empty">
-        <h2 id="pf-tg-empty" className={s.emptyTitle}>{t('pf.tg.emptyTitle')}</h2>
+        <H id="pf-tg-empty" className={s.emptyTitle}>{t('pf.tg.emptyTitle')}</H>
         <div className={s.actionsRow}><button type="button" className={`${s.btn} ${s.btnPrimary}`} onClick={() => actions.addPosition()}>{t('pf.add.position')}</button></div>
       </section>
     )
@@ -42,7 +54,7 @@ export default function Targets({ pb, fmt, t, actions, targets, setTargets }) {
       <p className={s.note}>{t('pf.tg.sub')}</p>
       <section className={s.section} aria-labelledby="pf-tg-title">
         <div className={s.sectionHead}>
-          <h2 id="pf-tg-title" className={s.sectionTitle}>{t('pf.tg.title')}</h2>
+          <H id="pf-tg-title" className={s.sectionTitle}>{t('pf.tg.title')}</H>
           <button type="button" className={s.btn} onClick={() => setTargets(null)} disabled={!targets}>{t('pf.tg.reset')}</button>
         </div>
         <ul className={s.list}>
@@ -79,11 +91,20 @@ export default function Targets({ pb, fmt, t, actions, targets, setTargets }) {
           </span>
         </p>
         {excluded > 0 && <p className={s.note}>{t(excluded === 1 ? 'pf.tg.excluded.one' : 'pf.tg.excluded.many', { n: excluded })}</p>}
-        <p className={s.note}>{t('pf.tg.memory')}</p>
+        {(() => {
+          const n = targetsSaveNote({ demo, ...save })
+          if (!n.error) return <p className={s.note}>{t(n.key)}</p>
+          return (
+            <div className={s.notice} data-tone="warn" role="alert">
+              {t(n.key, { n: MAX_TARGETS })}
+              <div className={s.noticeActions}><button type="button" className={s.btn} onClick={retryTargetsSave}>{t('pf.tg.retry')}</button></div>
+            </div>
+          )
+        })()}
       </section>
 
       <section className={s.section} aria-labelledby="pf-tg-adj">
-        <h2 id="pf-tg-adj" className={s.sectionTitle}>{t('pf.tg.adjTitle')}</h2>
+        <H id="pf-tg-adj" className={s.sectionTitle}>{t('pf.tg.adjTitle')}</H>
         <p className={s.note}>{t(base.length === 1 ? 'pf.tg.adjBase.one' : 'pf.tg.adjBase.many', { value: m(fmt.money(total)), n: base.length })}</p>
         {!targets && <div className={s.notice} role="status">{t('pf.tg.untouched')}</div>}
         {targets && plan.status === 'sum' && <div className={s.notice} data-tone="warn" role="status">{t('pf.tg.adjSum', { sum: fmt.units(Math.round(sum * 10) / 10), p: fmt.units(Math.abs(left)), dir: t(left > 0 ? 'pf.tg.dirMissing' : 'pf.tg.dirOver') })}</div>}

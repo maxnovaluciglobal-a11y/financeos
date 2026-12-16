@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import {
+  TARGETS_KEY, MAX_TARGETS, readTargets, validateTargets,
   createInvestData, validateHolding, validateOperation, validateRiskRule, validateCapital, readRiskRule,
   opToRow, rowToOp, isMissingTable, isColumnError, newOperationUid, HOLDING_COLUMNS, RULE_KEY,
 } from './investData.js'
@@ -236,7 +237,7 @@ describe('capital y regla de riesgo', () => {
   it('capital > 0 en profiles.capital de la propia fila', async () => {
     const c = fakeClient((q) => ({ data: q.verb === 'update' ? [{ capital: 5000 }] : { capital: 0 }, error: null }))
     const d = mk(c)
-    expect((await d.getProfile()).data).toEqual({ capital: null, rule: { risk: 1, limit: 25 } })
+    expect((await d.getProfile()).data).toEqual({ capital: null, rule: { risk: 1, limit: 25 }, targets: null })
     expect((await d.setCapital(0)).fields.capital).toBe('capital_invalid')
     expect((await d.setCapital('5000')).ok).toBe(true)
     expect(c.log[1]).toMatchObject({ table: 'profiles', verb: 'update', payload: { capital: 5000 }, filters: [['eq', 'id', 'u1']] })
@@ -254,6 +255,48 @@ describe('capital y regla de riesgo', () => {
     expect((await mk(c).setRiskRule({ risk: '1,5', limit: 30 })).data).toEqual({ risk: 1.5, limit: 30 })
     expect(c.auth.updateUser).toHaveBeenCalledWith({ data: { [RULE_KEY]: { risk: 1.5, limit: 30 } } })
     expect(validateCapital('abc').ok).toBe(false)
+  })
+})
+
+describe('objetivos de peso (metadatos de la cuenta, fase 3)', () => {
+  it('lee invest_targets normalizados y descarta lo que no sirve', () => {
+    expect(TARGETS_KEY).toBe('invest_targets')
+    expect(readTargets({ user_metadata: { [TARGETS_KEY]: { ' voo ': 60, QQQ: '40', 'BAD TICKER!': 10, X: 120, Y: -1, Z: 'abc', W: '' } } })).toEqual({ VOO: 60, QQQ: 40 })
+    expect(readTargets({ user_metadata: { [TARGETS_KEY]: [1, 2] } })).toBeNull()
+    expect(readTargets({ user_metadata: {} })).toBeNull()
+    expect(readTargets(null)).toBeNull()
+    // Nunca más de 40 al leer.
+    const many = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`T${i}`, 1]))
+    expect(Object.keys(readTargets({ user_metadata: { [TARGETS_KEY]: many } }))).toHaveLength(MAX_TARGETS)
+  })
+  it('valida antes de guardar: hasta 40 símbolos, pesos de 0 a 100, símbolos normalizados', () => {
+    expect(MAX_TARGETS).toBe(40)
+    expect(validateTargets(null)).toEqual({ ok: true, value: null })
+    expect(validateTargets({})).toEqual({ ok: true, value: null })
+    expect(validateTargets({ voo: 33.3333, 'btc-usd': 0 })).toEqual({ ok: true, value: { VOO: 33.33, 'BTC-USD': 0 } })
+    expect(validateTargets({ VOO: 101 }).error).toBe('targets_invalid')
+    expect(validateTargets({ VOO: -0.5 }).error).toBe('targets_invalid')
+    expect(validateTargets({ 'NO VALE': 5 }).error).toBe('targets_invalid')
+    expect(validateTargets([['VOO', 5]]).error).toBe('targets_invalid')
+    expect(validateTargets('VOO').error).toBe('targets_invalid')
+    const many = Object.fromEntries(Array.from({ length: 41 }, (_, i) => [`T${i}`, 1]))
+    expect(validateTargets(many).error).toBe('targets_too_many')
+  })
+  it('guarda con updateUser; null los borra; en el demo nunca escribe', async () => {
+    const c = fakeClient()
+    expect((await mk(c).setTargets({ voo: 60, qqq: 40 })).data).toEqual({ VOO: 60, QQQ: 40 })
+    expect(c.auth.updateUser).toHaveBeenCalledWith({ data: { [TARGETS_KEY]: { VOO: 60, QQQ: 40 } } })
+    expect((await mk(c).setTargets(null)).ok).toBe(true)
+    expect(c.auth.updateUser).toHaveBeenLastCalledWith({ data: { [TARGETS_KEY]: null } })
+    expect((await mk(c).setTargets({ VOO: 200 })).error).toBe('targets_invalid')
+    expect(c.auth.updateUser).toHaveBeenCalledTimes(2)
+    const d = fakeClient()
+    expect((await mk(d, { isDemo: () => true }).setTargets({ VOO: 50 })).error).toBe('demo')
+    expect(d.auth.updateUser).not.toHaveBeenCalled()
+  })
+  it('getProfile trae los objetivos guardados', async () => {
+    const c = fakeClient(() => ({ data: { capital: 1000 }, error: null }), { user: { id: 'u1', user_metadata: { [TARGETS_KEY]: { VOO: 70, BND: 30 } } } })
+    expect((await mk(c).getProfile()).data.targets).toEqual({ VOO: 70, BND: 30 })
   })
 })
 

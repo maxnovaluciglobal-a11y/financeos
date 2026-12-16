@@ -66,7 +66,7 @@ export default {
   'is.del.i.ops': 'Seus movimentos: compras, vendas, depósitos e dividendos',
   'is.del.i.watch': 'Os ativos que você segue',
   'is.del.i.alerts': 'Seus alertas de preço',
-  'is.del.i.plans': 'Seus planos salvos em Planejar',
+  'is.del.i.plans': 'Seus planos salvos e suas metas de peso',
   'is.del.i.local': 'O que há de Investimentos neste dispositivo: os totais do Panorama, o aporte do mês e as metas da Carteira',
   'is.del.keep': 'Continuam sua conta, suas finanças, sua assinatura, seu perfil de investidor, sua regra de risco e seu capital de referência.',
   'is.del.irreversible': 'Não dá para desfazer. Se quiser uma cópia, baixe-a antes em "Seus dados de Investimentos".',

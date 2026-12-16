@@ -22,6 +22,9 @@
 // riesgo por defecto es 1 % (Invest usaba 2 %). Los planes guardados de
 // Planificar van en `invest_plans` (utils/investPlan.js: topes de cantidad y
 // tamaño, porque los metadatos viajan dentro del token de sesión).
+// Objetivos de peso (16-dic-2026, fase 3): en `invest_targets`, también en los
+// metadatos y con topes (hasta 40 símbolos, pesos de 0 a 100). Antes vivían
+// solo en memoria y se perdían al cerrar la app. En el demo no se escriben.
 //
 // Respuestas: { ok: true, data } o { ok: false, error: '<código>', fields? }.
 import { authClient } from './authClient.js'
@@ -40,6 +43,8 @@ export const RULE_KEY = 'invest_risk_rule'
 export const RULE_DEFAULTS = { risk: 1, limit: 25 }
 // Clave de F0 (antes del 20-nov-2026): se lee si la nueva todavía no existe.
 export const LEGACY_RULE_KEY = 'invest_rule'
+export const TARGETS_KEY = 'invest_targets'
+export const MAX_TARGETS = 40
 export const HOLDING_COLUMNS = 'id,ticker,asset_type,shares,avg_cost,note,stop,fx_at_cost'
 const HOLDING_BASE_COLUMNS = 'id,ticker,asset_type,shares,avg_cost,note'
 const TIMEOUT_MS = 8000
@@ -168,6 +173,40 @@ export function validateRiskRule({ risk, limit } = {}) {
   if (!(r >= 0.1 && r <= 10)) fields.risk = 'risk_range'
   if (!(l >= 5 && l <= 100)) fields.limit = 'limit_range'
   return Object.keys(fields).length ? { ok: false, error: 'invalid', fields } : { ok: true, value: { risk: r, limit: l } }
+}
+// Objetivos de peso { TICKER: 0–100 }. Al leer se descarta lo que no sirve
+// (símbolo inválido, peso fuera de rango) y se toman los primeros 40; al
+// guardar, cualquier cosa inválida rechaza todo. null = sin objetivos.
+const targetEntry = (k, v) => {
+  const t = normTicker(k)
+  const n = typeof v === 'string' && v.trim() === '' ? NaN : Number(v)
+  return TICKER_RE.test(t) && Number.isFinite(n) && n >= 0 && n <= 100 ? [t, Math.round(n * 100) / 100] : null
+}
+const isPlainObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v)
+export function readTargets(user) {
+  const raw = user?.user_metadata?.[TARGETS_KEY]
+  if (!isPlainObject(raw)) return null
+  const out = {}
+  for (const [k, v] of Object.entries(raw)) {
+    const e = targetEntry(k, v)
+    if (!e || e[0] in out) continue
+    out[e[0]] = e[1]
+    if (Object.keys(out).length >= MAX_TARGETS) break
+  }
+  return Object.keys(out).length ? out : null
+}
+export function validateTargets(tg) {
+  if (tg == null) return { ok: true, value: null }
+  if (!isPlainObject(tg)) return { ok: false, error: 'targets_invalid' }
+  const entries = Object.entries(tg)
+  if (entries.length > MAX_TARGETS) return { ok: false, error: 'targets_too_many' }
+  const out = {}
+  for (const [k, v] of entries) {
+    const e = targetEntry(k, v)
+    if (!e) return { ok: false, error: 'targets_invalid' }
+    out[e[0]] = e[1]
+  }
+  return { ok: true, value: Object.keys(out).length ? out : null }
 }
 export function validateCapital(v) {
   const c = toNum(v)
@@ -401,7 +440,7 @@ export function createInvestData({ client = authClient, isDemo = isDemoUrl, onHo
         const res = await run(client.from('profiles').select('capital').eq('id', s.uid).maybeSingle())
         if (res.error) return fail('profile_failed')
         const c = Number(res.data?.capital)
-        return { ok: true, data: { capital: c > 0 ? c : null, rule: readRiskRule(s.user) } }
+        return { ok: true, data: { capital: c > 0 ? c : null, rule: readRiskRule(s.user), targets: readTargets(s.user) } }
       } catch (e) { return fail(net(e)) }
     },
     // En USD (la pantalla divide por la tasa de la moneda elegida antes de llamar).
@@ -424,6 +463,19 @@ export function createInvestData({ client = authClient, isDemo = isDemoUrl, onHo
       if (s.error) return fail(s.error)
       try {
         const { error } = await run(client.auth.updateUser({ data: { [RULE_KEY]: v.value } }))
+        if (error) return fail('save_failed')
+        return { ok: true, data: v.value }
+      } catch (e) { return fail(net(e)) }
+    },
+
+    // ── Objetivos de peso (metadatos de la cuenta; null los borra) ──
+    async setTargets(input) {
+      const v = validateTargets(input)
+      if (!v.ok) return fail(v.error)
+      const s = await guardWrite()
+      if (s.error) return fail(s.error)
+      try {
+        const { error } = await run(client.auth.updateUser({ data: { [TARGETS_KEY]: v.value } }))
         if (error) return fail('save_failed')
         return { ok: true, data: v.value }
       } catch (e) { return fail(net(e)) }

@@ -4,6 +4,7 @@ import { eraseOutcome } from '../pages/Investments/settings/model.js'
 import { SNAPSHOT_KEY } from './investBridge.js'
 import { APORTE_KEY } from '../pages/Investments/hoy/aporteStore.js'
 import { PLANS_KEY } from '../utils/investPlan.js'
+import { TARGETS_KEY } from './investData.js'
 
 // Supabase falso: registra cada consulta y responde con `reply(q)`.
 function fakeClient(reply = () => ({ data: null, error: null, count: 0 }), { uid = 'u1', update = null } = {}) {
@@ -56,7 +57,8 @@ describe('Eliminar mis datos de Inversiones (F7)', () => {
     await mk(c).eraseAll()
     expect(c.auth.updateUser).toHaveBeenCalledTimes(1)
     const { data } = c.auth.updateUser.mock.calls[0][0]
-    expect(Object.keys(data)).toEqual([PLANS_KEY])
+    expect(Object.keys(data)).toEqual([PLANS_KEY, TARGETS_KEY])
+    expect(data[TARGETS_KEY]).toBeNull()
     expect(data[PLANS_KEY].list).toEqual([])
   })
 
