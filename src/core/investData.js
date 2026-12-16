@@ -433,14 +433,25 @@ export function createInvestData({ client = authClient, isDemo = isDemoUrl, onHo
     },
 
     // ── Capital de referencia y regla de riesgo ──
+    // Los objetivos se leen con getUser (va al servidor), no de la sesión en
+    // caché: así no se muestran (ni después se guardan encima) objetivos
+    // viejos cuando otro dispositivo ya los cambió. targetsOk: false = no se
+    // pudieron leer (la pantalla no debe guardar hasta leerlos bien).
     async getProfile() {
       const s = await session()
       if (s.error) return fail(s.error)
+      const freshTargets = async () => {
+        try {
+          const { data, error } = await run(client.auth.getUser())
+          if (error || !data?.user?.id || data.user.id !== s.uid) return { targets: null, targetsOk: false }
+          return { targets: readTargets(data.user), targetsOk: true }
+        } catch { return { targets: null, targetsOk: false } }
+      }
       try {
-        const res = await run(client.from('profiles').select('capital').eq('id', s.uid).maybeSingle())
+        const [res, tg] = await Promise.all([run(client.from('profiles').select('capital').eq('id', s.uid).maybeSingle()), freshTargets()])
         if (res.error) return fail('profile_failed')
         const c = Number(res.data?.capital)
-        return { ok: true, data: { capital: c > 0 ? c : null, rule: readRiskRule(s.user), targets: readTargets(s.user) } }
+        return { ok: true, data: { capital: c > 0 ? c : null, rule: readRiskRule(s.user), ...tg } }
       } catch (e) { return fail(net(e)) }
     },
     // En USD (la pantalla divide por la tasa de la moneda elegida antes de llamar).

@@ -10,6 +10,10 @@
 //    guarda en la cuenta con una pausa corta (el control deslizante cambia
 //    muchas veces por segundo) si hay con qué guardar (setTargetsSaver). En el
 //    demo no hay: quedan solo en memoria.
+//  · targetsLoaded / targetsLoadFailed: el resultado de leerlos de la cuenta.
+//    Solo se guarda después de haberlos leído bien al menos una vez: si la
+//    lectura falla, el primer cambio pisaría lo guardado con los pesos
+//    actuales. Mientras tanto, Objetivos muestra el error con "Reintentar".
 //  · resetTargetsLocal: vacía la memoria sin escribir (cambio de cuenta,
 //    "Eliminar mis datos", que ya los borra en el servidor).
 // Cambiar de cuenta recarga la página (core/deviceOwner.js), así que no pasan
@@ -25,13 +29,15 @@ let timer = null
 let pending // undefined = nada por guardar
 let status = 'idle' // 'idle' | 'saving' | 'saved' | 'error'
 let lastError = null
-let snap = { status, error: null }
+let load = 'idle' // 'idle' | 'ready' | 'error' (lectura desde la cuenta)
+let unsaved = false // cambios hechos sin con qué guardar (antes de leer bien)
+let snap = { status, error: null, load }
 const subs = new Set()
 const emit = () => { for (const fn of subs) fn() }
 function setStatus(next, error = null) {
   status = next
   lastError = error
-  snap = { status, error: lastError }
+  snap = { status, error: lastError, load }
   emit()
 }
 
@@ -45,6 +51,7 @@ export function setTargetsValue(tg) {
   touched = true
   emit()
   if (saver) schedule(current)
+  else unsaved = true
 }
 
 // Lo guardado en la cuenta, al cargar. No pisa un cambio hecho en esta visita.
@@ -60,11 +67,41 @@ export function resetTargetsLocal() {
   pending = undefined
   current = null
   touched = false
+  unsaved = false
   setStatus('idle')
 }
 
 // fn(targets) → Promise<{ ok, error? }> (investData.setTargets). null lo apaga.
 export function setTargetsSaver(fn) { saver = typeof fn === 'function' ? fn : null }
+
+// Se leyeron bien de la cuenta: se muestran y, desde ahora, los cambios se
+// guardan. Lo que la persona cambió antes (p. ej. restaurar la copia mientras
+// la lectura fallaba) se guarda ahora.
+export function targetsLoaded(tg, fn) {
+  hydrateTargets(tg)
+  setTargetsSaver(fn)
+  load = 'ready'
+  setStatus(status, lastError)
+  if (saver && unsaved) { unsaved = false; schedule(current) }
+}
+
+// No se pudieron leer. Si ya se habían leído bien antes en esta visita, se
+// sigue guardando como siempre; si no, nada se guarda hasta leerlos.
+export function targetsLoadFailed() {
+  if (load === 'ready') return
+  load = 'error'
+  setStatus(status, lastError)
+}
+
+export const getTargetsLoad = () => load
+
+// Restaurar la copia JSON: lo pone y lo guarda ya, para poder avisar si falla.
+// → { ok, error? }; error 'not_loaded' si todavía no se pudieron leer de la cuenta.
+export async function restoreTargets(tg) {
+  setTargetsValue(tg)
+  if (!saver) return load === 'error' ? { ok: false, error: 'not_loaded' } : { ok: true }
+  return flushTargets()
+}
 
 function schedule(value) {
   pending = value
@@ -97,7 +134,12 @@ export function retryTargetsSave() {
 }
 
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-  window.addEventListener('pagehide', () => { if (pending !== undefined) flushTargets() })
+  const flushIfPending = () => { if (pending !== undefined) flushTargets() }
+  window.addEventListener('pagehide', flushIfPending)
+  // iOS (app instalada) puede cerrar la app sin pagehide: se guarda al pasar a segundo plano.
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushIfPending() })
+  }
 }
 
 function subscribe(fn) { subs.add(fn); return () => subs.delete(fn) }
@@ -124,6 +166,8 @@ export function __resetTargets() {
   saver = null
   status = 'idle'
   lastError = null
-  snap = { status, error: null }
+  load = 'idle'
+  unsaved = false
+  snap = { status, error: null, load }
   subs.clear()
 }

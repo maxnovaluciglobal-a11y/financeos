@@ -70,6 +70,8 @@ function Collected({ pb, fmt, t, actions }) {
   if (pb.opsState === 'loading') body = <p className={s.note} role="status">{t('pf.loading')}</p>
   else if (pb.opsState === 'missing') body = <p className={s.note}>{t('pf.mov.missing')}</p>
   else if (pb.opsState === 'error') body = <p className={s.note} role="alert">{t('pf.mov.loadError')}</p>
+  // Todos en una moneda sin tipo de cambio: sí hay cobrados, solo que no se pueden sumar.
+  else if (!mt.dividendPays && mt.dividendsExcluded > 0) body = <><p className={s.note}>{t('pf.div.got.allNoFx')}</p>{record}</>
   else if (!mt.dividendPays) body = <><p className={s.note}>{t('pf.div.got.empty')}</p>{record}</>
   else {
     body = (
@@ -112,7 +114,7 @@ function Collected({ pb, fmt, t, actions }) {
             )
           })}
         </ul>
-        {mt.excluded > 0 && <p className={s.note}>{t('pf.div.got.noFx')}</p>}
+        {mt.dividendsExcluded > 0 && <p className={s.note}>{t('pf.div.got.noFx')}</p>}
         <p className={s.note}>{t('pf.div.got.note')}</p>
       </>
     )
@@ -128,7 +130,8 @@ function Collected({ pb, fmt, t, actions }) {
 export default function Dividends({ pb, fmt, demo, t, actions, v3 = false }) {
   if (v3 && pb.phase === 'loading') return <p className={s.note} role="status">{t('pf.loading')}</p>
   const got = v3 ? <Collected pb={pb} fmt={fmt} t={t} actions={actions} /> : null
-  const proj = <Projection pb={pb} fmt={fmt} demo={demo} t={t} actions={actions} v3={v3} />
+  // Con lo cobrado arriba, la proyección va bajo su propio h2: sus secciones, h3.
+  const proj = <Projection pb={pb} fmt={fmt} demo={demo} t={t} actions={actions} v3={v3} nested={!!got} />
   if (!got) return proj
   return (
     <>
@@ -139,8 +142,9 @@ export default function Dividends({ pb, fmt, demo, t, actions, v3 = false }) {
   )
 }
 
-function Projection({ pb, fmt, demo, t, actions, v3 }) {
+function Projection({ pb, fmt, demo, t, actions, v3, nested = false }) {
   const { m } = useMoney()
+  const H = nested ? 'h3' : 'h2'
   const { loadFundamentals } = pb
   useEffect(() => { if (pb.phase === 'ready') loadFundamentals() }, [pb.phase, loadFundamentals])
   const f = pb.funds
@@ -152,7 +156,7 @@ function Projection({ pb, fmt, demo, t, actions, v3 }) {
   if (!pb.holdings.length) {
     return (
       <section className={s.empty} aria-labelledby="pf-div-empty">
-        <h2 id="pf-div-empty" className={s.emptyTitle}>{t('pf.div.emptyTitle')}</h2>
+        <H id="pf-div-empty" className={s.emptyTitle}>{t('pf.div.emptyTitle')}</H>
         <div className={s.actionsRow}><button type="button" className={`${s.btn} ${s.btnPrimary}`} onClick={() => actions.addPosition()}>{t('pf.add.position')}</button></div>
       </section>
     )
@@ -211,7 +215,7 @@ function Projection({ pb, fmt, demo, t, actions, v3 }) {
       {proj.excluded > 0 && <p className={s.note}>{t(proj.excluded === 1 ? 'pf.div.excluded.one' : 'pf.div.excluded.many', { n: proj.excluded })}</p>}
 
       <section className={s.section} aria-labelledby="pf-div-months">
-        <h2 id="pf-div-months" className={s.sectionTitle}>{t('pf.div.months')}</h2>
+        <H id="pf-div-months" className={s.sectionTitle}>{t('pf.div.months')}</H>
         {proj.scheduledUsd > 0 ? (
           <div className={s.bars} role="img" aria-label={t('pf.div.monthsAria', { list: summary })}>
             {proj.months.map((x, i) => (
@@ -230,7 +234,7 @@ function Projection({ pb, fmt, demo, t, actions, v3 }) {
       </section>
 
       <section className={s.section} aria-labelledby="pf-div-rows">
-        <h2 id="pf-div-rows" className={s.sectionTitle}>{t('pf.div.byPosition')}</h2>
+        <H id="pf-div-rows" className={s.sectionTitle}>{t('pf.div.byPosition')}</H>
         <ul className={s.list}>
           {proj.rows.map(r => (
             <li key={r.t} className={s.item}>

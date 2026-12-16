@@ -1,7 +1,7 @@
 // src/pages/Investments/follow/ListEarnings.jsx — próximos resultados de lo
 // que sigues, dentro de Siguiendo › Mi lista (fase 3, investV3). Antes vivían
 // solo en Mercado, mezclados con lo que tienes; ahora Mercado muestra lo que
-// tienes y esto lo que sigues, sin repetirse.
+// tienes y esto lo que sigues y no tienes, sin repetirse.
 //
 // Mismas reglas que Mercado (utils/investMarket.js): sin cripto ni índices,
 // hasta 15 empresas, de a 4 pedidos, ventana de -2 a +45 días. Sin empresas de
@@ -19,14 +19,17 @@ import f from './follow.module.css'
 export const LIST_EARN_SHOWN = 5
 
 // Lista de símbolos → universo sin valores por defecto (null si no hay nada
-// que consultar). Puro, para pruebas.
-export function listEarnUniverse(watch) {
-  const u = earningsUniverse({ watch })
+// que consultar). Lo que también está en el portafolio (held) se deja afuera:
+// ya sale en los resultados de Mercado, así nada se repite. Puro, para pruebas.
+export function listEarnUniverse(watch, held = []) {
+  const have = new Set((held || []).map(x => String(x || '').toUpperCase().trim()))
+  const only = (watch || []).filter(x => !have.has(String(x || '').toUpperCase().trim()))
+  const u = earningsUniverse({ watch: only })
   return u.defaults ? null : u
 }
 
-export function useListEarnings({ demo = false, watch = [], enabled = true, api: apiProp = null, now = () => Date.now() } = {}) {
-  const key = useMemo(() => (enabled ? (listEarnUniverse(watch)?.tickers || []).join(',') : ''), [enabled, watch])
+export function useListEarnings({ demo = false, watch = [], held = [], enabled = true, api: apiProp = null, now = () => Date.now() } = {}) {
+  const key = useMemo(() => (enabled ? (listEarnUniverse(watch, held)?.tickers || []).join(',') : ''), [enabled, watch, held])
   const [st, setSt] = useState({ key: '', phase: 'idle', result: null })
   useEffect(() => {
     if (!key) return undefined
@@ -93,7 +96,7 @@ export function ListEarningsView({ t, earn, onOpen, idBase = 'fl-earn' }) {
   )
 }
 
-export default function ListEarnings({ t, demo, watch, onOpen }) {
-  const earn = useListEarnings({ demo, watch })
+export default function ListEarnings({ t, demo, watch, held = [], onOpen }) {
+  const earn = useListEarnings({ demo, watch, held })
   return <ListEarningsView t={t} earn={earn} onOpen={onOpen} />
 }

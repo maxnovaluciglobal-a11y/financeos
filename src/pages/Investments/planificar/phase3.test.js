@@ -15,12 +15,15 @@ import { demoInvestHoldings, demoInvestQuotes } from '../../../demo/demoInvestBo
 import Aportes, { startAlloc } from './Aportes.jsx'
 import Plans from './Plans.jsx'
 import { normPlanArrival, normPlanSub, readStagger, STAGGER_KEY } from './Planificar.jsx'
-import { bootPortSub, portTabsFor } from '../portfolio/PortfolioTab.jsx'
+import { bootPortSub, portTabsFor, restoreTargetsErrKey } from '../portfolio/PortfolioTab.jsx'
 import { targetsSaveNote } from '../portfolio/Targets.jsx'
 import {
-  __resetTargets, flushTargets, getTargets, hydrateTargets, resetTargetsLocal, retryTargetsSave,
-  setTargetsSaver, setTargetsValue, TARGETS_SAVE_DELAY,
+  __resetTargets, flushTargets, getTargets, getTargetsLoad, hydrateTargets, resetTargetsLocal, restoreTargets, retryTargetsSave,
+  setTargetsSaver, setTargetsValue, targetsLoaded, targetsLoadFailed, TARGETS_SAVE_DELAY,
 } from '../portfolio/targetsStore.js'
+import { keepHeldTargets } from '../../../utils/investRebalance.js'
+import { BACKUP_MAX_TARGETS, parseBackup } from '../../../utils/investCsv.js'
+import { MAX_TARGETS } from '../../../core/investData.js'
 import { PLAN_SECTIONS, queuePlanAporte, queuePlanSection, takePlanQueue, __resetInvestNav } from '../../../utils/investNav.js'
 import { investV3On, UI_FLAGS } from '../../../utils/uiFlags.js'
 
@@ -208,10 +211,22 @@ describe('Objetivos guardados en la cuenta (targetsStore)', () => {
     const save = vi.fn(async () => ({ ok: true }))
     setTargetsSaver(save)
     const src = readFileSync(join(DIR, '../portfolio/PortfolioTab.jsx'), 'utf8')
-    expect(src).toMatch(/onImportTargets=\{\(tg\) => setTargets\(tg\)\}/)
-    setTargetsValue({ AAPL: 60, MSFT: 40 })
-    await flushTargets()
+    expect(src).toMatch(/onImportTargets=\{onRestoreTargets\}/)
+    expect(src).toMatch(/await restoreTargets\(tg\)/)
+    const r = await restoreTargets({ AAPL: 60, MSFT: 40 })
+    expect(r.ok).toBe(true)
     expect(save).toHaveBeenCalledWith({ AAPL: 60, MSFT: 40 })
+  })
+  it('restaurar con error fuera de Objetivos: toast con el aviso que corresponde', async () => {
+    setTargetsSaver(vi.fn(async () => ({ ok: false, error: 'targets_too_many' })))
+    const r = await restoreTargets({ AAPL: 100 })
+    expect(r.ok).toBe(false)
+    expect(restoreTargetsErrKey(r.error)).toBe('pf.tg.saveErrMany')
+    expect(restoreTargetsErrKey('network')).toBe('pf.tg.saveErr')
+    expect(restoreTargetsErrKey('not_loaded')).toBe('pf.tg.loadErr')
+    const src = readFileSync(join(DIR, '../portfolio/PortfolioTab.jsx'), 'utf8')
+    expect(src).toMatch(/!v3 && sub === 'objetivos'/)
+    expect(src).toMatch(/toast\(t\(restoreTargetsErrKey\(r\.error\)/)
   })
   it('si falla, avisa y se puede reintentar con lo que se ve', async () => {
     const save = vi.fn(async () => ({ ok: false, error: 'network' }))
@@ -231,6 +246,57 @@ describe('Objetivos guardados en la cuenta (targetsStore)', () => {
     await vi.advanceTimersByTimeAsync(TARGETS_SAVE_DELAY * 2)
     expect(save).not.toHaveBeenCalled()
     expect(getTargets()).toBeNull()
+  })
+  it('no guarda nada hasta leerlos bien de la cuenta: si la lectura falla, avisa y no pisa lo guardado', async () => {
+    const save = vi.fn(async () => ({ ok: true }))
+    targetsLoadFailed()
+    expect(getTargetsLoad()).toBe('error')
+    expect(targetsSaveNote({ demo: false, status: 'idle', load: 'error' })).toEqual({ key: 'pf.tg.loadErr', error: true, loadError: true })
+    // Un cambio (o una copia restaurada) mientras tanto: no se escribe en la cuenta.
+    expect((await restoreTargets({ VOO: 100 })).error).toBe('not_loaded')
+    await vi.advanceTimersByTimeAsync(TARGETS_SAVE_DELAY * 2)
+    expect(save).not.toHaveBeenCalled()
+    // "Reintentar" lee bien: desde ahí se guarda, incluida la copia restaurada.
+    targetsLoaded({ VOO: 50, BND: 50 }, save)
+    expect(getTargetsLoad()).toBe('ready')
+    await vi.advanceTimersByTimeAsync(TARGETS_SAVE_DELAY + 10)
+    expect(save).toHaveBeenCalledTimes(1)
+    expect(save).toHaveBeenCalledWith({ VOO: 100 })
+    // Leído bien una vez, una lectura fallida después no corta el guardado.
+    targetsLoadFailed()
+    expect(getTargetsLoad()).toBe('ready')
+  })
+  it('leer bien y sin cambios pendientes no escribe; el demo nunca escribe', async () => {
+    const save = vi.fn(async () => ({ ok: true }))
+    targetsLoaded({ VOO: 100 }, save)
+    await vi.advanceTimersByTimeAsync(TARGETS_SAVE_DELAY * 2)
+    expect(save).not.toHaveBeenCalled()
+    expect(getTargets()).toEqual({ VOO: 100 })
+    __resetTargets()
+    setTargetsValue({ VOO: 40 })
+    await vi.advanceTimersByTimeAsync(TARGETS_SAVE_DELAY * 2)
+    expect(save).not.toHaveBeenCalled()
+    const hook = readFileSync(join(DIR, '../portfolio/usePortfolioBook.js'), 'utf8')
+    expect(hook).toMatch(/if \(!demo && store\.setTargets\)/)
+    expect(hook).toMatch(/p\.data\.targetsOk !== false\) targetsLoaded/)
+    expect(hook).not.toMatch(/setTargetsSaver/)
+  })
+  it('al guardar solo quedan los tickers del portafolio (los vendidos no se acumulan hasta el tope)', () => {
+    const sold = Object.fromEntries(Array.from({ length: 45 }, (_, i) => [`OLD${i}`, 0]))
+    const next = keepHeldTargets({ ...sold, VOO: 60, BND: 40 }, ['VOO', 'BND'])
+    expect(next).toEqual({ VOO: 60, BND: 40 })
+    expect(keepHeldTargets(null, ['VOO'])).toEqual({})
+    const src = readFileSync(join(DIR, '../portfolio/Targets.jsx'), 'utf8')
+    expect(src).toMatch(/setTargets\(keepHeldTargets\(/)
+  })
+  it('restaurar la copia: como mucho 40 objetivos válidos', () => {
+    expect(BACKUP_MAX_TARGETS).toBe(MAX_TARGETS)
+    const tg = { 'NO VALE': 5, X: 200, ...Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`t${i}`, 1])) }
+    const r = parseBackup(JSON.stringify({ kind: 'moyiq-invest-backup', v: 1, holdings: [], operations: [], targets: tg }))
+    expect(r.ok).toBe(true)
+    expect(Object.keys(r.targets)).toHaveLength(MAX_TARGETS)
+    expect(r.targets.T0).toBe(1)
+    expect(r.targets['NO VALE']).toBeUndefined()
   })
   it('qué dice la nota: en el demo no se guardan; en la cuenta sí; tope de 40', () => {
     expect(targetsSaveNote({ demo: true, status: 'idle' }).key).toBe('pf.tg.demo')

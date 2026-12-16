@@ -34,6 +34,7 @@ export function movementTotals(ops, ccyOf, toUsd) {
     sells: stats.n,
     dividends: divs.rows.reduce((a, r) => a + r.usd, 0),
     dividendPays: divs.rows.reduce((a, r) => a + r.n, 0),
+    dividendsExcluded: divs.excluded, // dividendos sin tipo de cambio (fuera del total)
     excluded: excluded + stats.excluded + divs.excluded,
     stats,
     divRows: divs.rows,

@@ -72,6 +72,7 @@ import s from './asset/asset.module.css'
 import InvestLimitSheet from './InvestLimitSheet.jsx'
 import { unitKey } from './units.js'
 import { TradeSheet as PortTradeSheet } from './portfolio/sheets.jsx'
+import { logRejection } from '../../utils/errorLog.js'
 import { arsKindHere, recordNotice, recordOperation } from './portfolio/recordOperation.js'
 import { usePT } from './portfolio/text.js'
 
@@ -166,7 +167,7 @@ function InvestAssetPage({ setPage }) {
     const v = assetView()
     setView({ tab: v.tab, range: v.range || DEFAULT_RANGE })
     setSheet(null); setCloseAsk(false); setAlertSheet(false); setEditLot(null); setDelLot(null)
-    setTrade3(null); setCloseLot(null)
+    tradeOpen.current = 0; setTrade3(null); setCloseLot(null)
     setBench({ phase: 'idle', rows: null, t: null })
   }, [ticker])
   useEffect(() => { rememberAssetView(view) }, [view])
@@ -334,12 +335,21 @@ function InvestAssetPage({ setPage }) {
 
   // ── Fase 3: la hoja de Portafolio y su mismo camino de guardado ──
   const store = demo ? sharedDemoInvestStore() : investData
-  async function openTradeV3(opType = 'buy') {
+  // La hoja se abre al instante; "pagado con efectivo" se marca cuando llega
+  // el libro (si hay depósitos). Un segundo toque mientras está abierta no
+  // hace nada (tradeOpen).
+  const tradeOpen = useRef(0)
+  function openTradeV3(opType = 'buy') {
+    if (tradeOpen.current) return
+    const req = (tradeOpen.current = Date.now())
     setCloseAsk(false); setCloseLot(null)
-    const o = await store.listOperations()
-    const hasDeposits = !!(o.ok && o.data.some(x => x.type === 'deposit'))
-    setTrade3({ hasDeposits, prefill: assetTradePrefill({ ticker, price, assetType: type, rsi: score?.rsi, type: opType, hasDeposits }) })
+    setTrade3({ hasDeposits: false, prefill: assetTradePrefill({ ticker, price, assetType: type, rsi: score?.rsi, type: opType }) })
+    Promise.resolve(store.listOperations()).then((o) => {
+      if (tradeOpen.current !== req || !(o?.ok && o.data.some(x => x.type === 'deposit'))) return
+      setTrade3(x => (x ? { ...x, hasDeposits: true } : x))
+    }).catch(logRejection('asset:tradeOps')) // sin libro: la casilla queda sin marcar
   }
+  const closeTrade3 = () => { tradeOpen.current = 0; setTrade3(null) }
   async function saveTradeV3(form) {
     const [h, o] = await Promise.all([store.listHoldings({ force: true }), store.listOperations()])
     if (!h.ok) return h
@@ -355,7 +365,7 @@ function InvestAssetPage({ setPage }) {
     const same = String(form.ticker || '').toUpperCase().trim() === ticker
     const r = await recordOperation(store, form, { holdings: h.data, ops: o.data, quoteCcy: same ? q?.currency : null, rates, today })
     if (!r.ok) return r
-    setTrade3(null)
+    closeTrade3()
     d.refreshMine()
     const n = recordNotice(r)
     if (n.close) { setCloseLot(r.effect.prev || null); toast(pt(n.key, n.vars)) }
@@ -587,7 +597,7 @@ function InvestAssetPage({ setPage }) {
         defaultType={type} price={price} onSave={savePosition} />
       {v3 && (
         <>
-          <PortTradeSheet open={!!trade3} onClose={() => setTrade3(null)} prefill={trade3?.prefill || null} onSave={saveTradeV3}
+          <PortTradeSheet open={!!trade3} onClose={closeTrade3} prefill={trade3?.prefill || null} onSave={saveTradeV3}
             tickers={[ticker]} knownTickers={hasPos ? [ticker] : []} hasDeposits={!!trade3?.hasDeposits} lockTicker
             extra={hasPos && lots[0]?.sh > 0 && lots.length === 1 ? <Money>{t('asset.trade.have', { n: fmtUnits(lots[0].sh) })}</Money> : null} />
           <ConfirmSheet open={!!closeLot} onClose={() => answerCloseV3(false)} onConfirm={() => answerCloseV3(true)}

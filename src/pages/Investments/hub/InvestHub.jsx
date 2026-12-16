@@ -28,7 +28,7 @@ import PortfolioTab from '../portfolio/PortfolioTab.jsx'
 import TickerSearch from './TickerSearch.jsx'
 import { EduNotice, ViewToggle } from '../esencial/ViewToggle.jsx'
 import { useInvestView } from '../esencial/useInvestView.js'
-import { investSceneHere } from '../../../utils/uiFlags.js'
+import { investSceneHere, investV3Here } from '../../../utils/uiFlags.js'
 import s from './hub.module.css'
 
 // Pestañas que no entran (letra grande, 360 px): fundido en el borde que tiene
@@ -84,6 +84,8 @@ export default function InvestHub({ setPage, demo = false }) {
   const { t } = useT()
   const [tab, setTab] = useState(() => bootTab({ storage: safeStorage }))
   const [scene] = useState(investSceneHere)
+  // Fase 3: sin "Vista completa" (tampoco en la vista clásica, ?ui=invest-clasico).
+  const [v3] = useState(investV3Here)
   const tabs = scene ? INVEST_TABS.filter(k => k !== 'mercado') : INVEST_TABS
   const fadeRef = useTabsFade()
   const [view, setView] = useInvestView()
@@ -160,7 +162,7 @@ export default function InvestHub({ setPage, demo = false }) {
       <>
         {tabBar}
         <div className={s.toolRow} data-tour="inv-tools">
-          <ViewToggle view={view} onChange={setView} compact />
+          {!v3 && <ViewToggle view={view} onChange={setView} compact />}
           {searchToggle}
         </div>
         {searchPanel}

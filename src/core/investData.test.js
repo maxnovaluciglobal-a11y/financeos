@@ -32,6 +32,7 @@ function fakeClient(reply = () => ({ data: [], error: null }), { uid = 'u1', use
     from: vi.fn(builder),
     auth: {
       getSession: async () => ({ data: { session: u ? { user: u } : null } }),
+      getUser: async () => ({ data: { user: u }, error: u ? null : { message: 'no user' } }),
       updateUser: vi.fn(async ({ data }) => ({ data: { user: { ...u, user_metadata: { ...u.user_metadata, ...data } } }, error: null })),
     },
   }
@@ -237,7 +238,7 @@ describe('capital y regla de riesgo', () => {
   it('capital > 0 en profiles.capital de la propia fila', async () => {
     const c = fakeClient((q) => ({ data: q.verb === 'update' ? [{ capital: 5000 }] : { capital: 0 }, error: null }))
     const d = mk(c)
-    expect((await d.getProfile()).data).toEqual({ capital: null, rule: { risk: 1, limit: 25 }, targets: null })
+    expect((await d.getProfile()).data).toEqual({ capital: null, rule: { risk: 1, limit: 25 }, targets: null, targetsOk: true })
     expect((await d.setCapital(0)).fields.capital).toBe('capital_invalid')
     expect((await d.setCapital('5000')).ok).toBe(true)
     expect(c.log[1]).toMatchObject({ table: 'profiles', verb: 'update', payload: { capital: 5000 }, filters: [['eq', 'id', 'u1']] })
@@ -297,6 +298,24 @@ describe('objetivos de peso (metadatos de la cuenta, fase 3)', () => {
   it('getProfile trae los objetivos guardados', async () => {
     const c = fakeClient(() => ({ data: { capital: 1000 }, error: null }), { user: { id: 'u1', user_metadata: { [TARGETS_KEY]: { VOO: 70, BND: 30 } } } })
     expect((await mk(c).getProfile()).data.targets).toEqual({ VOO: 70, BND: 30 })
+  })
+  it('getProfile lee los objetivos del servidor (getUser), no de la sesión en caché', async () => {
+    // La sesión en caché tiene los objetivos viejos; otro dispositivo ya los cambió.
+    const c = fakeClient(() => ({ data: { capital: 1000 }, error: null }), { user: { id: 'u1', user_metadata: { [TARGETS_KEY]: { VOO: 100 } } } })
+    c.auth.getUser = vi.fn(async () => ({ data: { user: { id: 'u1', user_metadata: { [TARGETS_KEY]: { VOO: 50, BND: 50 } } } }, error: null }))
+    const r = await mk(c).getProfile()
+    expect(c.auth.getUser).toHaveBeenCalled()
+    expect(r.data).toMatchObject({ targets: { VOO: 50, BND: 50 }, targetsOk: true, capital: 1000 })
+  })
+  it('getProfile marca targetsOk: false si no puede leer los objetivos (y el resto sigue)', async () => {
+    const c = fakeClient(() => ({ data: { capital: 1000 }, error: null }), { user: { id: 'u1', user_metadata: { [TARGETS_KEY]: { VOO: 100 } } } })
+    c.auth.getUser = vi.fn(async () => ({ data: { user: null }, error: { message: 'x' } }))
+    const r = await mk(c).getProfile()
+    expect(r.ok).toBe(true)
+    expect(r.data).toMatchObject({ capital: 1000, targets: null, targetsOk: false })
+    // Otra cuenta en el servidor: tampoco sirve.
+    c.auth.getUser = vi.fn(async () => ({ data: { user: { id: 'otra', user_metadata: {} } }, error: null }))
+    expect((await mk(c).getProfile()).data.targetsOk).toBe(false)
   })
 })
 

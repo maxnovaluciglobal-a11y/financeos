@@ -55,6 +55,16 @@ export function targetsReady(sum) {
   return Math.abs(sum - 100) <= SUM_TOLERANCE
 }
 
+// Lo que se guarda al cambiar un objetivo: solo los tickers que hay hoy en el
+// portafolio (los de la base y los que todavía no tienen precio). Sin esto,
+// los vendidos se acumulan y, pasado el tope de la cuenta, no se guarda más.
+export function keepHeldTargets(targets, tickers) {
+  const held = new Set(tickers || [])
+  const out = {}
+  for (const [k, v] of Object.entries(targets || {})) if (held.has(k)) out[k] = v
+  return out
+}
+
 export function clampTarget(v) {
   const n = Number(v)
   if (!Number.isFinite(n)) return 0

@@ -296,7 +296,7 @@ export default function ListPane({ t, d, full, demo = false, v3 = false, push, n
         </dl>
       )}
 
-      {v3 && rows.length > 0 && <ListEarnings t={t} demo={demo} watch={d.watch.list} onOpen={onOpen} />}
+      {v3 && rows.length > 0 && <ListEarnings t={t} demo={demo} watch={d.watch.list} held={held} onOpen={onOpen} />}
 
       <AlertsBar t={t} d={d} push={push || { state: demo ? 'demo' : 'off', enable: () => {} }} now={now} sumId={sumId} />
       <OrphanAlerts t={t} d={d} watch={d.watch.list} now={now} onOpen={onOpen} onBell={onAlert} />

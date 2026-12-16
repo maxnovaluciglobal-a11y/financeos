@@ -304,7 +304,7 @@ export default {
   'fl.sheet.pickOne': 'Escolher {t}',
   'fl.pick.title': 'Alertas de {t}',
   'fl.pick.hint': 'Toque em um alerta para editá-lo.',
-  'fl.disc.inMarket': 'Os índices do mercado (SPY, QQQ e outros) estão em Mercado: toque na faixa do Resumo.',
+  'fl.disc.inMarket': 'Os índices do mercado (SPY, QQQ e outros) estão em Mercado: toque na linha do mercado no Resumo.',
   'fl.earn.title': 'Próximos resultados do que você segue',
   'fl.earn.note': 'De 2 dias atrás até os próximos 45, segundo a fonte.',
   'fl.earn.empty': 'Nenhuma das empresas que você segue divulga resultados nos próximos 45 dias.',

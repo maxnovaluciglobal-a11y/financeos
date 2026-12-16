@@ -168,11 +168,19 @@ export function TradeSheet({ open, onClose, prefill, onSave, tickers = [], hasDe
   const [f, setF] = useState({})
   const [errors, setErrors] = useState({})
   const [busy, setBusy] = useState(false)
+  // hasDeposits puede llegar después de abrir (la ficha abre al instante y
+  // lee el libro después): solo marca "con efectivo" si la persona no la tocó,
+  // sin borrar lo ya escrito.
+  const [cashTouched, setCashTouched] = useState(false)
   useEffect(() => {
     if (!open) return
     setF({ type: 'buy', ticker: '', assetType: 'Stock', mode: 'cash', currency: 'USD', price: '', qty: '', amount: '', rsi: '', note: '', cash: hasDeposits, date: localToday(), source: null, ...prefill })
     setErrors({})
-  }, [open, prefill, hasDeposits])
+    setCashTouched(false)
+  }, [open, prefill]) // eslint-disable-line react-hooks/exhaustive-deps -- hasDeposits: el efecto de abajo
+  useEffect(() => {
+    if (open && !cashTouched) setF(x => (x.cash === hasDeposits ? x : { ...x, cash: hasDeposits }))
+  }, [open, hasDeposits, cashTouched])
   const type = f.type || 'buy'
   const cashOnly = type === 'deposit' || type === 'withdrawal'
   const drip = type === 'dividend' && f.mode === 'drip'
@@ -183,6 +191,7 @@ export function TradeSheet({ open, onClose, prefill, onSave, tickers = [], hasDe
   const newTicker = type === 'buy' && tk && !knownTickers.includes(tk)
   const set = (k) => (e) => {
     const v = e?.target ? (e.target.type === 'checkbox' ? e.target.checked : e.target.value) : e
+    if (k === 'cash') setCashTouched(true)
     setF(x => (k === 'price' || k === 'qty' || k === 'amount' ? crossFill({ ...x, [k]: v }, k) : { ...x, [k]: v }))
     setErrors(x => ({ ...x, [k]: undefined, form: undefined }))
   }

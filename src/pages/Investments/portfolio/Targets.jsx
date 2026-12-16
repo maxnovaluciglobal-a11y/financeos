@@ -10,16 +10,19 @@ import { useMemo } from 'react'
 import { CircleCheck, CircleAlert } from 'lucide-react'
 import { retryTargetsSave, useTargetsSave } from './targetsStore.js'
 import Money, { useMoney } from '../../../components/Money.jsx'
-import { clampTarget, currentTargets, rebalanceBase, rebalanceTrades, sumTargets, targetsReady } from '../../../utils/investRebalance.js'
+import { clampTarget, currentTargets, keepHeldTargets, rebalanceBase, rebalanceTrades, sumTargets, targetsReady } from '../../../utils/investRebalance.js'
 import { toneOf } from './format.js'
 import { Dir } from './Positions.jsx'
 import s from './portfolio.module.css'
 import { unitKey } from '../units.js'
 import { MAX_TARGETS } from '../../../core/investData.js'
 
-// Cómo quedan guardados: en el demo no se guardan; en la cuenta, con aviso si falló.
-export function targetsSaveNote({ demo, status, error }) {
+// Cómo quedan guardados: en el demo no se guardan; en la cuenta, con aviso si
+// falló. Si no se pudieron leer de la cuenta, no se guarda nada (loadError):
+// el aviso ofrece volver a leerlos.
+export function targetsSaveNote({ demo, status, error, load }) {
   if (demo) return { key: 'pf.tg.demo', error: false }
+  if (load === 'error') return { key: 'pf.tg.loadErr', error: true, loadError: true }
   if (status === 'error') return { key: error === 'targets_too_many' ? 'pf.tg.saveErrMany' : 'pf.tg.saveErr', error: true }
   return { key: 'pf.tg.saved', error: false }
 }
@@ -35,6 +38,9 @@ export default function Targets({ pb, fmt, t, actions, targets, setTargets, demo
   const sum = sumTargets(base, tg)
   const ready = targetsReady(sum)
   const plan = useMemo(() => rebalanceTrades(base, tg), [base, tg])
+  const held = useMemo(() => [...new Set([...base.map(b => b.t), ...(pb.holdings || []).map(h => h.t)])], [base, pb.holdings])
+  const note = targetsSaveNote({ demo, ...save })
+  const locked = !!note.loadError
 
   if (pb.phase === 'loading') return <p className={s.note} role="status">{t('pf.loading')}</p>
   if (!base.length) {
@@ -45,7 +51,7 @@ export default function Targets({ pb, fmt, t, actions, targets, setTargets, demo
       </section>
     )
   }
-  const set = (tk, v) => setTargets({ ...tg, [tk]: clampTarget(v) })
+  const set = (tk, v) => { if (!locked) setTargets(keepHeldTargets({ ...tg, [tk]: clampTarget(v) }, held)) }
   const left = Math.round((100 - sum) * 10) / 10
   const excluded = pb.positions.rows.filter(r => r.valueUsd == null).length
 
@@ -55,7 +61,7 @@ export default function Targets({ pb, fmt, t, actions, targets, setTargets, demo
       <section className={s.section} aria-labelledby="pf-tg-title">
         <div className={s.sectionHead}>
           <H id="pf-tg-title" className={s.sectionTitle}>{t('pf.tg.title')}</H>
-          <button type="button" className={s.btn} onClick={() => setTargets(null)} disabled={!targets}>{t('pf.tg.reset')}</button>
+          <button type="button" className={s.btn} onClick={() => setTargets(null)} disabled={!targets || locked}>{t('pf.tg.reset')}</button>
         </div>
         <ul className={s.list}>
           {base.map(b => {
@@ -73,10 +79,10 @@ export default function Targets({ pb, fmt, t, actions, targets, setTargets, demo
                   <Dir n={Math.abs(d) < 0.05 ? 0 : d} size={12} />{t('pf.tg.diff', { pts: fmt.pts(Math.round(d * 10) / 10) })}
                 </span>
                 <div className={s.targetCtl}>
-                  <input type="range" className={s.range} min={0} max={100} step={0.5} value={v} onChange={(e) => set(b.t, e.target.value)}
+                  <input type="range" className={s.range} min={0} max={100} step={0.5} value={v} disabled={locked} onChange={(e) => set(b.t, e.target.value)}
                     aria-label={t('pf.tg.slider', { t: b.t })} aria-valuetext={t('pf.tg.valueText', { p: fmt.units(v) })} />
                   <label htmlFor={id} className={s.srOnly}>{t('pf.tg.input', { t: b.t })}</label>
-                  <input id={id} className={`${s.input} ${s.numInput}`} inputMode="decimal" value={String(v)} onChange={(e) => set(b.t, String(e.target.value).replace(',', '.'))} />
+                  <input id={id} className={`${s.input} ${s.numInput}`} inputMode="decimal" value={String(v)} disabled={locked} onChange={(e) => set(b.t, String(e.target.value).replace(',', '.'))} />
                   <span aria-hidden="true">%</span>
                 </div>
               </li>
@@ -91,16 +97,12 @@ export default function Targets({ pb, fmt, t, actions, targets, setTargets, demo
           </span>
         </p>
         {excluded > 0 && <p className={s.note}>{t(excluded === 1 ? 'pf.tg.excluded.one' : 'pf.tg.excluded.many', { n: excluded })}</p>}
-        {(() => {
-          const n = targetsSaveNote({ demo, ...save })
-          if (!n.error) return <p className={s.note}>{t(n.key)}</p>
-          return (
-            <div className={s.notice} data-tone="warn" role="alert">
-              {t(n.key, { n: MAX_TARGETS })}
-              <div className={s.noticeActions}><button type="button" className={s.btn} onClick={retryTargetsSave}>{t('pf.tg.retry')}</button></div>
-            </div>
-          )
-        })()}
+        {!note.error ? <p className={s.note}>{t(note.key)}</p> : (
+          <div className={s.notice} data-tone="warn" role="alert">
+            {t(note.key, { n: MAX_TARGETS })}
+            <div className={s.noticeActions}><button type="button" className={s.btn} onClick={note.loadError ? pb.reload : retryTargetsSave}>{t('pf.tg.retry')}</button></div>
+          </div>
+        )}
       </section>
 
       <section className={s.section} aria-labelledby="pf-tg-adj">

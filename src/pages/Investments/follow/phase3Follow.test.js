@@ -42,6 +42,11 @@ describe('Próximos resultados de lo que sigues (Mi lista)', () => {
     expect(listEarnUniverse([])).toBe(null)
     expect(listEarnUniverse(['BTC-USD'])).toBe(null)
     expect(listEarnUniverse(['AAPL', 'BTC-USD', '^GSPC']).tickers).toEqual(['AAPL'])
+    // Lo que también está en el portafolio ya sale en Mercado: no se repite aquí.
+    expect(listEarnUniverse(['AAPL', 'MSFT', 'NVDA'], ['msft', 'VOO']).tickers).toEqual(['AAPL', 'NVDA'])
+    expect(listEarnUniverse(['MSFT'], ['MSFT'])).toBe(null)
+    expect(listEarnUniverse(['AAPL'], undefined).tickers).toEqual(['AAPL'])
+    expect(readFileSync(join(DIR, 'ListPane.jsx'), 'utf8')).toContain('<ListEarnings t={t} demo={demo} watch={d.watch.list} held={held} onOpen={onOpen} />')
   })
   it('lista hasta 5 fechas, cada fila abre la ficha y tiene nombre accesible', () => {
     const items = ['AAPL', 'MSFT', 'NVDA', 'META', 'AMZN', 'GOOGL'].map((x, i) => ({ ticker: x, date: `2026-12-${String(20 + i).padStart(2, '0')}`, days: i + 4 }))

@@ -16,7 +16,8 @@ import { backupFile, download, operationsFile, positionsFile } from './exports.j
 import { DISPLAY_CCY_KEY, initialDisplayCcy } from './view.js'
 import { usePT } from './text.js'
 import { ConfirmSheet, ImportSheet, PositionSheet, TradeSheet } from './sheets.jsx'
-import { useTargets } from './targetsStore.js'
+import { restoreTargets, useTargets } from './targetsStore.js'
+import { MAX_TARGETS } from '../../../core/investData.js'
 import { takePortIntent } from './intentQueue.js'
 import Positions from './Positions.jsx'
 import Movements from './Movements.jsx'
@@ -29,6 +30,9 @@ const safeStorage = {
   getItem: (k) => { try { return localStorage.getItem(k) } catch { return null } },
   setItem: (k, v) => { try { localStorage.setItem(k, v) } catch { /* modo privado: vale para esta visita */ } },
 }
+
+// Qué aviso dar si restaurar los objetivos de la copia no se pudo guardar.
+export const restoreTargetsErrKey = (error) => (error === 'not_loaded' ? 'pf.tg.loadErr' : error === 'targets_too_many' ? 'pf.tg.saveErrMany' : 'pf.tg.saveErr')
 
 // Las sub-pestañas que se ven: con la fase 3, sin Objetivos.
 export const portTabsFor = (v3) => (v3 ? PORT_TABS.filter(k => k !== 'objetivos') : PORT_TABS)
@@ -72,6 +76,15 @@ export default function PortfolioTab({ setPage, demo = false, view = 'esencial',
     e.preventDefault()
     setSub(next)
     refs.current[next]?.focus()
+  }
+
+  // Restaurar objetivos de la copia: se guardan ya. Si falla y Objetivos no
+  // está a la vista (con la fase 3 vive en Planificar), se avisa con un toast;
+  // a la vista, ya lo dice su aviso.
+  async function onRestoreTargets(tg) {
+    const r = await restoreTargets(tg)
+    if (r?.ok || demo || (!v3 && sub === 'objetivos')) return
+    toast(t(restoreTargetsErrKey(r.error), { n: MAX_TARGETS }), 'error')
   }
 
   const errMsg = (r) => t(r.error === 'demo' ? 'pf.err.demo' : r.error === 'timeout' || r.error === 'network' ? 'pf.err.network' : r.error === 'table_missing' ? 'pf.mov.missing' : r.error === 'session_required' ? 'pf.err.session_required' : 'pf.err.save_failed')
@@ -215,7 +228,7 @@ export default function PortfolioTab({ setPage, demo = false, view = 'esencial',
       <ImportSheet open={!!imp} mode={imp || 'csv'} existingTickers={knownTickers}
         onClose={(msg) => { setImp(null); if (msg) toast(msg) }}
         onImportHoldings={pb.importHoldings} onImportOps={pb.importOperations}
-        onImportTargets={(tg) => setTargets(tg)} />
+        onImportTargets={onRestoreTargets} />
     </div>
   )
 }

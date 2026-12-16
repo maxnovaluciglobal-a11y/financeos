@@ -150,6 +150,10 @@ export function backupJson(data) {
   return JSON.stringify(buildBackup(data), null, 2)
 }
 
+// Tope de objetivos de la cuenta (core/investData.js: MAX_TARGETS; aquí sin
+// importar core para que el archivo siga siendo puro).
+export const BACKUP_MAX_TARGETS = 40
+
 // Restaurar: devuelve qué se puede traer sin duplicar. Las operaciones van por
 // su uid (subirlas dos veces no duplica); las posiciones, solo las de tickers
 // que todavía no están (para no sumar dos veces las mismas unidades).
@@ -172,13 +176,16 @@ export function parseBackup(text, { existingTickers = [] } = {}) {
     holdings.push({ t, type: TYPES[String(h.type || '').toLowerCase()] || (['Stock', 'ETF', 'Crypto', 'Bond'].includes(h.type) ? h.type : 'Stock'), sh: Number(h.sh), cost: Number(h.cost), stop: Number(h.stop) > 0 ? Number(h.stop) : null, fxCost: Number(h.fxCost) > 0 ? Number(h.fxCost) : null, note: String(h.note || '').slice(0, 500) })
   }
   const operations = (Array.isArray(d.operations) ? d.operations : []).filter(o => o && typeof o === 'object' && o.uid && o.type && o.date)
-  // Objetivos de peso: solo tickers válidos y pesos de 0 a 100.
+  // Objetivos de peso: solo tickers válidos y pesos de 0 a 100, y como mucho
+  // los primeros BACKUP_MAX_TARGETS válidos (el tope de la cuenta: más no se
+  // podrían guardar).
   let targets = null
   if (d.targets && typeof d.targets === 'object' && !Array.isArray(d.targets)) {
     const tg = {}
     for (const [k, v] of Object.entries(d.targets)) {
-      const t = String(k).toUpperCase().trim(), n = Number(v)
-      if (TICKER_RE.test(t) && Number.isFinite(n) && n >= 0 && n <= 100) tg[t] = n
+      if (Object.keys(tg).length >= BACKUP_MAX_TARGETS) break
+      const t = String(k).toUpperCase().trim(), n = typeof v === 'string' && v.trim() === '' ? NaN : Number(v)
+      if (TICKER_RE.test(t) && Number.isFinite(n) && n >= 0 && n <= 100 && !(t in tg)) tg[t] = n
     }
     if (Object.keys(tg).length) targets = tg
   }
