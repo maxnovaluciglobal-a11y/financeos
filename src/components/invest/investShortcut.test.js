@@ -15,7 +15,9 @@ describe('shortcutView', () => {
   it('no aparece con el módulo apagado o sin acceso', () => {
     expect(shortcutView(null)).toBeNull()
     expect(shortcutView({ phase: 'off' })).toBeNull()
-    expect(shortcutView({ phase: 'locked' })).toBeNull()
+  })
+  it('encendido sin perfil: solo un "Abrir Inversiones" (Más nunca pierde el acceso)', () => {
+    expect(shortcutView({ phase: 'locked' })).toEqual({ kind: 'open' })
   })
   it('valor y cambio de hoy, con su tono', () => {
     expect(shortcutView({ phase: 'ready', snapshot: { status: 'live', valueUsd: 12500, dayUsd: 50, dayPct: 0.004 } }))

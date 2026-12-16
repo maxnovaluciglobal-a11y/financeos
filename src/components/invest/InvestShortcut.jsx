@@ -28,7 +28,10 @@ const EPS = 0.005
 
 // Lo que muestra la fila, puro para probarlo sin DOM.
 export function shortcutView(p) {
-  if (!p || p.phase === 'off' || p.phase === 'locked') return null
+  if (!p || p.phase === 'off') return null
+  // Encendido pero sin perfil o sin cuenta: Más igual lleva a Inversiones (ahí
+  // está el alta del perfil); el Inicio no muestra nada.
+  if (p.phase === 'locked') return { kind: 'open' }
   const snap = p.snapshot
   if (snap && snap.status === 'empty') return { kind: 'empty' }
   const value = Number.isFinite(snap?.valueUsd) ? snap.valueUsd : null
@@ -43,7 +46,7 @@ export function InvestShortcut({ setPage, variant = 'card' }) {
   const { settings } = useApp() || {}
   const p = useInvestPortfolio()
   const v = shortcutView(p)
-  if (!v || !setPage) return null
+  if (!v || !setPage || (v.kind === 'open' && variant !== 'more')) return null
   const ccy = settings?.currency
   const open = () => { queueInvestTab('resumen'); setPage('investments') }
   const dayText = v.kind === 'value' && v.day != null
