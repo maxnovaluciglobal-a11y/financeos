@@ -43,9 +43,9 @@ export const UI_FLAGS = {
   // Objetivos dentro de Planificar y guardados en la cuenta, Dividendos en un
   // solo lugar, una sola hoja de operación (ficha y Portafolio), próximos
   // resultados de lo que sigues en Mi lista y "Vista completa" solo en Ajustes.
-  // APAGADO en producción hasta el OK de Walter; encendido en demo y desarrollo.
-  // `?ui=invest-v3` / `?ui=invest-v2` lo fijan en la pestaña. Ver investV3On().
-  investV3: false,
+  // Encendido para todos el 16-dic-2026 (OK de Walter tras probarlo en el demo).
+  // `?ui=invest-v2` vuelve a la versión anterior en la pestaña. Ver investV3On().
+  investV3: true,
 }
 
 export function registroAutomaticoOn({ isDemo = false, isDev = false } = {}) {

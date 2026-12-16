@@ -32,9 +32,9 @@ const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').rep
 const t = (k, v) => interpolate(es[k] ?? k, v)
 
 describe('el interruptor de la fase 3', () => {
-  it('apagado en producción; encendido en demo y desarrollo; ?ui= lo fija', () => {
-    expect(UI_FLAGS.investV3).toBe(false)
-    expect(investV3On({})).toBe(false)
+  it('encendido para todos; ?ui=invest-v2 vuelve a la versión anterior', () => {
+    expect(UI_FLAGS.investV3).toBe(true)
+    expect(investV3On({})).toBe(true)
     expect(investV3On({ isDemo: true })).toBe(true)
     expect(investV3On({ isDev: true })).toBe(true)
     expect(investV3On({ isDev: true, search: '?ui=invest-v2' })).toBe(false)

@@ -83,9 +83,9 @@ describe('uiFlags.investScene (Inversiones con escena, 14-dic-2026)', () => {
 })
 
 describe('investV3On (fase 3 de Inversiones)', () => {
-  it('apagado en producción, encendido en demo y desarrollo', () => {
-    expect(UI_FLAGS.investV3).toBe(false)
-    expect(investV3On({})).toBe(false)
+  it('encendido para todos (16-dic-2026), también en demo y desarrollo', () => {
+    expect(UI_FLAGS.investV3).toBe(true)
+    expect(investV3On({})).toBe(true)
     expect(investV3On({ isDemo: true })).toBe(true)
     expect(investV3On({ isDev: true })).toBe(true)
   })
