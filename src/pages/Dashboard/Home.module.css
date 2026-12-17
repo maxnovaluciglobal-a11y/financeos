@@ -196,6 +196,16 @@ button.pairItem:hover, button.pairItem:active { background: var(--fill); }
 .payKind > span:not(.payWhen) { max-width: calc(100% - 19px); }
 .payAmt { font-family: var(--num); font-size: var(--t-headline); font-weight: 600; color: var(--tx); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .payWhen { font-size: var(--t-footnote); color: var(--warn); font-weight: 600; }
+/* "Pagado" en un toque (decisión 4, 18-dic-2026): bajo el monto, área de toque de 44 px. */
+.payEnd { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.paidBtn {
+  position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px;
+  border: 0; border-radius: var(--r-pill, 999px); background: var(--color-brand-subtle); color: var(--color-brand-text);
+  font-family: var(--sans); font-size: var(--t-footnote); font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.paidBtn::after { content: ''; position: absolute; inset: -6px -2px; }
+.paidBtn:active { opacity: .7; }
+.paidBtn:focus-visible { outline: 2px solid var(--color-focus, var(--tx)); outline-offset: 2px; }
 
 .footLinks { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; }
 .more { font-size: var(--t-footnote); color: var(--th); margin-top: 8px; }

@@ -1,7 +1,9 @@
 // supabase/functions/send-pro-trial-email/proTrialEmailLogic.ts
-// Correos de la prueba de 14 días de Pro SIN tarjeta (modelo A, D3 del
-// 26-nov-2026): bienvenida al empezar, aviso a los 10 días (quedan 4) y "volviste
-// a Starter" al terminar sin compra. Los decide la base (pro_trial_emails_due,
+// Correos de la prueba de 30 días de Pro SIN tarjeta (modelo A, D3 del
+// 26-nov-2026; 30 días desde el 18-dic-2026): bienvenida al empezar, aviso a los
+// 10 días (con 14 quedaban 4; con 30 quedan ~20 hasta que una migración mueva el
+// momento en pro_trial_emails_due; el texto usa los días que quedan de verdad) y
+// "volviste a Starter" al terminar sin compra. Los decide la base (pro_trial_emails_due,
 // migración 20261126000000) y acá solo se arman y se mandan por Resend.
 //
 // Idempotencia: cada correo se RECLAMA antes de mandarlo (pro_trial_email_claim,

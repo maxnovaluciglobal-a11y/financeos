@@ -449,3 +449,10 @@
 }
 .rowLink:focus-visible { outline: 2px solid var(--focus, var(--tx)); outline-offset: 2px; }
 .rowLink svg { flex: none; color: var(--th); }
+/* "¿De dónde viene tu ganancia?" (GainSources, 18-dic-2026). */
+.gainFold { margin-top: 4px; }
+.gainRows { margin: 8px 0; display: grid; gap: 4px; }
+.gainRow { display: flex; justify-content: space-between; gap: 12px; font-size: var(--t-subhead); line-height: var(--t-subhead-lh, 1.45); color: var(--tx); }
+.gainRow dt { margin: 0; }
+.gainRow dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+.gainTotal { border-top: 1px solid var(--brd); padding-top: 4px; font-weight: 600; }

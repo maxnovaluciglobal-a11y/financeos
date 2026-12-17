@@ -4,7 +4,8 @@
 
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react'
 import { DemoProvider, useDemo, DemoContext } from './DemoContext.jsx'
-import DemoBanner, { APP_SIGNUP_URL, NATIVE_SIGNUP_PATH } from './DemoBanner.jsx'
+import DemoBanner from './DemoBanner.jsx'
+import { demoSignupHref } from './demoSignup.js'
 import { pricingUrl } from '../utils/landingUrls.js'
 import DemoTour, { hasSeenDemoTour } from './DemoTour.jsx'
 import DemoGate, { hasPassedDemoGate } from './DemoGate.jsx'
@@ -76,7 +77,7 @@ function DemoBridge({ children }) {
 // CTA persistente al pie — aparece después de 75 s de uso del demo. Tarjeta
 // Navy plana (sin degradado); en móvil va encima de la barra y del "+", no los tapa.
 // No se muestra mientras corre el recorrido.
-export function DemoBottomCTA({ hidden }) {
+export function DemoBottomCTA({ hidden, signupHref }) {
   const { t, lang } = useT()
   const [visible, setVisible] = useState(false)
   const [dismissed, setDismissed] = useState(() => {
@@ -111,7 +112,7 @@ export function DemoBottomCTA({ hidden }) {
           misma pestaña — el registro ya captura el lead. "Ver planes" queda como
           enlace secundario hacia la landing. */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
-        <a className="fos-btn-primary" href={isNativeApp() ? NATIVE_SIGNUP_PATH : APP_SIGNUP_URL}
+        <a className="fos-btn-primary" href={signupHref || demoSignupHref({ native: isNativeApp(), lang })}
           style={{ width: 'auto', fontSize: 'var(--t-body)', textDecoration: 'none', whiteSpace: 'nowrap' }}>
           {t('demo.banner.start')}
         </a>
@@ -140,6 +141,7 @@ function DemoInner() {
   const [page, setPageState] = useState('dashboard')
   const { go: setPage, back: goBack, backTo } = usePageStack(page, setPageState)
   const { t, lang } = useT()
+  const { settings } = useDemo()
   const langReady = useLangReady(lang)
   // H20 (ola A10): pestañas precargadas tras el primer pintado.
   useEffect(() => { prefetchTabs() }, [])
@@ -226,7 +228,7 @@ function DemoInner() {
         </Suspense>
         <Toast />
       </Shell>
-      <DemoBottomCTA hidden={tourOpen} />
+      <DemoBottomCTA hidden={tourOpen} signupHref={demoSignupHref({ native: isNativeApp(), lang, currency: settings?.currency, country: settings?.country })} />
       <DemoTour open={tourOpen} onClose={closeTour} />
     </div>
   )

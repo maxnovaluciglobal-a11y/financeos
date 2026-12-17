@@ -9,6 +9,7 @@
 import { DEMO_CAPITAL, demoInvestRows } from './demoInvest.js'
 import { demoInvestHoldings, demoInvestOps, sharedDemoInvestStore } from './demoInvestBook.js'
 import { DEMO_BAR, demoMonth } from './demoMarket.js'
+import { DEFAULT_USD_RATES } from '../pages/shared/constants.js'
 
 export { DEMO_CAPITAL }
 export const DEMO_WATCH = ['NVDA', 'QQQ']
@@ -67,7 +68,7 @@ function seedOf(s) {
 // Cierres diarios de ejemplo de `days` días corridos que terminan en `end`
 // (ms UTC, medianoche) con el último cierre = `last`. { ts (s), date, close }.
 export function demoCloses(sym, { days = 366, end = todayUtc(), last = null } = {}) {
-  const p = PROFILE[sym] || { drift: 0.0003, vol: 0.01 }
+  const p = PROFILE[sym] || (FX_RE.test(String(sym)) ? FX_PROFILE : { drift: 0.0003, vol: 0.01 })
   let seed = seedOf(sym)
   const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32 }
   const out = []
@@ -83,9 +84,17 @@ export function demoCloses(sym, { days = 366, end = todayUtc(), last = null } = 
   return out.reverse()
 }
 
+// Tipo de cambio de ejemplo (COP=X, CLP=X…): termina en el tipo fijo de moyiq
+// y el dólar sube un poco en el año, para que "¿De dónde viene tu ganancia?"
+// muestre el efecto del dólar en el demo. EURUSD=X (cinta) no entra.
+const FX_RE = /^([A-Z]{3})=X$/
+const FX_PROFILE = { drift: 0.00012, vol: 0.004 }
 function priceOf(sym) {
   const r = demoInvestRows().find(x => x.t === sym)
-  return r ? r.price : LAST[sym] ?? null
+  if (r) return r.price
+  const fx = FX_RE.exec(String(sym))
+  if (fx && DEFAULT_USD_RATES[fx[1]]) return DEFAULT_USD_RATES[fx[1]]
+  return LAST[sym] ?? null
 }
 export function todayUtc(now = Date.now()) {
   const d = new Date(now)

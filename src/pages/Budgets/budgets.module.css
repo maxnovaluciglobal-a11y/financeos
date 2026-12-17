@@ -144,3 +144,10 @@
 .switchThumb { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .2s; }
 .switchTrack[data-on="1"] .switchThumb { left: 18px; }
 @media (prefers-reduced-motion: reduce) { .switchTrack, .switchThumb { transition: none; } }
+
+/* Colores de acción (benchmark P11, 18-dic-2026): la barra dice qué hacer con
+   la misma escala Bien · Atención · Revisar de la etiqueta: verde = dentro,
+   ámbar = cerca (ledger.module.css), rojo = pasado. Solo en Presupuestos: el
+   morado de la marca sigue en las metas. La etiqueta mantiene ícono + palabra. */
+.meter[data-tone="ok"] > span:first-child,
+.sheetMeter[data-tone="ok"] > span:first-child { background: var(--color-income, var(--pos)); }

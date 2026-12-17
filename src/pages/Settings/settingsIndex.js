@@ -44,6 +44,7 @@ export const SETTINGS_GROUPS = [
     { id: 'currency', label: 'settings.currency.label' },
     { id: 'language', label: 'settings.language.label' },
     { id: 'dual',     label: 'settings.dualCurrency.label', kw: 'settings.group.currency.rate' },
+    { id: 'period',   label: 'settings.period.label' },
   ] },
   { id: 'appearance', items: [
     { id: 'theme', label: 'settings.theme.label' },
@@ -64,6 +65,7 @@ export const SETTINGS_GROUPS = [
   { id: 'autoEntry', items: [
     { id: 'applePay', label: 'auto.applePay.label' },
     { id: 'voice',    label: 'auto.voice.label' },
+    { id: 'share',    label: 'auto.share.label' },
   ] },
   // Poda P3 (30-oct-2026): módulos que se activan (utils/modules.js).
   { id: 'features', items: [
@@ -145,6 +147,7 @@ export const CONTROL_MAP = [
   ['settings.confirmChangeCurrency',   'currency',      'CurrencyScreen.jsx'],
   ['settings.language.label',          'currency',      'CurrencyScreen.jsx'],
   ['settings.dualCurrency.label',      'currency',      'CurrencyScreen.jsx'],
+  ['settings.period.label',            'currency',      'PeriodSetting.jsx'],
   ['settings.exchangeRate.label',      'currency',      'CurrencyScreen.jsx'],
   ['settings.exchangeRate.reset',      'currency',      'CurrencyScreen.jsx'],
   ['settings.dualCurrency.alreadyUsd', 'currency',      'CurrencyScreen.jsx'],

@@ -17,10 +17,10 @@ import { shouldAskLocal } from './primer.js'
 import { snoozedPushAsk } from '../pushAsk.js'
 
 describe('pedido automático en la app de tienda', () => {
-  const base = { available: true, permission: 'prompt', movementCount: 3 }
-  it('después del 3.er movimiento, con el permiso sin decidir', () => {
+  const base = { available: true, permission: 'prompt', fixedCount: 1 }
+  it('con el primer pago fijo (0.3, 18-dic-2026), con el permiso sin decidir', () => {
     expect(shouldAskLocal(base)).toBe(true)
-    expect(shouldAskLocal({ ...base, movementCount: 2 })).toBe(false)
+    expect(shouldAskLocal({ ...base, fixedCount: 0 })).toBe(false)
     expect(shouldAskLocal({ ...base, permission: 'granted' })).toBe(false)
     expect(shouldAskLocal({ ...base, permission: 'denied' })).toBe(false)
     expect(shouldAskLocal({ ...base, available: false })).toBe(false)

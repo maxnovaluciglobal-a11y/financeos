@@ -3,7 +3,7 @@
 // ARL y ROSCA piden decir antes del pago, de forma visible, que el plan se
 // renueva hasta que lo canceles y cómo se cancela. El enlace va a la baja en
 // línea de la landing en el idioma del usuario (utils/cancelUrl.js).
-// Desde el modelo A (26-nov-2026) la compra no trae prueba (la prueba de 14 días
+// Desde el modelo A (26-nov-2026) la compra no trae prueba (la prueba de 30 días
 // es sin tarjeta y no se renueva): el texto es el del periodo elegido. Con
 // trial=false (sin periodo elegido) dice que los planes de pago se renuevan solos.
 import { useT } from '../../i18n/useT.js'

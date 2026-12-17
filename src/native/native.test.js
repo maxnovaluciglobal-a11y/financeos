@@ -73,6 +73,17 @@ describe('parseNativeUrl', () => {
     expect(parseNativeUrl('')).toBeNull()
     expect(parseNativeUrl('moyiq://add?x=' + 'a'.repeat(3000))).toBeNull()
   })
+  it('moyiq://share (ACTION_SEND de Android) va a /app/share con el texto, sin otros parámetros', () => {
+    expect(path('moyiq://share?text=Compra%20%245.000%20en%20Lider')).toBe('/app/share?text=Compra+%245.000+en+Lider')
+    expect(path('moyiq://share?text=hola&title=Banco&evil=1')).toBe('/app/share?title=Banco&text=hola')
+    expect(path('moyiq://share')).toBe('/app/share')
+    expect(path('https://app.moyiq.app/app/share?text=hola')).toBe('/app/share?text=hola')
+    // Un mensaje largo entra (más margen que otros enlaces) y se corta en 1000 caracteres.
+    const long = path('moyiq://share?text=' + 'a'.repeat(5000))
+    expect(new URLSearchParams(long.split('?')[1]).get('text').length).toBe(1000)
+    expect(parseNativeUrl('moyiq://share?text=' + 'a'.repeat(20000))).toBeNull()
+    expect(parseNativeUrl('moyiq://shared?text=' + 'a'.repeat(3000))).toBeNull()
+  })
   it('vuelta de OAuth: solo code (PKCE); los tokens del fragmento se ignoran', () => {
     expect(parseNativeUrl('moyiq://auth-callback?code=abc')).toEqual({ kind: 'auth', code: 'abc', error: null })
     const r = parseNativeUrl('moyiq://auth-callback#access_token=a&refresh_token=b&type=bearer')

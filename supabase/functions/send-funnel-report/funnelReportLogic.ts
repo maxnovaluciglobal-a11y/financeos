@@ -57,9 +57,9 @@ export const METRIC_ROWS: { key: MetricKey; label: string; help: string; goal: s
   { key: "nps", label: "NPS promedio", help: "promedio 0-10 de las respuestas de la semana", goal: "sin número: entender el 0-6" },
   { key: "nps_respuestas", label: "Respuestas NPS", help: "cuántas respondieron la encuesta en la semana", goal: "sin número" },
   { key: "pruebas", label: "Pruebas Pro con tarjeta", help: "pruebas de Stripe (links con prueba, ya no se ofrecen desde el 26-nov)", goal: "sin número: el camino a los 10 pagos" },
-  // Modelo A (26-nov-2026): la prueba de 14 días sin tarjeta que se empieza en la app.
+  // Modelo A (26-nov-2026): la prueba de 30 días sin tarjeta que se empieza en la app.
   // Las semanas viejas (foto sin esta clave) la muestran sin dato.
-  { key: "pruebas_sin_tarjeta", label: "Pruebas Pro sin tarjeta", help: "14 días de Pro empezados en la app (start_pro_trial)", goal: "sin número: cuántas llegan a pago" },
+  { key: "pruebas_sin_tarjeta", label: "Pruebas Pro sin tarjeta", help: "30 días de Pro empezados en la app (start_pro_trial)", goal: "sin número: cuántas llegan a pago" },
   { key: "pagos", label: "Pagos", help: "compras directas y pruebas que pasaron a pago", goal: "10 suscriptores Pro con al menos un cobro (con menos de 5, moyiq pasa a mantenimiento)" },
   { key: "bajas", label: "Bajas", help: "pedidos de cancelación recibidos", goal: "sin número: conocer el motivo de cada baja" },
 ];

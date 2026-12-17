@@ -242,7 +242,10 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
     setLine(''); setLineResult(null); lineFill.current = {}; lineMode.current = 'text'
     setVoiceHeard(''); setIntakeInfo(null)
     setProject(''); setNotes(''); setInv(false)
-    if (prefill && autoOn) applyPrefill(prefill)
+    if (prefill && autoOn) {
+      if (typeof prefill.sharedText === 'string') applyShared(prefill.sharedText)
+      else applyPrefill(prefill)
+    }
     // lastMethod se lee al abrir; cambiarlo mientras el formulario está abierto no lo resetea
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resetKey, startType, prefill])
@@ -275,6 +278,15 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
     let safari = false
     try { safari = isIosSafariTab(navigator, window.matchMedia?.('(display-mode: standalone)').matches === true) } catch { safari = false }
     setIntakeInfo({ source: p.source, note: v.note, code: v.code, merchant: p.merchant, amountText: p.amountText, safari })
+  }
+
+  // "Compartir a moyiq" (P4, utils/shareIntake.js): el texto compartido entra
+  // por el mismo camino que "Pegar mensaje del banco" (handlePaste, 100 % local).
+  function applyShared(text) {
+    if (!text) return
+    setMoreOpen(true)
+    setPasteOpen(true)
+    handlePaste(text)
   }
 
   async function copyIntake() {

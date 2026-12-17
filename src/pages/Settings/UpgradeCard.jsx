@@ -1,6 +1,6 @@
 // src/pages/Settings/UpgradeCard.jsx — tarjeta de Pro en Ajustes › Suscripción y
 // plan, para quien no tiene Pro pagado. Modelo A (26-nov-2026): si la cuenta
-// todavía puede, primero "14 días de Pro gratis, sin tarjeta" (se empieza acá,
+// todavía puede, primero "30 días de Pro gratis, sin tarjeta" (se empieza acá,
 // TrialStartButton); siempre, la compra con la elección anual/mensual en los
 // Payment Links sin prueba. Durante la prueba muestra hasta cuándo dura y deja
 // comprar.

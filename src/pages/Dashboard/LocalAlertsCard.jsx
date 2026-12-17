@@ -13,6 +13,7 @@ import { fmtMoney, currencySymbol, catName } from '../../utils/index.js'
 import { ExtrasStringsGate } from '../../extras/strings.js'
 import { planLocalAlerts, alertPrefs, alertText } from '../../core/localAlerts/plan.js'
 import { focusAfter } from '../../utils/focusAfter.js'
+import SnoozeButton, { useSnoozes } from '../../components/SnoozeButton.jsx'
 import s from './localAlertsCard.module.css'
 
 export const SEEN_KEY = 'fos_local_alerts_seen'
@@ -58,6 +59,8 @@ function Card({ setPage, onBudgetShown, budgetCats = null, skip = null }) {
   const { incomes, expenses, setAsides, budgets, recurring, settings } = useApp()
   const { t, lang } = useT()
   const [seen, setSeen] = useState(readSeen)
+  // Posponer (P11): hasta mañana o por una semana, en este dispositivo.
+  const { snoozed, snooze } = useSnoozes()
   const cardRef = useRef(null)
   const refocus = useRef(null) // posición de la fila descartada
   const { items, covered } = useMemo(() => {
@@ -65,12 +68,12 @@ function Card({ setPage, onBudgetShown, budgetCats = null, skip = null }) {
     const sym = currencySymbol(settings?.currency, settings?.language)
     const { current } = planLocalAlerts({ incomes, expenses, setAsides, budgets, recurring, settings })
     const fmt = { t, money: (n) => fmtMoney(n, sym), cat: (c) => catName(c, lang), amounts: prefs.amounts }
-    const { list: live, covered } = dropCoveredBudgets(current.filter(a => prefs[a.type] && !seen[a.key] && !(skip && skip.includes(a.type))), budgetCats)
+    const { list: live, covered } = dropCoveredBudgets(current.filter(a => prefs[a.type] && !seen[a.key] && !snoozed(a.key) && !(skip && skip.includes(a.type))), budgetCats)
     const items = groupBudgets(live, fmt)
       .slice(0, MAX)
       .map(a => (a.keys ? a : { ...a, keys: [a.key], ...alertText(a, fmt) }))
     return { items, covered }
-  }, [incomes, expenses, setAsides, budgets, recurring, settings, seen, t, lang, budgetCats, skip])
+  }, [incomes, expenses, setAsides, budgets, recurring, settings, seen, snoozed, t, lang, budgetCats, skip])
 
   // Inicio (texto-ux, 30-nov-2026): si aquí se ve un aviso de presupuesto, la
   // lectura del mes no vuelve a decir que se pasaron. Al descartarlo, vuelve.
@@ -121,6 +124,7 @@ function Card({ setPage, onBudgetShown, budgetCats = null, skip = null }) {
                   <span className={s.body}>{a.body}</span>
                 </span>
               </Main>
+              <SnoozeButton title={a.title} className={s.snooze} onSnooze={(option) => snooze(a.keys, option)} />
               <button type="button" className={s.close} data-dismiss="" onClick={() => dismiss(a.keys, i)} aria-label={t('la.banner.dismiss', { title: a.title })}>
                 <X size={16} strokeWidth={1.8} aria-hidden="true" />
               </button>

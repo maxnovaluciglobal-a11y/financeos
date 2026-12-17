@@ -37,6 +37,7 @@ import AlertSheet from './AlertSheet.jsx'
 import ListPane from './ListPane.jsx'
 import DiscoverPane from './DiscoverPane.jsx'
 import ComparePane from './ComparePane.jsx'
+import { EduNotice } from '../esencial/ViewToggle.jsx'
 import s from '../portfolio/portfolio.module.css'
 import f from './follow.module.css'
 
@@ -185,6 +186,8 @@ export default function Follow({ demo = false, view = 'esencial', onOpen, onTab 
             <Market demo={demo} onOpen={onOpen} onTab={marketTab} view={view} />
           </Suspense>
         )}
+        {/* Aviso legal una vez por pestaña: Noticias e índices trae el suyo. */}
+        {sub !== 'noticias' && <EduNotice />}
       </div>
 
       <AlertSheet open={!!sheet} onClose={() => setSheet(null)} prev={sheet?.prev || null} symbol={sheet?.symbol || ''}

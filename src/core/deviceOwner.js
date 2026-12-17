@@ -41,6 +41,9 @@ const DEVICE_KEYS = new Set([
   'fnos_tasa_ar_v1', 'fnos_tasa_fixer_v1', 'fnos_tasa_ve_v1', 'fnos_indicadores_v1',
   'fnos_error_log', 'fnos_demo_tour_done', 'fnos_demo_gate_passed', 'fnos_safari_storage_notice',
   'fnos_signup_open', 'fnos_demo_lang', 'fnos_demo_email', SWITCH_NOTICE_KEY,
+  // 18-dic-2026: idioma/país/moneda del enlace del demo (utils/signupHint.js) y
+  // el modo «Probar sin cuenta» (core/guestMode.js). Son del dispositivo, no de una cuenta.
+  'fnos_signup_hint', 'fnos_guest_mode',
 ])
 
 export function isAccountKey(k) {

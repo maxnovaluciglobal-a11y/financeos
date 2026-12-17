@@ -371,4 +371,14 @@ describe('Descubrir en filas', () => {
     expect(out).not.toContain(t('fl.disc.yearShort'))
     expect(text(render({ hist: {}, full: true }))).toContain(t('fl.cell.calc'))
   })
+  // Benchmark 18-dic-2026 (Fase 0.5): nunca por "+X % en 1 año".
+  it('el orden es el de la lista (no el rendimiento) y el último año va después de hoy, sin color', () => {
+    const ranked = [{ ...rows[0], yearPct: -0.1 }, { ...rows[1], yearPct: 0.9 }, { ...rows[2], yearPct: 0.3 }]
+    const html = renderToStaticMarkup(h(DiscoverList, { t, rows: ranked, hist, watch: [], full: false, onOpen: noop, onFollow: noop }))
+    const pos = ranked.map(r => html.indexOf(`>${r.t}<`))
+    expect(pos.every((p, i) => p > 0 && (i === 0 || p > pos[i - 1]))).toBe(true)
+    expect(html.match(/data-neutral="true"/g)).toHaveLength(ranked.length)
+    const out = text(html)
+    expect(out.indexOf(t('fl.disc.dayShort'))).toBeLessThan(out.indexOf(t('fl.disc.yearShort')))
+  })
 })

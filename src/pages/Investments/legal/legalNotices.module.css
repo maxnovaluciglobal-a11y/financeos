@@ -7,3 +7,8 @@
   text-decoration: underline; text-underline-offset: 2px; cursor: pointer; text-align: left;
 }
 .toggle:focus-visible { outline: 2px solid var(--tx); outline-offset: 2px; border-radius: 4px; }
+/* "hipotético" junto a una cifra simulada (HypoTag.jsx). */
+.hypo {
+  display: inline-block; margin-left: 6px; padding: 1px 6px; border: 1px solid var(--brd); border-radius: 999px;
+  font-size: var(--t-caption, 12px); font-weight: 500; line-height: 1.5; color: var(--th); vertical-align: middle; white-space: nowrap;
+}

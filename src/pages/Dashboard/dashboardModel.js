@@ -8,6 +8,7 @@ import { localDateStr, fmtPct } from '../../utils/index.js'
 import { budgetStatus } from '../../utils/budgets.js'
 import { addDays, monthOf, monthPlan } from '../../utils/recurring.js'
 import { monthLeft } from '../../utils/monthLeft.js'
+import { periodOf, prevPeriod, periodPosition, currentPeriodKey } from '../../utils/period.js'
 
 // ── Variación vs. mes anterior ───────────────────────────────────────────────
 // null = no hay base para comparar (el mes anterior no tiene datos o su valor es
@@ -103,13 +104,16 @@ export function budgetState(spent, limit) {
 // `plan` = monthPlan() del mes activo; solo el mes activo completo descuenta
 // fijos (el anterior está cerrado y los cortes por día son solo lo real).
 // `leftReal` = lo registrado, para comparar contra el mes anterior.
-export function homeMonthTotals({ incomes = [], expenses = [], setAsides = [], activeMonth, now = new Date(), plan = null }) {
-  const [y, mo] = String(activeMonth).split('-').map(Number)
-  const prevMo = prevMonthOf(activeMonth)
-  const totals = (month, untilDay = null, monthPlanOf = null) => {
+export function homeMonthTotals({ incomes = [], expenses = [], setAsides = [], activeMonth, now = new Date(), plan = null, prefs = undefined }) {
+  // Período de las cifras (utils/period.js): en mes calendario, el mes y el
+  // mes anterior de siempre; con día de cobro o quincena, sus rangos.
+  const curPer = periodOf(activeMonth, { now, prefs })
+  const prevPer = prevPeriod(curPer, prefs)
+  const prevMo = prevPer.key
+  const totals = (month, untilDay = null, monthPlanOf = null, range = curPer) => {
     // ENG-N5: totales y saldo redondeados a centavos; un mes cuadrado al
     // centavo da 0, no −0,00 en rojo.
-    const m = monthLeft({ incomes, expenses, setAsides, month, untilDay, plan: monthPlanOf, today: now })
+    const m = monthLeft({ incomes, expenses, setAsides, month, untilDay, plan: monthPlanOf, today: now, range })
     return { totalInc: m.income, totalExp: m.spent, setAside: m.setAside,
              setAsideGoals: m.setAsideGoals, setAsideInvest: m.setAsideInvest,
              pendingFixed: m.pendingFixed, pendingFixedCount: m.pendingFixedCount, fixedPaid: m.fixedPaid, leftReal: m.leftReal,
@@ -117,10 +121,10 @@ export function homeMonthTotals({ incomes = [], expenses = [], setAsides = [], a
              incCount: m.incCount, expCount: m.expCount, setAsideCount: m.setAsideCount }
   }
   const cur = totals(activeMonth, null, plan)
-  const prev = totals(prevMo)
-  const isCurrent = now.getFullYear() === y && now.getMonth() + 1 === mo
-  const prevCutDay = isCurrent ? now.getDate() : null
-  const prevToDate = prevCutDay == null ? prev : totals(prevMo, prevCutDay)
+  const prev = totals(prevMo, null, null, prevPer)
+  const pos = periodPosition(curPer, now)
+  const prevCutDay = pos.mode === 'current' ? pos.day : null
+  const prevToDate = prevCutDay == null ? prev : totals(prevMo, prevCutDay, null, prevPer)
   return { cur, prev, prevToDate, prevCutDay }
 }
 
@@ -275,7 +279,8 @@ export function upcomingFromRules(rules, { incomes = [], expenses = [], today = 
       if (o.status !== 'pending' || o.kind !== 'expense' || o.date > end) continue
       const overdue = o.date < t0
       if (overdue && !(includeOverdue && monthOf(o.date) === monthOf(t0))) continue
-      out.push({ id: o.key, kind: o.rule.source === 'debt' ? 'debt' : o.rule.source === 'subscription' ? 'sub' : 'manual', name: o.rule.description || '', amount: Number(o.amount) || 0, date: o.date, ...(overdue ? { overdue: true } : {}) })
+      // `occ`: la ocurrencia, para "Pagado" en un toque (useOccurrenceActions.markPaid).
+      out.push({ id: o.key, kind: o.rule.source === 'debt' ? 'debt' : o.rule.source === 'subscription' ? 'sub' : 'manual', name: o.rule.description || '', amount: Number(o.amount) || 0, date: o.date, occ: o, ...(overdue ? { overdue: true } : {}) })
     }
   }
   out.sort((a, b) => a.date.localeCompare(b.date) || b.amount - a.amount)
@@ -290,7 +295,8 @@ export function upcomingFromRules(rules, { incomes = [], expenses = [], today = 
 // del 24-nov-2026: el botón principal deshacía la elección).
 export const MONTH_BROWSE_KEY = 'fos_month_browsed'
 export function monthCloseDue({ activeMonth, now = new Date(), dismissed = false, browsed = null, hasData = false }) {
-  const [y, mo] = String(activeMonth).split('-').map(Number)
-  const closed = now.getFullYear() > y || (now.getFullYear() === y && now.getMonth() + 1 > mo)
+  // Período de la persona (utils/period.js): con mes calendario es lo de
+  // siempre; con día de cobro, el mes se cierra cuando empieza el período nuevo.
+  const closed = currentPeriodKey(now) > String(activeMonth)
   return closed && !dismissed && browsed !== activeMonth && hasData
 }

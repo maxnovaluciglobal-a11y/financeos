@@ -25,7 +25,9 @@
 // pasada cuenta como entregada y no se repite; con hora futura se vuelve a
 // programar (con la cifra nueva). Las claves llevan la fecha o el mes, así el
 // mes siguiente vuelve a avisar.
-import { monthPlan, addDays, daysInMonth, parseYMD } from '../../utils/recurring.js'
+import { monthPlan, addDays, parseYMD } from '../../utils/recurring.js'
+import { periodPrefs, currentPeriodKey, periodOf, inPeriod, dateInPeriod, periodDayIndex, isCalendarPeriod } from '../../utils/period.js'
+import { periodPlan } from '../../utils/periodPlan.js'
 import { monthLeft } from '../../utils/monthLeft.js'
 import { effectiveBudgetLimits } from '../../utils/budgets.js'
 import { BUDGET } from '../finance/policy.js'
@@ -103,6 +105,10 @@ export function planLocalAlerts({ incomes = [], expenses = [], setAsides = [], b
   const todayS = ymdOf(today)
   const month = todayS.slice(0, 7)
   const prefs = alertPrefs(settings)
+  const prefsP = periodPrefs(settings)
+  const pkey = currentPeriodKey(todayS, prefsP)
+  const per = periodOf(pkey, { prefs: prefsP, now: todayS })
+  const budPer = periodOf(pkey, { prefs: prefsP, now: todayS, scope: 'month' })
   const soon = nextAllowed(nowMs)
   const soonS = ymdOf(new Date(soon))
   /** @type {Array<{ key: string, id: number, type: string, at: number, vars: any }>} */
@@ -142,11 +148,11 @@ export function planLocalAlerts({ incomes = [], expenses = [], setAsides = [], b
   // ── Presupuestos al 90 %
   const bs = (Array.isArray(budgets) ? budgets : []).filter(b => b && b.category)
   if (bs.length) {
-    const limits = effectiveBudgetLimits({ budgets: bs, expenses, activeMonth: month, settings })
+    const limits = effectiveBudgetLimits({ budgets: bs, expenses, activeMonth: pkey, settings: { ...settings, periodMode: prefsP.mode, periodStartDay: prefsP.startDay } })
     /** @type {Record<string, number>} */
     const spent = {}
     for (const e of expenses || []) {
-      if (e?.date?.startsWith(month) && !e.inv) spent[e.category] = (spent[e.category] || 0) + (Number(e.amount) || 0)
+      if (inPeriod(e?.date, pkey, { prefs: prefsP, scope: 'month', now: todayS }) && !e.inv) spent[e.category] = (spent[e.category] || 0) + (Number(e.amount) || 0)
     }
     // Del más pasado al menos: la tarjeta del Inicio muestra solo los primeros
     // avisos y el presupuesto más excedido no puede quedar afuera.
@@ -159,32 +165,32 @@ export function planLocalAlerts({ incomes = [], expenses = [], setAsides = [], b
     }
     hits.sort((a, b) => b.pct - a.pct)
     for (const vars of hits) {
-      const key = `budget:${vars.cat}:${month}`
+      const key = `budget:${vars.cat}:${pkey}`
       current.push({ key, type: 'budget', vars })
-      add('budget', key, soonS.startsWith(month) ? soon : NaN, vars)
+      add('budget', key, dateInPeriod(soonS, budPer) ? soon : NaN, vars)
     }
   }
 
   // ── Lo que te queda del mes
-  const ml = monthLeft({ incomes, expenses, setAsides, month, plan, today: todayS })
+  // Período de la persona (utils/period.js): mes calendario, día de cobro o quincena.
+  const livePlan = isCalendarPeriod(prefsP) ? plan : periodPlan(rules, pkey, { incomes, expenses, today: todayS, period: per })
+  const ml = monthLeft({ incomes, expenses, setAsides, month: pkey, plan: livePlan, today: todayS, range: per })
   const pool = ml.income - ml.setAside - ml.fixedPaid - ml.pendingFixed
   if (ml.income > 0 && ml.left > 0) {
-    const [y, mo] = month.split('-').map(Number)
-    const dim = daysInMonth(y, mo)
-    const daysFrom = (/** @type {number} */ day) => dim - day + 1
+    const daysFrom = (/** @type {string} */ date) => per.days - periodDayIndex(per, date) + 1
     const low = pool > 0 && ml.left < pool * LEFT_LOW_PCT
     if (low) {
-      const days = daysFrom(today.getDate())
+      const days = daysFrom(todayS)
       const vars = { amount: ml.left, days, daily: ml.left / days, low: true }
-      const key = `left:low:${month}`
+      const key = `left:low:${pkey}${per.half ? `-q${per.half}` : ''}`
       current.push({ key, type: 'left', vars })
-      add('left', key, soonS.startsWith(month) ? soon : NaN, vars)
+      add('left', key, dateInPeriod(soonS, per) ? soon : NaN, vars)
     }
-    // Próximo lunes (nunca hoy), si sigue en este mes.
+    // Próximo lunes (nunca hoy), si sigue en este período.
     const dow = today.getDay() // 0 = domingo
     const monday = addDays(todayS, ((8 - dow) % 7) || 7)
-    if (monday.startsWith(month)) {
-      const days = daysFrom(Number(monday.slice(8, 10)))
+    if (dateInPeriod(monday, per)) {
+      const days = daysFrom(monday)
       add('left', `left:week:${monday}`, at(monday, DELIVER_HOUR), { amount: ml.left, days, daily: ml.left / days, low: false })
     }
   }

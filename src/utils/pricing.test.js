@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 describe('pricing', () => {
   it('config.pricing es la fuente única de los precios de Pro', () => {
     expect(config.pricing).toEqual({
-      proMonthly: 4.99, proAnnual: 39.99, currency: 'USD', trialDays: 14,
+      proMonthly: 4.99, proAnnual: 39.99, currency: 'USD', trialDays: 30,
       noCardTrial: true,
       checkoutUrl: 'https://buy.stripe.com/6oU9AM8Ht3aggzi8qZfnO00',
       checkoutUrlAnnual: 'https://buy.stripe.com/3cI14gbTF7qwbeYaz7fnO01',
@@ -49,7 +49,7 @@ describe('withCheckoutLang (idioma del correo de licencia vía client_reference_
   })
 })
 
-// Modelo A (26-nov-2026): la prueba de 14 días es sin tarjeta y se empieza en la
+// Modelo A (26-nov-2026): la prueba de 30 días es sin tarjeta y se empieza en la
 // app; comprar Pro abre los Payment Links SIN prueba (los con prueba con tarjeta,
 // …fnO04/…fnO05, ya no se ofrecen; stripe-webhook los sigue reconociendo).
 describe('checkoutFor (Pro sin prueba, mensual o anual)', () => {

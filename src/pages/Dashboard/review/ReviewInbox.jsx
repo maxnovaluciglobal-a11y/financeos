@@ -6,6 +6,7 @@
 // (tocar la fila). "Revisar todo" abre la lista completa. Sin pendientes no se
 // muestra nada: no hay un "Todo al día" que ocupe lugar.
 // Lo pesado (las hojas) vive en ReviewSheets.jsx y se carga al tocar.
+import SnoozeButton, { useSnoozes } from '../../../components/SnoozeButton.jsx'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { Check, ChevronDown } from 'lucide-react'
 import { useApp } from '../../../context/AppContext.jsx'
@@ -127,6 +128,7 @@ export default function ReviewInbox(props) {
 // `compact` (revisión integral, 17-dic-2026, F-03): en el "Para hacer" del
 // Inicio es UNA fila ("3 movimientos por revisar · Revisar todo") con una sola
 // acción; la revisión fila por fila vive en la hoja.
+export const REVIEW_SNOOZE_KEY = 'review:home'
 function ReviewInboxBody({ sym, compact = false }) {
   const { t, lang } = useT()
   const { ctx, confirm, confirmAll, save } = useReviewActions()
@@ -142,10 +144,13 @@ function ReviewInboxBody({ sym, compact = false }) {
   // Se anuncia con el toast, como el resto de Por revisar: un solo aviso.
   const proposals = useProposals()
   const topProposal = proposals.groups[0]
+  // Posponer (P11): en el Inicio, la fila se esconde hasta mañana o por una semana.
+  const { snoozed, snooze } = useSnoozes()
+  const hiddenHome = compact && snoozed(REVIEW_SNOOZE_KEY)
 
   return (
     <>
-      {compact && (n > 0 || topProposal) && (
+      {compact && !hiddenHome && (n > 0 || topProposal) && (
         <section className={`${s.inbox} ${s.compact}`} aria-labelledby="review-title" data-tour="home-review">
           {n > 0 && (
             <div className={s.head}>
@@ -153,7 +158,10 @@ function ReviewInboxBody({ sym, compact = false }) {
                 <span className={`num ${s.badge}`} aria-hidden="true">{n}</span>
                 {t(n === 1 ? 'review.countOne' : 'review.countMany', { n })}
               </h3>
-              <button type="button" className={s.all} onClick={() => openAll(true)} aria-haspopup="dialog">{t('review.all')}</button>
+              <span className={s.headEnd}>
+                <button type="button" className={s.all} onClick={() => openAll(true)} aria-haspopup="dialog">{t('review.all')}</button>
+                <SnoozeButton title={t(n === 1 ? 'review.countOne' : 'review.countMany', { n })} onSnooze={(option) => snooze([REVIEW_SNOOZE_KEY], option)} />
+              </span>
             </div>
           )}
           {topProposal && (

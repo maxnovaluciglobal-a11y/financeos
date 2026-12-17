@@ -37,13 +37,17 @@ export const STARTER_PUSH_EXAMPLES = ['pushAsk.ex.comeback', 'pushAsk.ex.trial']
 export const LOCAL_EXAMPLES = ['la.ex.fixedDue', 'la.ex.budget', 'la.ex.left']
 // Pedido desde Inversiones (source 'invest'): primero, una alerta de precio.
 export const INVEST_EXAMPLES = ['la.ex.price', 'la.ex.budget', 'pushAsk.ex.trial']
+// Pedido al crear el primer pago fijo (source 'fixed', 0.3 del 18-dic-2026):
+// primero, el aviso del pago fijo que vence mañana.
+export const FIXED_EXAMPLES = ['la.ex.fixedDue', 'la.ex.budget', 'pushAsk.ex.trial']
 
 // C-29 (17-dic-2026): el aviso de fin de prueba solo se muestra de ejemplo a quien
 // puede recibirlo (prueba en curso o todavía disponible). Pro pagado o Starter que
 // ya la usó no lo recibe nunca.
 export function pushExamples({ local = false, source, pro = false, trialRelevant = false } = {}) {
   const list = local ? LOCAL_EXAMPLES : source === 'invest' ? INVEST_EXAMPLES
-    : pro ? PUSH_EXAMPLES : STARTER_PUSH_EXAMPLES
+    : source === 'fixed' ? FIXED_EXAMPLES
+      : pro ? PUSH_EXAMPLES : STARTER_PUSH_EXAMPLES
   return trialRelevant ? list : list.filter(id => id !== 'pushAsk.ex.trial')
 }
 

@@ -1,4 +1,4 @@
-// 14 días de Pro sin tarjeta (modelo A, 26-nov-2026): lo que decide la app.
+// 30 días de Pro sin tarjeta (modelo A, 26-nov-2026; 14 hasta el 18-dic-2026): lo que decide la app.
 // Lo que abre Pro es la licencia que emite el servidor (supabase/tests/reverse_trial.sql);
 // acá se prueban los avisos, el resumen de uso y cómo el dispositivo toma o suelta
 // esa licencia.
@@ -32,12 +32,18 @@ describe('dueTrialNotice', () => {
     expect(dueTrialNotice({ ...st, seen: { offer: true } }, { web: true })).toBe(null)
     expect(dueTrialNotice({ status: { eligible: false }, seen: {}, used: [] })).toBe(null)
   })
-  it('recordatorios el día 10 y el 13 (uno por vez), no antes', () => {
-    expect(dueTrialNotice(active(T0), { now: T0 + 8 * DAY })).toBe(null)
-    expect(dueTrialNotice(active(T0), { now: T0 + 9 * DAY })).toBe('day10')
-    expect(dueTrialNotice(active(T0), { now: T0 + 12 * DAY })).toBe('day13')
-    expect(dueTrialNotice({ ...active(T0), seen: { day10: true } }, { now: T0 + 11 * DAY })).toBe(null)
-    expect(dueTrialNotice(active(T0), { now: T0 + 12 * DAY, web: false })).toBe(null)
+  it('recordatorios 7 y 3 días antes del fin (uno por vez), no antes (30 días desde el 18-dic-2026)', () => {
+    const a30 = (startedAt) => ({ status: { active: true, startedAt, endsAt: startedAt + 30 * DAY }, seen: {}, used: [] })
+    expect(dueTrialNotice(a30(T0), { now: T0 + 22 * DAY })).toBe(null)       // quedan 8
+    expect(dueTrialNotice(a30(T0), { now: T0 + 23 * DAY })).toBe('day10')    // quedan 7
+    expect(dueTrialNotice(a30(T0), { now: T0 + 27 * DAY })).toBe('day13')    // quedan 3
+    expect(dueTrialNotice({ ...a30(T0), seen: { day10: true } }, { now: T0 + 25 * DAY })).toBe(null)
+    expect(dueTrialNotice(a30(T0), { now: T0 + 27 * DAY, web: false })).toBe(null)
+  })
+  it('una prueba de 14 días que ya estaba en curso usa la misma regla (desde el fin)', () => {
+    expect(dueTrialNotice(active(T0), { now: T0 + 6 * DAY })).toBe(null)     // quedan 8
+    expect(dueTrialNotice(active(T0), { now: T0 + 7 * DAY })).toBe('day10')  // quedan 7
+    expect(dueTrialNotice(active(T0), { now: T0 + 12 * DAY })).toBe('day13') // quedan 2
   })
   it('al terminar sin compra: aviso de vuelta a Starter, también en la app de tienda', () => {
     const ended = { status: { ended: true, startedAt: T0, endsAt: T0 + 14 * DAY }, seen: {}, used: [] }

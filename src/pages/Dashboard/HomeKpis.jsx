@@ -9,6 +9,7 @@
 import { useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import CountUp from '../../components/CountUp.jsx'
+import { perDayAllowance } from '../../utils/perDay.js'
 import Money, { useMoney } from '../../components/Money.jsx'
 import Amount from '../../components/Amount.jsx'
 import LivingRing from '../../components/LivingRing.jsx'
@@ -120,8 +121,14 @@ export default function HomeKpis({ kpis, activeMonth, sym, dualOn, toUSD, pulse,
   const late = hasData ? overdueLine(overdue, { t, fmt: (n) => m(showRef ? fmtRef(toRef(n, refc.rate.rate), lang) : fmtMoney(n, sym)) }) : null
   const lateN = Number(overdue?.count) || 0
 
+  // P2 (18-dic-2026): con disponible positivo, "≈ $X por día · N días"
+  // reemplaza a "N días restantes" (misma cuenta de días, hoy incluido).
+  const perDay = hasData ? perDayAllowance(free, daysLeft) : null
+  const daysText = perDay
+    ? t(`home.kpi.perDay.${perDay.days === 1 ? 'one' : 'many'}`, { amount: m(showRef ? fmtRef(toRef(perDay.perDay, refc.rate.rate), lang) : fmtMoney(perDay.perDay, sym)), n: perDay.days })
+    : daysLeft > 0 ? t(`home.kpi.daysLeft.${daysLeft === 1 ? 'one' : 'many'}`, { n: daysLeft }) : null
   const subParts = [t('home.kpi.leftSub')]
-  if (daysLeft != null) subParts.push(t(`home.kpi.daysLeft.${daysLeft === 1 ? 'one' : 'many'}`, { n: daysLeft }))
+  if (daysText) subParts.push(daysText)
 
   return (
     <section aria-label={t('home.kpis.aria')}>
@@ -152,7 +159,7 @@ export default function HomeKpis({ kpis, activeMonth, sym, dualOn, toUSD, pulse,
                 ? <button type="button" className={`num ${s.kpiSub}`} aria-haspopup="dialog" aria-label={`${late.text}. ${t('home.overdue.review')}`} onClick={onReviewPending}
                     style={{ color: 'var(--neg)', fontWeight: 600, background: 'none', border: 0, padding: 0, minHeight: 44, textAlign: 'start', cursor: 'pointer', font: 'inherit' }}>{late.text}</button>
                 : <div className={`num ${s.kpiSub}`} style={{ color: 'var(--neg)', fontWeight: 600 }}>{late.text}</div>)}
-              {hasData && daysLeft > 0 && <div className={s.kpiSub}>{t(`home.kpi.daysLeft.${daysLeft === 1 ? 'one' : 'many'}`, { n: daysLeft })}</div>}
+              {hasData && daysText && <div className={`num ${s.kpiSub}`}>{daysText}</div>}
               {hasData && cur.pendingFixed > 0 && <div className={`num ${s.kpiSub}`}>{t('home.kpi.pendingFixed', { v: m(showRef ? fmtRef(toRef(cur.pendingFixed, refc.rate.rate), lang) : fmtMoney(cur.pendingFixed, sym)) })}</div>}
             </div>
             {hasData && pulse && (

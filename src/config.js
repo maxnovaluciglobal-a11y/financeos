@@ -225,7 +225,9 @@ const config = {
   // (vía utils/pricing.js). Deben coincidir con los Payment Links de Stripe y
   // con la landing (repo aparte: financeos-landing, no lee este archivo).
   //
-  // Prueba de Pro (modelo A, decisión del 26-nov-2026): 14 días de Pro SIN
+  // Prueba de Pro (modelo A, decisión del 26-nov-2026): 30 días de Pro SIN
+  // (14 hasta la decisión 5 del 18-dic-2026; el servidor lo fija en
+  // start_pro_trial(), migración 20261218120000_pro_trial_30_days.sql)
   // tarjeta que la cuenta empieza en la app (core/proTrial.js → RPC
   // start_pro_trial). Ya no hay prueba con tarjeta: comprar durante o después de
   // la prueba va directo a los Payment Links sin prueba.
@@ -234,7 +236,7 @@ const config = {
   // de 14 días con tarjeta (…fnO04 / …fnO05) ya no se ofrecen, pero
   // stripe-webhook los sigue reconociendo (quien tenga uno abierto o guardado).
   pricing: {
-    proMonthly: 4.99, proAnnual: 39.99, currency: 'USD', trialDays: 14,
+    proMonthly: 4.99, proAnnual: 39.99, currency: 'USD', trialDays: 30,
     noCardTrial: true,
     // AND-5: la compilación de las tiendas no vende ni enlaza a Stripe (storeBuild.js).
     checkoutUrl: STORE_BUILD ? '' : 'https://buy.stripe.com/6oU9AM8Ht3aggzi8qZfnO00',

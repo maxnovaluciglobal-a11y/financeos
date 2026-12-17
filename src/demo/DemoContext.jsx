@@ -3,6 +3,7 @@
 // NUNCA escribe en IndexedDB — los datos se descartan al cerrar la pestaña
 // Se activa cuando la URL contiene ?demo=true
 
+import { setPeriodPrefs } from '../utils/period.js'
 import { encryptBackupFile } from '../utils/backupFile.js'
 import { createContext, useContext, useReducer, useCallback, useEffect, useRef, useMemo } from 'react'
 import { buildDemoState, pickDemoPersonaId, scenarioIncomes } from './demoData.js'
@@ -70,6 +71,11 @@ function baseReducer(state, action) {
     case 'SET_RECURRING':return { ...state, recurring: action.items }
     case 'UPSERT_RULE':  return { ...state, recurring: [...(state.recurring || []).filter(r => r.id !== action.item.id), action.item] }
     case 'DEL_RULE':     return { ...state, recurring: (state.recurring || []).filter(r => r.id !== action.id) }
+    // Deshacer "Pagado": saca los registros sin marcar la ocurrencia omitida.
+    case 'REMOVE_RECORDS': {
+      const ids = new Set(action.ids)
+      return { ...state, incomes: state.incomes.filter(r => !ids.has(r.id)), expenses: state.expenses.filter(r => !ids.has(r.id)) }
+    }
     // Confirmar ocurrencias en memoria: registros nuevos + deudas con saldo bajado.
     case 'APPLY_CONFIRMATIONS': {
       const inc = action.writes.filter(w => w.store === 'incomes').map(w => w.record)
@@ -126,6 +132,7 @@ export function DemoProvider({ children }) {
   // Formato de dinero sincrónico en el render (mismo criterio que AppContext):
   // la persona de EE. UU. tiene que pintar "$1,250.00" desde el primer frame.
   setMoneyLocale(state.settings?.currency || 'CLP', state.settings?.language || 'es')
+  setPeriodPrefs(state.settings)
 
   // Mismo criterio que AppContext: textos en el idioma activo vía ref.
   const langRef = useRef(state.settings?.language || 'es')
@@ -193,6 +200,12 @@ export function DemoProvider({ children }) {
     // Una deuda saldada termina su regla (como en la app real).
     if (writes.some(w => w.debt)) dispatch({ type: 'UPDATE_DEBT', item: writes.filter(w => w.debt).slice(-1)[0].debt })
     return { records: writes.map(w => w.record), debts: writes.filter(w => w.debt).map(w => w.debt) }
+  }, [])
+  // "Deshacer" de "Pagado": mismo contrato que AppContext, en memoria.
+  const undoConfirmations = useCallback((res, prevDebts = []) => {
+    const ids = (res?.records || []).map(r => r.id)
+    if (ids.length) dispatch({ type: 'REMOVE_RECORDS', ids })
+    for (const d of prevDebts || []) if (d?.id) dispatch({ type: 'UPDATE_DEBT', item: d })
   }, [])
   const skipOccurrence = useCallback((rule, date, skip = true) => {
     const skipped = new Set(rule.skipped || [])
@@ -336,7 +349,7 @@ export function DemoProvider({ children }) {
     addDebt,    delDebt,    updateDebt,
     addGoal,    delGoal,    updateGoal,
     addSubscription, deleteSubscription, updateSubscription,
-    saveRule, confirmOccurrences, skipOccurrence, setRuleAmountFrom, addWithRule,
+    saveRule, confirmOccurrences, undoConfirmations, skipOccurrence, setRuleAmountFrom, addWithRule,
     updateSettings,
     clearAll,   loadDemo,
     exportData, exportCSV,  importData,

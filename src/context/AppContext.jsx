@@ -14,10 +14,11 @@ import {
   isUsingFallback, firstRunSettings,
   reconcileRecurringSources, confirmOccurrencesInDb,
 } from '../core/db/index.js'
-import { uid, buildSeed, setMoneyLocale, setDateLocale, localDateStr, catName, recurrenceLabel, methodLabel, currentMonth } from '../utils/index.js'
+import { uid, buildSeed, setMoneyLocale, setDateLocale, localDateStr, catName, recurrenceLabel, methodLabel } from '../utils/index.js'
 import { tagSample, withoutSampleFlag, sampleIdsByStore } from '../utils/sampleData.js'
 import { dueAutoConfirmations, ruleFromRecord, withAmountFrom, ruleAfterLinkedRecord } from '../utils/recurring.js'
 import { monthAdvance } from '../utils/monthAdvance.js'
+import { setPeriodPrefs, periodPrefs, currentPeriodKey } from '../utils/period.js'
 import { markLocalChange, pullAndApplyIfNewer, isSyncEnabled, setSyncEnabled, initialSync, pushNow, syncRequirement, setupPassphrase, unlockWithPassphrase, syncStatus, onSyncStatus } from '../core/sync.js'
 import { hapticTap } from '../utils/haptics.js'
 import { translate } from '../i18n/translate.js'
@@ -203,7 +204,7 @@ export function AppProvider({ children }) {
             }
             await rehydrate()
             for (const st of new Set(all.map(l => l.store))) await resyncIfSource(st)
-          } catch (e) { showToast(tr('toast.undoFailed'), 'error') }
+          } catch { showToast(tr('toast.undoFailed'), 'error') }
         },
       })
     } catch (e) {
@@ -224,7 +225,8 @@ export function AppProvider({ children }) {
     try {
       const upserts = await reconcileRecurringSources()
       const settings = await getSettings()
-      const adv = monthAdvance(settings, currentMonth())
+      // El mes activo avanza al período de hoy (con día de cobro puede ser el mes siguiente).
+      const adv = monthAdvance(settings, currentPeriodKey(new Date(), periodPrefs(settings)))
       if (adv) await saveSettings(adv)
       const [rules, incomes, expenses] = await Promise.all([dbGetAll('recurring'), dbGetAll('incomes'), dbGetAll('expenses')])
       // Solo gastos: un apartado lleva el nombre de la meta como descripción y
@@ -328,6 +330,8 @@ export function AppProvider({ children }) {
   // moneda correcta (con un efecto, los hijos pintaban una vez con el locale
   // anterior). Es idempotente: solo asigna 4 variables de módulo.
   setMoneyLocale(state.settings?.currency || 'CLP', state.settings?.language || 'es')
+  // Período de las cifras (utils/period.js): mes calendario por defecto.
+  setPeriodPrefs(state.settings)
   // ── Formato de fechas según el IDIOMA (no la moneda): "Sep" vs "sept" vs "set" ──
   useEffect(() => {
     setDateLocale(state.settings?.language || 'es')
@@ -764,6 +768,19 @@ export function AppProvider({ children }) {
     } catch (e) { showToast(tr('rec.toast.confirmError'), 'error'); throw e }
   }, [rehydrate, syncSources, showToast, tr])
 
+  // "Deshacer" de "Pagado" (decisión 4, 18-dic-2026): borra los registros que
+  // creó la confirmación y devuelve las deudas a su saldo anterior. La
+  // ocurrencia vuelve a quedar prevista (no se marca omitida: no pasa por
+  // markLinked, que es para borrar un registro a mano).
+  const undoConfirmations = useCallback(async (res, prevDebts = []) => {
+    try {
+      for (const r of res?.records || []) await dbDelete(r.source !== undefined && r.description === undefined ? 'incomes' : 'expenses', r.id)
+      for (const d of prevDebts || []) if (d?.id) await dbAdd('debts', d)
+      await rehydrate()
+      if ((prevDebts || []).length) await syncSources()
+    } catch { showToast(tr('toast.undoFailed'), 'error') }
+  }, [rehydrate, syncSources, showToast, tr])
+
   const skipOccurrence = useCallback(async (rule, date, skip = true) => {
     const skipped = new Set(rule.skipped || [])
     if (skip) skipped.add(date); else skipped.delete(date)
@@ -841,7 +858,7 @@ export function AppProvider({ children }) {
     addDebt,    delDebt,    updateDebt,
     addGoal,    delGoal,    updateGoal,
       addSubscription, deleteSubscription, updateSubscription,
-    saveRule, confirmOccurrences, skipOccurrence, setRuleAmountFrom, addWithRule,
+    saveRule, confirmOccurrences, undoConfirmations, skipOccurrence, setRuleAmountFrom, addWithRule,
     updateSettings,
     clearAll,   loadDemo, removeSampleData,
     exportData, exportCSV,  importData,
@@ -856,7 +873,7 @@ export function AppProvider({ children }) {
     addDebt, delDebt, updateDebt,
     addGoal, delGoal, updateGoal,
     addSubscription, deleteSubscription, updateSubscription,
-    saveRule, confirmOccurrences, skipOccurrence, setRuleAmountFrom, addWithRule,
+    saveRule, confirmOccurrences, undoConfirmations, skipOccurrence, setRuleAmountFrom, addWithRule,
     updateSettings,
     clearAll, loadDemo, removeSampleData,
     exportData, exportCSV, importData,

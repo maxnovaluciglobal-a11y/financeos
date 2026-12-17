@@ -23,7 +23,7 @@ describe('ProGate (PRD-4)', () => {
 
   it('sin Pro: tarjeta con la explicación y la herramienta como vista previa inerte y desenfocada', () => {
     const html = render()
-    expect(html).toContain(translate('es', 'pro.gate.previewNote', { days: 14 }))
+    expect(html).toContain(translate('es', 'pro.gate.previewNote', { days: 30 }))
     expect(html).toMatch(/<div inert="" data-pro-preview=""[^>]*filter:blur\(4px\)[^>]*><div id="tool">RESULTADO 123<\/div><\/div>/)
     expect(html.indexOf('pro.gate') === -1).toBe(true)
   })
@@ -31,7 +31,7 @@ describe('ProGate (PRD-4)', () => {
   it('preview={false}: solo la tarjeta', () => {
     const html = render({ preview: false })
     expect(html).not.toContain('RESULTADO 123')
-    expect(html).not.toContain(translate('es', 'pro.gate.previewNote', { days: 14 }))
+    expect(html).not.toContain(translate('es', 'pro.gate.previewNote', { days: 30 }))
   })
 
   it('con Pro: la herramienta tal cual; en el demo, con la franja de Pro', () => {
@@ -39,7 +39,7 @@ describe('ProGate (PRD-4)', () => {
     expect(render()).toBe('<div id="tool">RESULTADO 123</div>')
     globalThis.window = { location: { search: '?demo=true' } }
     const demo = render()
-    expect(demo).toContain(translate('es', 'pro.demo.strip', { days: 14 }))
+    expect(demo).toContain(translate('es', 'pro.demo.strip', { days: 30 }))
     expect(demo).toContain('RESULTADO 123')
   })
 })

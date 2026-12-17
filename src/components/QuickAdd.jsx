@@ -6,6 +6,7 @@
 // hoja, "Guardar" queda fijo al pie (W3) y aparece "Más detalles" (B4a).
 import { useRef, useState, useEffect, useCallback, lazy, Suspense } from 'react'
 import { takeIntake } from '../utils/autoEntry.js'
+import { takeShare } from '../utils/shareIntake.js'
 import { closeDecision } from '../utils/quickAdd.js'
 import { registroAutomaticoHere } from '../utils/uiFlags.js'
 import { openQuickAdd } from './quickAddBus.js'
@@ -39,11 +40,16 @@ export default function QuickAdd({ open, defaultType = 'expense', onClose, onSav
     let store = null
     try { store = sessionStorage } catch { store = null }
     const intake = takeIntake(store)
-    if (!intake) return undefined
-    setPrefill(intake)
+    // "Compartir a moyiq" (P4, utils/shareIntake.js): el texto compartido va a
+    // "Pegar mensaje del banco" y lo interpreta smsParser.js. Sin texto, el "+"
+    // abre vacío.
+    const share = intake ? null : takeShare(store)
+    const next = intake || (share ? (share.text ? { type: 'expense', sharedText: share.text } : null) : null)
+    if (!intake && !share) return undefined
+    if (next) setPrefill(next)
     // Shell registra su escucha en su propio efecto (después del de este hijo).
     // Sin limpieza: en StrictMode el segundo montaje ya no encuentra el alta.
-    setTimeout(() => openQuickAdd(intake.type), 0)
+    setTimeout(() => openQuickAdd(next?.type || 'expense'), 0)
     return undefined
   }, [loading])
   // Cerrada por cualquier camino (también "Más detalles" desde Shell): el

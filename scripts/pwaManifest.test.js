@@ -6,6 +6,7 @@ import { readFileSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { pageFromSearch } from '../src/utils/deepLink.js'
+import { isShareRoute } from '../src/utils/shareIntake.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const cfg = readFileSync(join(ROOT, 'vite.config.js'), 'utf8')
@@ -30,6 +31,10 @@ describe('manifest de la PWA (MKT-13)', () => {
     const urls = [...cfg.matchAll(/url: '\/app\/(\?open=[a-z-]+)'/g)].map(m => m[1])
     expect(urls.length).toBeGreaterThanOrEqual(2)
     for (const u of urls) expect(pageFromSearch(u), u).toBeTruthy()
+  })
+  it('share_target (P4): GET a /app/share con title, text y url, la ruta que lee shareIntake', () => {
+    expect(cfg).toMatch(/share_target: \{\s*action: '\/app\/share',\s*method: 'GET',\s*params: \{ title: 'title', text: 'text', url: 'url' \}/)
+    expect(isShareRoute('/app/share')).toBe(true)
   })
   it('declara lang es, el idioma de sus textos (C20: sin él el plugin publicaba "en")', () => {
     expect(cfg).toMatch(/lang: 'es', dir: 'ltr'/)

@@ -18,8 +18,10 @@ import { webCheckoutAllowed } from '../native/storePolicy.js'
 import { trackEvent } from '../utils/webAnalytics.js'
 import { proFeatureKeys } from '../utils/proFeatures.js'
 import { skipPlansScreen } from './plansScreen.js'
-// "Probar 14 días gratis" (solo si la cuenta puede empezar la prueba): diferido, fuera del JS inicial.
+// "Probar 30 días gratis" (solo si la cuenta puede empezar la prueba): diferido, fuera del JS inicial.
 const GateTrialAction = lazy(() => import('./proTrial/GateTrialAction.jsx'))
+// Decisión 6 (18-dic-2026): «Lo que es gratis en Starter sigue gratis» + lista.
+const StarterPromise = lazy(() => import('./proTrial/StarterPromise.jsx'))
 
 // Cuántos ítems de la lista única de Pro (utils/proFeatures.js) caben acá.
 const GATE_PRO_FEATURES = 4
@@ -32,7 +34,7 @@ const GATE_PRO_FEATURES = 4
 // (components/ProTrialNotices.jsx), así que quien elige Starter acá no pierde nada.
 //
 // C-01/C-02 (17-dic-2026, decisión de Walter): la pantalla abre con Starter y Pro
-// lado a lado. El botón principal es "Probar 14 días gratis" si la cuenta todavía
+// lado a lado. El botón principal es "Probar 30 días gratis" si la cuenta todavía
 // puede empezar la prueba (sin tarjeta: empieza acá mismo, start_pro_trial); si no,
 // suscribirse a Pro. "Tengo una clave" es un enlace chico que despliega el campo
 // (sin foco automático al abrir la pantalla). La lista de Pro sale de
@@ -309,6 +311,7 @@ function PlansScreen({ onActivate, userEmail, userId }) {
         >
           {t('licenseGate.starterBtn')}
         </button>
+        <Suspense fallback={null}><StarterPromise style={{ marginTop: 8, textAlign: 'center' }} /></Suspense>
 
         {!buyPrimary && buyBlock}
 

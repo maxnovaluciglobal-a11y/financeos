@@ -8,14 +8,17 @@ import CategoryIcon from '../../../components/CategoryIcon.jsx'
 import { useT } from '../../../i18n/useT.js'
 import { catName, dateLocale } from '../../../utils/index.js'
 import { sheetTitle, shortDate, longDate } from './lupaText.js'
+import { periodOf, dateInPeriod, periodDayIndex } from '../../../utils/period.js'
 import s from './scene.module.css'
 
 // Movimientos del día `day`. En el mes en curso, lo que tiene fecha posterior
 // a hoy cuenta hoy (igual que la serie, dailyAvailable.js).
 export function dayRecords({ incomes = [], expenses = [], activeMonth, day, series }) {
   const pick = (r) => {
-    if (typeof r?.date !== 'string' || !r.date.startsWith(activeMonth)) return false
-    const d = Number(r.date.slice(8, 10))
+    // Día dentro del período (utils/period.js); en mes calendario, el del mes.
+    const per = periodOf(activeMonth)
+    if (typeof r?.date !== 'string' || !dateInPeriod(r.date, per)) return false
+    const d = periodDayIndex(per, r.date)
     return d === day || (series.mode === 'current' && day === series.lastDay && d > series.lastDay)
   }
   return [

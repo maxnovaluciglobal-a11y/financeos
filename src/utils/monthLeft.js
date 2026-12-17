@@ -35,27 +35,36 @@
 import { roundCents } from './monthFigures.js'
 import { isSetAside, monthSetAsides, uniqueSetAsides } from './setAside.js'
 import { pendingTotals } from './recurring.js'
+import { periodOf, dateInPeriod, periodDate } from './period.js'
 
+// Período de las cifras (utils/period.js): en mes calendario es el mes de
+// siempre; con "desde el día de cobro" o quincena, su rango de fechas.
+// `untilDay` cuenta días DEL PERÍODO (en calendario, el día del mes).
+/** @param {string} month @param {any} range @param {any} today */
+const rangeOf = (month, range, today) => range || periodOf(month, { now: today || undefined })
 /**
- * @param {any} r @param {string} month @param {number | null} untilDay
+ * @param {any} r @param {any} per @param {number | null} untilDay
  */
-const inMonth = (r, month, untilDay) => typeof r?.date === 'string' && r.date.startsWith(month)
-  && (untilDay == null || Number(r.date.slice(8, 10)) <= untilDay)
+const inRange = (r, per, untilDay) => typeof r?.date === 'string' && dateInPeriod(r.date, per)
+  && (untilDay == null || r.date.slice(0, 10) <= periodDate(per, untilDay))
 
-// 'AAAA-MM' de hoy, en hora LOCAL. `today` = Date o 'AAAA-MM-DD'.
+// 'AAAA-MM-DD' de hoy, en hora LOCAL. `today` = Date o 'AAAA-MM-DD' (o 'AAAA-MM').
 /** @param {Date | string | null | undefined} today */
-function monthOfToday(today) {
-  if (typeof today === 'string' && /^\d{4}-\d{2}/.test(today)) return today.slice(0, 7)
+function dayOfToday(today) {
+  if (typeof today === 'string' && /^\d{4}-\d{2}-\d{2}/.test(today)) return today.slice(0, 10)
+  if (typeof today === 'string' && /^\d{4}-\d{2}/.test(today)) return `${today.slice(0, 7)}-01`
   const d = today instanceof Date ? today : new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
 // Fijos de gasto que faltan en `month` según el plan (monthPlan de ese mes).
-/** @param {any[]} plan @param {string} month @param {Date | string | null | undefined} today */
-export function pendingFixedOf(plan, month, today) {
+/** @param {any[]} plan @param {string} month @param {Date | string | null | undefined} today @param {any} [range] */
+export function pendingFixedOf(plan, month, today, range = null) {
   if (!Array.isArray(plan) || plan.length === 0) return { amount: 0, count: 0 }
-  if (month < monthOfToday(today)) return { amount: 0, count: 0 }
-  const own = plan.filter(o => o && o.kind === 'expense' && typeof o.date === 'string' && o.date.startsWith(month))
+  const per = rangeOf(month, range, today)
+  // Un período ya terminado no tiene nada pendiente.
+  if (per.end < dayOfToday(today)) return { amount: 0, count: 0 }
+  const own = plan.filter(o => o && o.kind === 'expense' && typeof o.date === 'string' && dateInPeriod(o.date, per))
   const p = pendingTotals(own)
   return { amount: roundCents(p.expense), count: p.count }
 }
@@ -65,15 +74,16 @@ export function pendingFixedOf(plan, month, today) {
 // veredicto del mes (utils/monthPace.js) los separa del gasto variable para
 // que el arriendo del día 1 no se lea como "gasto rápido". Sin reglas de
 // inversión ni movimientos `inv` o apartados, como el resto de "Te queda".
-/** @param {any[]} plan @param {string} month */
-export function fixedPaidOf(plan, month) {
+/** @param {any[]} plan @param {string} month @param {any} [range] */
+export function fixedPaidOf(plan, month, range = null) {
   if (!Array.isArray(plan) || plan.length === 0) return 0
+  const per = rangeOf(month, range, null)
   let sum = 0
   const seen = new Set()
   for (const o of plan) {
     if (!o || o.kind !== 'expense' || o.status !== 'confirmed' || o.rule?.inv) continue
     const rec = o.record
-    if (!rec || rec.inv || isSetAside(rec) || !inMonth(rec, month, null)) continue
+    if (!rec || rec.inv || isSetAside(rec) || !inRange(rec, per, null)) continue
     const key = rec.id ?? o.key
     if (seen.has(key)) continue
     seen.add(key)
@@ -84,13 +94,15 @@ export function fixedPaidOf(plan, month) {
 
 /**
  * @param {{ incomes?: any[], expenses?: any[], setAsides?: any[], month: string, untilDay?: number | null,
- *   plan?: any[] | null, today?: Date | string | null }} p
+ *   plan?: any[] | null, today?: Date | string | null, range?: any }} p
+ *   `range` (opcional) = un período ya resuelto (utils/period.js); sin él, el de `month`.
  *   `plan` = monthPlan() del mes (utils/recurring.js); sin plan no hay fijos por pagar.
  */
-export function monthLeft({ incomes = [], expenses = [], setAsides = [], month, untilDay = null, plan = null, today = null }) {
+export function monthLeft({ incomes = [], expenses = [], setAsides = [], month, untilDay = null, plan = null, today = null, range = null }) {
+  const per = rangeOf(month, range, today)
   let income = 0, spent = 0, incCount = 0, expCount = 0
   for (const r of incomes || []) {
-    if (!r || r.inv || !inMonth(r, month, untilDay)) continue
+    if (!r || r.inv || !inRange(r, per, untilDay)) continue
     income += Number(r.amount) || 0
     incCount++
   }
@@ -101,15 +113,15 @@ export function monthLeft({ incomes = [], expenses = [], setAsides = [], month, 
   for (const r of expenses || []) {
     if (!r || r.inv) continue
     if (isSetAside(r)) { mixed.push(r); continue }
-    if (!inMonth(r, month, untilDay)) continue
+    if (!inRange(r, per, untilDay)) continue
     spent += Number(r.amount) || 0
     expCount++
   }
   income = roundCents(income)
   spent = roundCents(spent)
-  const sa = monthSetAsides(uniqueSetAsides(setAsides, mixed), month, { untilDay })
+  const sa = monthSetAsides(uniqueSetAsides(setAsides, mixed), month, { untilDay, range: per })
   const leftReal = roundCents(income - spent - sa.total)
-  const fixed = untilDay == null ? pendingFixedOf(plan || [], month, today) : { amount: 0, count: 0 }
+  const fixed = untilDay == null ? pendingFixedOf(plan || [], month, today, per) : { amount: 0, count: 0 }
   const left = roundCents(leftReal - fixed.amount)
   return {
     income, spent,
@@ -117,7 +129,7 @@ export function monthLeft({ incomes = [], expenses = [], setAsides = [], month, 
     // UX-N2: lo que ya descuenta de fijos por pagar, para explicar la cifra.
     pendingFixed: fixed.amount, pendingFixedCount: fixed.count,
     // I-22: la parte de `spent` que son fijos ya pagados (para el veredicto).
-    fixedPaid: untilDay == null ? Math.min(spent, fixedPaidOf(plan || [], month)) : 0,
+    fixedPaid: untilDay == null ? Math.min(spent, fixedPaidOf(plan || [], month, per)) : 0,
     leftReal,
     left,
     // Tasa de ahorro: lo que no se gastó (lo apartado es ahorro) ÷ ingresos.

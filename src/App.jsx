@@ -5,6 +5,7 @@ import { prefetchTabs } from './utils/prefetchTabs.js'
 import LicenseGate from './components/LicenseGate.jsx'
 import { isLicenseActive, isStarterAcknowledged, getServerEntitlement, validateLicense, acknowledgeStarter, getLicenseKey } from './utils/licenseValidator.js'
 import { readDeviceOwner, readLegacyUid, planAccountSwitch, applyAccountSwitch, hasVault, legacyBagLicenseKey, readSwitchNotice } from './core/deviceOwner.js'
+import { isGuestActive, enterGuestMode, clearGuestMode } from './core/guestMode.js'
 import { disablePush, isPushEnabled, refreshPushOnOpen } from './core/push.js'
 import { getSession, onAuthChange, syncUserLang } from './core/auth.js'
 import { AppProvider, useApp } from './context/AppContext.jsx'
@@ -67,7 +68,7 @@ const HelpCenter    = lazy(() => import('./pages/Help/index.jsx'))
 const Investments   = !INVEST_IN_BUNDLE ? null : lazy(() => import('./pages/Investments/index.jsx'))
 const InvestAsset   = !INVEST_IN_BUNDLE ? null : lazy(() => import('./pages/Investments/Asset.jsx'))
 const NpsPrompt     = lazy(() => import('./components/NpsPrompt.jsx'))
-// Avisos de la prueba de 14 días de Pro sin tarjeta (oferta, días 10 y 13, fin).
+// Avisos de la prueba de 30 días de Pro sin tarjeta (oferta, 7 y 3 días antes del fin, fin).
 const ProTrialNotices = lazy(() => import('./components/ProTrialNotices.jsx'))
 // V4 (30-oct-2026): el onboarding solo lo ve una cuenta nueva: fuera del JS inicial.
 const Onboarding    = lazy(() => import('./components/Onboarding.jsx'))
@@ -135,6 +136,9 @@ function Inner() {
   // válida, así que sin este flag caería directo a LicenseGate/la app en
   // vez de dejarlo elegir una contraseña nueva primero.
   const [passwordRecovery, setPasswordRecovery] = useState(false)
+  // Decisión 7 (18-dic-2026): «Probar sin cuenta» (core/guestMode.js). Starter
+  // local en un dispositivo donde nunca entró una cuenta; vale solo sin sesión.
+  const [guest, setGuest] = useState(() => isGuestActive())
   // 'checking' | 'ok' | 'failed' — si el espacio local activo es el de esta
   // cuenta (core/deviceOwner.js). Mientras no se sabe, no se muestra nada de
   // la app: una cuenta no debe ver ni un instante los datos o el plan de otra.
@@ -176,6 +180,14 @@ function Inner() {
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Con una cuenta adentro, el modo sin cuenta termina (la cuenta adoptó la base).
+  useEffect(() => {
+    if (isDemo || !session?.user?.id) return
+    clearGuestMode()
+    setGuest(false)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session?.user?.id])
 
   // user_metadata.lang = idioma de la app (correos de auth en ese idioma).
   useEffect(() => {
@@ -274,7 +286,10 @@ function Inner() {
 
   if (!loading && !langReady) return <BootSplash />
 
-  if (!isDemo) {
+  // Sin sesión y en modo sin cuenta: la app local, sin pantalla de entrada ni de
+  // planes (Starter). Con sesión, el camino de siempre (la cuenta adopta la base).
+  const guestActive = !isDemo && guest && session === null
+  if (!isDemo && !guestActive) {
     if (session === undefined) {
       // Verificando sesión (evita flash del gate). Si bootTimedOut ya se
       // cumplió, dejamos de esperar y mostramos LicenseGate en vez de null
@@ -282,7 +297,7 @@ function Inner() {
       if (bootTimedOut) return <main><LicenseGate onActivate={() => setLicensed(true)} /></main>
       return <BootSplash />
     }
-    if (!session) return <main><BootFallback><AuthGate onAuthenticated={() => {}} /></BootFallback></main>
+    if (!session) return <main><BootFallback><AuthGate onAuthenticated={() => {}} onGuest={() => { if (enterGuestMode()) setGuest(true) }} /></BootFallback></main>
     if (passwordRecovery) return <main><BootFallback><ResetPassword onDone={() => setPasswordRecovery(false)} /></BootFallback></main>
     const ownerStatus = owner.uid === session.user.id ? owner.status : 'checking'
     if (ownerStatus === 'failed') return <main><BootFallback><DeviceSwitch previousEmail={readDeviceOwner()?.email} /></BootFallback></main>

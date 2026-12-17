@@ -42,6 +42,7 @@ import Fold from './Fold.jsx'
 import { readLadder } from '../reglas/rulePrefs.js'
 import { splitWays } from '../../../utils/investSplitWays.js'
 import SplitWays from './SplitWays.jsx'
+import HypoTag from '../legal/HypoTag.jsx'
 import s from './planificar.module.css'
 
 const readKey = (k) => { try { return localStorage.getItem(k) } catch { return null } }
@@ -336,7 +337,7 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
             alloc.length > 0 && <p className={s.note}>{split.error === 'sum' ? t('plan.ap.res.sum', { sum: pctTxt(sum) }) : t('plan.ap.res.none')}</p>
           ) : (
             <>
-              <h3 className={s.subTitle}>{t('plan.ap.res.title', { v: m(fmt.money(split.total)) })}</h3>
+              <h3 className={s.subTitle}>{t('plan.ap.res.title', { v: m(fmt.money(split.total)) })}<HypoTag /></h3>
               <div className={s.tableWrap}>
                 <table className={s.table}>
                   <thead><tr><th scope="col">{t('plan.ap.res.col.ticker')}</th><th scope="col">{t('plan.ap.res.col.pct')}</th><th scope="col">{t('plan.ap.res.col.amount')}</th></tr></thead>
@@ -383,7 +384,7 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
         <div aria-live="polite">
           {pr.ok ? (
             <div className={s.result}>
-              <p className={s.resultText}>{t('plan.proj.result', { m: m(fmt.money(pr.monthly)), y: pr.years, r: fmt.pct(pr.rate / 100, { decimals: Number.isInteger(pr.rate) ? 0 : 1 }), v: m(fmt.money(pr.value)) })}</p>
+              <p className={s.resultText}>{t('plan.proj.result', { m: m(fmt.money(pr.monthly)), y: pr.years, r: fmt.pct(pr.rate / 100, { decimals: Number.isInteger(pr.rate) ? 0 : 1 }), v: m(fmt.money(pr.value)) })}<HypoTag /></p>
               <p className={s.resultText2}>{t('plan.proj.bad', { r: fmt.pct(pr.bad.rate / 100, { decimals: Number.isInteger(pr.bad.rate) ? 0 : 1 }), v: m(fmt.money(pr.bad.value)) })}</p>
               <div className={s.stats}>
                 <div className={s.stat}><span className={s.resultLabel}>{t('plan.proj.put')}</span><span className={s.statValue}><Money>{fmt.money(pr.put)}</Money></span></div>

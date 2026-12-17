@@ -68,6 +68,7 @@ import PlanHero from './PlanHero.jsx'
 import { usePlanT } from './dict.js'
 import s from './planificar.module.css'
 import { takeOppQueue } from '../oportunidades/queue.js'
+import { EduNotice } from '../esencial/ViewToggle.jsx'
 
 // Oportunidades (Inversiones v2): su propio chunk, con sus textos.
 const Oportunidades = lazy(() => import('../oportunidades/Oportunidades.jsx'))
@@ -499,6 +500,9 @@ export default function Planificar({ demo = false, view, onTab, onOpen }) {
           <Plans plans={plans} fmt={fmt} t={t} demo={demo} rates={pb.rates.rates} v3
             onOpen={openPlan} onRename={renamePlan} onDelete={deletePlan} onGoCalc={() => go('calc')} onRetry={loadPlans} />
         ))}
+        {/* Aviso legal una vez por pestaña: Repartir, Objetivos y Riesgo traen
+            el suyo; Planes, el educativo (antes iba en el pie del hub). */}
+        {pill === 'planes' && <EduNotice />}
         {sourcesFoot}
         {tradeSheet}
       </div>

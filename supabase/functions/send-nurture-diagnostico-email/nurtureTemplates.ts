@@ -182,8 +182,8 @@ export const DIAGNOSTICO_TEMPLATES: Record<EmailLang, Record<DiagnosticoStep, Re
       <p><strong>Starter (gratis, sin fecha de vencimiento):</strong> Inicio con IQ Score, Movimientos e importación de extractos, Presupuestos, Deudas y Metas.</p>
       <p><strong>Pro (US$4.99/mes o US$39.99/año):</strong> Modo Asesor (el diagnóstico del mes, exportable en PDF si necesitas mostrarle tus números a otra persona), Proyección de flujo (ves el escenario antes de una decisión grande, no después), Simulador de deudas, herramientas fiscales de tu país y sincronización cifrada entre tus dispositivos.</p>
       <p>Si tu situación es simple, Starter alcanza. Si tienes una decisión grande cerca o quieres usar las herramientas fiscales de tu país, ahí es donde Pro suma.</p>
-      <p>Puedes probarlo 14 días gratis y sin tarjeta: la prueba la empiezas tú y, al terminar, vuelves a Starter sin que se cobre nada.</p>
-      ${emailButton(appLink("upgrade", "diagnostico-d5"), `Probar Pro 14 días gratis →`)}
+      <p>Puedes probarlo 30 días gratis y sin tarjeta: la prueba la empiezas tú y, al terminar, vuelves a Starter sin que se cobre nada.</p>
+      ${emailButton(appLink("upgrade", "diagnostico-d5"), `Probar Pro 30 días gratis →`)}
       <p style="${EMAIL_MUTED_STYLE}">Si no es para ti ahora, sigues en Starter sin perder nada de lo que ya armaste.</p>
       `,
     }),
@@ -246,8 +246,8 @@ export const DIAGNOSTICO_TEMPLATES: Record<EmailLang, Record<DiagnosticoStep, Re
       <p><strong>Starter (free, with no expiry date):</strong> Home with IQ Score, Transactions and statement import, Budgets, Debts and Goals.</p>
       <p><strong>Pro (US$4.99/month or US$39.99/year):</strong> Advisor Mode (the month's diagnosis, exportable as PDF if you need to show your numbers to someone else), Cash-flow projection (you see the scenario before a big decision, not after), Debt simulator, tax tools for your country and encrypted sync across your devices.</p>
       <p>If your situation is simple, Starter is enough. If you have a big decision coming up or want to use the tax tools for your country, that is where Pro adds something.</p>
-      <p>You can try it free for 14 days with no card: you start the trial yourself and, when it ends, you go back to Starter with nothing charged.</p>
-      ${emailButton(appLink("upgrade", "diagnostico-d5"), `Try Pro free for 14 days →`)}
+      <p>You can try it free for 30 days with no card: you start the trial yourself and, when it ends, you go back to Starter with nothing charged.</p>
+      ${emailButton(appLink("upgrade", "diagnostico-d5"), `Try Pro free for 30 days →`)}
       <p style="${EMAIL_MUTED_STYLE}">If it's not for you right now, you stay on Starter without losing anything you have set up.</p>
       `,
     }),
@@ -310,8 +310,8 @@ export const DIAGNOSTICO_TEMPLATES: Record<EmailLang, Record<DiagnosticoStep, Re
       <p><strong>Starter (grátis, sem data de vencimento):</strong> Início com IQ Score, Movimentos e importação de extratos, Orçamentos, Dívidas e Metas.</p>
       <p><strong>Pro (US$4.99/mês ou US$39.99/ano):</strong> Modo Consultor (o diagnóstico do mês, exportável em PDF se você precisar mostrar seus números a outra pessoa), Projeção de fluxo (você vê o cenário antes de uma decisão grande, não depois), Simulador de dívidas, ferramentas fiscais do seu país e sincronização criptografada entre seus dispositivos.</p>
       <p>Se a sua situação é simples, o Starter basta. Se você tem uma decisão grande por perto ou quer usar as ferramentas fiscais do seu país, é aí que o Pro soma.</p>
-      <p>Você pode testá-lo por 14 dias grátis e sem cartão: você mesmo começa o teste e, ao terminar, volta ao Starter sem nenhuma cobrança.</p>
-      ${emailButton(appLink("upgrade", "diagnostico-d5"), `Testar o Pro grátis por 14 dias →`)}
+      <p>Você pode testá-lo por 30 dias grátis e sem cartão: você mesmo começa o teste e, ao terminar, volta ao Starter sem nenhuma cobrança.</p>
+      ${emailButton(appLink("upgrade", "diagnostico-d5"), `Testar o Pro grátis por 30 dias →`)}
       <p style="${EMAIL_MUTED_STYLE}">Se não for para você agora, você continua no Starter sem perder nada do que já montou.</p>
       `,
     }),
@@ -374,8 +374,8 @@ export const DIAGNOSTICO_TEMPLATES: Record<EmailLang, Record<DiagnosticoStep, Re
       <p><strong>Starter (kostenlos, ohne Ablaufdatum):</strong> Start mit IQ Score, Buchungen und Import von Kontoauszügen, Budgets, Schulden und Ziele.</p>
       <p><strong>Pro (US$4.99/Monat oder US$39.99/Jahr):</strong> Beratermodus (die Diagnose des Monats, als PDF exportierbar, falls Sie Ihre Zahlen jemand anderem zeigen müssen), Cashflow-Prognose (Sie sehen das Szenario vor einer großen Entscheidung, nicht danach), Schulden-Simulator, Steuerwerkzeuge für Ihr Land und verschlüsselte Synchronisierung zwischen Ihren Geräten.</p>
       <p>Wenn Ihre Situation einfach ist, reicht Starter. Wenn eine große Entscheidung bevorsteht oder Sie die Steuerwerkzeuge für Ihr Land nutzen möchten, bringt Pro etwas.</p>
-      <p>Sie können Pro 14 Tage kostenlos und ohne Karte testen: Sie starten den Test selbst, und danach wechseln Sie zu Starter zurück, ohne dass etwas berechnet wird.</p>
-      ${emailButton(appLink("upgrade", "diagnostico-d5"), `Pro 14 Tage kostenlos testen →`)}
+      <p>Sie können Pro 30 Tage kostenlos und ohne Karte testen: Sie starten den Test selbst, und danach wechseln Sie zu Starter zurück, ohne dass etwas berechnet wird.</p>
+      ${emailButton(appLink("upgrade", "diagnostico-d5"), `Pro 30 Tage kostenlos testen →`)}
       <p style="${EMAIL_MUTED_STYLE}">Wenn es gerade nicht passt, bleiben Sie bei Starter, ohne etwas von dem zu verlieren, was Sie bereits eingerichtet haben.</p>
       `,
     }),

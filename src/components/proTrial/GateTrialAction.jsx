@@ -1,4 +1,4 @@
-// src/components/proTrial/GateTrialAction.jsx — "Probar 14 días gratis" en la
+// src/components/proTrial/GateTrialAction.jsx — "Probar 30 días gratis" en la
 // pantalla de planes (LicenseGate, C-01/C-02, 17-dic-2026). Solo aparece si el
 // servidor dice que la cuenta puede empezar la prueba (quien ya la usó o pagó no
 // la ve, y LicenseGate deja la suscripción como botón principal). Se carga

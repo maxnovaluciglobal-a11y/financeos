@@ -1,11 +1,17 @@
 // src/pages/Dashboard/lupa/lupaText.js — textos de la ChartLupa (puros).
 // `t` = useT().t, `fmt(n)` = monto ya formateado (y enmascarado con "ocultar
 // montos"), `locale` = dateLocale() del idioma de la interfaz.
+import { periodOf, periodDate } from '../../../utils/period.js'
+import { parseYMD } from '../../../utils/recurring.js'
 
+// `day` es el día de la serie: en mes calendario, el día del mes; con día de
+// cobro o quincena, el día dentro del período (utils/period.js).
 const dateOf = (activeMonth, day) => {
-  const [y, m] = String(activeMonth).split('-').map(Number)
-  return new Date(y, m - 1, day)
+  const p = parseYMD(periodDate(periodOf(activeMonth), day))
+  if (!p) { const [y, m] = String(activeMonth).split('-').map(Number); return new Date(y, m - 1, day) }
+  return new Date(p.y, p.m - 1, p.d)
 }
+export const dayOfMonth = (activeMonth, day) => dateOf(activeMonth, day).getDate()
 
 function fmtDate(activeMonth, day, locale, opts) {
   try { return dateOf(activeMonth, day).toLocaleDateString(locale, opts) } catch { return String(day) }
@@ -32,7 +38,7 @@ export function valueText({ series, day, activeMonth, t, fmt, locale }) {
 // Rótulo y línea de abajo de la cifra grande mientras se inspecciona un día:
 // "El martes 10 llevabas gastado" / "ese día gastaste $Y · te quedaban $Z".
 export function inspectLines({ series, day, activeMonth, t, fmt, locale }) {
-  const label = t('home.lupa.label.past', { weekday: weekdayName(activeMonth, day, locale), day })
+  const label = t('home.lupa.label.past', { weekday: weekdayName(activeMonth, day, locale), day: dayOfMonth(activeMonth, day) })
   const parts = [series.spent[day] > 0
     ? t('home.lupa.sub.spent', { spent: fmt(series.spent[day]) })
     : t('home.lupa.sub.nothing')]

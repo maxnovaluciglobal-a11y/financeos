@@ -344,7 +344,10 @@ export function fxSymbol(ccy) {
 //  · El VIX sale de la cinta (/api/marketbar), sin pedir su historia.
 // Invest pedía además el ETF sectorial y SPY de 3 meses por cada ticker (que
 // Hoy no muestra) y repetía la serie de cada posición.
-export function historyPlan({ holdings = [], watch = [], ccys = [], range = '1A', cmp = '' } = {}) {
+//  · localCcy (la moneda de la persona, si no es US$): su tipo de cambio de 5
+//    años, para separar el efecto del dólar en "¿De dónde viene tu ganancia?"
+//    (utils/investGainSplit.js).
+export function historyPlan({ holdings = [], watch = [], ccys = [], range = '1A', cmp = '', localCcy = null } = {}) {
   const reqs = new Map()
   const add = (sym, r) => { if (sym) reqs.set(`${sym}|${r}`, { sym, range: r }) }
   for (const h of holdings) add(historySymbol(h), '1y')
@@ -353,6 +356,7 @@ export function historyPlan({ holdings = [], watch = [], ccys = [], range = '1A'
   for (const c of ccys) { const f = fxSymbol(c); if (f) add(f.sym, fetchRangeOf(range)) }
   add('SPY', '1y')
   if (cmp) add(cmp, fetchRangeOf(range))
+  if (localCcy && holdings.length) { const f = fxSymbol(String(localCcy).toUpperCase()); if (f) add(f.sym, '5y') }
   return [...reqs.values()]
 }
 

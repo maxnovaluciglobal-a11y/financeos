@@ -19,7 +19,7 @@ function fakeStripe(over = {}) {
     if (m[2]) {
       return { status: 200, ok: true, json: async () => ({ data: [{ price: { unit_amount: o.amount ?? exp[want.interval], currency: o.currency ?? exp.currency, recurring: { interval: o.interval ?? want.interval } } }] }) }
     }
-    return { status: 200, ok: true, json: async () => ({ active: o.active ?? true, subscription_data: want.trial ? { trial_period_days: o.trial ?? exp.trialDays } : {} }) }
+    return { status: 200, ok: true, json: async () => ({ active: o.active ?? true, subscription_data: want.trial ? { trial_period_days: o.trial ?? exp.webhookTrialDays } : {} }) }
   }
 }
 const run = (over, extra = {}) => verify({ fetchFn: fakeStripe(over), key: 'rk_test_secret', configSrc, webhookSrc, ...extra })
@@ -29,7 +29,7 @@ describe('verifyStripePrices', () => {
   it('reads the links and the expected prices from the real sources', () => {
     expect(Object.keys(links).length).toBe(4)
     const e = expectedFromCode(configSrc, webhookSrc)
-    expect(e).toMatchObject({ month: 499, year: 3999, currency: 'usd', trialDays: 14, webhookTrialDays: 14 })
+    expect(e).toMatchObject({ month: 499, year: 3999, currency: 'usd', trialDays: 30, webhookTrialDays: 14 })
   })
   it('passes when Stripe matches the code', async () => {
     expect(await run()).toMatchObject({ ok: true, checked: 4 })

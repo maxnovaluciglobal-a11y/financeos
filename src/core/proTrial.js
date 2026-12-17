@@ -1,10 +1,11 @@
-// src/core/proTrial.js — 14 días de Pro sin tarjeta (modelo A, 26-nov-2026).
+// src/core/proTrial.js — 30 días de Pro sin tarjeta (modelo A, 26-nov-2026; 14
+// días hasta el 18-dic-2026, decisión 5 del benchmark: ahora 30).
 //
 // El servidor manda (migración 20261126000000_reverse_trial.sql): la prueba es
 // una licencia Pro con vencimiento que emite start_pro_trial() para la cuenta de
 // la sesión, y pro_trial_status() dice si la cuenta puede empezarla, si está en
 // curso o si ya terminó. Acá solo se guarda lo que la app necesita para sus
-// avisos (oferta después del onboarding, días 10 y 13, vuelta a Starter) y qué
+// avisos (oferta después del onboarding, 7 y 3 días antes del fin, vuelta a Starter) y qué
 // herramientas de Pro abrió la persona durante la prueba. Ningún dato de este
 // archivo abre Pro: lo abre la licencia validada (licenseValidator.js).
 //
@@ -16,12 +17,14 @@ import { authClient } from './authClient.js'
 import { validateLicense, acknowledgeStarter, getLicenseKey, clearLicense, getServerEntitlement, hasProEntitlement, getLicenseInfo } from '../utils/licenseValidator.js'
 
 export const TRIAL_STATE_KEY = 'fos_pro_trial_v1'
-export const TRIAL_DAYS = 14
+// Debe coincidir con el intervalo de start_pro_trial() en el servidor
+// (migración 20261218120000_pro_trial_30_days.sql) y con config.pricing.trialDays.
+export const TRIAL_DAYS = 30
 const DAY_MS = 24 * 60 * 60 * 1000
 const EVENT = 'fnos:pro-trial'
 
 // Qué herramientas de Pro abrió la persona durante la prueba (resumen de los
-// días 10 y 13 y del fin). Los ids son los de la lista única de Pro
+// recordatorios y del fin). Los ids son los de la lista única de Pro
 // (utils/proFeatures.js, C-04), salvo 'invest', que no se "usa" en la prueba.
 export const TRIAL_FEATURES = Object.freeze(PRO_FEATURES.filter(f => f !== 'invest'))
 // Pantallas de Pro que cuentan como "usaste".
@@ -90,10 +93,17 @@ export function trialDaysLeft(endsAt, now = Date.now()) {
   return Math.max(0, Math.ceil((endsAt - now) / DAY_MS))
 }
 
+export const REMINDER_DAYS_LEFT = 7
+export const LAST_REMINDER_DAYS_LEFT = 3
+
 // Qué aviso toca ahora (uno a la vez), o null.
 //  - 'offer': la cuenta puede empezar la prueba y no respondió la hoja (solo web).
 //  - 'day10' / 'day13': recordatorio con lo que usó de Pro (solo web: hablan de
-//    comprar Pro).
+//    comprar Pro). Los ids quedan por compatibilidad con lo ya guardado; desde
+//    la prueba de 30 días (18-dic-2026) se cuentan desde el FIN: 'day10' cuando
+//    quedan REMINDER_DAYS_LEFT días o menos, 'day13' cuando quedan
+//    LAST_REMINDER_DAYS_LEFT (el aviso 3 días antes de P8). Sirve igual para las
+//    pruebas de 14 días que ya estaban en curso.
 //  - 'ended': la prueba terminó sin compra (también en la app de tienda, sin
 //    precios ni enlaces).
 export function dueTrialNotice(state, { now = Date.now(), web = true } = {}) {
@@ -102,9 +112,9 @@ export function dueTrialNotice(state, { now = Date.now(), web = true } = {}) {
   if (!st) return null
   if (st.eligible && web && !seen.offer) return 'offer'
   if (st.active && web && st.startedAt && st.endsAt) {
-    const d = trialDay(st.startedAt, now)
-    if (d >= 13 && !seen.day13) return 'day13'
-    if (d >= 10 && d < 13 && !seen.day10) return 'day10'
+    const left = trialDaysLeft(st.endsAt, now)
+    if (left <= LAST_REMINDER_DAYS_LEFT && !seen.day13) return 'day13'
+    if (left <= REMINDER_DAYS_LEFT && left > LAST_REMINDER_DAYS_LEFT && !seen.day10) return 'day10'
   }
   if (st.ended && !st.converted && st.startedAt && !seen.ended) return 'ended'
   return null
@@ -112,7 +122,7 @@ export function dueTrialNotice(state, { now = Date.now(), web = true } = {}) {
 
 export function markTrialNoticeSeen(kind, store = storage()) {
   const cur = readTrialState(store)
-  // Ver el del día 13 también da por visto el del 10 (no se muestran los dos).
+  // Ver el último recordatorio también da por visto el primero (no se muestran los dos).
   const extra = kind === 'day13' ? { day10: true } : {}
   return writeTrialState({ ...cur, seen: { ...cur.seen, ...extra, [kind]: true } }, store)
 }

@@ -13,8 +13,9 @@
 //  · Permiso en la app de tienda: requestLocalAlerts() (primer.js) abre la
 //    hoja de ejemplos (PushAsk mode="local") y recién con "Permitir" pide el
 //    permiso del sistema. Pedido automático: shouldAskLocal(), evaluado recién
-//    después de guardar desde el Registro rápido (evento QUICKADD_SAVED_EVENT
-//    del Shell), igual que el pedido automático de la web; nunca al abrir la
+//    cuando la persona crea su primer pago fijo (FIRST_FIXED_EVENT del Shell,
+//    0.3 del 18-dic-2026; antes, tras el 3.er movimiento), igual que el pedido
+//    automático de la web; nunca al abrir la
 //    app ni encima de otra hoja (Novedades, el recorrido). Además pasa por la
 //    regla de una hoja automática por sesión (core/autoSheet.js, tipo 'local',
 //    C-10): si ya salió otra en la sesión, queda para la próxima.
@@ -29,6 +30,7 @@ import { setLocalPrimerHost, shouldAskLocal, LOCAL_ASKED_KEY } from './primer.js
 import { readPushAsk, snoozedPushAsk } from '../pushAsk.js'
 import { logRejection } from '../../utils/errorLog.js'
 import { claimAutoSheet } from '../autoSheet.js'
+import { FIRST_FIXED_EVENT, fixedPaymentCount } from '../firstFixed.js'
 
 const PushAsk = lazy(() => import('../../components/PushAsk.jsx'))
 export const LEDGER_KEY = 'fos_local_alerts'
@@ -120,12 +122,11 @@ function Inner() {
     }))
   }, [native])
 
-  // Pedido automático: después de guardar desde el Registro rápido (como el
-  // de la web, Shell › pushCheck), con los conteos ya al día y sin otra hoja
-  // abierta (la del Registro rápido cerrándose, Novedades, el recorrido): si
-  // hay una, queda para el próximo guardado.
+  // Pedido automático: al crear el primer pago fijo (como el de la web, Shell),
+  // con los conteos ya al día y esperando a que se cierre la hoja abierta (la
+  // del pago fijo, Novedades, el recorrido).
   const countRef = useRef(0)
-  countRef.current = (incomes?.length || 0) + (expenses?.length || 0)
+  countRef.current = fixedPaymentCount(recurring)
   useEffect(() => {
     if (!native || isDemo) return
     let alive = true
@@ -137,14 +138,14 @@ function Inner() {
       const n = await loadNative()
       const available = n.localAlertsAvailable()
       const permission = available ? await n.localPermission() : 'unsupported'
-      if (!alive || otherSheet() || !shouldAskLocal({ available, permission, asked: readLS(LOCAL_ASKED_KEY), isDemo, movementCount: countRef.current })) return
+      if (!alive || otherSheet() || !shouldAskLocal({ available, permission, asked: readLS(LOCAL_ASKED_KEY), isDemo, fixedCount: countRef.current })) return
       if (!claimAutoSheet('local')) return
       auto.current = true
       setAskOpen(true)
     }
-    const onSaved = () => timers.push(setTimeout(() => check(2).catch(logRejection('localAlerts:auto')), 600))
-    window.addEventListener(QUICKADD_SAVED_EVENT, onSaved)
-    return () => { alive = false; timers.forEach(clearTimeout); window.removeEventListener(QUICKADD_SAVED_EVENT, onSaved) }
+    const onFirstFixed = () => timers.push(setTimeout(() => check(8).catch(logRejection('localAlerts:auto')), 600))
+    window.addEventListener(FIRST_FIXED_EVENT, onFirstFixed)
+    return () => { alive = false; timers.forEach(clearTimeout); window.removeEventListener(FIRST_FIXED_EVENT, onFirstFixed) }
   }, [native, isDemo])
 
   const enable = useCallback(async () => (await loadNative()).enableLocalAlerts(), [])

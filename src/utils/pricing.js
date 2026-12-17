@@ -90,7 +90,7 @@ export function annualSavingPct(pricing = config.pricing) {
   return Math.round((1 - pricing.proAnnual / (pricing.proMonthly * 12)) * 100)
 }
 
-// Payment Link de Pro (sin prueba: la prueba de 14 días se empieza en la app,
+// Payment Link de Pro (sin prueba: la prueba de 30 días se empieza en la app,
 // sin tarjeta) para el período elegido; cualquier valor que no sea 'monthly'
 // cuenta como anual. Sin un link https (compilación de tienda), la página de
 // precios de la landing. `trial` queda en false siempre: ningún checkout

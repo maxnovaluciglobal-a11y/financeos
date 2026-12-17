@@ -38,7 +38,9 @@ import { EmptyChoice, EmptyChoices } from '../../../components/ui/index.jsx'
 import { useApp } from '../../../context/AppContext.jsx'
 import { useT } from '../../../i18n/useT.js'
 import { INVEST_ORIGIN } from '../../../core/investBridge.js'
-import { cashBook } from '../../../utils/investCash.js'
+import { cashBook, contributionFlows } from '../../../utils/investCash.js'
+import { gainSplit } from '../../../utils/investGainSplit.js'
+import GainSources from './GainSources.jsx'
 import {
   VIX_SYM, STRIP_SYMS, aportePending, assetSpark, historySymbol, aporteUsd, buildSeries, fetchRangeOf, fxSymbol,
   rebase, regimeOf, reviewToday, scoreCloses, sliceRange, stripFadeOf, stripFormat, summarizeFreshness, topPositions,
@@ -79,8 +81,9 @@ const writeKey = (k, v) => { try { localStorage.setItem(k, v) } catch { /* modo 
 // Son el período y el índice elegidos, nunca tickers del portafolio.
 const RANGE_KEY = 'fos_invest_pvh_range'
 const CMP_KEY = 'fos_invest_pvh_cmp'
-// Períodos de la tarjeta común (17-dic-2026): pocos y claros.
-export const HERO_RANGES = ['1M', '1A', 'MAX']
+// Períodos de la tarjeta común (17-dic-2026): pocos y claros. "Este año"
+// (YTD) desde el benchmark del 18-dic-2026 (decisión 1 de Walter).
+export const HERO_RANGES = ['1M', 'YTD', '1A', 'MAX']
 
 const dirOf = (n) => (n > 0 ? 'up' : n < 0 ? 'down' : 'flat')
 const SIGN = (n) => (n < 0 ? '−' : n > 0 ? '+' : '')
@@ -519,7 +522,9 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
   const contrib = monthContributions(app.expenses, month, app.setAsides)
   const ccy = String(currency || '').toUpperCase() || null
   const needFx = !(demo || sample) && contrib.count > 0 && contrib.sum > 0 && !!ccy && ccy !== 'USD'
-  const d = useData({ demo, sample, range, cmp, needFx })
+  // La moneda de la persona (si no es US$): su tipo de cambio de 5 años separa
+  // el efecto del dólar en "¿De dónde viene tu ganancia?".
+  const d = useData({ demo, sample, range, cmp, needFx, localCcy: scene && ccy && ccy !== 'USD' ? ccy : null })
   const fake = d.sample
   // El demo valora el portafolio de ejemplo a precios reales: cada pieza dice
   // si es de ejemplo (sin esos datos, como antes: todo de ejemplo).
@@ -649,6 +654,23 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
   // el bróker, Ganancia total, Hoy y Para invertir. dep es su depositGain.
   const F = useMemo(() => investFigures({ ledger: B, totals: T, opsMissing: !!d.opsMissing }), [B, T, d.opsMissing])
   const dep = F ? F.dep : null
+  // ── ¿De dónde viene tu ganancia? (precio, dividendos y dólar, en tu moneda) ──
+  const split = useMemo(() => {
+    if (!scene || !dep || !Number.isFinite(dep.gain)) return null
+    const fromBook = dep.basis !== 'cost' && !!B
+    const dividendsUsd = fromBook ? B.dividends : 0
+    if (!ccy || ccy === 'USD') return gainSplit({ gainUsd: dep.gain, dividendsUsd })
+    const f = fxSymbol(ccy)
+    const raw = f ? historyOf(f.sym, '5y') : null
+    const rows = raw ? (f.mult === 1 ? raw : raw.map(x => ({ ...x, close: x.close * f.mult }))) : null
+    // En el demo no hay tasa de la persona: la del final de la serie de ejemplo.
+    const rateNow = userRate?.rate > 0 ? userRate.rate : fake && rows?.length ? rows[rows.length - 1].close : null
+    const flows = fromBook && !(B.opening > 0.005) ? contributionFlows(d.ops, { ccyOf, toUsd: (v, c) => toUsd(v, c, d.rates) }) : null
+    return gainSplit({
+      gainUsd: dep.gain, dividendsUsd,
+      local: { ccy, rateNow, rows, flows: flows && !flows.excluded ? flows.flows : null, contributedUsd: dep.deposited },
+    })
+  }, [scene, dep, B, ccy, historyOf, userRate, fake, d.ops, d.rates, ccyOf])
   // El equivalente en la moneda de la persona es el del total (con el efectivo).
   const totalUsdNow = F ? F.totalUsd : T.value
   const local = currency && currency !== 'USD' && userRate?.rate > 0 ? `≈ ${fmtMoney(totalUsdNow * userRate.rate, sym)}` : t('invest.hoy.band.inUsd')
@@ -866,7 +888,8 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
         {banner}
         <CashNotes B={B?.usesCash ? B : null} />
         <HeroMix items={mixOf(rows, cashFree)} money={money0} parts={put?.parts} gain={dep.gain}
-          onDividends={v3 ? () => intent('dividendos') : null} split={splitLink} />
+          onDividends={v3 ? () => intent('dividendos') : null} split={splitLink}
+          sources={<GainSources split={split} sym={sym} money={money0} />} />
         <SceneAsk dep={dep} money={money} />
         <button type="button" className={s.rowLink} onClick={() => intent('posiciones')}>
           {t('invest.hero.sum.seePositions')}<ChevronRight size={18} aria-hidden="true" />

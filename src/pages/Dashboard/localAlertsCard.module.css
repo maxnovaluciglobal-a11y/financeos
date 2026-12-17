@@ -19,3 +19,4 @@ button.main:active { opacity: .6; }
 .close { flex-shrink: 0; width: 44px; height: 44px; display: grid; place-items: center; margin-right: -10px;
   border: 0; background: transparent; color: var(--th); cursor: pointer; border-radius: 50%; }
 .close:focus-visible, .main:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.snooze { margin-right: -6px; }

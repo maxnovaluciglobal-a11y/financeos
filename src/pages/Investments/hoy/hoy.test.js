@@ -183,7 +183,7 @@ describe('<Hoy>', () => {
     // M12 (QA): Chile (ECH) solo para quien vive en Chile.
     expect(out).not.toContain('Chile (ECH)')
     expect(text(render(sampleData(), { currency: 'CLP', language: 'es', country: 'CL' }))).toContain('Chile (ECH)')
-    for (const r of ['1S', '1M', '3M', 'En el año', '1A', 'Todo']) expect(out).toContain(r)
+    for (const r of ['1S', '1M', '3M', 'Este año', '1A', 'Todo']) expect(out).toContain(r)
     // Una sola ganancia con un solo nombre (17-dic-2026): ya no hay un segundo
     // "Resultado sobre lo pagado" junto a la Ganancia total.
     expect(out).not.toContain('Resultado sobre lo pagado')

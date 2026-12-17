@@ -35,19 +35,19 @@
 import { projectEndOfMonth } from './projection.js'
 import { isSetAside, uniqueSetAsides } from './setAside.js'
 import { PACE_OK, paceVerdict } from './monthPace.js'
+import { periodOf, periodPosition, dateInPeriod, periodDayIndex } from './period.js'
 
-// Mismo criterio que monthPosition (utils/monthReading.js), copiado acá para
-// que la ChartLupa no arrastre al trozo todo monthReading/dashboardModel.
+// Posición del período (utils/period.js): en mes calendario es la de siempre
+// (día del mes); con día de cobro o quincena, `today` y `days` cuentan días
+// del período y cada movimiento va al índice de su fecha dentro del período.
 function monthPosition(activeMonth, now) {
-  const [y, mo] = String(activeMonth).split('-').map(Number)
-  const days = new Date(y, mo, 0).getDate()
-  const cy = now.getFullYear(), cm = now.getMonth() + 1
-  if (y < cy || (y === cy && mo < cm)) return { mode: 'past', today: days, days }
-  if (y > cy || (y === cy && mo > cm)) return { mode: 'future', today: 0, days }
-  return { mode: 'current', today: now.getDate(), days }
+  const per = periodOf(activeMonth, { now })
+  const pos = periodPosition(per, now)
+  return { mode: pos.mode, today: pos.day, days: pos.days, per }
 }
 
-const dayOf = (r) => Number(String(r?.date || '').slice(8, 10))
+// Índice del día dentro del período (en mes calendario, el día del mes).
+const dayIn = (per, r) => (typeof r?.date === 'string' && dateInPeriod(r.date, per) ? periodDayIndex(per, r.date) : NaN)
 export const PACE_EVEN = PACE_OK   // la tolerancia del veredicto del mes (monthPace.js)
 
 // Serie del mes. `income` = ingreso registrado del mes (kpis.totalInc); sin
@@ -64,8 +64,7 @@ export function dailyAvailable({ incomes = [], expenses = [], setAsides = [], ac
   const spent = new Array(days + 1).fill(0)
   const aside = new Array(days + 1).fill(0)
   const add = (arr, r) => {
-    if (typeof r?.date !== 'string' || !r.date.startsWith(activeMonth)) return
-    let d = dayOf(r)
+    let d = dayIn(pos.per, r)
     if (!(d >= 1 && d <= days)) return
     if (pos.mode === 'current' && d > lastDay) d = lastDay
     if (d < 1) return
@@ -107,22 +106,26 @@ export function dailyAvailable({ incomes = [], expenses = [], setAsides = [], ac
     setAside: round2(asideCum), fixedPaid: paid, pendingFixedAll: pendFixedAll, reserveRate: Math.max(0, Number(reserveRate) || 0),
     spent, spentCum, earned, avail, ideal,
     projEnd,
-    payday: paydayOf({ incomes, activeMonth, plan, days }),
+    payday: paydayOf({ incomes, activeMonth, plan, days, per: pos.per }),
+    // Primer día del período ('AAAA-MM-DD'): el día `d` de la serie es start + d − 1.
+    start: pos.per.start,
   }
 }
 
 // Día de cobro: el ingreso más grande del mes (registrado o previsto en los
 // fijos). null si no hay ninguno.
-export function paydayOf({ incomes = [], activeMonth, plan = [], days = 31 }) {
+export function paydayOf({ incomes = [], activeMonth, plan = [], days = 31, per = null }) {
+  const p = per || periodOf(activeMonth)
+  const dayOf = (r) => dayIn(p, r)
   let best = null
   const take = (day, amount) => {
     if (!(day >= 1 && day <= days) || !(amount > 0)) return
     if (!best || amount > best.amount) best = { day, amount }
   }
-  for (const r of incomes || []) if (r?.date?.startsWith(activeMonth)) take(dayOf(r), Number(r.amount) || 0)
+  for (const r of incomes || []) take(dayOf(r), Number(r.amount) || 0)
   for (const o of plan || []) {
     if (o?.kind !== 'income' || o?.rule?.inv || o.status === 'skipped' || o.status === 'confirmed') continue
-    if (typeof o.date === 'string' && o.date.startsWith(activeMonth)) take(dayOf(o), Number(o.expected) || 0)
+    take(dayOf(o), Number(o.expected) || 0)
   }
   return best ? best.day : null
 }

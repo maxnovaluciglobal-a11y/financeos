@@ -37,6 +37,7 @@ import { InvestShortcut, InvestInvite } from '../../components/invest/InvestShor
 import { moduleOn } from '../../utils/modules.js'
 import { isNativeApp } from '../../native/platform.js'
 import { APP_STORE_URL, PLAY_STORE_URL } from '../../utils/storeLinks.js'
+import { isGuestActive, leaveGuestForSignup } from '../../core/guestMode.js'
 
 function AccountHeader({ setPage }) {
   const { t: tt } = useTrialUiT()
@@ -52,7 +53,7 @@ function AccountHeader({ setPage }) {
   }, [isDemo])
 
   const isPro = isPaidPlan(getLicensePlan())
-  // Prueba de 14 días sin tarjeta: Pro, pero sin suscripción que gestionar.
+  // Prueba de 30 días sin tarjeta: Pro, pero sin suscripción que gestionar.
   const noCardTrial = isPro && !!getLicenseInfo()?.noCard
   const name = isDemo ? t('menu.account.demo') : (email || t('menu.account.local'))
   const initial = (isDemo ? 'D' : (email || 'M')).trim().charAt(0).toUpperCase()
@@ -219,11 +220,16 @@ export default function More({ setPage }) {
             ? <><Sun size={16} strokeWidth={1.7} aria-hidden="true" />{t('settings.theme.light')}</>
             : <><Moon size={16} strokeWidth={1.7} aria-hidden="true" />{t('settings.theme.dark')}</>}
         </button>
-        {!settings.isDemo && (
+        {!settings.isDemo && (isGuestActive() ? (
+          // Sin cuenta no hay sesión que cerrar: se ofrece crearla (core/guestMode.js).
+          <button type="button" onClick={() => leaveGuestForSignup()} className={s.action}>
+            {t('guest.backup.cta')}
+          </button>
+        ) : (
           <button type="button" onClick={() => signOutAuth()} className={s.action}>
             <LogOut size={16} strokeWidth={1.7} aria-hidden="true" />{t('settings.account.logoutBtn')}
           </button>
-        )}
+        ))}
       </div>
 
       <div className={s.legal}>

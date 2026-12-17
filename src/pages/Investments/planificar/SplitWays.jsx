@@ -9,6 +9,7 @@
 // Sin posiciones, un estado vacío claro. El reparto a mano sigue debajo.
 import Money from '../../../components/Money.jsx'
 import { sameAlloc } from '../../../utils/investSplitWays.js'
+import HypoTag from '../legal/HypoTag.jsx'
 import s from './planificar.module.css'
 
 export default function SplitWays({ t, fmt, m, data, amount, alloc, onPick, onGoTargets, onAddPosition = null }) {
@@ -25,7 +26,7 @@ export default function SplitWays({ t, fmt, m, data, amount, alloc, onPick, onGo
   return (
     <section className={s.card} aria-labelledby="plan-ways-title">
       <div>
-        <h2 id="plan-ways-title" className={s.title}>{t('plan.ways.title')}</h2>
+        <h2 id="plan-ways-title" className={s.title}>{t('plan.ways.title')}<HypoTag /></h2>
         <p className={s.note}>{t('plan.ways.lead', { v: m(fmt.money(amount)) })}</p>
       </div>
       <div className={s.ways} role="group" aria-labelledby="plan-ways-title">

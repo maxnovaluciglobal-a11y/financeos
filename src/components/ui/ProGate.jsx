@@ -16,7 +16,7 @@
 // navegación en la misma pestaña deja a la persona fuera de la app sin forma
 // de volver.
 //
-// Modelo A (26-nov-2026): la prueba de 14 días es SIN tarjeta y se empieza acá
+// Modelo A (26-nov-2026): la prueba de 30 días es SIN tarjeta y se empieza acá
 // mismo (TrialStartButton → start_pro_trial) si la cuenta todavía puede. Comprar
 // va siempre a los Payment Links sin prueba, con la elección anual/mensual.
 
@@ -105,7 +105,7 @@ export default function ProGate({ children, feature, featureKey, feminine, previ
   // C-21: mismo formato de precio que la pantalla de planes y la landing, según el selector.
   const price = proPriceLabel(t, period, lang)
   const ctaLabel = t('menu.upgrade.title')
-  // La cuenta todavía puede empezar los 14 días sin tarjeta (lo dice el servidor).
+  // La cuenta todavía puede empezar los 30 días sin tarjeta (lo dice el servidor).
   const canTrial = config.pricing.noCardTrial === true && trialState.status?.eligible === true
   // App de tienda: sin precio ni enlace al checkout web (native/storePolicy.js).
   const webPay = canShowWebCheckout()

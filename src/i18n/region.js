@@ -55,8 +55,11 @@ export function regionDefaults(input) {
 // rehace desde Ajustes › Avanzado) o el navegador trae una región que la
 // app conoce ('es-MX' → MX, 'en-GB' → OTHER). Si no se sabe, null: no se marca
 // ninguno hasta que la persona elija.
-export function initialOnboardingCountry({ saved, settings = {}, locales, hasData = false } = {}) {
+// `hint`: el país con que la persona veía el demo (utils/signupHint.js, 0.1 del
+// 18-dic-2026); va antes que la adivinanza del navegador.
+export function initialOnboardingCountry({ saved, settings = {}, locales, hasData = false, hint } = {}) {
   if (saved) return saved
+  if (hint && !settings.onboardingDone && !hasData) return hint
   if ((settings.onboardingDone || hasData) && settings.country) return settings.country
   const guess = regionDefaults(locales).country
   return guess || null

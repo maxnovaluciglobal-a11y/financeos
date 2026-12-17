@@ -63,7 +63,9 @@ async function stripeGet(fetchFn, key, p) {
 export async function verify({ fetchFn = fetch, key, configSrc, webhookSrc, landingTexts = [] }) {
   const problems = []
   const exp = expectedFromCode(configSrc, webhookSrc)
-  if (exp.trialDays !== exp.webhookTrialDays) problems.push(`trial days differ: config ${exp.trialDays} vs webhook ${exp.webhookTrialDays}`)
+  // config.pricing.trialDays es la prueba SIN tarjeta (start_pro_trial, 30 días desde el
+  // 18-dic-2026) y no pasa por Stripe; los links CON prueba se comparan con
+  // TRIAL_DAYS del webhook (14, su trial_period_days).
   for (const k of ['month', 'year']) if (exp[k] !== exp.webhookCents[k]) problems.push(`${k} price differs: config ${exp[k]} vs webhook ${exp.webhookCents[k]}`)
   const links = linksFromWebhook(webhookSrc)
   if (Object.keys(links).length === 0) problems.push('no payment links found in webhookLogic.ts')
@@ -79,7 +81,7 @@ export async function verify({ fetchFn = fetch, key, configSrc, webhookSrc, land
     if (price.recurring?.interval !== want.interval) problems.push(`${id}: interval ${price.recurring?.interval}, expected ${want.interval}`)
     if (want.trial) {
       const t = link.subscription_data?.trial_period_days
-      if (t !== exp.trialDays) problems.push(`${id}: trial_period_days ${t}, code says ${exp.trialDays}`)
+      if (t !== exp.webhookTrialDays) problems.push(`${id}: trial_period_days ${t}, code says ${exp.webhookTrialDays}`)
     }
   }
   const money = (cents) => (cents / 100).toFixed(2).replace('.', ',')

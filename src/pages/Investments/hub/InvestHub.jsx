@@ -40,7 +40,7 @@ import { INVEST_TABS, MARKET_ALIAS, MARKET_SUB, OPEN_EVENT, bootTab, isTab, norm
 import { demoInvestRows } from '../../../demo/demoInvest.js'
 import PortfolioTab from '../portfolio/PortfolioTab.jsx'
 import TickerSearch from './TickerSearch.jsx'
-import { EduNotice, ViewToggle } from '../esencial/ViewToggle.jsx'
+import { ViewToggle } from '../esencial/ViewToggle.jsx'
 import { useInvestView } from '../esencial/useInvestView.js'
 import { investSceneHere, investV3Here } from '../../../utils/uiFlags.js'
 import { restoreWhenReady, savedScroll } from './restoreScroll.js'
@@ -213,9 +213,11 @@ export default function InvestHub({ setPage, demo = false }) {
               : <Suspense fallback={<p className={s.wipBody} role="status">{t('invest.card.loading')}</p>}><Planificar demo={demo} view={view} onTab={go} onOpen={open} /></Suspense>}
       </div>
 
-      {/* Pie común: el aviso educativo (Resumen ya lo trae en su pie) y la ayuda de Inversiones. */}
+      {/* Pie común: la ayuda de Inversiones. El aviso legal va UNA vez por
+          pestaña (benchmark 18-dic-2026, P13 / Fase 0.4): cada panel trae el
+          suyo (Resumen, Portafolio, Noticias e índices, Repartir, Objetivos y
+          Riesgo) y los que no tienen uno muestran el educativo (EduNotice). */}
       <div className={s.foot}>
-        {tab !== 'resumen' && <EduNotice />}
         <button ref={helpBtn} type="button" className={s.helpLink} onClick={() => setHelp(true)} aria-haspopup="dialog">
           <CircleHelp size={16} strokeWidth={1.8} aria-hidden="true" />{t('invest.hub.helpLabel')}
         </button>

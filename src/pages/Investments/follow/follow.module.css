@@ -158,6 +158,8 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .chgPart { display: inline-flex; align-items: baseline; gap: 3px; }
 .chgSep { margin: 0 4px; color: var(--th); }
 .chgNum { font-weight: 600; font-variant-numeric: tabular-nums; }
+/* El último año, sin color ni peso (benchmark 18-dic-2026, Fase 0.5). */
+.chgNum[data-neutral] { font-weight: 400; color: var(--th); }
 .discLbl { font-size: var(--t-caption, 12px); color: var(--th); }
 .discMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; min-width: 0; font-size: var(--t-caption, 12px); color: var(--tm); }
 .discStat { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }

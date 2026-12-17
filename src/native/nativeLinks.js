@@ -8,10 +8,15 @@
 //   moyiq://demo?persona=ve                       demo sin cuenta (revisión de Apple)
 //   https://app.moyiq.app/app/?…                  enlace universal / App Link
 //   moyiq://auth-callback?code=…                  vuelta del inicio con Google/Apple (PKCE)
+//   moyiq://share?text=…                          "Compartir a moyiq" desde otra app (Android:
+//                                                 MainActivity convierte ACTION_SEND text/plain;
+//                                                 utils/shareIntake.js lo lleva al "+")
 //
 // Solo pasan los parámetros conocidos; cualquier otro se descarta. El destino
 // siempre es /app/ en el mismo origen local: un enlace nunca hace que la vista
 // web cargue otro sitio. La persona confirma el alta (autoEntry nunca guarda sola).
+
+import { SHARE_PATH, MAX_SHARE_TEXT } from '../utils/shareIntake.js'
 
 export const NATIVE_SCHEME = 'moyiq:'
 export const AUTH_CALLBACK = 'moyiq://auth-callback'
@@ -23,6 +28,20 @@ export const UNIVERSAL_HOSTS = ['app.moyiq.app', 'demo.moyiq.app']
 export const INTAKE_PARAMS = ['add', 'monto', 'comercio', 'moneda', 'fuente', 'fecha']
 const APP_PARAMS = ['open', 'plan', 'ref', 'signup', 'demo', 'persona', ...INTAKE_PARAMS]
 const MAX_URL = 2048
+// Lo compartido puede ser un mensaje entero (WhatsApp, SMS): más margen, y el
+// texto se corta en MAX_SHARE_TEXT como en la PWA (shareIntake.js).
+const MAX_SHARE_URL = 16384
+const SHARE_KEYS = ['title', 'text', 'url']
+
+function sharePath(searchParams) {
+  const out = new URLSearchParams()
+  for (const k of SHARE_KEYS) {
+    const v = searchParams.get(k)
+    if (v) out.set(k, Array.from(v).slice(0, MAX_SHARE_TEXT).join(''))
+  }
+  const q = out.toString()
+  return q ? `${SHARE_PATH}?${q}` : SHARE_PATH
+}
 
 function pick(params, keys) {
   const out = new URLSearchParams()
@@ -43,13 +62,16 @@ function toPath(params) {
  *                | { kind: 'path', path: string }}
  */
 export function parseNativeUrl(raw) {
-  if (typeof raw !== 'string' || !raw || raw.length > MAX_URL) return null
+  if (typeof raw !== 'string' || !raw) return null
+  const isShare = /^moyiq:\/\/share(?=[/?#]|$)/i.test(raw)
+  if (raw.length > (isShare ? MAX_SHARE_URL : MAX_URL)) return null
   let u
   try { u = new URL(raw) } catch { return null }
 
   if (u.protocol === 'https:') {
     if (!UNIVERSAL_HOSTS.includes(u.hostname)) return null
     if (!/^\/app(\/|$)/.test(u.pathname)) return { kind: 'path', path: '/app/' }
+    if (/^\/app\/share\/?$/.test(u.pathname)) return { kind: 'path', path: sharePath(u.searchParams) }
     const params = pick(u.searchParams, APP_PARAMS)
     if (u.hostname === 'demo.moyiq.app' && !params.has('demo')) params.set('demo', 'true')
     return { kind: 'path', path: toPath(params) }
@@ -73,6 +95,9 @@ export function parseNativeUrl(raw) {
     for (const [k, v] of given) if (k !== 'add') params.set(k, v)
     if (!params.has('fuente')) params.set('fuente', 'app')
     return { kind: 'path', path: toPath(params) }
+  }
+  if (head === 'share') {
+    return { kind: 'path', path: sharePath(u.searchParams) }
   }
   if (head === 'open' && segs[1]) {
     const params = pick(u.searchParams, APP_PARAMS)

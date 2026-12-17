@@ -49,7 +49,7 @@ export function authTabFromSearch(search, hash = '', { newInstall = false } = {}
   return newInstall ? 'signup' : 'login'
 }
 
-// ?plan=annual|monthly (landing, "Probar 14 días"): período que ProGate
+// ?plan=annual|monthly (landing, "Probar 30 días"): período que ProGate
 // preselecciona. Cualquier otro valor se ignora.
 const PLANS = new Set(['annual', 'monthly'])
 export function planParam(search) {

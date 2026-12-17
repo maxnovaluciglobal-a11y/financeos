@@ -90,9 +90,12 @@ export function displayLicenseKey(key: string): string {
 export const TRIAL_LINK_MONTHLY_TODO: string | null = "plink_1UOR0c2L52ZuuTMrpgyjokRi"; // https://buy.stripe.com/fZudR2f5R26c96Qaz7fnO04 Pro mensual con prueba de 14 días (08-oct-2026)
 export const TRIAL_LINK_ANNUAL_TODO: string | null = "plink_1UOR1S2L52ZuuTMrZXDa0fNY";  // https://buy.stripe.com/cNi4gs8Ht8uAfvecHffnO05 Pro anual con prueba de 14 días (08-oct-2026)
 
-// Debe coincidir con config.pricing.trialDays de la app (src/config.js) y con
-// trial_period_days de los Payment Links. Se duplica acá porque la Edge
-// Function no puede importar src/ (Supabase solo empaqueta supabase/functions).
+// Debe coincidir con trial_period_days de los Payment Links CON tarjeta de
+// arriba (…fnO04 / …fnO05, 14 días en Stripe). Ya NO va atado a
+// config.pricing.trialDays de la app: desde el modelo A (26-nov-2026) ese valor
+// es la prueba SIN tarjeta (start_pro_trial, 30 días desde el 18-dic-2026), que
+// no pasa por este webhook. Si se cambia trial_period_days en Stripe, cambiar
+// esto. Se duplica acá porque la Edge Function no puede importar src/.
 export const TRIAL_DAYS = 14;
 
 // Precio de lista de Pro en centavos de USD, igual que config.pricing

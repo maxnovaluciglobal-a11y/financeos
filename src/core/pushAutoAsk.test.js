@@ -14,24 +14,24 @@ globalThis.localStorage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), se
 afterEach(() => { mem.clear(); enabled = false; serverReady = true; delete globalThis.Notification })
 
 describe('autoPushAsk', () => {
-  it('ofrece después del 3.er movimiento, no antes', () => {
-    expect(autoPushAsk({ movementCount: 2 })).toBe(false)
-    expect(autoPushAsk({ movementCount: 3 })).toBe(true)
+  it('ofrece con el primer pago fijo, no antes (0.3, 18-dic-2026)', () => {
+    expect(autoPushAsk({ fixedCount: 0 })).toBe(false)
+    expect(autoPushAsk({ fixedCount: 1 })).toBe(true)
   })
   it('nunca con el permiso bloqueado, ya activados, en el demo o cerrado (done)', () => {
     globalThis.Notification = { permission: 'denied' }
-    expect(autoPushAsk({ movementCount: 9 })).toBe(false)
+    expect(autoPushAsk({ fixedCount: 2 })).toBe(false)
     delete globalThis.Notification
     enabled = true
-    expect(autoPushAsk({ movementCount: 9 })).toBe(false)
+    expect(autoPushAsk({ fixedCount: 2 })).toBe(false)
     enabled = false
-    expect(autoPushAsk({ movementCount: 9, isDemo: true })).toBe(false)
+    expect(autoPushAsk({ fixedCount: 2, isDemo: true })).toBe(false)
     mem.set(PUSH_ASKED_KEY, JSON.stringify({ at: 0, n: 0, done: true }))
-    expect(autoPushAsk({ movementCount: 9 })).toBe(false)
+    expect(autoPushAsk({ fixedCount: 2 })).toBe(false)
   })
   it('no depende de la licencia (Starter web también); sí de tener servidor', () => {
-    expect(autoPushAsk({ movementCount: 3 })).toBe(true)
+    expect(autoPushAsk({ fixedCount: 1 })).toBe(true)
     serverReady = false
-    expect(autoPushAsk({ movementCount: 3 })).toBe(false)
+    expect(autoPushAsk({ fixedCount: 1 })).toBe(false)
   })
 })

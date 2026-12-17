@@ -20,6 +20,7 @@ import { trackEvent, onceEvent } from '../utils/webAnalytics.js'
 import { isFreshDevice } from '../core/deviceOwner.js'
 import { authTabFromSearch, stashOpenForOAuth, stashOpenForSignup, clearSignupStash, authLinkErrorFrom, bootAuthLinkError, urlWithoutAuthError } from '../utils/deepLink.js'
 import { readDemoEmail, clearDemoEmail } from '../demo/demoEmail.js'
+import { canUseGuestMode } from '../core/guestMode.js'
 
 const LEGAL_URLS = {
   es: { terms: 'https://moyiq.app/terms.html', privacy: 'https://moyiq.app/privacy.html' },
@@ -109,8 +110,11 @@ function friendlyError(t, raw) {
   return t('authGate.errorGeneric')
 }
 
-export default function AuthGate({ onAuthenticated }) {
+export default function AuthGate({ onAuthenticated, onGuest }) {
   const { t, lang } = useT()
+  // Decisión 7 (18-dic-2026): «Probar sin cuenta», solo en un dispositivo donde
+  // nunca entró una cuenta (core/guestMode.js).
+  const [guestOk] = useState(() => !!onGuest && canUseGuestMode())
   // App Store 4.8: en iOS, Google solo junto con Sign in with Apple (native/storePolicy.js).
   const providers = oauthProviders(nativePlatform())
   // 'login' | 'signup' (?open=signup de un correo, ?signup de la landing; en la
@@ -448,7 +452,7 @@ export default function AuthGate({ onAuthenticated }) {
           {tab === 'signup' ? t('authGate.titleSignup') : t('authGate.title')}
         </h1>
         <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--tm)', lineHeight: 1.6, marginBottom: 20 }}>
-          {t('authGate.subtitle')}
+          {t(guestOk ? 'authGate.subtitleGuest' : 'authGate.subtitle')}
         </div>
         {linkError && (
           <div role="alert" data-testid="authgate-link-expired" style={{ fontSize: 'var(--t-subhead)', color: 'var(--tx)', marginBottom: 16, padding: '8px 12px', background: 'var(--sur2)', borderRadius: 7, lineHeight: 1.5 }}>
@@ -592,6 +596,20 @@ export default function AuthGate({ onAuthenticated }) {
         {/* C-35b (17-dic-2026): Google y Apple también crean cuentas desde «Iniciar
             sesión»: el aviso (mismo texto, sin cambios) se ve en las dos pestañas. */}
         {(tab === 'signup' || providers.length > 0) && <LegalNotice t={t} lang={lang} />}
+
+        {guestOk && (
+          <div style={{ marginTop: 14 }}>
+            <button
+              type="button"
+              data-testid="authgate-guest"
+              onClick={() => onGuest()}
+              style={{ width: '100%', minHeight: 44, borderRadius: 8, border: '1px solid var(--brd)', background: 'transparent', color: 'var(--tx)', fontSize: 'var(--t-subhead)', fontWeight: 600, fontFamily: 'var(--sans)', cursor: 'pointer' }}
+            >
+              {t('authGate.guestBtn')}
+            </button>
+            <p style={{ fontSize: 'var(--t-footnote)', color: 'var(--tm)', lineHeight: 1.5, margin: '6px 0 0', textAlign: 'center' }}>{t('authGate.guestNote')}</p>
+          </div>
+        )}
 
         {/* NAT-3: en la app de tienda, el demo sin cuenta (lo usa la revisión de Apple/Google).
             C-16 (17-dic-2026): en la web también, para quien llega sin cuenta por un enlace

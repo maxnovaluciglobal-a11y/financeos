@@ -1,5 +1,5 @@
-// Textos de la prueba de 14 días de Pro sin tarjeta (modelo A, 26-nov-2026):
-// oferta después del onboarding, recordatorios de los días 10 y 13 y vuelta a
+// Textos de la prueba de 30 días de Pro sin tarjeta (modelo A, 26-nov-2026):
+// oferta después del onboarding, recordatorios de 7 y 3 días antes del fin y vuelta a
 // Starter. Fuera de src/i18n/es.js para no pesar en la carga inicial
 // (scripts/bundleBudget.js): viajan con components/ProTrialNotices.jsx.
 // Mismas claves en los 4 idiomas (investStrings.test.js, withSections.js).

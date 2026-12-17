@@ -11,6 +11,10 @@
 // (assetInfo.js), precio con "hoy" y "1 año" en una línea chica, y un "+" de
 // 44 px que pasa a check al seguir. Las listas, detrás de "Filtrar: … ▾"
 // (ListFilter, 18-dic-2026).
+// Benchmark 18-dic-2026 (Fase 0.5, antipatrón "ordenar o destacar por +X % en
+// 1 año"): las filas van en el orden fijo de cada lista (o alfabético con los
+// filtros de Vista completa), nunca por rendimiento; el cambio del último año
+// sigue a la vista, después del de hoy y sin color.
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Check, ChevronDown, Download, Plus } from 'lucide-react'
 import Sheet from '../../../components/ui/Sheet.jsx'
@@ -51,10 +55,12 @@ export function useDiscover(demo) {
   return { ...st, sample, load }
 }
 
-// Cambio con signo y color (el signo lo dice también sin color).
-function Chg({ v, decimals = 1 }) {
+// Cambio con signo y color (el signo lo dice también sin color). `neutral`:
+// sin color (el del último año, benchmark 18-dic-2026, Fase 0.5: destacarlo se
+// lee como invitación a comprar lo que ya subió).
+function Chg({ v, decimals = 1, neutral = false }) {
   if (v == null || !Number.isFinite(Number(v))) return null
-  return <span className={`${s.tone} ${f.chgNum}`} data-tone={dirOf(v)}>{pctOrDash(v, { signed: true, decimals })}</span>
+  return <span className={`${s.tone} ${f.chgNum}`} data-tone={neutral ? undefined : dirOf(v)} data-neutral={neutral || undefined}>{pctOrDash(v, { signed: true, decimals })}</span>
 }
 
 // Filas compactas (17-dic-2026): cabe de 320 a 390 px sin scroll de costado.
@@ -94,7 +100,7 @@ export function DiscoverList({ t, rows, hist, watch, full, onOpen, onFollow }) {
                   <span className={f.chg}>
                     {hasDay && <span className={f.chgPart}><Chg v={r.changePct} /> <span className={f.discLbl}>{t('fl.disc.dayShort')}</span></span>}
                     {hasDay && hasYear && <><span className={f.chgSep} aria-hidden="true">·</span><span className={s.srOnly}>, </span></>}
-                    {hasYear && <span className={f.chgPart}><Chg v={r.yearPct} decimals={0} /> <span className={f.discLbl}>{t('fl.disc.yearShort')}</span></span>}
+                    {hasYear && <span className={f.chgPart}><Chg v={r.yearPct} decimals={0} neutral /> <span className={f.discLbl}>{t('fl.disc.yearShort')}</span></span>}
                   </span>
                 )}
               </span>

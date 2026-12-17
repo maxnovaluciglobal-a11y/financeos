@@ -112,10 +112,14 @@ describe('encabezado de Inversiones', () => {
     const sceneHead = hub.slice(hub.indexOf('const head = scene'), hub.indexOf(': ('))
     expect(sceneHead).not.toContain('ViewToggle')
   })
-  it('al pie: el aviso educativo (salvo Resumen, que trae el suyo) y la ayuda de Inversiones', () => {
+  it('al pie: la ayuda de Inversiones; el aviso legal va una vez por pestaña, dentro de cada panel (18-dic-2026)', () => {
     const foot = hub.slice(hub.indexOf('className={s.foot}'))
     expect(hub.indexOf('className={s.foot}')).toBeGreaterThan(hub.indexOf('role="tabpanel"'))
-    expect(foot).toContain("{tab !== 'resumen' && <EduNotice />}")
+    expect(foot).not.toContain('<EduNotice')
+    const follow = fs.readFileSync(new URL('../follow/Follow.jsx', import.meta.url), 'utf8')
+    expect(follow).toContain("{sub !== 'noticias' && <EduNotice />}")
+    const plan = fs.readFileSync(new URL('../planificar/Planificar.jsx', import.meta.url), 'utf8')
+    expect(plan).toContain("{pill === 'planes' && <EduNotice />}")
     expect(foot).toMatch(/onClick=\{\(\) => setHelp\(true\)\} aria-haspopup="dialog"/)
   })
   it('la lupa mide 44 px', () => {

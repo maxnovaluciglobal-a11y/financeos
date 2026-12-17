@@ -3,13 +3,15 @@ import { shouldAskPush, readPushAsk, snoozedPushAsk, pushAskSnoozed, pushOfferab
 
 const NOW = Date.UTC(2026, 10, 24, 12)
 const DAY = 24 * 3600 * 1000
-const base = { supported: true, enabled: false, asked: null, canSave: true, isDemo: false, movementCount: 3, now: NOW }
+const base = { supported: true, enabled: false, asked: null, canSave: true, isDemo: false, fixedCount: 1, now: NOW }
 
 describe('shouldAskPush (R09)', () => {
-  it('aparece después del 3.er movimiento', () => {
-    expect(shouldAskPush({ ...base, movementCount: 2 })).toBe(false)
+  it('aparece con el primer pago fijo, no antes (0.3, 18-dic-2026)', () => {
+    expect(shouldAskPush({ ...base, fixedCount: 0 })).toBe(false)
     expect(shouldAskPush(base)).toBe(true)
-    expect(shouldAskPush({ ...base, movementCount: 40 })).toBe(true)
+    expect(shouldAskPush({ ...base, fixedCount: 6 })).toBe(true)
+    // Los movimientos ya no cuentan: sin pago fijo, nada.
+    expect(shouldAskPush({ ...base, fixedCount: 0, movementCount: 40 })).toBe(false)
   })
   it('nunca si el navegador no soporta push o ya están activados', () => {
     expect(shouldAskPush({ ...base, supported: false })).toBe(false)

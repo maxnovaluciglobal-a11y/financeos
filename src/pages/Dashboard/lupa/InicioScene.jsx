@@ -23,7 +23,9 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Check, ChevronDown, ChevronRight, Eye, EyeOff } from 'lucide-react'
 import Money, { useMoney } from '../../../components/Money.jsx'
 import { useT } from '../../../i18n/useT.js'
-import { currencySymbol, currentMonth, dateLocale, fmtAmount, fmtMoneyParts, fmtSignedMoney, moneyLocale } from '../../../utils/index.js'
+import { perDayAllowance } from '../../../utils/perDay.js'
+import { currentPeriodKey } from '../../../utils/period.js'
+import { currencySymbol, dateLocale, fmtAmount, fmtMoneyParts, fmtSignedMoney, moneyLocale } from '../../../utils/index.js'
 import { toRef } from '../../../utils/refRate.js'
 import { useSceneChrome } from '../../../components/layout/useSceneChrome.js'
 import Sheet from '../../../components/ui/Sheet.jsx'
@@ -98,7 +100,7 @@ function IqChip({ healthScore, ready = true, onOpen, t }) {
   )
 }
 
-function monthsBack(n, from = currentMonth()) {
+function monthsBack(n, from = currentPeriodKey()) {
   const out = [from]
   let m = from
   for (let i = 1; i < n; i++) { m = prevMonthOf(m); out.push(m) }
@@ -181,12 +183,18 @@ export default function InicioScene({ series, pace: paceData, kpis, activeMonth,
   // (sus textos llegan con este trozo; hasta entonces el gráfico va sin rótulo).
   const ahead = useAheadStrings()
   const gap = useMemo(() => (isCurrent && ahead.ready ? paceGap(paceData, { t: ahead.t, fmt }) : null), [isCurrent, ahead.ready, ahead.t, paceData, fmt])
+  // P2 (18-dic-2026): con disponible positivo, "≈ $X por día · N días"
+  // reemplaza a "N días restantes" (la misma cuenta de días, hoy incluido).
+  const perDay = perDayAllowance(free, daysLeft)
+  const daysText = perDay
+    ? t(`home.kpi.perDay.${perDay.days === 1 ? 'one' : 'many'}`, { amount: fmt(perDay.perDay), n: perDay.days })
+    : daysLeft > 0 ? t(`home.kpi.daysLeft.${daysLeft === 1 ? 'one' : 'many'}`, { n: daysLeft }) : null
   const sub = looking
     ? inspectLines({ series, day: inspect, activeMonth, t, fmt, locale }).sub
-    : daysLeft > 0 ? t(`home.kpi.daysLeft.${daysLeft === 1 ? 'one' : 'many'}`, { n: daysLeft }) : t('home.kpi.leftSub')
+    : daysText || t('home.kpi.leftSub')
 
   const subParts = [t('home.kpi.leftSub')]
-  if (daysLeft != null) subParts.push(t(`home.kpi.daysLeft.${daysLeft === 1 ? 'one' : 'many'}`, { n: daysLeft }))
+  if (daysText) subParts.push(daysText)
 
   return (
     <section ref={sceneRef} className={s.scene} aria-label={t('home.kpis.aria')}>

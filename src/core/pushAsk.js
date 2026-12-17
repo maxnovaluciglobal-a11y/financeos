@@ -4,16 +4,19 @@
 // del Shell (import dinámico), Ajustes e Inicio. Las reglas son puras y
 // testeables; las de almacenamiento reciben el storage para los tests.
 // Reglas del pedido automático (el de Ajustes, Inversiones o Primeros pasos lo
-// pide la persona y no espera): nunca al abrir la app; recién después del 3.er
-// movimiento registrado; nunca si el navegador no soporta push, si ya están
+// pide la persona y no espera): nunca al abrir la app; recién cuando la persona
+// crea su PRIMER pago fijo (benchmark 18-dic-2026, 0.3 / LatAm P6: el pedido va
+// después de un valor concreto, «te aviso antes de cada pago fijo»; antes era
+// tras el 3.er movimiento); nunca si el navegador no soporta push, si ya están
 // activados, si no hay servidor donde guardarlos (canSave), en el demo ni en la
 // app de tienda (esa versión no envía avisos). Desde el 12-dic-2026 no hace
 // falta licencia: una cuenta Starter de la web también los puede activar. "Ahora no" en el pedido automático
 // lo pospone PUSH_SNOOZE_DAYS días; después de PUSH_MAX_DISMISSALS no se
 // vuelve a ofrecer solo. Activarlos alguna vez, o apagarlos en Ajustes, lo
 // cierra para siempre (`done`): quien los apagó no quiere que se los ofrezcan.
+import { PUSH_ASK_MIN_FIXED } from './firstFixed.js'
+export { PUSH_ASK_MIN_FIXED }
 export const PUSH_ASKED_KEY = 'fos_push_asked'
-export const PUSH_ASK_MIN_MOVEMENTS = 3
 export const PUSH_SNOOZE_DAYS = 14
 export const PUSH_MAX_DISMISSALS = 3
 const DAY_MS = 24 * 3600 * 1000
@@ -53,14 +56,14 @@ export function pushOfferable({ supported, canSave, isDemo, native }) {
   return !!supported && !!canSave && !isDemo && !native
 }
 
-export function shouldAskPush({ supported, enabled, asked, canSave, isDemo, native = false, movementCount, now = Date.now() }) {
+export function shouldAskPush({ supported, enabled, asked, canSave, isDemo, native = false, fixedCount, now = Date.now() }) {
   if (enabled || !pushOfferable({ supported, canSave, isDemo, native })) return false
   // `asked`: el valor guardado tal cual (string), el estado ya leído o un booleano de antes.
   const state = typeof asked === 'string' || asked == null ? readPushAsk(asked, now)
     : typeof asked === 'object' ? asked
       : (asked ? { at: now, n: 1 } : { at: 0, n: 0 })
   if (pushAskSnoozed(state, now)) return false
-  return (Number(movementCount) || 0) >= PUSH_ASK_MIN_MOVEMENTS
+  return (Number(fixedCount) || 0) >= PUSH_ASK_MIN_FIXED
 }
 
 const store = (s) => s || (typeof localStorage !== 'undefined' ? localStorage : null)

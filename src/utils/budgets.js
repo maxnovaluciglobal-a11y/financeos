@@ -16,6 +16,15 @@
 // límite, comparando en centavos (50,10 + 50,20 no "excede" 100,30).
 
 import { BUDGET } from '../core/finance/policy.js'
+import { inPeriod, periodOf, periodPosition, periodPrefs, getPeriodPrefs } from './period.js'
+
+// Presupuestos miden el PERÍODO de la persona (utils/period.js): mes
+// calendario por defecto, o desde el día de cobro. Con quincenas, el mes
+// entero (los límites son mensuales): scope 'month'.
+const MONTH = { scope: /** @type {'month'} */ ('month') }
+// Con `settings.periodMode` presente, mandan esos ajustes; si no, los fijados por el contexto.
+const prefsOf = (settings) => (settings && 'periodMode' in settings ? periodPrefs(settings) : getPeriodPrefs())
+const inBudgetPeriod = (date, key, settings) => inPeriod(date, key, { ...MONTH, prefs: prefsOf(settings) })
 
 // Fuente única: core/finance/policy.js (BUDGET.warnPct).
 export const BUDGET_WARN_PCT = BUDGET.warnPct
@@ -46,7 +55,7 @@ export function budgetRollover({ budgets, expenses, activeMonth, settings }) {
   const prevByCat = {}
   let prevHasData = false
   ;(expenses || []).forEach(e => {
-    if (e?.date?.startsWith(prev) && !e?.inv) {
+    if (inBudgetPeriod(e?.date, prev, settings) && !e?.inv) {
       prevHasData = true
       prevByCat[e.category] = (prevByCat[e.category] || 0) + (Number(e.amount) || 0)
     }
@@ -78,7 +87,7 @@ export function countBudgetsExceeded({ budgets, expenses, activeMonth, settings 
   const limits = effectiveBudgetLimits({ budgets, expenses, activeMonth, settings })
   const spent = {}
   ;(expenses || []).forEach(e => {
-    if (e?.date?.startsWith(activeMonth) && !e?.inv) {
+    if (inBudgetPeriod(e?.date, activeMonth, settings) && !e?.inv) {
       spent[e.category] = (spent[e.category] || 0) + (Number(e.amount) || 0)
     }
   })
@@ -98,7 +107,7 @@ export function budgetUsage({ budgets, expenses, activeMonth, settings }) {
   const limits = effectiveBudgetLimits({ budgets: bs, expenses, activeMonth, settings })
   const spent = {}
   ;(expenses || []).forEach(e => {
-    if (e?.date?.startsWith(activeMonth) && !e?.inv) spent[e.category] = (spent[e.category] || 0) + (Number(e.amount) || 0)
+    if (inBudgetPeriod(e?.date, activeMonth, settings) && !e?.inv) spent[e.category] = (spent[e.category] || 0) + (Number(e.amount) || 0)
   })
   const cats = [...new Set(bs.map(b => b.category))]
   const total = cats.reduce((s, c) => s + (limits[c] || 0), 0)
@@ -153,14 +162,10 @@ export function exceedsWithTolerance(value, reference) {
 
 // Cuánto del mes pasó. Un mes ya cerrado cuenta entero; uno futuro, nada.
 // daysLeft incluye el día de hoy (todavía se puede gastar hoy).
+// Con día de cobro, cuenta días del período (utils/period.js).
 export function monthElapsed(activeMonth, today = new Date()) {
-  const [y, m] = String(activeMonth).split('-').map(Number)
-  const days = new Date(y, m, 0).getDate()
-  const cy = today.getFullYear(), cm = today.getMonth() + 1
-  if (y < cy || (y === cy && m < cm)) return { day: days, days, ratio: 1, daysLeft: 0, closed: true }
-  if (y > cy || (y === cy && m > cm)) return { day: 0, days, ratio: 0, daysLeft: days, closed: false }
-  const d = today.getDate()
-  return { day: d, days, ratio: d / days, daysLeft: days - d + 1, closed: false }
+  const pos = periodPosition(periodOf(activeMonth, { now: today, ...MONTH }), today)
+  return { day: pos.day, days: pos.days, ratio: pos.ratio, daysLeft: pos.daysLeft, closed: pos.mode === 'past' }
 }
 
 // Ritmo del presupuesto: cuánto se usó contra cuánto del mes pasó.

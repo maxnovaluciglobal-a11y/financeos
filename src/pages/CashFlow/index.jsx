@@ -10,9 +10,12 @@ import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
 import { KPI, Card, CardHeader, Alert, Empty, ProgressBar, PageHeader } from '../../components/ui/index.jsx'
 import ProGate from '../../components/ui/ProGate.jsx'
-import { fmtMoney, fmtSignedMoney, fmtAxis, fmtPct, currentMonth, monthShortName, currencySymbol, localDateStr, monthYearLongLabel } from '../../utils/index.js'
+import { fmtMoney, fmtSignedMoney, fmtAxis, fmtPct, monthShortName, currencySymbol, localDateStr, monthYearLongLabel } from '../../utils/index.js'
 import { projectEndOfMonth } from '../../utils/projection.js'
-import { recurringMonthlyTotals, monthPlan, pendingTotals } from '../../utils/recurring.js'
+import { recurringMonthlyTotals, pendingTotals } from '../../utils/recurring.js'
+import { periodPlan } from '../../utils/periodPlan.js'
+import { inPeriod, currentPeriodKey, periodOf } from '../../utils/period.js'
+import { usePeriodPrefs } from '../../hooks/usePeriodPrefs.js'
 import Money, { useMoney } from '../../components/Money.jsx'
 import { eomBudgetPace } from '../../utils/budgets.js'
 import { fixedShareOfIncome } from '../../utils/monthClose.js'
@@ -42,9 +45,11 @@ export default function CashFlow({ setPage }) {
   const monthlyRecExp = recMonthly.expense
 
   // ── Saldo actual del mes activo ───────────────────────────────────────────
-  const activeMonth = settings.activeMonth || currentMonth()
-  const curInc  = incomes.filter(r => r.date?.startsWith(activeMonth)).reduce((s, r) => s + r.amount, 0)
-  const curExp  = expenses.filter(r => r.date?.startsWith(activeMonth)).reduce((s, r) => s + r.amount, 0)
+  // Período de las cifras (utils/period.js): mes calendario o el elegido en Ajustes.
+  const activeMonth = settings.activeMonth || currentPeriodKey()
+  const prefs = usePeriodPrefs(settings)
+  const curInc  = incomes.filter(r => inPeriod(r.date, activeMonth, { prefs })).reduce((s, r) => s + r.amount, 0)
+  const curExp  = expenses.filter(r => inPeriod(r.date, activeMonth, { prefs })).reduce((s, r) => s + r.amount, 0)
 
   // ── Estimación mensual REALISTA: promedio de los últimos meses con datos ──────
   // Incluye TODOS los movimientos (recurrentes + únicos/variables), porque los
@@ -82,8 +87,8 @@ export default function CashFlow({ setPage }) {
   // realmente tenía disponible ese mes.
   const todayIso = localDateStr()
   const monthPlanCur = useMemo(
-    () => monthPlan(recurring || [], activeMonth, { incomes: _incAll || [], expenses: _expAll || [], today: todayIso }),
-    [recurring, activeMonth, _incAll, _expAll, todayIso])
+    () => periodPlan(recurring || [], activeMonth, { incomes: _incAll || [], expenses: _expAll || [], today: todayIso, period: periodOf(activeMonth, { prefs, now: todayIso }) }),
+    [recurring, activeMonth, _incAll, _expAll, todayIso, prefs])
   const pendingSum = useMemo(() => pendingTotals(monthPlanCur), [monthPlanCur])
   const eomProjection = useMemo(() => {
     // Núcleo compartido con el Dashboard (mismos números en ambas vistas)

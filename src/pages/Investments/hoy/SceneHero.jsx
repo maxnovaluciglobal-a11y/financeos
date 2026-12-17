@@ -39,22 +39,24 @@ export function heroSentence(dep, money) {
   return parts.length ? parts : null
 }
 
-// P-02 (18-dic-2026, Walter): UNA frase principal según el período del
-// selector 1M/1A/Todo ("En el último año: −2,2 %") y debajo, más chica, la
-// ganancia total desde que empezaste y el cambio de hoy (las cifras y los
-// nombres de heroSentence, sin cálculo nuevo). Sin el cambio del período
-// (historial cargando, corto o con error), la principal es la ganancia total.
+// Benchmark del 18-dic-2026, decisión 1 de Walter (reemplaza la P-02 / 9a):
+// la frase principal es la Ganancia total desde que empezaste ("Desde que
+// empezaste: +13,0 % (+US$1.562)", la misma cifra que la foto del Inicio,
+// investAccount.snapshotFigures). Debajo, más chicos, el cambio del período
+// del selector 1M · Este año · 1A · Todo ("En el último año: −2,0 %") y el de
+// hoy. Sin el cambio del período (historial cargando, corto o con error) solo
+// va el de hoy. Sin Ganancia total, la principal es lo que haya.
 // period: { range, pct } o null. → { main: { k, v }, sub: [{ k, v }] } o null.
 export function heroLines(dep, money, period = null) {
   const parts = heroSentence(dep, money)
   if (!parts) return null
   const gain = parts.find(x => x.k === 'invest.hero.sum.gain')
   const rest = parts.filter(x => x !== gain)
-  if (period && Number.isFinite(period.pct)) {
-    const main = { k: `invest.hero.period.${period.range}`, v: { pct: fmtPct(period.pct, { signed: true }) } }
-    return { main, sub: [...(gain ? [{ k: 'invest.hero.since', v: gain.v }] : []), ...rest] }
-  }
-  return { main: parts[0], sub: parts.slice(1) }
+  const per = period && Number.isFinite(period.pct)
+    ? [{ k: `invest.hero.period.${period.range}`, v: { pct: fmtPct(period.pct, { signed: true }) } }]
+    : []
+  if (gain) return { main: { k: 'invest.hero.sinceMain', v: gain.v }, sub: [...per, ...rest] }
+  return { main: parts[0], sub: [...per, ...parts.slice(1)] }
 }
 
 // "Cómo se reparte": las posiciones más grandes, el resto en "Otros" y el
@@ -80,14 +82,16 @@ const joinList = (items, lang) => {
   try { return new Intl.ListFormat(lang, { style: 'long', type: 'conjunction' }).format(items) } catch { return items.join(', ') }
 }
 
-export function HeroMix({ items, money, parts = null, gain = 0, onDividends = null, split = null }) {
+// sources: "¿De dónde viene tu ganancia?" (GainSources) en lugar de la línea
+// en US$; sin él, la línea de siempre.
+export function HeroMix({ items, money, parts = null, gain = 0, onDividends = null, split = null, sources = null }) {
   const { t, lang } = useT()
   const list = sourceParts(parts)
-  if (!items?.length && list.length < 2) return null
+  if (!items?.length && list.length < 2 && !sources) return null
   const name = (x) => (x.key === '_cash' ? t('invest.scene.mix.cash') : x.key === '_others' ? t('invest.scene.mix.others') : x.label)
   const slices = (items || []).map(x => ({ key: x.key, label: name(x), value: x.v, tone: x.tone, amount: <Money>{money(x.v)}</Money> }))
   const loc = lang || 'es'
-  const srcText = list.length >= 2
+  const srcText = !sources && list.length >= 2
     ? t(gain < -EPS ? 'invest.hero.src.loss' : 'invest.hero.src.gain', { list: joinList(list.map(([k, v]) => t(`invest.hero.src.${k}`, { v: money(v, true) })), loc) })
     : null
   return (
@@ -95,6 +99,7 @@ export function HeroMix({ items, money, parts = null, gain = 0, onDividends = nu
       <h2 id="hoy-mix-title" className={s.cardTitle}>{t('invest.scene.mix.title')}</h2>
       {slices.length > 0 && <Donut slices={slices} pct={(f) => fmtPct(f, { decimals: 0 })} label={t('invest.scene.mix.title')} />}
       {srcText && <p className={s.srcLine}><Money>{srcText}</Money></p>}
+      {sources}
       {(split || (onDividends && list.some(([k]) => k === 'dividends'))) && (
         <div className={s.cardLinks}>
           {onDividends && list.some(([k]) => k === 'dividends') && (

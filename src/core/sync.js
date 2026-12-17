@@ -87,7 +87,7 @@ export function syncErrorCode(e) {
 
 export function syncAvailable() {
   const { url, anon } = env()
-  // Sync es de Pro (pagado o la prueba de 14 días sin tarjeta, que también es
+  // Sync es de Pro (pagado o la prueba de 30 días sin tarjeta, que también es
   // una licencia de la cuenta). El servidor vuelve a validar cada llamada.
   return !!(url && anon && getLicenseKey() && hasProEntitlement())
 }

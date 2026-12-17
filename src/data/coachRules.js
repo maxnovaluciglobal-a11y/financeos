@@ -7,7 +7,7 @@ import { es } from '../i18n/es.js'
 import { effectiveBudgetLimits, budgetStatus } from '../utils/budgets.js'
 import { SAVINGS, BUDGET, DEBT, EMERGENCY, SUBSCRIPTIONS, savingsTarget, emergencyTargetMonths, debtLoadLevel, emergencyLevel, isHighRateDebt, minPaymentCoversInterest, isCardWithBalance } from '../core/finance/policy.js'
 import { monthGoalStatuses } from '../pages/Goals/goalStatus.js'
-import { currentMonth, fmtSignedMoney, fmtPct, currencySymbol, fmtDecimal } from '../utils/index.js'
+import { fmtSignedMoney, fmtPct, currencySymbol, fmtDecimal } from '../utils/index.js'
 import { personalDebtRatio, personalDebts } from '../utils/personal.js'
 import { findEmergencyGoal } from '../utils/emergencyGoal.js'
 import { emergencyMonthlyBase, emergencyMonths as coverMonths } from '../core/finance/emergency.js'
@@ -15,6 +15,7 @@ import { maskMoney } from '../utils/money.js'
 import { projectEndOfMonth } from '../utils/projection.js'
 import { pendingTotals } from '../utils/recurring.js'
 import { monthSavingRate } from '../utils/monthLeft.js'
+import { inPeriod, currentPeriodKey } from '../utils/period.js'
 import { referenceIncome, averageMonthlyIncome } from '../core/finance/income.js'
 import { isDebtFirstProfile, TAX_PROVISION_CATEGORIES } from '../core/finance/policy.js'
 import { activeTemplateAlerts } from '../core/finance/templateAlerts.js'
@@ -420,12 +421,14 @@ export function sortSignalsBySeverity(signals) {
 
 // ── CALCULADOR DE MÉTRICAS PARA EL COACH ─────────────────────────────────────
 export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings, plan = null, setAsides = [], today = null }) {
-  const activeMonth = settings?.activeMonth || currentMonth()
+  // Mes activo y su período (utils/period.js): en mes calendario, el mes de
+  // siempre; con día de cobro o quincena, el mismo rango que el Disponible.
+  const activeMonth = settings?.activeMonth || currentPeriodKey()
   const sym = currencySymbol(settings?.currency, settings?.language)
 
   // Ingresos y gastos del mes activo
-  const monthlyIncome  = incomes.filter(r => r.date?.startsWith(activeMonth)).reduce((s, r) => s + (r.amount || 0), 0)
-  const monthlyExpense = expenses.filter(r => r.date?.startsWith(activeMonth)).reduce((s, r) => s + (r.amount || 0), 0)
+  const monthlyIncome  = incomes.filter(r => inPeriod(r.date, activeMonth)).reduce((s, r) => s + (r.amount || 0), 0)
+  const monthlyExpense = expenses.filter(r => inPeriod(r.date, activeMonth)).reduce((s, r) => s + (r.amount || 0), 0)
   const cashFlow       = monthlyIncome - monthlyExpense
   // FIN-2: colchón y carga de deuda sobre el mes PROYECTADO (mismo criterio
   // que el IQ Score). La TASA DE AHORRO es la de toda la app (monthSavingRate,
@@ -457,7 +460,7 @@ export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, sub
   // Presupuestos
   const expByCat = {}
   // Sin gastos de inversión, como Presupuestos (countBudgetsExceeded).
-  expenses.filter(r => r.date?.startsWith(activeMonth) && !r?.inv).forEach(e => {
+  expenses.filter(r => inPeriod(r.date, activeMonth) && !r?.inv).forEach(e => {
     expByCat[e.category] = (expByCat[e.category] || 0) + e.amount
   })
   // Límite EFECTIVO (con rollover si está activo) — coincide con la página Presupuestos.
@@ -474,7 +477,7 @@ export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, sub
   const highRateDebts = ownDebts.filter(d => isHighRateDebt(d, settings?.country)).length
   const debtsNotCovering = ownDebts.filter(d => !minPaymentCoversInterest(d)).length
   const cardsWithBalance = ownDebts.filter(isCardWithBalance).length
-  const investedThisMonth = expenses.filter(r => r.date?.startsWith(activeMonth) && r.category === 'Inversión').reduce((s, r) => s + (Number(r.amount) || 0), 0)
+  const investedThisMonth = expenses.filter(r => inPeriod(r.date, activeMonth) && r.category === 'Inversión').reduce((s, r) => s + (Number(r.amount) || 0), 0)
 
   // Fondo de emergencia
   const emergencyGoal = findEmergencyGoal(goals)
@@ -506,7 +509,7 @@ export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, sub
   } catch { /* sin acceso a localStorage: se asume que nunca hubo respaldo */ }
 
   // D6: datos para las alertas de la plantilla activa (templateAlerts.js).
-  const monthExp = expenses.filter(r => r.date?.startsWith(activeMonth) && !r?.inv)
+  const monthExp = expenses.filter(r => inPeriod(r.date, activeMonth) && !r?.inv)
   const sumWhere = (pred) => monthExp.filter(pred).reduce((s, r) => s + (Number(r.amount) || 0), 0)
   const monthExpTotal = sumWhere(() => true)
   const shareOfIncome = (v) => (monthlyIncome > 0 ? v / monthlyIncome : 0)
@@ -519,7 +522,7 @@ export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, sub
     entertainmentShare: shareOfIncome(sumWhere(r => r.category === 'Entretención')),
     educationShare: shareOfIncome(sumWhere(r => String(r.category || '').startsWith('Educación'))),
     wantsShare: monthExpTotal > 0 ? sumWhere(r => r.type === 'Deseo') / monthExpTotal : 0,
-    ownerSalaryRecorded: incomes.some(r => r.date?.startsWith(activeMonth) && r.category === 'Sueldo del dueño'),
+    ownerSalaryRecorded: incomes.some(r => inPeriod(r.date, activeMonth) && r.category === 'Sueldo del dueño'),
     goalsCount: goalList.length,
     goalsWithoutDate: goalList.filter(g => !g?.targetDate).length,
   }

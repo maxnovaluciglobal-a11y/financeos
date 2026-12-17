@@ -1,6 +1,6 @@
 // src/pages/Settings/AutoEntryScreen.jsx — Ajustes › Registro automático (19-nov-2026).
 // Guía para crear el Atajo de iOS que abre moyiq al pagar con Apple Pay, y
-// cómo dictar un gasto en el "+". El contrato de la URL está en
+// cómo dictar un gasto en el "+" y compartir un mensaje a moyiq (P4). El contrato de la URL está en
 // utils/autoEntry.js y docs/registro-automatico.md.
 import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
@@ -85,6 +85,19 @@ export default function AutoEntryScreen() {
         {!speechSupported() && <p style={{ fontSize: 13, lineHeight: 1.5, color: 'var(--tm)', margin: '0 0 6px' }}>{t('auto.voice.unsupported')}</p>}
         <p style={{ ...ssub, fontSize: 'var(--t-footnote)', lineHeight: 1.5, margin: 0 }}>{t('auto.voice.privacy')}</p>
         {!native && <p style={{ ...ssub, fontSize: 'var(--t-footnote)', lineHeight: 1.5, margin: '6px 0 0' }}>{t('auto.android')}</p>}
+      </Setting>
+
+      {/* "Compartir a moyiq" (P4, utils/shareIntake.js): Android (app y PWA
+          instalada desde Chrome) recibe lo compartido; en la app de iOS falta la
+          Share Extension (moyiq-ios-capacitor/docs/compartir-a-moyiq.md), así
+          que ahí se explica cómo pegarlo. */}
+      <Setting id="share" style={{ borderTop: '0.5px solid var(--brd)', paddingTop: 12 }}>
+        <h3 style={{ ...slbl, fontSize: 15, fontWeight: 600, margin: '0 0 4px' }}>{t('auto.share.label')}</h3>
+        <p style={{ fontSize: 13, lineHeight: 1.5, color: 'var(--tx)', margin: '0 0 6px' }} data-testid="auto-share-body">
+          {t(platform === 'ios' ? 'auto.share.ios' : 'auto.share.body')}
+        </p>
+        <p style={{ ...ssub, fontSize: 'var(--t-footnote)', lineHeight: 1.5, margin: 0 }}>{t('auto.share.privacy')}</p>
+        {!native && <p style={{ ...ssub, fontSize: 'var(--t-footnote)', lineHeight: 1.5, margin: '6px 0 0' }}>{t('auto.share.web')}</p>}
       </Setting>
     </div>
   )

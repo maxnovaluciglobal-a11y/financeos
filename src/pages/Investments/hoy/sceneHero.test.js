@@ -26,27 +26,32 @@ describe('heroSentence (la oración de la tarjeta de Resumen)', () => {
   })
 })
 
-describe('heroLines (P-02, 18-dic-2026: una frase principal por período)', () => {
+describe('heroLines (benchmark 18-dic-2026, decisión 1: "desde que empezaste" arriba)', () => {
   const dep = { basis: 'deposits', pct: 0.289, gain: 3473, day: 12, dayPct: 0.001 }
-  it('con el cambio del período: la principal es el período; debajo, la ganancia total desde que empezaste y Hoy', () => {
+  it('la principal es la Ganancia total desde que empezaste; debajo, el período elegido y Hoy', () => {
     const l = heroLines(dep, money, { range: '1A', pct: -0.022 })
-    expect(l.main.k).toBe('invest.hero.period.1A')
-    expect(l.main.v.pct).toMatch(/^−2,2/)
-    expect(l.sub.map(x => x.k)).toEqual(['invest.hero.since', 'invest.hero.sum.today'])
-    expect(l.sub[0].v.v).toBe('+US$3473')
-    // El selector manda: otro período, otra frase.
-    expect(heroLines(dep, money, { range: '1M', pct: 0.01 }).main.k).toBe('invest.hero.period.1M')
-    expect(heroLines(dep, money, { range: 'MAX', pct: 0.3 }).main.k).toBe('invest.hero.period.MAX')
+    expect(l.main.k).toBe('invest.hero.sinceMain')
+    expect(l.main.v.v).toBe('+US$3473')
+    expect(l.sub.map(x => x.k)).toEqual(['invest.hero.period.1A', 'invest.hero.sum.today'])
+    expect(l.sub[0].v.pct).toMatch(/^−2,2/)
+    // El selector cambia solo la línea de abajo, con "Este año" incluido.
+    for (const r of ['1M', 'YTD', 'MAX']) {
+      const x = heroLines(dep, money, { range: r, pct: 0.01 })
+      expect(x.main.k).toBe('invest.hero.sinceMain')
+      expect(x.sub[0].k).toBe(`invest.hero.period.${r}`)
+    }
   })
-  it('sin el cambio del período (cargando o sin historial): la ganancia total arriba', () => {
+  it('sin el cambio del período (cargando o sin historial): la ganancia total arriba y Hoy debajo', () => {
     const l = heroLines(dep, money, null)
-    expect(l.main.k).toBe('invest.hero.sum.gain')
+    expect(l.main.k).toBe('invest.hero.sinceMain')
     expect(l.sub.map(x => x.k)).toEqual(['invest.hero.sum.today'])
     expect(heroLines(null, money, { range: '1A', pct: 0 })).toBeNull()
   })
-  it('textos: "En el último año: …" y "Ganancia total desde que empezaste: …"', () => {
+  it('textos: "Desde que empezaste: …" arriba, "En el último año: …" y "Este año: …" debajo', () => {
+    expect(es['invest.hero.sinceMain']).toBe('Desde que empezaste: {pct} ({v})')
     expect(es['invest.hero.period.1A']).toBe('En el último año: {pct}')
-    expect(es['invest.hero.since']).toMatch(/^Ganancia total desde que empezaste/)
+    expect(es['invest.hero.period.YTD']).toBe('Este año: {pct}')
+    expect(es['invest.hoy.pvh.range.YTD']).toBe('Este año')
   })
 })
 

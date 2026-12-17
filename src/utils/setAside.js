@@ -71,12 +71,21 @@ export function splitSetAsides(records) {
  * @param {string} month 'YYYY-MM'
  * @param {{ untilDay?: number | null }} [opts]
  */
-export function monthSetAsides(setAsides, month, { untilDay = null } = {}) {
+// `range` (opcional): período ya resuelto (utils/period.js, { start, end });
+// entonces `untilDay` cuenta días del período.
+export function monthSetAsides(setAsides, month, { untilDay = null, range = null } = {}) {
   let goals = 0, invest = 0, count = 0
   const items = []
+  const cut = range && untilDay != null ? addDaysStr(range.start, untilDay - 1) : null
   for (const r of Array.isArray(setAsides) ? setAsides : []) {
-    if (!isSetAside(r) || typeof r.date !== 'string' || !r.date.startsWith(month)) continue
-    if (untilDay != null && Number(r.date.slice(8, 10)) > untilDay) continue
+    if (!isSetAside(r) || typeof r.date !== 'string') continue
+    if (range) {
+      const d = r.date.slice(0, 10)
+      if (d < range.start || d > range.end || (cut && d > cut)) continue
+    } else {
+      if (!r.date.startsWith(month)) continue
+      if (untilDay != null && Number(r.date.slice(8, 10)) > untilDay) continue
+    }
     const a = num(r.amount)
     if (r.dest === 'invest') invest += a; else goals += a
     count++
@@ -84,4 +93,11 @@ export function monthSetAsides(setAsides, month, { untilDay = null } = {}) {
   }
   goals = cents(goals); invest = cents(invest)
   return { total: cents(goals + invest), goals, invest, count, items }
+}
+
+// 'AAAA-MM-DD' + n días, en hora local (sin importar recurring.js: lo importa a este módulo).
+function addDaysStr(s, n) {
+  const [y, m, d] = String(s).split('-').map(Number)
+  const dt = new Date(y, m - 1, d + n)
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
 }

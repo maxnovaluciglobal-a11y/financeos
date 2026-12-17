@@ -12,10 +12,13 @@ import { ScoreStateIcon } from '../../components/ScoreState.jsx'
 import SignalIcon from '../../components/icons/SignalIcon.jsx'
 import { refEligible, resolveRefRate } from '../../utils/refRate.js'
 import { homeMonthTotals } from './dashboardModel.js'
-import { moneyLocale, currentMonth, catName, fmtSignedMoney, currencySymbol, fmtPctPoints, localDateStr } from '../../utils/index.js'
+import { moneyLocale, catName, fmtSignedMoney, currencySymbol, fmtPctPoints, localDateStr } from '../../utils/index.js'
 import { DEFAULT_USD_RATES } from '../shared/constants.js'
 import { useMoney } from '../../components/Money.jsx'
-import { monthPlan, pendingTotals, overdueExpenses } from '../../utils/recurring.js'
+import { pendingTotals, overdueExpenses } from '../../utils/recurring.js'
+import { periodPlan } from '../../utils/periodPlan.js'
+import { inPeriod, currentPeriodKey, periodOf } from '../../utils/period.js'
+import { usePeriodPrefs } from '../../hooks/usePeriodPrefs.js'
 import { budgetUsage } from '../../utils/budgets.js'
 
 const SEV_COLOR = { info: 'var(--accent)', attention: 'var(--amb)', warning: 'var(--red)' }
@@ -36,7 +39,9 @@ export function useHomeData() {
   const setAsides = useMemo(() => (Array.isArray(ctx.setAsides) ? ctx.setAsides : []), [ctx.setAsides])
 
   const sym         = currencySymbol(settings.currency, settings.language)
-  const activeMonth = settings.activeMonth || currentMonth()
+  const activeMonth = settings.activeMonth || currentPeriodKey()
+  // Las cifras usan el período elegido en Ajustes (utils/period.js).
+  const prefs = usePeriodPrefs(settings)
 
   // R12: quien califica para la moneda de referencia (VE/AR o moneda dual
   // activada) usa la tasa resuelta con fecha (utils/refRate.js) y NUNCA el
@@ -62,23 +67,24 @@ export function useHomeData() {
   // ── Movimientos fijos del mes activo ─────────────────────────────────────
   const todayStr = localDateStr()
   const rules = useMemo(() => (Array.isArray(ctx.recurring) ? ctx.recurring : []), [ctx.recurring])
-  const plan = useMemo(() => monthPlan(rules, activeMonth, { incomes: ctx.incomes || [], expenses: ctx.expenses || [], today: todayStr }),
-    [rules, activeMonth, ctx.incomes, ctx.expenses, todayStr])
+  // Plan de fijos del PERÍODO (utils/periodPlan.js): en mes calendario, monthPlan del mes.
+  const plan = useMemo(() => periodPlan(rules, activeMonth, { incomes: ctx.incomes || [], expenses: ctx.expenses || [], today: todayStr, period: periodOf(activeMonth, { prefs, now: todayStr }) }),
+    [rules, activeMonth, ctx.incomes, ctx.expenses, todayStr, prefs])
   const pendingSum = useMemo(() => pendingTotals(plan), [plan])
   // P-15: pagos fijos vencidos del mes en curso (los "Vencido" de Próximos
   // pagos). Con alguno, el mensaje principal del Inicio lo dice primero.
-  const overdue = useMemo(() => (activeMonth === todayStr.slice(0, 7) ? overdueExpenses(plan, todayStr) : { items: [], count: 0, amount: 0 }),
-    [plan, activeMonth, todayStr])
+  const overdue = useMemo(() => (activeMonth === currentPeriodKey(todayStr, prefs) ? overdueExpenses(plan, todayStr) : { items: [], count: 0, amount: 0 }),
+    [plan, activeMonth, todayStr, prefs])
 
   // "Te queda" descuenta los fijos de gasto que faltan (UX-N2): por eso el plan
   // va antes que los KPIs.
   const kpis = useMemo(() => {
-    const { cur, prev, prevToDate, prevCutDay } = homeMonthTotals({ incomes, expenses, setAsides, activeMonth, plan })
+    const { cur, prev, prevToDate, prevCutDay } = homeMonthTotals({ incomes, expenses, setAsides, activeMonth, plan, prefs })
     return { ...cur, cur, prev, prevToDate, prevCutDay }
-  }, [incomes, expenses, setAsides, activeMonth, plan])
+  }, [incomes, expenses, setAsides, activeMonth, plan, prefs])
 
-  const monthExpenses = useMemo(() => expenses.filter(r => r?.date?.startsWith(activeMonth)), [expenses, activeMonth])
-  const monthIncomes  = useMemo(() => incomes.filter(r => r?.date?.startsWith(activeMonth)), [incomes, activeMonth])
+  const monthExpenses = useMemo(() => expenses.filter(r => inPeriod(r?.date, activeMonth, { prefs })), [expenses, activeMonth, prefs])
+  const monthIncomes  = useMemo(() => incomes.filter(r => inPeriod(r?.date, activeMonth, { prefs })), [incomes, activeMonth, prefs])
 
   // Gasto mensual equivalente de suscripciones ACTIVAS (weekly×4.33, quarterly/3,
   // annual/12). Debe coincidir con la página Suscripciones, Coach y Reports.
@@ -196,11 +202,11 @@ export function useHomeData() {
   // Flujo de inversión/propiedades (💼) del mes activo — para el "flujo total real"
   const propFlow = useMemo(() => {
     const raw = (arr) => (Array.isArray(arr) ? arr : [])
-    const inMonth = (r) => r?.inv && r?.date?.startsWith(activeMonth)
+    const inMonth = (r) => r?.inv && inPeriod(r?.date, activeMonth, { prefs })
     const inc = raw(ctx.incomes).filter(inMonth).reduce((s, r) => s + (Number(r.amount) || 0), 0)
     const exp = raw(ctx.expenses).filter(inMonth).reduce((s, r) => s + (Number(r.amount) || 0), 0)
     return { net: inc - exp, has: inc > 0 || exp > 0 }
-  }, [ctx.incomes, ctx.expenses, activeMonth])
+  }, [ctx.incomes, ctx.expenses, activeMonth, prefs])
 
   return {
     ctx, settings, incomes, expenses, setAsides, budgets, goals, subs, debts, sym, activeMonth,

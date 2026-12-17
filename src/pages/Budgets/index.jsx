@@ -25,12 +25,14 @@ import { budgetRows } from '../Dashboard/dashboardModel.js'
 import { budgetsConclusion } from '../../utils/monthReading.js'
 import { useReadingText } from '../Dashboard/useMonthReading.js'
 import reading from '../Dashboard/MonthReading.module.css'
+import { inPeriod, currentPeriodKey } from '../../utils/period.js'
+import { usePeriodPrefs } from '../../hooks/usePeriodPrefs.js'
 import { budgetRollover, budgetStatus, budgetPace, budgetPaceTag, categoryState, CATEGORY_STATE_TONE, exceedsWithTolerance, unbudgetedSpent } from '../../utils/budgets.js'
 import BudgetSplit from './BudgetSplit.jsx'
 import BudgetWizard from './BudgetWizard.jsx'
 import { DEFAULT_MODEL } from './budgetWizard.js'
 import w from './budgetWizard.module.css'
-import { fmtMoney as fmtMoneyRaw, fmtPct, getCategoriesExpense, catLabel, currentMonth, catName, currencySymbol } from '../../utils/index.js'
+import { fmtMoney as fmtMoneyRaw, fmtPct, getCategoriesExpense, catLabel, catName, currencySymbol } from '../../utils/index.js'
 import { monthLabel } from '../shared/constants.js'
 import MonthSelector from '../shared/MonthSelector.jsx'
 import Money, { useMoney } from '../../components/Money.jsx'
@@ -57,7 +59,7 @@ export default function Budgets() {
   const fmtMoney = (n, s) => m(fmtMoneyRaw(n, s))
   const rolloverOn    = !!settings.budgetRollover
 
-  const activeMonth   = settings.activeMonth || currentMonth()
+  const activeMonth   = settings.activeMonth || currentPeriodKey()
   const categoriesExpense = useMemo(() => getCategoriesExpense(settings), [settings])
 
   // Mes anterior para calcular rollover
@@ -67,16 +69,18 @@ export default function Budgets() {
   }, [activeMonth])
 
   // El presupuesto personal excluye los movimientos marcados como inversión (r.inv)
-  const mExpenses     = useMemo(() => expenses.filter(r => r.date?.startsWith(activeMonth) && !r.inv), [expenses, activeMonth])
-  const mIncomes      = useMemo(() => incomes.filter(r => r.date?.startsWith(activeMonth) && !r.inv), [incomes, activeMonth])
+  // Período de Presupuestos (utils/period.js, scope 'month'): mes calendario o desde el día de cobro.
+  const prefs = usePeriodPrefs(settings)
+  const mExpenses     = useMemo(() => expenses.filter(r => inPeriod(r.date, activeMonth, { scope: 'month', prefs }) && !r.inv), [expenses, activeMonth, prefs])
+  const mIncomes      = useMemo(() => incomes.filter(r => inPeriod(r.date, activeMonth, { scope: 'month', prefs }) && !r.inv), [incomes, activeMonth, prefs])
   const ingresoNeto   = useMemo(() => mIncomes.reduce((s, r) => s + r.amount, 0), [mIncomes])
   const expByCat      = useMemo(() => { const m = {}; mExpenses.forEach(e => { m[e.category] = (m[e.category] || 0) + e.amount }); return m }, [mExpenses])
 
   // Rollover por categoría: cálculo único de utils/budgets.js (FIN-8: sin
   // arrastre si el presupuesto es nuevo o el mes anterior no tiene datos).
   const rolloverByCat = useMemo(
-    () => budgetRollover({ budgets, expenses, activeMonth, settings: { budgetRollover: rolloverOn } }),
-    [rolloverOn, budgets, expenses, activeMonth])
+    () => budgetRollover({ budgets, expenses, activeMonth, settings: { budgetRollover: rolloverOn, periodMode: prefs.mode, periodStartDay: prefs.startDay } }),
+    [rolloverOn, budgets, expenses, activeMonth, prefs])
 
   // Límite efectivo = base + rollover
   const effectiveLimitByCat = useMemo(() => {
@@ -208,7 +212,8 @@ export default function Budgets() {
 
   // Ring resumen (texto a 11 px reales o más: el SVG se dibuja 1:1)
   const ringPct = totalBudget > 0 ? totalBudgeted / totalBudget : 0
-  const ringColor = ringPct > 1 ? 'var(--neg)' : ringPct >= 0.8 ? 'var(--warn)' : 'var(--meter-fill)'
+  // Colores de acción (P11): verde dentro, ámbar cerca, rojo pasado (escala Bien · Atención · Revisar).
+  const ringColor = ringPct > 1 ? 'var(--neg)' : ringPct >= 0.8 ? 'var(--warn)' : 'var(--color-income, var(--pos))'
   const RC = 2 * Math.PI * 48
 
   const closeSheet = () => setSheet(null)

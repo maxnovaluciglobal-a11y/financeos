@@ -3,7 +3,7 @@
 //   - Sin "categorización automática": la app sugiere la categoría y la persona
 //     la confirma (Por revisar), o aplica las reglas que la persona creó
 //     (src/utils/categoryRules.js).
-//   - La prueba de Pro es de 14 días SIN tarjeta y la empieza la persona: nada
+//   - La prueba de Pro es de 30 días SIN tarjeta y la empieza la persona: nada
 //     de "se pide una tarjeta".
 //   - Nombres de pantallas y módulos de la app (i18n nav.* y proTrial.feature.*):
 //     Inicio/Home/Início/Start, nunca "Dashboard"/"Painel"; nada de Coach,

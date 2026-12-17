@@ -13,7 +13,7 @@
 import PropertySelect from '../../components/PropertySelect.jsx'
 import { propertyNames } from '../../utils/properties.js'
 import { monthLeft } from '../../utils/monthLeft.js'
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import SignalIcon, { InlineIcon } from '../../components/icons/SignalIcon.jsx'
 import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
@@ -24,6 +24,9 @@ import CategoryDonut from '../../components/charts/CategoryDonut.jsx'
 import { parseTransactionText } from '../../utils/smsParser.js'
 import { catLabel, catName, subLabel, expSubcatLabel, dateLocale, getCategoriesExpense, getCategoriesIncome, currentMonth, localDateStr, METHODS, methodLabel, currencySymbol, fmtSignedMoney, fmtMoney, fmtPct, monthYearLabel } from '../../utils/index.js'
 import { monthPlan, pendingTotals, toLocal } from '../../utils/recurring.js'
+import { periodPlan } from '../../utils/periodPlan.js'
+import { inPeriod, currentPeriodKey, periodOf } from '../../utils/period.js'
+import { usePeriodPrefs } from '../../hooks/usePeriodPrefs.js'
 import { useOccurrenceActions } from '../../components/recurring/useOccurrenceActions.js'
 import { FormGroup, KPI, Alert, Empty, EmptyState, PageHeader } from '../../components/ui/index.jsx'
 import { ArrowLeftRight, CalendarDays, ChevronDown, Download, Ellipsis, Search, SlidersHorizontal, X } from 'lucide-react'
@@ -356,7 +359,7 @@ export default function Movements({ setPage }) {
   const sym         = currencySymbol(settings.currency, settings.language)
   // Ocultar montos (T13): toda cifra de esta pantalla pasa por fmtL → m().
   const { m } = useMoney()
-  const activeMonth = settings.activeMonth || currentMonth()
+  const activeMonth = settings.activeMonth || currentPeriodKey()
   const categoriesExpense = useMemo(() => getCategoriesExpense(settings), [settings])
 
   // Prellenado del gasto detallado desde el alta rápida (contrato B4a): si
@@ -426,14 +429,20 @@ export default function Movements({ setPage }) {
   const [openDay, setOpenDay] = useState(null) // fecha 'YYYY-MM-DD' con la hoja del día abierta
 
   // ── Cálculos ─────────────────────────────────────────────────────────────────
+  // Filtro por defecto = el PERÍODO de la persona (utils/period.js): mes
+  // calendario o desde el día de cobro / quincena. El calendario dibuja el mes
+  // calendario de la grilla y sigue mirando ese mes.
+  const prefs = usePeriodPrefs(settings)
+  const inView = useCallback((d) => (view === 'cal' ? typeof d === 'string' && d.startsWith(activeMonth) : inPeriod(d, activeMonth, { prefs })),
+    [view, activeMonth, prefs])
   const monthExp   = useMemo(() =>
-    expenses.filter(e => e?.date?.startsWith(activeMonth))
+    expenses.filter(e => inView(e?.date))
       .sort((a,b) => new Date(b.date) - new Date(a.date))
-  , [expenses, activeMonth])
+  , [expenses, inView])
 
   const monthInc   = useMemo(() =>
-    incomes.filter(r => r?.date?.startsWith(activeMonth))
-  , [incomes, activeMonth])
+    incomes.filter(r => inView(r?.date))
+  , [incomes, inView])
 
   // Lista unificada (D-B): ingresos y gastos del mes, más reciente primero.
   const items = useMemo(() => mergeMovements(monthExp, monthInc), [monthExp, monthInc])
@@ -453,9 +462,9 @@ export default function Movements({ setPage }) {
   , [subscriptions])
 
   const totalInc   = useMemo(() =>
-    incomes.filter(r => r?.date?.startsWith(activeMonth))
+    incomes.filter(r => inView(r?.date))
       .reduce((s,r) => s + (Number(r.amount)||0), 0)
-  , [incomes, activeMonth])
+  , [incomes, inView])
 
   const totalExp   = useMemo(() =>
     monthExp.reduce((s,e) => s + (Number(e.amount)||0), 0)
@@ -467,8 +476,8 @@ export default function Movements({ setPage }) {
 
   // Flujos PERSONALES del mes (excluyen inversión 💼) — para el "Disponible", coherente con el Dashboard
   const invInc     = useMemo(() =>
-    incomes.filter(r => r?.date?.startsWith(activeMonth) && r.inv).reduce((s,r) => s + (Number(r.amount)||0), 0)
-  , [incomes, activeMonth])
+    incomes.filter(r => inView(r?.date) && r.inv).reduce((s,r) => s + (Number(r.amount)||0), 0)
+  , [incomes, inView])
 
   // Nombres de propiedades/proyectos ya usados (autocompletar en el form)
   const projectOptions = useMemo(() => propertyNames({ settings, incomes, expenses, debts: ctx.debts }), [settings, incomes, expenses, ctx.debts])
@@ -487,7 +496,10 @@ export default function Movements({ setPage }) {
   // además estaba registrado se contaba dos veces.
   const rules = useMemo(() => (Array.isArray(ctx.recurring) ? ctx.recurring : []), [ctx.recurring])
   const todayStr2 = localDateStr()
-  const plan = useMemo(() => monthPlan(rules, activeMonth, { incomes, expenses, today: todayStr2 }), [rules, activeMonth, incomes, expenses, todayStr2])
+  const plan = useMemo(() => (view === 'cal'
+    ? monthPlan(rules, activeMonth, { incomes, expenses, today: todayStr2 })
+    : periodPlan(rules, activeMonth, { incomes, expenses, today: todayStr2, period: periodOf(activeMonth, { prefs, now: todayStr2 }) })),
+  [rules, activeMonth, incomes, expenses, todayStr2, view, prefs])
   const fixedExp = useMemo(() => plan.filter(o => o.kind === 'expense'), [plan])
   const pendingFixed = pendingTotals(plan).expense
   // El calendario (hoja del día) sigue confirmando y omitiendo ocurrencias.

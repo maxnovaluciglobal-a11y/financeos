@@ -6,6 +6,7 @@ import App from './App.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { installGlobalErrorLog } from './utils/errorLog.js'
 import { detectLanguage } from './i18n/translate.js'
+import { captureSignupHint, readSignupHint } from './utils/signupHint.js'
 import { loadLang } from './i18n/langCache.js'
 import { installWebAnalytics } from './utils/webAnalytics.js'
 import { watchServiceWorkerUpdates } from './core/swUpdate.js'
@@ -15,6 +16,7 @@ import { installViewportFit } from './core/viewportFit.js'
 import { isNativeApp } from './native/platform.js'
 import { installTextScale } from './native/textScale.js'
 import { captureIntake } from './utils/autoEntry.js'
+import { captureShare } from './utils/shareIntake.js'
 
 // Skew Protection (C-49): fija este deploy SOLO para los chunks lazy de
 // /app/assets (cookie técnica de Vercel, sin seguimiento). Vacío en local.
@@ -43,14 +45,22 @@ installWebAnalytics()
 // render (recargar o compartir no la repite). Nunca se guarda sola: abre el
 // alta rápida para confirmar. Ver utils/autoEntry.js.
 try { captureIntake({ location: window.location, history: window.history, storage: window.sessionStorage }) } catch { /* sin almacenamiento: se ignora el alta */ }
+// "Compartir a moyiq" (P4): /app/share?text=… (share_target de la PWA en
+// Android, o la app de Android con moyiq://share). Mismo camino: se guarda en la
+// pestaña, la URL vuelve a /app/ y el "+" se abre con el texto interpretado en
+// el dispositivo. Ver utils/shareIntake.js.
+try { captureShare({ location: window.location, history: window.history, storage: window.sessionStorage }) } catch { /* sin almacenamiento: se ignora lo compartido */ }
 
 // index.html trae lang="es" fijo; hasta que AppContext/DemoContext lean los
 // ajustes, el primer pintado usa el idioma del navegador (mismo criterio que el
 // primer arranque). Después lo actualiza rehydrate()/updateSettings().
 // V4: el diccionario de ese idioma se pide ya, junto con el resto del arranque,
 // para que el primer pintado no tenga que esperarlo (no-op en español).
+// 0.1 (18-dic-2026): el «Empezar» del demo trae ?lang=&cur=&country= y manda sobre
+// el navegador (utils/signupHint.js; el demo no se toca: ?demo=true usa su propio idioma).
 try {
-  const lang = detectLanguage()
+  const hint = window.location.search.includes('demo=true') ? null : (captureSignupHint(window.location.search) || readSignupHint())
+  const lang = hint?.language || detectLanguage()
   document.documentElement.lang = lang
   loadLang(lang)
 } catch { /* almacenamiento o API del navegador no disponible: se sigue sin ello */ }

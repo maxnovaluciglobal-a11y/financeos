@@ -53,7 +53,9 @@ import { logRejection } from '../../utils/errorLog.js'
 import { rateToolFor, savedRate, isStale, fresherRate, ratePatch } from '../../utils/refRate.js'
 import { prevMonthOf, monthCloseDue, MONTH_BROWSE_KEY } from './dashboardModel.js'
 import hs from './Home.module.css'
-import { currentMonth, fmtPct } from '../../utils/index.js'
+import { fmtPct } from '../../utils/index.js'
+import { currentPeriodKey } from '../../utils/period.js'
+import { periodDaysLeft } from '../../utils/perDay.js'
 import { monthLabel } from '../shared/constants.js'
 import { BackupReminderBanner } from '../../components/backup/BackupStatus.jsx'
 import SafariStorageNotice from '../../components/backup/SafariStorageNotice.jsx'
@@ -166,7 +168,7 @@ export default function Dashboard({ setPage }) {
   // Hoja de inicio de mes (fusionada con el cierre): la primera vez que se
   // abre el Inicio en el mes en curso muestra cómo cerró el anterior y los
   // fijos previstos. "Revisar" la reabre cuando sea.
-  const isCurrent = activeMonth === currentMonth()
+  const isCurrent = activeMonth === currentPeriodKey()
   const prevMonthKey = prevMonthOf(activeMonth)
   const prevHasData = kpis.prev.incCount > 0 || kpis.prev.expCount > 0
   const [startDismissed, setStartDismissed] = useState(() => {
@@ -258,6 +260,10 @@ export default function Dashboard({ setPage }) {
   // I-22: el nivel es EL veredicto del mes (utils/monthPace.js), el mismo de
   // la píldora de la Lupa y de la frase del mes en el Inicio y en Panorama:
   // contra el ingreso, con lo apartado y los fijos como "Te queda".
+  // P2 (18-dic-2026): días que faltan del período, HOY incluido, para el
+  // "≈ $X por día · N días" bajo la cifra (utils/perDay.js). null si no es el
+  // período en curso.
+  const heroDaysLeft = periodDaysLeft(activeMonth)
   const pulse = useMemo(() => {
     const { daysLeft } = projectEndOfMonth({ incomes, expenses, activeMonth })
     const v = monthPace(kpis, activeMonth, new Date(), { reserveRate: savingsTarget(settings) })
@@ -388,7 +394,7 @@ export default function Dashboard({ setPage }) {
           <InicioScene series={lupaSeries} pace={lupaPace} kpis={kpis} activeMonth={activeMonth} sym={sym} incomes={incomes} expenses={expenses}
             pending={pendingSum} overdue={overdue} onReviewPending={() => setReviewOpen(true)}
             pulse={(kpis.incCount > 0 || kpis.expCount > 0) && pulse.level ? pulse : null}
-            daysLeft={activeMonth === currentMonth() ? pulse.daysLeft : null}
+            daysLeft={heroDaysLeft}
             dualOn={dualOn} toUSD={toUSD} onOpen={setPage} refc={refc}
             healthScore={healthScore} onAsk={() => openAsk()}
             amountsHidden={!!settings.hideAmounts} onToggleAmounts={() => updateSettings?.({ ...settings, hideAmounts: !settings.hideAmounts })}
@@ -415,7 +421,7 @@ export default function Dashboard({ setPage }) {
             <HomeKpis kpis={kpis} activeMonth={activeMonth} sym={sym} dualOn={dualOn} toUSD={toUSD}
               pending={pendingSum} overdue={overdue} onReviewPending={() => setReviewOpen(true)}
               pulse={(kpis.incCount > 0 || kpis.expCount > 0) && pulse.level ? pulse : null}
-              daysLeft={activeMonth === currentMonth() ? pulse.daysLeft : null}
+              daysLeft={heroDaysLeft}
               onOpen={setPage} refc={refc} />
           )}
 

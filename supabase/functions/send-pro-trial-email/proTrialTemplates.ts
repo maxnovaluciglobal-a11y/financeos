@@ -1,4 +1,4 @@
-// Copy de los tres correos de la prueba de 14 días de Pro SIN tarjeta (modelo A,
+// Copy de los tres correos de la prueba de 30 días de Pro SIN tarjeta (modelo A,
 // decisión D3 del 26-nov-2026) en los 4 idiomas de la app. No hablan de cobros:
 // la prueba no pide tarjeta ni se convierte sola en pago. Voz de producto: sin
 // exclamaciones ni emoji, sin voseo, alemán de "Sie", los 4 igual de secos.
@@ -41,7 +41,7 @@ export const PRO_TRIAL_TEMPLATES: Record<EmailLang, ProTrialCopy> = {
       subject: "Volviste a Starter; tus datos siguen aquí",
       preheader: "No se cobró nada. Starter sigue gratis y todo lo que anotaste está en la app.",
       paragraphs: [
-        "Terminaron tus 14 días de Pro y no se cobró nada. Todo lo que anotaste sigue en la app y Starter es gratis para siempre.",
+        "Terminaron tus 30 días de Pro y no se cobró nada. Todo lo que anotaste sigue en la app y Starter es gratis para siempre.",
         "Para volver a Pro, abre la versión web de la app y entra a Ajustes › Suscripción y plan.",
       ],
       cta: "Ver los planes de Pro",
@@ -71,7 +71,7 @@ export const PRO_TRIAL_TEMPLATES: Record<EmailLang, ProTrialCopy> = {
       subject: "You are back on Starter; your data is still here",
       preheader: "Nothing was charged. Starter stays free and everything you recorded is in the app.",
       paragraphs: [
-        "Your 14 days of Pro have ended and nothing was charged. Everything you recorded is still in the app, and Starter is free forever.",
+        "Your 30 days of Pro have ended and nothing was charged. Everything you recorded is still in the app, and Starter is free forever.",
         "To go back to Pro, open the web version of the app and go to Settings › Subscription and plan.",
       ],
       cta: "See Pro plans",
@@ -101,7 +101,7 @@ export const PRO_TRIAL_TEMPLATES: Record<EmailLang, ProTrialCopy> = {
       subject: "Você voltou ao Starter; seus dados continuam aqui",
       preheader: "Nada foi cobrado. O Starter continua gratuito e tudo o que você anotou está no app.",
       paragraphs: [
-        "Seus 14 dias de Pro terminaram e nada foi cobrado. Tudo o que você anotou continua no app, e o Starter é gratuito para sempre.",
+        "Seus 30 dias de Pro terminaram e nada foi cobrado. Tudo o que você anotou continua no app, e o Starter é gratuito para sempre.",
         "Para voltar ao Pro, abra a versão web do app e vá em Configurações › Assinatura e plano.",
       ],
       cta: "Ver os planos do Pro",
@@ -131,7 +131,7 @@ export const PRO_TRIAL_TEMPLATES: Record<EmailLang, ProTrialCopy> = {
       subject: "Sie nutzen wieder Starter; Ihre Daten sind noch da",
       preheader: "Es wurde nichts berechnet. Starter bleibt kostenlos, und alles Erfasste ist in der App.",
       paragraphs: [
-        "Ihre 14 Tage Pro sind vorbei, berechnet wurde nichts. Alles, was Sie erfasst haben, bleibt in der App, und Starter ist dauerhaft kostenlos.",
+        "Ihre 30 Tage Pro sind vorbei, berechnet wurde nichts. Alles, was Sie erfasst haben, bleibt in der App, und Starter ist dauerhaft kostenlos.",
         "Um wieder zu Pro zu wechseln, öffnen Sie die Webversion der App und gehen Sie zu Einstellungen › Abo und Tarif.",
       ],
       cta: "Pro-Tarife ansehen",

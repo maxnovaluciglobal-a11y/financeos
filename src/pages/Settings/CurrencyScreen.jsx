@@ -12,6 +12,7 @@ import { loadFixerRates } from '../../utils/tasaFixer.js'
 import { savedRate } from '../../utils/refRate.js'
 import { rateSourceText, fmtDay } from '../Dashboard/RefCurrency.jsx'
 import { srow, slbl, ssub, Switch, Setting, OptionSheetRow } from './settingsUi.jsx'
+import PeriodSetting from './PeriodSetting.jsx'
 
 // Nombres de idioma en su propio idioma (no se traducen).
 export const LANGUAGE_OPTIONS = [
@@ -93,6 +94,9 @@ export default function CurrencyScreen() {
           onChange={(v) => updateSettings({ ...settings, language: v, languageExplicit: true })}
         />
       </Setting>
+
+      {/* Período de las cifras (decisión 3, 18-dic-2026): opcional, mes calendario por defecto. */}
+      <PeriodSetting settings={settings} updateSettings={updateSettings} />
 
       {/* Moneda secundaria */}
       <Setting id="dual">

@@ -5,7 +5,7 @@
 // (is_trial) cuya prueba termina (trial_ends_at) en las próximas `hours` horas.
 // Una prueba que ya se convirtió en pago tiene trial_ends_at en el pasado, así
 // que tampoco entra.
-// Modelo A (26-nov-2026): la prueba de 14 días sin tarjeta (start_pro_trial) es
+// Modelo A (26-nov-2026): la prueba de 30 días sin tarjeta (start_pro_trial) es
 // una licencia is_trial sin suscripción de Stripe. A esa no se le manda este push
 // ("tus datos se quedan si decides continuar" sugiere un cobro que no existe):
 // sus avisos de los días 10 y 13 los muestra la app. Solo pruebas con tarjeta

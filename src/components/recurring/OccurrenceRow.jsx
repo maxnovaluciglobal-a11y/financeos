@@ -100,10 +100,12 @@ export default function OccurrenceRow({ occ, sym, onConfirm, onSkip, onUnskip, c
           // Con la palabra a la vista (ronda 3): un ✓ verde solo se leía como
           // "ya pagado". Mismo lenguaje que "Por revisar"; el toque sigue
           // confirmando en un paso.
+          // Un fijo de gasto dice "Pagado" (decisión 4, 18-dic-2026): un toque lo
+          // registra con fecha de hoy y el aviso ofrece "Deshacer".
           <button type="button" className={s.confirmBtn} onClick={() => onConfirm?.(occ)}
-            aria-label={t('rec.action.confirmAria', { name })}>
+            aria-label={t(isIncome ? 'rec.action.confirmAria' : 'rec.action.paidAria', { name })}>
             <Check size={15} strokeWidth={2.2} aria-hidden="true" />
-            <span>{t('rec.action.confirm')}</span>
+            <span>{t(isIncome ? 'rec.action.confirm' : 'rec.action.paid')}</span>
           </button>
         )}
         {occ.status === 'skipped' && onUnskip && !compact && (

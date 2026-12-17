@@ -1,7 +1,7 @@
 // LicenseGate (primera pantalla de plan de cada alta nueva), la tarjeta de Ajustes y
 // ProGate ofrecen Pro con el selector anual/mensual, igual que la landing (auditoría
 // 360, C-03 / COM-3). Modelo A (26-nov-2026): la compra no trae prueba; la prueba de
-// 14 días es sin tarjeta y se ofrece (botón propio) solo si el servidor dice que la
+// 30 días es sin tarjeta y se ofrece (botón propio) solo si el servidor dice que la
 // cuenta puede empezarla. Se renderizan con renderToStaticMarkup, sin DOM: useT se
 // reemplaza por el traductor real fijado a un idioma.
 import { describe, it, expect, vi, beforeAll } from 'vitest'
@@ -82,13 +82,13 @@ describe.each(LANGS)('LicenseGate · %s', (lang) => {
 })
 
 describe.each(LANGS)('Tarjeta de Pro en Ajustes · %s', (lang) => {
-  it('si la cuenta puede, primero los 14 días sin tarjeta y también la compra', () => {
+  it('si la cuenta puede, primero los 30 días sin tarjeta y también la compra', () => {
     globalThis.__TRIAL_ELIGIBLE = true
     try {
       const html = renderCard(lang)
       const out = text(html)
-      expect(out).toContain(interpolate(trialUiDict.lookup(lang, 'settings.upgrade.title'), { days: 14 }))
-      expect(out).toContain(interpolate(trialUiDict.lookup(lang, 'settings.upgrade.btn'), { days: 14 }))
+      expect(out).toContain(interpolate(trialUiDict.lookup(lang, 'settings.upgrade.title'), { days: 30 }))
+      expect(out).toContain(interpolate(trialUiDict.lookup(lang, 'settings.upgrade.btn'), { days: 30 }))
       expect(out).toContain(trialUiDict.lookup(lang, 'proTrial.note'))
       expect(out).toContain(t(lang, 'menu.upgrade.title'))
       expect(html).toMatch(/aria-pressed="true"/)
@@ -102,17 +102,17 @@ describe.each(LANGS)('Tarjeta de Pro en Ajustes · %s', (lang) => {
   it('si ya usó la prueba (o pagó), solo la compra, sin prometer prueba', () => {
     const out = text(renderCard(lang))
     expect(out).toContain(t(lang, 'menu.upgrade.title'))
-    expect(out).not.toContain(interpolate(trialUiDict.lookup(lang, 'settings.upgrade.title'), { days: 14 }))
+    expect(out).not.toContain(interpolate(trialUiDict.lookup(lang, 'settings.upgrade.title'), { days: 30 }))
     expect(out).not.toContain(trialUiDict.lookup(lang, 'proTrial.note'))
   })
 })
 
 describe.each(LANGS)('ProGate · %s', (lang) => {
-  it('con la prueba disponible: botón de 14 días sin tarjeta y la compra como alternativa', () => {
+  it('con la prueba disponible: botón de 30 días sin tarjeta y la compra como alternativa', () => {
     globalThis.__TRIAL_ELIGIBLE = true
     try {
       const out = text(renderProGate(lang))
-      expect(out).toContain(interpolate(trialUiDict.lookup(lang, 'settings.upgrade.btn'), { days: 14 }))
+      expect(out).toContain(interpolate(trialUiDict.lookup(lang, 'settings.upgrade.btn'), { days: 30 }))
       expect(out).toContain(trialUiDict.lookup(lang, 'proTrial.note'))
       expect(out).toContain(trialUiDict.lookup(lang, 'proTrial.orBuy'))
       expect(out).toContain(t(lang, 'menu.upgrade.title'))
@@ -125,7 +125,7 @@ describe.each(LANGS)('ProGate · %s', (lang) => {
   })
   it('sin prueba disponible: solo la compra', () => {
     const out = text(renderProGate(lang))
-    expect(out).not.toContain(interpolate(trialUiDict.lookup(lang, 'settings.upgrade.btn'), { days: 14 }))
+    expect(out).not.toContain(interpolate(trialUiDict.lookup(lang, 'settings.upgrade.btn'), { days: 30 }))
     expect(out).toContain(t(lang, 'menu.upgrade.title'))
   })
 })

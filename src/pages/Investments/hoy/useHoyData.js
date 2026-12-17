@@ -50,7 +50,7 @@ async function loadRates(holdings, quotes, api = investApi) {
 
 const EMPTY = { phase: 'loading', error: null, holdings: [], quotes: {}, quotesFailed: false, rates: {}, latam: null, stopColumn: true, watch: [], capital: null, rule: RULE_DEFAULTS, ops: [], opsMissing: false, at: null }
 
-export function useHoyData({ demo = false, sample = false, range = '1A', cmp = '', needFx = false, demoApi = demoHoyApi } = {}) {
+export function useHoyData({ demo = false, sample = false, range = '1A', cmp = '', needFx = false, localCcy = null, demoApi = demoHoyApi } = {}) {
   // fake: el portafolio es de ejemplo (no se guarda nada). pure: además, el
   // mercado también (el ejemplo que se pide sin posiciones).
   const fake = demo || sample
@@ -173,8 +173,8 @@ export function useHoyData({ demo = false, sample = false, range = '1A', cmp = '
   }, [base.holdings, base.quotes])
   const ccys = useMemo(() => (ccyKey ? ccyKey.split(',') : []), [ccyKey])
   const plan = useMemo(
-    () => (base.phase === 'loading' || base.phase === 'error' ? [] : historyPlan({ holdings: base.holdings, watch: base.watch, ccys, range, cmp })),
-    [base.phase, base.holdings, base.watch, ccys, range, cmp],
+    () => (base.phase === 'loading' || base.phase === 'error' ? [] : historyPlan({ holdings: base.holdings, watch: base.watch, ccys, range, cmp, localCcy })),
+    [base.phase, base.holdings, base.watch, ccys, range, cmp, localCcy],
   )
   useEffect(() => {
     const todo = plan.filter(r => !(`${r.sym}|${r.range}` in hist))

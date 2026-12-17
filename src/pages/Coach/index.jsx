@@ -15,7 +15,8 @@ import { scoreLevel, SCORE_LEVELS } from '../../utils/financialScore.js'
 import { useIqScore } from '../../hooks/useIqScore.js'
 import { ScoreState, ScoreStateIcon } from '../../components/ScoreState.jsx'
 import SignalIcon, { InlineIcon } from '../../components/icons/SignalIcon.jsx'
-import { fmtPct, fmtDecimal, currentMonth, localDateStr } from '../../utils/index.js'
+import { currentPeriodKey } from '../../utils/period.js'
+import { fmtPct, fmtDecimal, localDateStr } from '../../utils/index.js'
 import { monthPlan } from '../../utils/recurring.js'
 import { PageHeader } from '../../components/ui/index.jsx'
 import { monthLabel } from '../shared/constants.js'
@@ -96,7 +97,7 @@ function KpiBar({ label, value, pct, level }) {
 // Plan del mes activo (Pagos fijos): fijos pendientes y ya pagados para la
 // proyección de las señales, igual que el IQ Score (hooks/useIqScore.js).
 function useCoachPlan(recurring, incAll, expAll, settings) {
-  const activeMonth = settings?.activeMonth || currentMonth()
+  const activeMonth = settings?.activeMonth || currentPeriodKey()
   const today = localDateStr()
   return useMemo(() => monthPlan(recurring || [], activeMonth, { incomes: incAll || [], expenses: expAll || [], today }),
     [recurring, activeMonth, incAll, expAll, today])

@@ -71,3 +71,4 @@
 }
 .chipOn { background: var(--chip-on-bg); color: var(--chip-on-tx); box-shadow: none; }
 .chip:active { opacity: .7; }
+.headEnd { display: inline-flex; align-items: center; gap: 2px; margin-right: -10px; }

@@ -29,15 +29,15 @@ export function requestLocalAlerts(opts = {}) {
 }
 
 // Pedido automático de la app de tienda: misma regla que el de la web
-// (core/pushAsk.js: después del 3.er movimiento, "Ahora no" pospone 14 días y a
+// (core/pushAsk.js: al crear el primer pago fijo, "Ahora no" pospone 14 días y a
 // los 3 no se ofrece solo), con su propia clave para no mezclar estados.
 export const LOCAL_ASKED_KEY = 'fos_local_ask'
 
-import { readPushAsk, pushAskSnoozed, PUSH_ASK_MIN_MOVEMENTS } from '../pushAsk.js'
+import { readPushAsk, pushAskSnoozed, PUSH_ASK_MIN_FIXED } from '../pushAsk.js'
 
-/** @param {{ available: boolean, permission: string, asked?: string | null, isDemo?: boolean, movementCount?: number, now?: number }} p */
-export function shouldAskLocal({ available, permission, asked = null, isDemo = false, movementCount = 0, now = Date.now() }) {
+/** @param {{ available: boolean, permission: string, asked?: string | null, isDemo?: boolean, fixedCount?: number, now?: number }} p */
+export function shouldAskLocal({ available, permission, asked = null, isDemo = false, fixedCount = 0, now = Date.now() }) {
   if (!available || isDemo || permission !== 'prompt') return false
   if (pushAskSnoozed(readPushAsk(asked, now), now)) return false
-  return (Number(movementCount) || 0) >= PUSH_ASK_MIN_MOVEMENTS
+  return (Number(fixedCount) || 0) >= PUSH_ASK_MIN_FIXED
 }

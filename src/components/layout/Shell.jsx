@@ -33,6 +33,10 @@ const PushAsk = lazy(() => import('../PushAsk.jsx'))
 // C-18 (17-dic-2026): la hoja «Novedades» (WhatsNew) se retiró: las novedades
 // viven solo en el Centro de ayuda, con el punto en el «?» (help/news.js).
 import { setPushPrimerHost, createPrimerQueue } from '../../core/pushPrimer.js'
+import { FIRST_FIXED_EVENT, firstFixedCreated, fixedPaymentCount } from '../../core/firstFixed.js'
+import { hasOpenDismissers } from '../../native/backStack.js'
+import { isGuestActive, shouldPromptGuestBackup, guestPromptSeen, markGuestPromptSeen, leaveGuestForSignup } from '../../core/guestMode.js'
+const GuestBackupSheet = lazy(() => import('../GuestBackup.jsx').then(m => ({ default: m.GuestBackupSheet })))
 import { logRejection } from '../../utils/errorLog.js'
 import { trackEvent } from '../../core/productEvents.js'
 import { getLicensePlan } from '../../utils/licenseValidator.js'
@@ -48,7 +52,7 @@ const SHOW_FIRMA = true
 installReducedMotionScroll()
 
 export default function Shell({ page, setPage, onBack, backTo, children }) {
-  const { settings, updateSettings, incomes, expenses } = useApp()
+  const { settings, updateSettings, incomes, expenses, recurring, loading } = useApp()
   const { t, lang } = useT()
   // Con "Sistema" el atajo muestra el opuesto de lo que se ve y fija ese tema.
   const isDark = useResolvedTheme(settings.theme) === 'dark'
@@ -77,28 +81,58 @@ export default function Shell({ page, setPage, onBack, backTo, children }) {
   const keyboardOpen = useKeyboardOpen()
 
   // Pre-permiso de avisos (R09; con ejemplos y "Ahora no" que pospone):
-  // el pedido automático se evalúa después de guardar desde el Registro rápido,
-  // con los conteos ya actualizados (el efecto corre tras el render); el chequeo
-  // (core/pushAutoAsk.js) se carga recién ahí. Ajustes, Inversiones y "Primeros
-  // pasos" lo piden por core/pushPrimer.js: la misma hoja, sin esperar al 3.er
-  // movimiento ni al plazo de "Ahora no". pushAsk: null | 'auto' | 'manual' |
-  // el `source` del pedido ('invest' muestra el ejemplo de alerta de precio).
-  // Guardar también emite 'fos:quickadd-saved' (pedido de avisos locales de la
-  // app de tienda, core/localAlerts/Host.jsx).
+  // 0.3 (benchmark 18-dic-2026, LatAm P6): el pedido automático sale cuando la
+  // persona crea su PRIMER pago fijo (la hoja abre con «Vence un pago fijo
+  // mañana»), no antes de que haya visto valor; antes salía tras el 3.er
+  // movimiento. Los pagos fijos que ya estaban al abrir la app no cuentan: nunca
+  // se pide al abrir. El chequeo (core/pushAutoAsk.js) se carga recién ahí.
+  // Ajustes, Inversiones y "Primeros pasos" lo piden por core/pushPrimer.js: la
+  // misma hoja, sin esperar ni al plazo de "Ahora no". pushAsk: null | 'auto' |
+  // 'manual' | el `source` del pedido ('invest' muestra el ejemplo de alerta de
+  // precio). El mismo momento emite FIRST_FIXED_EVENT (pedido de avisos locales
+  // de la app de tienda, core/localAlerts/Host.jsx). Sigue la regla de una hoja
+  // automática por sesión (core/autoSheet.js). Sin cuenta (core/guestMode.js) no
+  // hay dónde guardar los avisos del navegador: no se ofrecen.
   // Lo guardado y el toast del pedido automático son de la hoja (PushAsk.jsx).
-  const [pushCheck, setPushCheck] = useState(false)
   const [pushAsk, setPushAsk] = useState(null)
   const [pushQueue] = useState(() => createPrimerQueue((o) => setPushAsk(o?.source || 'manual')))
   const movementCount = (incomes?.length || 0) + (expenses?.length || 0)
+  const fixedCount = fixedPaymentCount(recurring)
+  const fixedSeen = useRef(null)
+  const pushTimers = useRef([])
+  useEffect(() => () => { pushTimers.current.forEach(clearTimeout); pushTimers.current = [] }, [])
   useEffect(() => {
-    if (!pushCheck) return
-    setPushCheck(false)
-    if (settings.isDemo) return
+    if (loading) return
+    const prev = fixedSeen.current
+    fixedSeen.current = fixedCount
+    if (prev === null || settings.isDemo || !firstFixedCreated(prev, fixedCount)) return
+    window.dispatchEvent(new Event(FIRST_FIXED_EVENT))
+    if (isGuestActive()) return
+    const later = (fn, ms) => pushTimers.current.push(setTimeout(fn, ms))
+    // Si la hoja donde se creó el pago fijo sigue abierta, se espera a que cierre.
+    const open = (tries) => {
+      if (hasOpenDismissers()) { if (tries > 0) later(() => open(tries - 1), 700); return }
+      setPushAsk(v => v || 'fixed')
+    }
+    const count = fixedCount
     import('../../core/pushAutoAsk.js').then(({ autoPushAsk }) => {
-      if (autoPushAsk({ movementCount }) && claimAutoSheet('push')) setTimeout(() => setPushAsk(v => v || 'auto'), 400)
-    // Sin el chunk (sin red) se vuelve a intentar en el próximo guardado.
+      if (autoPushAsk({ fixedCount: count }) && claimAutoSheet('push')) later(() => open(8), 400)
+    // Sin el chunk (sin red) no se insiste: queda Ajustes › Notificaciones.
     }).catch(logRejection('Shell:pushAutoAsk'))
-  }, [pushCheck, movementCount, settings.isDemo])
+  }, [loading, fixedCount, settings.isDemo])
+  // Decisión 7 (18-dic-2026): sin cuenta, desde el 3.er movimiento, una vez:
+  // «Crea tu cuenta para respaldar tus datos» (core/guestMode.js).
+  const [guestAsk, setGuestAsk] = useState(false)
+  const [guestCheck, setGuestCheck] = useState(false)
+  useEffect(() => {
+    if (!guestCheck) return
+    setGuestCheck(false)
+    if (settings.isDemo) return
+    if (shouldPromptGuestBackup({ active: isGuestActive(), movementCount, seen: guestPromptSeen() }) && claimAutoSheet('guest')) {
+      markGuestPromptSeen()
+      setTimeout(() => setGuestAsk(true), 600)
+    }
+  }, [guestCheck, movementCount, settings.isDemo])
   useEffect(() => setPushPrimerHost(pushQueue.request), [pushQueue])
   // Medición del embudo (12-dic-2026, core/productEvents.js): solo el nombre
   // del evento, una vez por día ('active') o por cuenta ('first_tx').
@@ -274,9 +308,13 @@ export default function Shell({ page, setPage, onBack, backTo, children }) {
               ? <><Sun size={14} strokeWidth={1.7} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 6 }} />{t('settings.theme.light')}</>
               : <><Moon size={14} strokeWidth={1.7} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 6 }} />{t('settings.theme.dark')}</>}
           </button>
-          <button className={s.themeBtn} onClick={() => signOutAuth()}>
-            <LogOut size={14} strokeWidth={1.7} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 6 }} />{t('settings.account.logoutBtn')}
-          </button>
+          {isGuestActive() ? (
+            <button className={s.themeBtn} onClick={() => leaveGuestForSignup()}>{t('guest.backup.cta')}</button>
+          ) : (
+            <button className={s.themeBtn} onClick={() => signOutAuth()}>
+              <LogOut size={14} strokeWidth={1.7} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 6 }} />{t('settings.account.logoutBtn')}
+            </button>
+          )}
           <div className={s.legalLinks}>
             <button type="button" onClick={() => navigate('privacy')} className={s.legalLink}>{t('nav.legal.privacy')}</button>
             <button type="button" onClick={() => navigate('terms')} className={s.legalLink}>{t('nav.legal.terms')}</button>
@@ -357,8 +395,9 @@ export default function Shell({ page, setPage, onBack, backTo, children }) {
           <HelpHost help={help} page={page} navigate={navigate} country={helpCountry} settings={settings} />
         </Suspense>
       )}
-      <QuickAdd open={!!quickAdd} defaultType={quickAdd || 'expense'} onClose={() => setQuickAdd(null)} onSaved={() => { setPushCheck(true); window.dispatchEvent(new Event('fos:quickadd-saved')) }} />
-      {pushAsk && <Suspense fallback={null}><PushAsk open auto={pushAsk === 'auto'} source={pushAsk} onClose={() => setPushAsk(null)} onResult={pushQueue.settle} /></Suspense>}
+      <QuickAdd open={!!quickAdd} defaultType={quickAdd || 'expense'} onClose={() => setQuickAdd(null)} onSaved={() => { setGuestCheck(true); window.dispatchEvent(new Event('fos:quickadd-saved')) }} />
+      {pushAsk && <Suspense fallback={null}><PushAsk open auto={pushAsk === 'auto' || pushAsk === 'fixed'} source={pushAsk} onClose={() => setPushAsk(null)} onResult={pushQueue.settle} /></Suspense>}
+      {guestAsk && <Suspense fallback={null}><GuestBackupSheet onClose={() => setGuestAsk(false)} /></Suspense>}
       <UpdateNotice />
       <Suspense fallback={null}><LocalAlerts /></Suspense>
     </div>

@@ -14,7 +14,8 @@ import { fmtMoney, localDateStr } from '../../utils/index.js'
 import { upcomingFromRules } from './dashboardModel.js'
 import { upcomingCollections, mergeUpcoming } from '../../utils/debtDirection.js'
 import { useApp } from '../../context/AppContext.jsx'
-import { CalendarClock, HandCoins } from 'lucide-react'
+import { CalendarClock, HandCoins, Check } from 'lucide-react'
+import { useOccurrenceActions } from '../../components/recurring/useOccurrenceActions.js'
 import s from './Home.module.css'
 
 const SubIcon = NAV_ICONS.subscriptions
@@ -39,6 +40,9 @@ const KIND_LABEL = { debt: 'home.upcoming.kind.debt', sub: 'home.upcoming.kind.s
 export default function UpcomingPayments({ rules, incomes, expenses, debts, receivables: receivablesProp, subscriptions, sym, setPage, days = 30, limit = 5, short = false }) {
   const { t, lang } = useT()
   const ctxReceivables = useApp()?.receivables
+  // "Pagado" en un toque (decisión 4, 18-dic-2026): registra el gasto del fijo
+  // con fecha de hoy y ofrece "Deshacer". Nunca se registra solo.
+  const { markPaid, live } = useOccurrenceActions()
   const receivables = receivablesProp ?? ctxReceivables
   const todayStr = localDateStr()
   const { items, total, hasCollect } = useMemo(() => {
@@ -96,13 +100,25 @@ export default function UpcomingPayments({ rules, incomes, expenses, debts, rece
                 </div>
                 {it.incoming
                   ? <div className={s.payAmt} style={{ color: 'var(--pos)' }}>+<Money>{fmtMoney(it.amount, sym)}</Money></div>
-                  : <div className={s.payAmt}><Money>{fmtMoney(it.amount, sym)}</Money></div>}
+                  : (
+                    <div className={s.payEnd}>
+                      <div className={s.payAmt}><Money>{fmtMoney(it.amount, sym)}</Money></div>
+                      {it.occ && (
+                        <button type="button" className={s.paidBtn} onClick={() => markPaid(it.occ)}
+                          aria-label={t('rec.action.paidAria', { name: it.name })}>
+                          <Check size={14} strokeWidth={2.2} aria-hidden="true" />
+                          <span>{t('rec.action.paid')}</span>
+                        </button>
+                      )}
+                    </div>
+                  )}
               </li>
             )
           })}
         </ul>
       )}
 
+      <span className="sr-only" aria-live="polite">{live}</span>
       {hiddenCount > 0 && !short && <div className={s.more}>{t(`home.upcoming.more.${hiddenCount === 1 ? 'one' : 'many'}`, { n: hiddenCount })}</div>}
       {setPage && short && hasCollect && (
         <div className={s.footLinks}>

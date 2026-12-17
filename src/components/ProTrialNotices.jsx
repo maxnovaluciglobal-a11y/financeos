@@ -1,13 +1,13 @@
-// src/components/ProTrialNotices.jsx — avisos de la prueba de 14 días de Pro sin
+// src/components/ProTrialNotices.jsx — avisos de la prueba de 30 días de Pro sin
 // tarjeta (modelo A, 26-nov-2026). Uno a la vez (core/proTrial.js,
 // dueTrialNotice):
-//  - "Empieza 14 días de Pro gratis, sin tarjeta" con "Seguir con Starter" al
+//  - "Empieza 30 días de Pro gratis, sin tarjeta" con "Seguir con Starter" al
 //    mismo peso (mismo estilo de botón). Desde el 18-dic-2026 (C-09) la oferta
-//    del día del onboarding es el cierre de su paso 3 («Ir al inicio con 14 días
+//    del día del onboarding es el cierre de su paso 3 («Ir al inicio con 30 días
 //    de Pro»), y terminar el onboarding da esta hoja por vista: solo la ve, en
 //    una sesión posterior, una cuenta que ya había hecho el onboarding antes y
 //    nunca respondió la hoja.
-//  - Días 10 y 13: cuántos días quedan y qué herramientas de Pro usó.
+//  - 7 y 3 días antes del fin: cuántos días quedan y qué herramientas de Pro usó.
 //  - Al terminar: "Volviste a Starter; tus datos siguen aquí".
 // App de tienda (native/storePolicy.js): sin oferta, sin recordatorios y sin
 // precios ni enlaces de compra; solo el aviso de vuelta a Starter.
@@ -26,6 +26,7 @@ import { canShowWebCheckout, canShowProMarketing } from '../native/storePolicy.j
 import { requestSettingsSub } from '../pages/Settings/settingsIndex.js'
 import { ProTrialStringsGate } from './proTrial/strings.js'
 import FeedbackSheet from './FeedbackSheet.jsx'
+import TrialCancelHelp from './proTrial/TrialCancelHelp.jsx'
 import { proFeatureKeys, proFeatureShortKey } from '../utils/proFeatures.js'
 
 const SHOW_DELAY_MS = 1500
@@ -116,6 +117,8 @@ function Notices({ setPage }) {
           ? t('proTrial.reminder.used', { list: featureList(TRIAL_FEATURES.filter(f => used.includes(f)), t, lang) })
           : t('proTrial.reminder.none', { list: featureList(untried, t, lang) })}</p>
         <p style={p}>{t('proTrial.reminder.after', { date: fmtDate(st.endsAt, lang) })}</p>
+        {/* Decisión 5 (18-dic-2026): «Cómo cancelar» a un toque. */}
+        <TrialCancelHelp endsAt={st.endsAt} style={{ margin: '-4px 0 12px' }} />
         <div style={two}>
           <button type="button" className="fos-btn-secondary" onClick={() => close()}>{t('proTrial.reminder.close')}</button>
           <button type="button" className="fos-btn-primary" onClick={() => goPlans(shown)}>{t('proTrial.reminder.buy')}</button>

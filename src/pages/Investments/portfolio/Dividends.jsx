@@ -19,6 +19,7 @@ import { projectDividends } from '../../../utils/investDividends.js'
 import { sortOpsDesc } from '../../../utils/investLedger.js'
 import { fundamentalSources, monthsSummary, movementTotals } from './view.js'
 import Sources from './Sources.jsx'
+import HypoTag from '../legal/HypoTag.jsx'
 import { plainFrame } from './Positions.jsx'
 import InvestHero, { HeroActions } from '../hub/InvestHero.jsx'
 import { moneyLocale } from '../../../utils/index.js'
@@ -183,7 +184,7 @@ function DividendsV3({ pb, fmt, demo, t, actions, frame }) {
   return frame({ hero, buttons, children: (
     <>
       <Collected pb={pb} fmt={fmt} t={t} actions={actions} inHero />
-      <h2 className={s.sectionTitle}>{t('pf.div.proj.title')}</h2>
+      <h2 className={s.sectionTitle}>{t('pf.div.proj.title')}<HypoTag /></h2>
       <Projection pb={pb} fmt={fmt} demo={demo} t={t} actions={actions} v3 nested inHero />
     </>
   ) })

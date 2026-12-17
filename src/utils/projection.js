@@ -38,6 +38,7 @@
 // se usa el gasto variable diario de los meses anteriores y, sin historia, la
 // mediana de lo variable del mes.
 
+import { periodOf, periodPosition, dateInPeriod, periodDayIndex, calendarPeriod } from './period.js'
 import { monthPlan } from './recurring.js'
 
 export const MIN_PACE_DAYS = 7
@@ -76,19 +77,27 @@ export function isFixedExpense(r, fixedIds = null) {
 
 export function projectEndOfMonth({ incomes, expenses, activeMonth, pending = null, plan = null, now: nowArg = null }) {
   const now = nowArg == null ? new Date() : new Date(nowArg)
-  const [y, mo] = activeMonth.split('-').map(Number)
-  const daysInMonth = new Date(y, mo, 0).getDate()
   const nowMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-  const mode = activeMonth < nowMonth ? 'past' : activeMonth > nowMonth ? 'future' : 'current'
-  const today = mode === 'current' ? now.getDate() : mode === 'past' ? daysInMonth : 0
+  // Período de las cifras (utils/period.js): en mes calendario, el mes de
+  // siempre; con día de cobro o quincena, su rango. `daysInMonth` y `today`
+  // cuentan días del período.
+  const per = periodOf(activeMonth, { now })
+  const pos = periodPosition(per, now)
+  const daysInMonth = per.days
+  const mode = pos.mode
+  const today = pos.day
   const daysLeft = daysInMonth - today
+  const inPer = (r) => typeof r?.date === 'string' && dateInPeriod(r.date, per)
+  // Una quincena es media vara: los promedios de meses enteros se llevan a su largo.
+  const histScale = per.half ? per.days / calendarPeriod(per.key).days : 1
   const pctElapsed = daysInMonth > 0 ? today / daysInMonth : 1
   const pendInc = mode === 'past' ? 0 : Math.max(0, Number(pending?.income) || 0)
   const pendExp = mode === 'past' ? 0 : Math.max(0, Number(pending?.expense) || 0)
 
   const sumMonth = (arr, m) => (arr || []).filter(r => r?.date?.startsWith(m)).reduce((s, r) => s + (Number(r.amount) || 0), 0)
-  const curInc = sumMonth(incomes, activeMonth)
-  const curExp = sumMonth(expenses, activeMonth)
+  const sumPer = (arr) => (arr || []).filter(inPer).reduce((s, r) => s + (Number(r.amount) || 0), 0)
+  const curInc = sumPer(incomes)
+  const curExp = sumPer(expenses)
 
   // Promedios de hasta 3 meses completos anteriores al mes en curso.
   // IMPORTANTE: cada promedio usa SOLO meses que tienen datos de ese tipo —
@@ -118,7 +127,7 @@ export function projectEndOfMonth({ incomes, expenses, activeMonth, pending = nu
   const prevExpMonths = expMonths.filter(m => m < nowMonth)
   const histRules = historyRules(plan)
   const avgVarExp = avg(prevExpMonths.map(m => sumVar(m, histRules.length ? fixedRecordIds(monthPlan(histRules, m, { expenses })) : null)))
-  const curVar = sumVar(activeMonth, fixedIds)
+  const curVar = (expenses || []).filter(r => inPer(r) && !isFixedExpense(r, fixedIds)).reduce((s, r) => s + (Number(r.amount) || 0), 0)
   const curFixed = curExp - curVar
 
   // "Gasto diario · promedio hasta hoy": solo lo variable (el alquiler del día 1
@@ -137,8 +146,8 @@ export function projectEndOfMonth({ incomes, expenses, activeMonth, pending = nu
   // repitieran; la mediana representa un día normal (supermercado, transporte).
   const byDay = {}
   ;(expenses || []).forEach(r => {
-    if (!r?.date?.startsWith(activeMonth) || isFixedExpense(r, fixedIds)) return
-    const d = Number(r.date.slice(8, 10))
+    if (!inPer(r) || isFixedExpense(r, fixedIds)) return
+    const d = periodDayIndex(per, r.date)
     if (d >= 1 && d <= today) byDay[d] = (byDay[d] || 0) + (Number(r.amount) || 0)
   })
   const dailyTotals = []
@@ -150,7 +159,7 @@ export function projectEndOfMonth({ incomes, expenses, activeMonth, pending = nu
     : (dailyTotals[mid - 1] + dailyTotals[mid]) / 2
   // Con menos de una semana, el día típico sale de los meses anteriores.
   const useHistory = today < MIN_PACE_DAYS && prevExpMonths.length > 0
-  const medianDaily = useHistory ? avgVarExp / daysInMonth : monthMedian
+  const medianDaily = useHistory ? avgVarExp / calendarPeriod(per.key).days : monthMedian
   const paceBasis = useHistory ? 'history' : 'month'
 
   // Proyección de gasto = el MAYOR de:
@@ -158,7 +167,7 @@ export function projectEndOfMonth({ incomes, expenses, activeMonth, pending = nu
   //  (b) promedio histórico mensual                   (cuentas grandes aún pendientes)
   //  (c) lo ya gastado                                 (piso lógico)
   const paceTypical = curExp + medianDaily * daysLeft + pendExp
-  const projExp = Math.round(Math.max(curExp, avgExp, paceTypical))
+  const projExp = Math.round(Math.max(curExp, avgExp * histScale, paceTypical))
   // D-04: lo recibido + lo previsto, sin promedio (ver arriba).
   const projInc  = curInc + pendInc
   const refInc   = Math.max(projInc, avgInc || 0)

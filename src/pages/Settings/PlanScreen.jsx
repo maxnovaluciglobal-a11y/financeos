@@ -6,6 +6,10 @@
 // "Licencia · plan Starter", "Desactivar licencia" ("vas a tener que volver a
 // ingresar tu clave") y "Cancelar suscripción". Ahora ve solo su plan y la
 // tarjeta de Pro; desactivar y cancelar quedan para Pro pagado (planScreen.test.js).
+// 18-dic-2026: la prueba sin tarjeta muestra «Cómo cancelar» a un toque
+// (TrialCancelHelp: termina sola, sin cobro) y Starter, la promesa «Lo que es
+// gratis en Starter sigue gratis» con su lista (StarterPromise). Sin cuenta
+// («Probar sin cuenta»), la tarjeta para crearla (GuestBackupCard).
 import { useState } from 'react'
 import { Btn } from '../../components/ui/index.jsx'
 import { useT } from '../../i18n/useT.js'
@@ -17,6 +21,10 @@ import { cancelUrl } from '../../utils/cancelUrl.js'
 import UpgradeCard from './UpgradeCard.jsx'
 import { isNativeApp } from '../../native/platform.js'
 import { srow, slbl, ssub, Setting } from './settingsUi.jsx'
+import TrialCancelHelp from '../../components/proTrial/TrialCancelHelp.jsx'
+import StarterPromise from '../../components/proTrial/StarterPromise.jsx'
+import { isGuestActive } from '../../core/guestMode.js'
+import { GuestBackupCard } from '../../components/GuestBackup.jsx'
 
 export default function PlanScreen({ isDemo, accountUserId }) {
   const { t, lang } = useT()
@@ -25,7 +33,7 @@ export default function PlanScreen({ isDemo, accountUserId }) {
   usePlan() // vuelve a pintar si el plan cambia (empezar la prueba desde la tarjeta)
   const plan = getLicensePlan()
   const isPro = isPaidPlan(plan)
-  // Prueba de 14 días sin tarjeta: es Pro, pero no hay suscripción que cancelar
+  // Prueba de 30 días sin tarjeta: es Pro, pero no hay suscripción que cancelar
   // ni licencia que desactivar; se puede comprar durante la prueba.
   const info = getLicenseInfo()
   const noCardTrial = isPro && !!info?.noCard
@@ -54,7 +62,12 @@ export default function PlanScreen({ isDemo, accountUserId }) {
         <Setting id="license" style={isPro ? srow : { ...srow, borderBottom: 'none' }}>
           <div><div style={slbl}>{t('settings.license.label', { plan: label })}</div><div style={ssub}>{t('settings.license.sub')}</div></div>
         </Setting>
-        {isPro && (
+        {noCardTrial && (
+          <Setting id="cancel" style={{ ...srow, borderBottom: 'none' }}>
+            <TrialCancelHelp endsAt={trialEnds} />
+          </Setting>
+        )}
+        {isPro && !noCardTrial && (
           <Setting id="cancel" style={{ ...srow, borderBottom: 'none' }}>
             <div><div style={slbl}>{t('settings.cancelSub.label')}</div><div style={ssub}>{t('settings.cancelSub.sub')}</div></div>
             <Btn variant="ghost" size="sm" onClick={() => window.open(cancelUrl(lang), '_blank', 'noopener,noreferrer')}>{t('settings.cancelSub.btn')}</Btn>
@@ -72,6 +85,7 @@ export default function PlanScreen({ isDemo, accountUserId }) {
         <Setting id="license" style={srow}>
           <div><div style={slbl}>{tt('proTrial.plan.label', { date })}</div><div style={ssub}>{tt('proTrial.plan.sub')}</div></div>
         </Setting>
+        <Setting id="cancel" style={srow}><TrialCancelHelp endsAt={trialEnds} /></Setting>
         <Setting id="upgrade" style={{ borderBottom: 'none' }}><UpgradeCard subStyle={ssub} /></Setting>
       </div>
     )
@@ -80,9 +94,13 @@ export default function PlanScreen({ isDemo, accountUserId }) {
   if (!isPro) {
     return (
       <div>
+        {isGuestActive() && <div style={{ marginBottom: 12 }}><GuestBackupCard /></div>}
         <Setting id="upgrade"><UpgradeCard subStyle={ssub} /></Setting>
         <Setting id="license" style={{ ...srow, borderBottom: 'none' }}>
-          <div><div style={slbl}>{t('settings.plan.starter.label')}</div><div style={ssub}>{t('settings.plan.starter.sub')}</div></div>
+          <div>
+            <div style={slbl}>{t('settings.plan.starter.label')}</div><div style={ssub}>{t('settings.plan.starter.sub')}</div>
+            <StarterPromise style={{ marginTop: 6 }} />
+          </div>
         </Setting>
       </div>
     )

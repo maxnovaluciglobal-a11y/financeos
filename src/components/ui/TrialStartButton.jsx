@@ -1,4 +1,4 @@
-// src/components/ui/TrialStartButton.jsx — "Empezar 14 días de Pro" (sin tarjeta).
+// src/components/ui/TrialStartButton.jsx — "Empezar 30 días de Pro" (sin tarjeta).
 // Lo usan la hoja que sigue al onboarding, ProGate, Ajustes › Suscripción y plan y
 // la pantalla de planes (LicenseGate, con labelKey 'proTrial.tryFree').
 // El servidor decide si la cuenta puede empezarla (core/proTrial.js); al empezar,
@@ -15,6 +15,7 @@ import config from '../../config.js'
 import { startProTrial } from '../../core/proTrial.js'
 import { trackEvent } from '../../utils/webAnalytics.js'
 import { useTrialUiT } from '../proTrial/uiDict.js'
+import { isGuestActive, leaveGuestForSignup } from '../../core/guestMode.js'
 
 export default function TrialStartButton({ className = 'fos-btn-primary', style, onStarted, onError, errorBelow = true, source = 'gate', labelKey = 'settings.upgrade.btn' }) {
   const { lang } = useT()
@@ -28,6 +29,9 @@ export default function TrialStartButton({ className = 'fos-btn-primary', style,
 
   async function start() {
     if (busy) return
+    // Sin cuenta («Probar sin cuenta»): la prueba es de una cuenta; primero se crea
+    // (lo anotado se conserva, core/guestMode.js).
+    if (isGuestActive()) { leaveGuestForSignup(); return }
     setBusy(true)
     fail('')
     const r = await startProTrial()

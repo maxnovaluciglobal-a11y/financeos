@@ -13,11 +13,13 @@
 // NPS > reseña > recorrido > novedades. Se aplica con el momento en que cada
 // una reserva: el cambio de cuenta, al montar; la prueba y la NPS, a los 4 s
 // (la NPS además espera a que no haya aviso de la prueba pendiente); los
-// avisos, al guardar un movimiento; las de menor prioridad no reservan antes
+// avisos, al crear el primer pago fijo; las de menor prioridad no reservan antes
 // de AUTO_SHEET_LOW_DELAY_MS desde que arrancó la sesión (lowPriorityDelay),
 // así las de arriba llegan antes. Pasado ese rato no esperan nada: la pregunta
 // "¿Primera vez…?" de una pantalla que se abre más tarde sale como siempre.
-export const AUTO_SHEET_PRIORITY = ['switch', 'trial', 'push', 'local', 'nps', 'review', 'tour', 'news']
+// 'guest' (18-dic-2026): «Crea tu cuenta para respaldar tus datos», sin cuenta, al
+// guardar el 3.er movimiento (core/guestMode.js).
+export const AUTO_SHEET_PRIORITY = ['switch', 'trial', 'push', 'local', 'guest', 'nps', 'review', 'tour', 'news']
 // Más que el SHOW_DELAY_MS de 4 s de ProTrialNotices y NpsPrompt.
 export const AUTO_SHEET_LOW_DELAY_MS = 6000
 

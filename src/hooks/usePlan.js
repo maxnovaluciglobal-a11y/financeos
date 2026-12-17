@@ -26,7 +26,7 @@ export function usePlan() {
   return {
     plan,
     // Pro pagado, Enterprise, la licencia de pago único de antes y la prueba de
-    // 14 días sin tarjeta (una licencia Pro con vencimiento) abren lo mismo.
+    // 30 días sin tarjeta (una licencia Pro con vencimiento) abren lo mismo.
     isPro: isPaidPlan(plan),
     isEnterprise: plan === 'enterprise',
     isStarter: plan === 'starter',

@@ -17,7 +17,7 @@
 //  - C-26: hasta tener 1 ingreso y 3 gastos, el IQ Score no muestra número ni
 //    estado: «Tu IQ Score aparece con más datos» y qué falta (utils/iqReady.js).
 //  - C-09: la oferta de la prueba de Pro es el cierre del paso: «Ir al inicio» e
-//    «Ir al inicio con 14 días de Pro» (solo web, con la prueba sin tarjeta y la
+//    «Ir al inicio con 30 días de Pro» (solo web, con la prueba sin tarjeta y la
 //    cuenta todavía elegible; mismo start_pro_trial de siempre). El día del
 //    onboarding ya no sale la hoja aparte de ProTrialNotices: terminar el
 //    onboarding la da por vista (la prueba sigue en Ajustes y en cada ProGate).
@@ -32,6 +32,7 @@ import { useBackDismiss } from '../hooks/useBackDismiss.js'
 import { profileTemplateSettings } from '../data/templates.js'
 import CountryBadge from './CountryBadge.jsx'
 import { COUNTRIES, PRIMARY_COUNTRIES, countryKey, suggestedCurrency } from '../data/countries.js'
+import { readSignupHint } from '../utils/signupHint.js'
 import { languageForCountry, initialOnboardingCountry } from '../i18n/region.js'
 import config from '../config.js'
 import { buildSeed, currentMonth, fmtMoneyFor, currencyDecimals, fmtDecimal } from '../utils/index.js'
@@ -176,7 +177,7 @@ export default function Onboarding({ onComplete }) {
   const [busy, setBusy] = useState(false)
   const [answers, setAnswers] = useState(() => {
     const hasData = [incomes, expenses, debts, goals].some(a => Array.isArray(a) && a.length > 0)
-    const country = initialOnboardingCountry({ saved: saved?.answers?.country, settings, hasData })
+    const country = initialOnboardingCountry({ saved: saved?.answers?.country, settings, hasData, hint: readSignupHint()?.country })
     return {
       country,
       currency: saved?.answers?.currency || (country ? (country === settings.country && settings.currency) || suggestedCurrency(country) : settings.currency),
@@ -186,7 +187,7 @@ export default function Onboarding({ onComplete }) {
   const [allCountries, setAllCountries] = useState(() => !!answers.country && !PRIMARY_COUNTRIES.includes(answers.country))
   // Moneda e idioma plegados: ya vienen sugeridos por el país y el sistema.
   const [showFormat, setShowFormat] = useState(false)
-  // C-09: «Ir al inicio con 14 días de Pro» solo en la web (la app de tienda no
+  // C-09: «Ir al inicio con 30 días de Pro» solo en la web (la app de tienda no
   // ofrece Pro) y si el servidor dice que la cuenta puede empezar la prueba.
   const trialAllowed = config.pricing.noCardTrial === true && canShowWebCheckout() && canShowProMarketing()
   const [trialEligible, setTrialEligible] = useState(false)

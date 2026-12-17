@@ -9,6 +9,7 @@ import { reconcileRules } from '../../utils/recurringSources.js'
 import { planConfirmations } from '../../utils/recurringConfirm.js'
 import { stripDeviceOnlySettings, mergeIncomingSettings } from '../../utils/money.js'
 import { regionDefaults } from '../../i18n/region.js'
+import { readSignupHint } from '../../utils/signupHint.js'
 import { unifyCategoryPayload } from '../../utils/categoryAliases.js'
 import { convertLegacyColorPayload } from '../../utils/legacyColors.js'
 import { dbNameForActiveAccount } from '../deviceOwner.js'
@@ -141,8 +142,10 @@ export const DEFAULT_SETTINGS = {
 // salen del navegador (i18n/region.js) para que AuthGate, LicenseGate y el
 // primer paso del onboarding ya se vean en el idioma del usuario. Con ajustes
 // guardados esto no participa: lo guardado manda siempre.
-export function firstRunSettings(locales) {
-  return { ...DEFAULT_SETTINGS, ...regionDefaults(locales) }
+// 0.1 (18-dic-2026): lo que trae el enlace del demo («Empezar», ?lang=&cur=&country=,
+// utils/signupHint.js) va por encima del navegador.
+export function firstRunSettings(locales, hint = readSignupHint()) {
+  return { ...DEFAULT_SETTINGS, ...regionDefaults(locales), ...(hint || {}) }
 }
 
 export async function getSettings() {

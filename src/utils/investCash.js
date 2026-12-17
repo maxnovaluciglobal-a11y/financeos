@@ -149,3 +149,28 @@ export function cashBook(ops, holdings, { ccyOf, priceOf, toUsd }) {
     usesCash: list.some(t => t.type === 'deposit' || t.type === 'withdrawal' || t.cash === true),
   }
 }
+
+// Los aportes con su fecha (para "¿De dónde viene tu ganancia?" en moneda
+// local, utils/investGainSplit.js): los mismos movimientos que suman en
+// `contributed` (depósitos, retiros en negativo y compras o ventas que no
+// pasaron por el efectivo), cada uno en US$ y con su tipo de cambio propio si
+// lo trae (op.fx). Las posiciones sin operaciones (opening) no tienen fecha:
+// quedan fuera y quien llama lo compara con `contributed`.
+// → { flows: [{ date, usd, ccy, fx }], excluded }
+export function contributionFlows(ops, { ccyOf, toUsd }) {
+  const list = (ops || []).slice().sort(byDateThenId)
+  const legacy = hasDeposits(list)
+  const flows = []
+  let excluded = 0
+  for (const t of list) {
+    const ext = (t.type === 'buy' || t.type === 'sell') && !usesCash(t, legacy)
+    if (t.type !== 'deposit' && t.type !== 'withdrawal' && !ext) continue
+    const ccy = opCcy(t, ccyOf)
+    const usd = flowUsd(t, ccy, toUsd)
+    if (usd == null) { excluded++; continue }
+    const sign = t.type === 'withdrawal' || t.type === 'sell' ? -1 : 1
+    const fx = Number(t.fx)
+    flows.push({ date: String(t.date || '').slice(0, 10), usd: sign * usd, ccy: ccy || null, fx: t.fx != null && Number.isFinite(fx) && fx > 0 ? fx : null })
+  }
+  return { flows, excluded }
+}

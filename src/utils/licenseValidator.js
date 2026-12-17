@@ -58,7 +58,7 @@ function withTimeout(promiseLike, ms) {
 })()
 
 // Lo que la app guarda de la respuesta de validate_license. trial / noCard
-// (migración 20261126000000): la licencia es la prueba de 14 días; noCard, la
+// (migración 20261126000000): la licencia es la prueba de 30 días; noCard, la
 // que se empieza en la app sin tarjeta (reverse trial).
 export function licenseFields(data) {
   return {
@@ -151,7 +151,7 @@ export function getLicenseInfo() {
 }
 // ¿Esta cuenta tiene Pro en este dispositivo? Una licencia validada por el
 // servidor con un plan pago: Pro comprado, Enterprise, la de pago único de antes
-// o la prueba de 14 días sin tarjeta (que también es una licencia, emitida por
+// o la prueba de 30 días sin tarjeta (que también es una licencia, emitida por
 // start_pro_trial y atada a la cuenta). Sync, avisos del navegador y el reporte
 // por correo se apoyan en esto; el servidor vuelve a validar cada llamada.
 export function hasProEntitlement() {

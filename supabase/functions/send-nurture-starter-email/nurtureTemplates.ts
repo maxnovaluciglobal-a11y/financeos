@@ -60,7 +60,7 @@ export const STARTER_TEMPLATES: Record<EmailLang, Record<StarterStep, StarterCop
     },
     day5: {
       subject: "Qué diferencia a Starter de Pro en la práctica",
-      preheader: "Lo que suma Pro sobre Starter, sin rodeos, y la prueba de 14 días.",
+      preheader: "Lo que suma Pro sobre Starter, sin rodeos, y la prueba de 30 días.",
       body: `
     <h2>Sin testimonios inventados</h2>
     <p>Hola,</p>
@@ -76,8 +76,8 @@ export const STARTER_TEMPLATES: Record<EmailLang, Record<StarterStep, StarterCop
     — Herramientas fiscales de tu país<br>
     — Sincronización cifrada entre tus dispositivos</p>
     <p>Si tu situación es simple, con Starter no te falta nada. Si quieres proyectar tu flujo antes de una decisión grande o usar las herramientas fiscales de tu país, ahí es donde Pro suma.</p>
-    <p>Puedes probarlo 14 días gratis y sin tarjeta: la prueba la empiezas tú y, al terminar, vuelves a Starter sin que se cobre nada.</p>
-    ${emailButton(appLink("upgrade", "starter-d5"), `Probar Pro 14 días gratis →`)}
+    <p>Puedes probarlo 30 días gratis y sin tarjeta: la prueba la empiezas tú y, al terminar, vuelves a Starter sin que se cobre nada.</p>
+    ${emailButton(appLink("upgrade", "starter-d5"), `Probar Pro 30 días gratis →`)}
     <p style="${EMAIL_MUTED_STYLE}">Si no es para ti, sigues en Starter sin perder nada de lo que ya armaste.</p>
     `,
     },
@@ -112,7 +112,7 @@ export const STARTER_TEMPLATES: Record<EmailLang, Record<StarterStep, StarterCop
     },
     day5: {
       subject: "What separates Starter from Pro in practice",
-      preheader: "What Pro adds to Starter, plainly, and the 14-day trial.",
+      preheader: "What Pro adds to Starter, plainly, and the 30-day trial.",
       body: `
     <h2>No made-up testimonials</h2>
     <p>Hello,</p>
@@ -128,8 +128,8 @@ export const STARTER_TEMPLATES: Record<EmailLang, Record<StarterStep, StarterCop
     — Tax tools for your country<br>
     — Encrypted sync across your devices</p>
     <p>If your situation is simple, staying on Starter leaves nothing missing. If you want to project your cash flow before a big decision or use the tax tools for your country, that is where Pro adds something.</p>
-    <p>You can try it free for 14 days with no card: you start the trial yourself and, when it ends, you go back to Starter with nothing charged.</p>
-    ${emailButton(appLink("upgrade", "starter-d5"), `Try Pro free for 14 days →`)}
+    <p>You can try it free for 30 days with no card: you start the trial yourself and, when it ends, you go back to Starter with nothing charged.</p>
+    ${emailButton(appLink("upgrade", "starter-d5"), `Try Pro free for 30 days →`)}
     <p style="${EMAIL_MUTED_STYLE}">If it's not for you, you stay on Starter without losing anything you have set up.</p>
     `,
     },
@@ -164,7 +164,7 @@ export const STARTER_TEMPLATES: Record<EmailLang, Record<StarterStep, StarterCop
     },
     day5: {
       subject: "O que diferencia o Starter do Pro na prática",
-      preheader: "O que o Pro soma ao Starter, sem rodeios, e o teste de 14 dias.",
+      preheader: "O que o Pro soma ao Starter, sem rodeios, e o teste de 30 dias.",
       body: `
     <h2>Sem depoimentos inventados</h2>
     <p>Olá,</p>
@@ -180,8 +180,8 @@ export const STARTER_TEMPLATES: Record<EmailLang, Record<StarterStep, StarterCop
     — Ferramentas fiscais do seu país<br>
     — Sincronização criptografada entre seus dispositivos</p>
     <p>Se a sua situação é simples, ficar no Starter não deixa nada faltando. Se você quer projetar seu fluxo antes de uma decisão grande ou usar as ferramentas fiscais do seu país, é aí que o Pro soma.</p>
-    <p>Você pode testá-lo por 14 dias grátis e sem cartão: você mesmo começa o teste e, ao terminar, volta ao Starter sem nenhuma cobrança.</p>
-    ${emailButton(appLink("upgrade", "starter-d5"), `Testar o Pro grátis por 14 dias →`)}
+    <p>Você pode testá-lo por 30 dias grátis e sem cartão: você mesmo começa o teste e, ao terminar, volta ao Starter sem nenhuma cobrança.</p>
+    ${emailButton(appLink("upgrade", "starter-d5"), `Testar o Pro grátis por 30 dias →`)}
     <p style="${EMAIL_MUTED_STYLE}">Se não for para você, você continua no Starter sem perder nada do que já montou.</p>
     `,
     },
@@ -216,7 +216,7 @@ export const STARTER_TEMPLATES: Record<EmailLang, Record<StarterStep, StarterCop
     },
     day5: {
       subject: "Was Starter und Pro in der Praxis unterscheidet",
-      preheader: "Was Pro gegenüber Starter bietet, ohne Umschweife, und der 14-tägige Test.",
+      preheader: "Was Pro gegenüber Starter bietet, ohne Umschweife, und der 30-tägige Test.",
       body: `
     <h2>Keine erfundenen Erfahrungsberichte</h2>
     <p>Guten Tag,</p>
@@ -232,8 +232,8 @@ export const STARTER_TEMPLATES: Record<EmailLang, Record<StarterStep, StarterCop
     — Steuerwerkzeuge für Ihr Land<br>
     — Verschlüsselte Synchronisierung zwischen Ihren Geräten</p>
     <p>Wenn Ihre Situation einfach ist, fehlt Ihnen in Starter nichts. Wenn Sie Ihren Cashflow vor einer großen Entscheidung durchrechnen oder die Steuerwerkzeuge für Ihr Land nutzen möchten, bringt Pro etwas.</p>
-    <p>Sie können Pro 14 Tage kostenlos und ohne Karte testen: Sie starten den Test selbst, und danach wechseln Sie zu Starter zurück, ohne dass etwas berechnet wird.</p>
-    ${emailButton(appLink("upgrade", "starter-d5"), `Pro 14 Tage kostenlos testen →`)}
+    <p>Sie können Pro 30 Tage kostenlos und ohne Karte testen: Sie starten den Test selbst, und danach wechseln Sie zu Starter zurück, ohne dass etwas berechnet wird.</p>
+    ${emailButton(appLink("upgrade", "starter-d5"), `Pro 30 Tage kostenlos testen →`)}
     <p style="${EMAIL_MUTED_STYLE}">Wenn es nicht passt, bleiben Sie bei Starter, ohne etwas von dem zu verlieren, was Sie bereits eingerichtet haben.</p>
     `,
     },

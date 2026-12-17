@@ -45,6 +45,8 @@ import { useTrialUiT } from '../../components/proTrial/uiDict.js'
 import config from '../../config.js'
 import { useT } from '../../i18n/useT.js'
 import { helpUrl } from '../../utils/landingUrls.js'
+import { isGuestActive } from '../../core/guestMode.js'
+import { GuestBackupCard } from '../../components/GuestBackup.jsx'
 
 const ICONS = {
   profile: UserRound, currency: Coins, appearance: Palette, templates: LayoutTemplate, categories: Tags, features: Sparkles, investments: ChartLine, autoEntry: Zap,
@@ -255,6 +257,8 @@ export default function Settings({ setPage } = {}) {
   return (
     <div className="stack">
       <PageHeader title={t('settings.title')} sub={t('settings.sub')} />
+      {/* Decisión 7 (18-dic-2026): sin cuenta, la cuenta como respaldo (core/guestMode.js). */}
+      {!isDemo && isGuestActive() && <GuestBackupCard />}
 
       <div data-tour="set-search" role="search" style={{ position: 'relative' }}>
         <label htmlFor="settings-search" className="sr-only">{t('settings.search.label')}</label>

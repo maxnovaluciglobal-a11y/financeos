@@ -106,6 +106,19 @@ export default defineConfig({
           { name: 'Importar movimientos', short_name: 'Importar', url: '/app/?open=import', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }] },
           { name: 'Ver el resumen del mes', short_name: 'Inicio', url: '/app/?open=dashboard', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }] },
         ],
+        // "Compartir a moyiq" (P4, decisión 8: solo dentro del teléfono, sin
+        // servidor). Con la PWA instalada en Android (Chrome), moyiq aparece en
+        // la hoja de compartir: un mensaje de WhatsApp o un SMS del banco abre
+        // /app/share?text=… y el "+" con el texto interpretado en el dispositivo
+        // (utils/shareIntake.js). GET: con la PWA instalada el service worker
+        // responde la navegación con el index precacheado (navigateFallback), así
+        // que el texto no llega a Vercel; sin SW, vercel.json (/app/(.*)) sirve el
+        // mismo index. main.jsx limpia la URL antes del primer render.
+        share_target: {
+          action: '/app/share',
+          method: 'GET',
+          params: { title: 'title', text: 'text', url: 'url' },
+        },
       },
       workbox: {
         // FIX pantalla negra (2026-07-11): el SW nuevo toma control INMEDIATO al
