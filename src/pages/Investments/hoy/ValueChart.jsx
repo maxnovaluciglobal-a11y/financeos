@@ -9,6 +9,9 @@
 // texto del período.
 // `scene` (uiFlags.investScene, 14-dic-2026): dibujado dentro de la escena
 // morada de Resumen, sin tarjeta, con la línea en lima (hoy.module.css).
+// Rediseño del 17-dic-2026 (`compact`, dentro de InvestHero): pocos períodos
+// (`ranges`) y el índice como un interruptor de texto ("Comparar con S&P
+// 500") en vez de la fila de chips "Sin índice / S&P 500".
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, Equal, RefreshCw } from 'lucide-react'
 import { useT } from '../../../i18n/useT.js'
@@ -58,7 +61,7 @@ function useWidth(ref) {
 
 // points: serie ya recortada al período; index: rebasada o null; invested: US$.
 // state: 'loading' · 'error' · 'short' (sin historia suficiente) · 'ready'.
-export default function ValueChart({ points, index, invested, range, cmp, cmpOptions, onRange, onCmp, state, notes = [], calcNotes = [], money, money0, onRetry, scene = false }) {
+export default function ValueChart({ points, index, invested, range, cmp, cmpOptions, onRange, onCmp, state, notes = [], calcNotes = [], money, money0, onRetry, scene = false, ranges = PVH_RANGES, compact = false }) {
   const { t } = useT()
   const { m } = useMoney()
   const box = useRef(null)
@@ -124,16 +127,18 @@ export default function ValueChart({ points, index, invested, range, cmp, cmpOpt
   const vsStart = p && points[0].v > 0 ? (p.v - points[0].v) / points[0].v : 0
 
   return (
-    <section className={s.card} aria-labelledby="hoy-pvh-title" data-scene={scene || undefined}>
+    <section className={s.card} aria-labelledby="hoy-pvh-title" data-scene={scene || undefined} data-compact={compact || undefined}>
       <div className={s.cardHead}>
         <h2 id="hoy-pvh-title" className={scene ? 'sr-only' : s.cardTitle}>{t('invest.hoy.pvh.title')}</h2>
-        <div className={s.chips} role="group" aria-label={t('invest.hoy.pvh.cmpLabel')}>
-          {(cmpOptions || PVH_CMP).map(c => (
-            <button key={c || 'none'} type="button" className={s.chip} aria-pressed={cmp === c} onClick={() => onCmp(c)}>
-              {c ? t(`invest.hoy.pvh.cmp.${c}`) : t('invest.hoy.pvh.cmp.none')}
-            </button>
-          ))}
-        </div>
+        {!compact && (
+          <div className={s.chips} role="group" aria-label={t('invest.hoy.pvh.cmpLabel')}>
+            {(cmpOptions || PVH_CMP).map(c => (
+              <button key={c || 'none'} type="button" className={s.chip} aria-pressed={cmp === c} onClick={() => onCmp(c)}>
+                {c ? t(`invest.hoy.pvh.cmp.${c}`) : t('invest.hoy.pvh.cmp.none')}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className={s.pvhRead} aria-hidden="true">
@@ -205,10 +210,15 @@ export default function ValueChart({ points, index, invested, range, cmp, cmpOpt
 
       <div className={s.pvhBottom}>
         <div className={s.chips} role="group" aria-label={t('invest.hoy.pvh.rangeLabel')}>
-          {PVH_RANGES.map(r => (
+          {ranges.map(r => (
             <button key={r} type="button" className={s.chip} aria-pressed={range === r} onClick={() => onRange(r)}>{t(`invest.hoy.pvh.range.${r}`)}</button>
           ))}
         </div>
+        {compact && (cmpOptions || PVH_CMP).filter(Boolean).map(c => (
+          <button key={c} type="button" className={s.cmpToggle} aria-pressed={cmp === c} onClick={() => onCmp(cmp === c ? '' : c)} data-testid="pvh-cmp-toggle">
+            <span className={s.cmpBox} aria-hidden="true" />{t('invest.hero.cmp', { ix: t(`invest.hero.cmp.${c}`) })}
+          </button>
+        ))}
         <p className={s.pvhKeys} aria-hidden="true">
           <span><i className={s.keyLine} />{t(scene ? 'invest.hoy.pvh.key.positions' : 'invest.hoy.pvh.key.value')}</span>
           <span><i className={s.keyInv} />{t('invest.hoy.pvh.invested')}</span>

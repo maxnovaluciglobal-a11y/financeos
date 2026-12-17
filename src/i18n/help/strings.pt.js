@@ -232,7 +232,7 @@ export default {
 
     'help.g.investments.summary': "Sua carteira de investimentos em um olhar. É informação, não consultoria de investimentos.",
     'help.g.investments.s1': "Veja o valor estimado da sua carteira e de quando é o dado.",
-    'help.g.investments.s2': "Navegue entre Resumo, Carteira, Mercado, Seguindo e Planejar.",
+    'help.g.investments.s2': "Navegue entre Resumo, Carteira, Mercado e Planejar.",
     'help.g.investments.s3': "Toque na lupa e busque um símbolo para abrir a ficha dele.",
     'help.g.investments.s4': "No rodapé de cada aba, «Abrir a ajuda de Investimentos» explica cada uma.",
     'help.g.investments.tip1': "É um módulo opcional: ativa e desativa em Configurações › Funções.",
@@ -305,7 +305,7 @@ export default {
     'tour.inv.hero.title': "O valor da sua carteira",
     'tour.inv.hero.body': "Um valor estimado, com a hora do dado. É informação, não consultoria.",
     'tour.inv.tabs.title': "As abas",
-    'tour.inv.tabs.body': "Resumo, Carteira, Mercado, Seguindo e Planejar.",
+    'tour.inv.tabs.body': "Resumo, Carteira, Mercado (Minha lista, Descobrir e Notícias e índices) e Planejar.",
     'tour.inv.tools.title': "Visão e busca",
     'tour.inv.tools.body': "Mude a visão ou toque na lupa para buscar um símbolo.",
     'tour.subs.kpis.title': "O que você paga",

@@ -166,3 +166,11 @@
 .srcLine summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: 6px; }
 .srcLink { font-weight: 600; color: var(--info); text-decoration: underline; text-underline-offset: 2px; }
 .srcLine > p { margin: 0 0 6px; }
+
+/* Noticias e índices (17-dic-2026): la tarjeta morada arriba de la pantalla. */
+.withHero { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+/* Minigráfico del S&P 500 dentro de la tarjeta: blanco sobre el degradado
+   (la dirección va en el texto y en el aria-label, no solo en el color). */
+.heroSpark { width: 100%; height: auto; }
+.heroSpark path { stroke: var(--on-grad-text); }
+.heroSpark circle { fill: var(--color-accent); }

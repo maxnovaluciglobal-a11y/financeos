@@ -90,11 +90,6 @@
 /* ── Con la escena (uiFlags.investScene): pestañas + lupa en una fila ── */
 .tabRow { display: flex; align-items: center; gap: 8px; }
 .tabRow > .tabs { flex: 1; min-width: 0; }
-.back {
-  align-self: flex-start; display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 12px 0 6px;
-  border: 0; border-radius: 999px; background: var(--fill); color: var(--tx); font: inherit; font-size: var(--t-subhead); font-weight: 600; cursor: pointer;
-}
-.back:focus-visible { outline: 2px solid var(--focus, var(--tx)); outline-offset: 2px; }
 /* 4 pestañas en 390 px: un poco menos de aire para que entren sin fundido. */
 .tabs[data-count="4"] .tab { padding: 8px 6px; }
 /* Con la lupa al lado (todas las pestañas salvo Resumen) las 4 no entraban a

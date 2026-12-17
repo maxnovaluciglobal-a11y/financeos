@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { readChartLayers, writeChartLayers, LAYERS_KEY, chartLayersStorage } from './investChartLayers.js'
+import { readChartLayers, writeChartLayers, LAYERS_KEY, chartLayersStorage, readChartMode, writeChartMode, MODE_KEY } from './investChartLayers.js'
 
 const mem = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) } }
 
@@ -37,5 +37,27 @@ describe('chartLayersStorage: el demo usa su propia tienda', () => {
     } finally {
       globalThis.localStorage = prevL; globalThis.sessionStorage = prevS
     }
+  })
+})
+
+// 17-dic-2026: la ficha abre con la línea simple; las velas, solo si la persona las eligió.
+describe('tipo de gráfico de la ficha', () => {
+  it('por defecto, simple (también sin tienda o con valores ajenos)', () => {
+    expect(readChartMode(mem())).toBe('simple')
+    expect(readChartMode(null)).toBe('simple')
+    const s = mem(); s.setItem(MODE_KEY, 'candles')
+    expect(readChartMode(s)).toBe('simple')
+  })
+  it('recuerda el avanzado y la vuelta al simple', () => {
+    const s = mem()
+    writeChartMode('advanced', s)
+    expect(readChartMode(s)).toBe('advanced')
+    writeChartMode('simple', s)
+    expect(readChartMode(s)).toBe('simple')
+    writeChartMode('raro', s)
+    expect(s.getItem(MODE_KEY)).toBe('simple')
+  })
+  it('la clave es de la cuenta (fos_*) y no lleva ticker', () => {
+    expect(MODE_KEY).toMatch(/^fos_invest_/)
   })
 })

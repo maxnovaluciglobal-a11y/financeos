@@ -3,14 +3,17 @@
 // ficha), de a 4 en paralelo. En el demo, demoMarketApi: datos reales y, si
 // una pieza no responde, la de ejemplo marcada (isSample). Nada se guarda en
 // el dispositivo.
+// Desde el 17-dic-2026 la historia sale de reglas/readingSource.js, la misma
+// fuente que Resumen ("Tu plan de compras hoy"): en el demo, demoHoyApi (antes
+// demoMarketApi, cuyo respaldo de ejemplo era otra serie y daba otra media).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { investApi } from '../../../core/investApi.js'
-import { demoMarketApi, isSample } from '../../../demo/demoMarketApi.js'
-import { historySymbol, runLimited } from '../../../utils/investHoy.js'
-import { readSignal } from './signals.js'
+import { isSample } from '../../../demo/demoMarketApi.js'
+import { runLimited } from '../../../utils/investHoy.js'
+import { readingApi, readingRows } from '../reglas/readingSource.js'
+import { readingOf } from './signals.js'
 
 export function useReadings({ demo = false, items = [] } = {}) {
-  const api = demo ? demoMarketApi : investApi
+  const api = readingApi(demo)
   const key = items.map(i => `${i.t}:${i.type || ''}`).join(',')
   const list = useMemo(() => items, [key]) // eslint-disable-line react-hooks/exhaustive-deps -- la clave resume la lista
   const [st, setSt] = useState({ key: '', phase: 'idle', readings: {}, sample: [] })
@@ -22,7 +25,7 @@ export function useReadings({ demo = false, items = [] } = {}) {
     const my = ++run.current
     setSt(s => ({ key, phase: 'loading', readings: s.key === key ? s.readings : {}, sample: [] }))
     runLimited(list.map(it => async () => {
-      const rows = await api.history(historySymbol(it), '1y', '1d')
+      const rows = await readingRows(api, it)
       return rows
     }), 4, () => my === run.current).then(out => {
       if (my !== run.current) return
@@ -30,7 +33,7 @@ export function useReadings({ demo = false, items = [] } = {}) {
       const sample = []
       list.forEach((it, i) => {
         const rows = out[i]
-        readings[it.t] = rows ? readSignal(rows.map(r => r.close), { crypto: it.type === 'Crypto' }) : null
+        readings[it.t] = readingOf(rows, { crypto: it.type === 'Crypto' })
         if (rows && isSample(rows)) sample.push(it.t)
       })
       const failed = out.every(r => r == null)

@@ -264,16 +264,24 @@ describe('pantalla Posiciones', () => {
     // El resultado no se pierde: lo dice el total de la lista.
     expect(html).toContain('Resultado (si vendieras hoy)')
   })
-  it('orden: banda con la moneda, la lista, el total, Agregar y después la asignación', () => {
+  // Plantilla común (17-dic-2026): tarjeta morada (moneda en la esquina, valor
+  // sin efectivo, torta por tipo, límite en una línea) → Agregar (única acción
+  // principal) y Exportar → lista → total. Sin selector de moneda ni barra al pie.
+  it('orden: tarjeta con la moneda y la torta, Agregar, la lista y el total', () => {
     const html = render(false, 'esencial')
     const at = (k) => html.indexOf(k)
-    expect(at('Cifras en USD')).toBeGreaterThan(-1)
-    expect(at('Cifras en USD')).toBeLessThan(at('Tus posiciones'))
-    expect(at('Mayor peso')).toBeLessThan(at('Tus posiciones'))
+    expect(at('data-hero="pf-hero"')).toBeGreaterThan(-1)
+    expect(at('data-hero="pf-hero"')).toBeLessThan(at('Cifras en USD'))
+    expect(html).toContain('Valor de tus posiciones (sin efectivo)')
+    expect(html).toMatch(/role="img" aria-label="Por tipo de activo: Cripto 83\s%, Acciones 17\s%"/)
+    expect(at('Cifras en USD')).toBeLessThan(at('data-hero-actions'))
+    expect(html.match(/data-primary/g)).toHaveLength(1)
+    expect(at('>Agregar<')).toBeLessThan(at('Tus posiciones'))
+    expect(at('>Exportar<')).toBeLessThan(at('Tus posiciones'))
     expect(at('Tus posiciones')).toBeLessThan(at('>Total<'))
-    expect(at('>Total<')).toBeLessThan(at('>Agregar<'))
-    expect(at('>Agregar<')).toBeLessThan(at('Por tipo de activo'))
-    expect(at('Por tipo de activo')).toBeLessThan(at('Fuentes y licencias'))
+    expect(at('>Total<')).toBeLessThan(at('Fuentes y licencias'))
+    expect(html).not.toContain('Moneda de las cifras')
+    expect(html).not.toContain('pf-alloc')
   })
   it('cada fila es un botón que abre la ficha en Mi posición, sin desplegable', () => {
     const calls = []

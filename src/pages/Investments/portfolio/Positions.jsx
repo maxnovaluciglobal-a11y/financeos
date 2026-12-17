@@ -10,11 +10,18 @@
 // utils/investPositions.js). Dirección siempre con flecha + signo + texto. En
 // la vista esencial (utils/investView.js) no se muestran el riesgo al stop ni el
 // capital de referencia: siguen en Vista completa.
+// Rediseño del 17-dic-2026 (etapa 1): la tarjeta morada común (InvestHero)
+// con "Valor de tus posiciones (sin efectivo)", la cifra, una oración (hoy y
+// cuántas posiciones), la torta por tipo de activo (antes la barra del pie) y
+// el aviso del límite en una línea chica; debajo "Agregar" (principal) y
+// "Exportar"; luego las píldoras (PortfolioTab › frame) y la lista. La moneda
+// de las cifras pasó a Ajustes › Inversiones.
 import { useMemo, useState } from 'react'
 import { AlertTriangle, ArrowDown, ArrowUp, ChevronRight, Equal, Download, Plus, RefreshCw, Upload, FileJson, ListPlus, PlusCircle } from 'lucide-react'
+import Donut from '../../../components/charts/Donut.jsx'
+import InvestHero, { HeroActions } from '../hub/InvestHero.jsx'
 import Money from '../../../components/Money.jsx'
 import SheetSelect from '../../../components/ui/SheetSelect.jsx'
-import { DISPLAY_CCY } from '../../../utils/investValuation.js'
 import { allocation, concentrationAlternative } from '../../../utils/investPositions.js'
 import { isFractional } from '../../../utils/investPlan.js'
 import { driftHint, rebalanceBase } from '../../../utils/investRebalance.js'
@@ -27,7 +34,10 @@ import s from './portfolio.module.css'
 import { unitKey } from '../units.js'
 import NoteFold from '../../../components/ui/NoteFold.jsx'
 
-const TYPE_COLOR = { ETF: 'var(--cat-1)', Stock: 'var(--cat-2)', Crypto: 'var(--cat-3)', Otro: 'var(--cat-5)' }
+// Torta por tipo de activo sobre la tarjeta morada (Donut, variant="hero").
+const TYPE_TONE = { ETF: '0', Stock: '1', Crypto: '2', Otro: 'others' }
+// Sin plantilla (pruebas que pintan la sub-pestaña sola): todo seguido.
+export const plainFrame = ({ hero = null, buttons = null, children = null }) => <>{hero}{buttons}{children}</>
 
 export function Dir({ n, size = 14 }) {
   const Ic = n > 0 ? ArrowUp : n < 0 ? ArrowDown : Equal
@@ -107,7 +117,7 @@ function CapitalLine({ pb, fmt, disp, t }) {
   )
 }
 
-export default function Positions({ pb, fmt, disp, demo, t, actions, targets, view = 'esencial' }) {
+export default function Positions({ pb, fmt, disp, demo, t, actions, targets, view = 'esencial', frame = plainFrame }) {
   const [menu, setMenu] = useState(null) // 'add' | 'export'
   const { rows, totals } = pb.positions
   const showStop = shows(view, 'stop')
@@ -127,14 +137,14 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
   const altText = !alt ? '' : alt.none ? t('pf.band.altNone') : t(unitKey('pf.band.alt', alt.units), { units: fmt.units(alt.units), p: fmt.pct(alt.weight, { decimals: 1 }) })
   const busy = pb.phase === 'loading' || pb.market.phase === 'loading' || pb.market.phase === 'refreshing' || pb.phase === 'refreshing'
 
-  if (pb.phase === 'loading') return <p className={s.note} role="status">{t('pf.loading')}</p>
+  if (pb.phase === 'loading') return frame({ children: <p className={s.note} role="status">{t('pf.loading')}</p> })
   if (pb.phase === 'error') {
-    return (
+    return frame({ children: (
       <div className={s.notice} role="alert">
         {t(pb.error === 'session_required' ? 'pf.err.session_required' : 'pf.loadError')}
         <div className={s.noticeActions}><button type="button" className={s.btn} onClick={pb.reload}><RefreshCw size={16} aria-hidden="true" />{t('pf.retry')}</button></div>
       </div>
-    )
+    ) })
   }
 
   const addMenu = [
@@ -152,23 +162,16 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
   ]
   exportMenu.cancelLabel = t('pf.close')
 
-  const toolbar = (
-    <div className={s.toolbar}>
-      <button type="button" className={`${s.btn} ${s.btnPrimary}`} aria-haspopup="dialog" onClick={() => setMenu('add')}><PlusCircle size={18} aria-hidden="true" />{t('pf.add')}</button>
-      <button type="button" className={s.btn} aria-haspopup="dialog" onClick={() => setMenu('export')}><Download size={18} aria-hidden="true" />{t('pf.export')}</button>
-      <span className={s.toolbarGrow} />
-      <div className={s.field} style={{ minWidth: 110 }}>
-        <label htmlFor="pf-disp" className={s.fieldLabel}>{t('pf.dispCcy')}</label>
-        <SheetSelect id="pf-disp" className={s.select} value={actions.dispCcy} onChange={(e) => actions.setDispCcy(e.target.value)}>
-          {DISPLAY_CCY.map(c => <option key={c} value={c}>{c}</option>)}
-        </SheetSelect>
-      </div>
-      {(!demo || pb.market.sample === false) && (
-        <button type="button" className={s.iconBtn} onClick={pb.reload} disabled={busy} aria-label={t('pf.refresh')}>
-          <RefreshCw size={18} aria-hidden="true" className={busy ? s.spin : undefined} />
-        </button>
-      )}
-    </div>
+  const refresh = (!demo || pb.market.sample === false) ? (
+    <button type="button" className={s.iconBtn} onClick={pb.reload} disabled={busy} aria-label={t('pf.refresh')}>
+      <RefreshCw size={18} aria-hidden="true" className={busy ? s.spin : undefined} />
+    </button>
+  ) : null
+  const buttons = (
+    <HeroActions label={t('pf.hero.actions')}
+      primary={{ label: t('pf.add'), icon: PlusCircle, onClick: () => setMenu('add'), haspopup: 'dialog' }}
+      secondary={[{ key: 'export', label: t('pf.export'), icon: Download, onClick: () => setMenu('export'), haspopup: 'dialog' }]}
+      extra={refresh} />
   )
   const menus = (
     <>
@@ -178,7 +181,7 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
   )
 
   if (!rows.length) {
-    return (
+    return frame({ buttons, children: (
       <>
         <section className={s.empty} aria-labelledby="pf-empty-title">
           <h2 id="pf-empty-title" className={s.emptyTitle}>{t('pf.empty.title')}</h2>
@@ -193,50 +196,36 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
         {menus}
         <Sources t={t} src={src} fx={false} />
       </>
-    )
+    ) })
   }
 
   const n = rows.length
-  return (
-    <>
-      <section className={s.band} aria-labelledby="pf-band-title">
-        <div className={s.bandHead}>
-          <h2 id="pf-band-title" className="sr-only">{t('pf.band.label')}</h2>
-          <span className={s.bandCcy}>{t('pf.band.ccy', { ccy: fmt.dccy })}</span>
-        </div>
-        <div className={s.stat}>
-          <span className={s.statLabel}>{t('pf.band.value')}</span>
-          <span className={s.statValue}><Money>{fmt.money(totals.value)}</Money></span>
-          {fmt.dccy !== 'USD' && <span className={s.statSub}>≈ <Money>{fmt.inCcy(totals.value, 'USD')}</Money></span>}
-        </div>
-        {totals.dayPct != null && (
-          <div className={s.stat}>
-            <span className={s.statLabel}>{t('pf.band.day')}</span>
-            <span className={`${s.statValue} ${s.tone}`} data-tone={toneOf(totals.day)}><Dir n={totals.day} /> <Money>{fmt.money(totals.day, { signed: true })}</Money></span>
-            <span className={s.statSub}>{fmt.pct(totals.dayPct, { signed: true, decimals: 2 })}</span>
-          </div>
-        )}
-        {top && (
-          <div className={`${s.stat} ${s.bandWide}`}>
-            <span className={s.statLabel}>{t('pf.band.top')}</span>
-            <span className={s.statValue}>{top.t} · {fmt.pct(top.weight, { decimals: 1 })}</span>
-            <span className={s.statSub}>
-              {top.weight * 100 > totals.limit
-                ? <><span className={s.tag}>{t('pf.band.overLimit', { limit: totals.limit })}</span>{altText ? ` ${altText}` : ''}</>
-                : t('pf.band.limit', { limit: totals.limit })}
-            </span>
-          </div>
-        )}
-        {showStop && <div className={s.stat}>
-          <span className={s.statLabel}>{t('pf.band.risk')}</span>
-          <span className={s.statValue}><Money>{fmt.money(totals.risk > 0 ? -totals.risk : 0)}</Money></span>
-          <span className={s.statSub}>
-            {share ? t(share.onCapital ? 'pf.band.riskOfCapital' : 'pf.band.riskOfValue', { p: fmt.pct(share.pct, { decimals: 1 }) }) : ''}
-            {totals.estimated ? ` · ${t('pf.band.riskEstimated')}` : totals.noStop > 0 ? ` · ${t(totals.noStop === 1 ? 'pf.band.noStop.one' : 'pf.band.noStop.many', { n: totals.noStop })}` : ''}
+  const over = top && top.weight * 100 > totals.limit
+  const slices = alloc.map(a => ({ key: a.type, label: t(`pf.alloc.${a.type}`), value: a.share, tone: TYPE_TONE[a.type] || 'others' }))
+  const dayText = totals.dayPct != null
+    ? t('pf.hero.day', { v: fmt.money(totals.day, { signed: true }), p: fmt.pct(totals.dayPct, { signed: true, decimals: 2 }) })
+    : null
+  const countText = t(n === 1 ? 'pf.pos.count.one' : 'pf.pos.count.many', { n })
+  const hero = (
+    <InvestHero id="pf-hero" label={t('pf.hero.label')}
+      corner={<span>{t('pf.band.ccy', { ccy: fmt.dccy })}</span>}
+      value={<Money>{fmt.money(totals.value)}</Money>}
+      sub={fmt.dccy !== 'USD' ? <>≈ <Money>{fmt.inCcy(totals.value, 'USD')}</Money></> : null}
+      sentence={<Money>{dayText ? `${dayText} · ${countText}` : countText}</Money>}
+      chart={slices.length > 0 ? <Donut slices={slices} pct={(f) => fmt.pct(f, { decimals: 0 })} label={t('pf.alloc.title')} variant="hero" size={104} thickness={16} /> : null}
+      note={top ? (
+        <>
+          {over && <AlertTriangle size={14} strokeWidth={2.4} aria-hidden="true" />}
+          <span>
+            {t(over ? 'pf.hero.topOver' : 'pf.hero.top', { t: top.t, p: fmt.pct(top.weight, { decimals: 1 }), limit: totals.limit })}
+            {over && altText ? ` ${altText}` : ''}
+            {showStop && <> · {t('pf.band.risk')}: <Money>{fmt.money(totals.risk > 0 ? -totals.risk : 0)}</Money>{share ? ` (${t(share.onCapital ? 'pf.band.riskOfCapital' : 'pf.band.riskOfValue', { p: fmt.pct(share.pct, { decimals: 1 }) })})` : ''}{totals.estimated ? `, ${t('pf.band.riskEstimated')}` : totals.noStop > 0 ? `, ${t(totals.noStop === 1 ? 'pf.band.noStop.one' : 'pf.band.noStop.many', { n: totals.noStop })}` : ''}</>}
           </span>
-        </div>}
-      </section>
-
+        </>
+      ) : null} />
+  )
+  return frame({ hero, buttons, children: (
+    <>
       <section className={s.section} aria-labelledby="pf-pos-title">
         <div className={s.sectionHead}>
           <h2 id="pf-pos-title" className={s.sectionTitle}>{t('pf.pos.title')}</h2>
@@ -258,26 +247,6 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
         {/* Solo con filas en otra moneda: con todo en USD no hay tipo de cambio que explicar. */}
         {foreign && <p className={s.note}>{t('pf.pos.sumNote')}</p>}
       </section>
-
-      {toolbar}
-
-      {alloc.length > 0 && (
-        <section className={s.section} aria-labelledby="pf-alloc-title">
-          <h2 id="pf-alloc-title" className={s.sectionTitle}>{t('pf.alloc.title')}</h2>
-          <div className={s.allocBar} aria-hidden="true">
-            {alloc.map(a => <span key={a.type} className={s.allocSeg} style={{ flexGrow: a.share, background: TYPE_COLOR[a.type] || TYPE_COLOR.Otro }} />)}
-          </div>
-          <ul className={s.legend}>
-            {alloc.map(a => (
-              <li key={a.type} className={s.legendItem}>
-                <span className={s.dot} style={{ background: TYPE_COLOR[a.type] || TYPE_COLOR.Otro }} aria-hidden="true" />
-                {t(`pf.alloc.${a.type}`)}
-                <span className={s.legendPct}>{fmt.pct(a.share, { decimals: 0 })}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       <div className={s.notes}>
         {drift && (
@@ -320,5 +289,5 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
       </div>
       {menus}
     </>
-  )
+  ) })
 }

@@ -42,11 +42,10 @@ describe('SceneTicker (cinta horizontal)', () => {
     expect(renderToStaticMarkup(h(SceneTicker, { ...props, items: [] }))).toBe('')
     expect(renderToStaticMarkup(h(SceneTicker, { ...props, items: [], loading: true }))).toContain('aria-hidden="true"')
   })
-  it('va dentro de la escena, abre Mercado y respeta reducir movimiento', () => {
+  it('salió de Resumen (17-dic-2026: pasa a Mercado en la etapa 3) y respeta reducir movimiento', () => {
     const hoy = read('./Hoy.jsx')
-    expect(hoy).toContain('ticker={tickerNode}')
-    expect(hoy).toContain("onOpen={() => onTab('mercado')}")
-    expect(read('./SceneHero.jsx')).toContain('{ticker}')
+    expect(hoy).not.toContain('SceneTicker')
+    expect(hoy).not.toContain('ticker={')
     const css = read('./hoy.module.css')
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.tickTrack\[data-run\] \{ animation: none/)
     // Reanudar tiene que reanudar: nada de :focus-within ni :hover táctil.

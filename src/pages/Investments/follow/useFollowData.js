@@ -21,6 +21,7 @@ import { runLimited } from '../../../utils/investHoy.js'
 import { isDuplicate, validateAlert } from '../../../utils/investAlerts.js'
 import { DEMO_WATCH, demoAlerts } from '../../../demo/demoInvestFollow.js'
 import { demoMarketApi, isSample, keepRealQuotes } from '../../../demo/demoMarketApi.js'
+import { readingApi, readingRows } from '../reglas/readingSource.js'
 import { roundLevel } from '../../../utils/investAlerts.js'
 
 const REFRESH_MS = 5 * 60 * 1000
@@ -55,6 +56,9 @@ export function demoSaveAlert(prev, input) {
 
 export function useFollowData({ demo = false, full = false, demoApi = demoMarketApi } = {}) {
   const api = demo ? demoApi : investApi
+  // Historias de la regla: la fuente común (en el demo, la de Resumen); una
+  // demoApi propia (pruebas) manda también acá.
+  const histApi = demo && demoApi !== demoMarketApi ? demoApi : readingApi(demo)
   const [watch, setWatch] = useState({ phase: 'loading', list: [], error: null })
   const [alerts, setAlerts] = useState({ phase: 'loading', list: [], error: null })
   const [quotes, setQuotes] = useState({})
@@ -117,13 +121,14 @@ export function useFollowData({ demo = false, full = false, demoApi = demoMarket
     if (!todo.length) return undefined
     let ok = true
     runLimited(todo.map(t => async () => {
-      const rows = await api.history(t, '1y', '1d')
+      // La misma fuente que Resumen y Tus tramos (reglas/readingSource.js).
+      const rows = await readingRows(histApi, { t, type: /-USD$/.test(t) ? 'Crypto' : null })
       if (ok && alive.current) setHist(h => ({ ...h, [t]: rows || null }))
     }), HISTORY_LIMIT, () => ok && alive.current)
     return () => { ok = false }
   // `hist` queda fuera a propósito: cada resultado nuevo no vuelve a planear.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [full, watchKey, api, retry])
+  }, [full, watchKey, histApi, retry])
 
   // ── Lista ──
   const follow = useCallback(async (ticker) => {

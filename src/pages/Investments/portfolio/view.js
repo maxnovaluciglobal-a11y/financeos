@@ -13,6 +13,14 @@ export const DISPLAY_CCY_KEY = 'fos_invest_display_ccy'
 export function initialDisplayCcy(saved) {
   return DISPLAY_CCY.includes(saved) ? saved : 'USD'
 }
+// Leer y guardar la moneda elegida (Portafolio y Ajustes › Inversiones). En
+// modo privado sin almacenamiento vale solo para esta visita.
+export function readDisplayCcy() {
+  try { return initialDisplayCcy(localStorage.getItem(DISPLAY_CCY_KEY)) } catch { return 'USD' }
+}
+export function saveDisplayCcy(c) {
+  try { localStorage.setItem(DISPLAY_CCY_KEY, c) } catch { /* modo privado */ }
+}
 
 // Banda de Movimientos: resultado realizado (la MISMA cuenta que la tabla de
 // costo promedio: realizedSells), invertido (compras) y dividendos cobrados,

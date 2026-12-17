@@ -1,23 +1,28 @@
 // src/pages/Investments/oportunidades/TramosTable.jsx — Planificar › Tus tramos:
-// la matriz activos × tramos (rediseño del 24-nov-2026, opción A).
+// una fila por activo (etapa 2 de Inversiones, 17-dic-2026; antes, la matriz
+// activos × tramos del 24-nov-2026, que costaba leer sin saber de bolsa).
 //
-// Filas = lo que tienes (con su monto si el reparto lo incluye); columnas = las
-// medias de 20, 50, 100 y 200 días con el peso de su tramo. Cada celda: monto
-// del tramo y su estado, siempre con ícono y palabra o cifra (nunca solo
-// color): "✓ hoy", "+6,1 %" sobre la media, "! RSI" si el precio está en o
-// bajo la media pero el RSI cae fuera de 30–45 (o no hay RSI), "—" sin media.
-// Al pie, Total y Cumple hoy por columna. Debajo, lo que sigues, solo con la
-// distancia a cada media. Tabla real (caption, th scope, tfoot) con la columna
-// del activo fija; en 390 px cabe sin scroll horizontal y, con letra grande o
-// pantallas más angostas, la región se desplaza con la columna fija.
+// Cada fila: símbolo (y nombre chico), una frase simple ("En buen precio en 3
+// de 4 medias, según tu regla" o "Lejos de tus medias…") y cuatro puntos
+// rotulados 20 · 50 · 100 · 200 días: lleno cuando el precio está en o bajo
+// esa media (el mismo criterio de signals.js), vacío si está sobre ella,
+// ámbar si la regla de RSI lo frena y punteado sin media. Los puntos llevan su
+// texto para lector de pantalla (nunca solo color). Con un toque la fila se
+// abre: el % exacto contra cada media, el monto de cada tramo si hay reparto,
+// el RSI con una línea que lo explica, el precio y la caída desde el máximo,
+// y "Abrir la ficha". Lo que sigues va aparte, solo con la distancia; con
+// monto, los totales por media se abren al pie. Todo lo que mostraba la
+// matriz sigue a un toque.
 //
-// Componente puro (sin pedidos ni estado): los números salen de planCapital
-// (capital.js) y las distancias de readSignal (signals.js), sin cuentas nuevas.
-import { useLayoutEffect, useRef, useState } from 'react'
-import { Check, Circle, CircleAlert } from 'lucide-react'
+// Componente sin pedidos: los números salen de planCapital (capital.js) y
+// las distancias de readSignal (signals.js), sin cuentas nuevas. Encuadre
+// educativo: es la regla de la persona, nunca "compra".
+import { useId, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import Money, { useMoney } from '../../../components/Money.jsx'
 import { LADDERS } from '../../../utils/investPlan.js'
 import { currencyOf } from '../../../utils/investValuation.js'
+import { rsiZone } from '../../../utils/investIndicators.js'
 import { moneyLocale } from '../../../utils/index.js'
 import { SMAS } from './signals.js'
 import { DEFAULT_LADDER } from './capital.js'
@@ -25,7 +30,7 @@ import s from './oportunidades.module.css'
 
 const cents = (v) => Math.round(Number(v) * 100)
 
-/** Total y "cumple hoy" por columna (tramo), en centavos exactos. */
+/** Total y "cumple hoy" por media (tramo), en centavos exactos. */
 export function columnTotals(plan) {
   const total = SMAS.map(() => 0), today = SMAS.map(() => 0)
   for (const r of plan?.rows || []) {
@@ -39,7 +44,7 @@ export function columnTotals(plan) {
   return { total: total.map(c => c / 100), today: today.map(c => c / 100) }
 }
 
-// Monto corto para el teléfono: sin "US$" (lo dice el título) y sin ",00".
+// Monto corto: sin "US$" (lo dice el texto de arriba) y sin ",00".
 export function shortAmount(v) {
   const n = Number(v)
   const whole = cents(n) % 100 === 0
@@ -50,134 +55,134 @@ export function shortAmount(v) {
 // "10%" en inglés. Recibe la salida de fmt.pct o una cifra sin signo de %.
 export const pctIn = (t, str) => t('opp.pct', { p: String(str).replace(/[\u202F\u00A0 ]?%$/, '') })
 
-function Amt({ v, fmt, wide = false }) {
-  if (wide) return <Money>{fmt.money(v)}</Money>
+/**
+ * Estado de cada media para los puntos y el detalle:
+ *  'hit'  — precio en o bajo la media (con monto: el tramo cumple hoy)
+ *  'rsi'  — en o bajo la media, pero la regla de RSI no lo marca
+ *  'wait' — precio sobre la media
+ *  'none' — sin media (pocos cierres)
+ * → [{ n, st, dist, tr }] (tr: el tramo de planCapital, o null sin monto)
+ */
+export function avgStates(reading, tramos = null) {
+  return SMAS.map((n, i) => {
+    const tr = tramos ? tramos[i] : null
+    const sm = reading?.smas?.[i]
+    if (tr) {
+      const st = tr.state === 'none' ? 'none' : tr.state === 'today' ? 'hit' : tr.rsiBlocked ? 'rsi' : 'wait'
+      return { n, st, dist: tr.dist, tr }
+    }
+    if (!sm || sm.value == null) return { n, st: 'none', dist: null, tr: null }
+    return { n, st: sm.hit ? 'hit' : 'wait', dist: sm.dist, tr: null }
+  })
+}
+
+/** La frase de la fila (clave + variables), sin lectura → cargando o sin historia. */
+export function rowSentence(reading, items, loading) {
+  if (!reading) return { key: loading ? 'opp.tbl.loading' : 'opp.tbl.noHistory' }
+  const withAvg = reading.smas.filter(x => x.value != null)
+  const n = withAvg.length
+  const k = withAvg.filter(x => x.hit).length
+  if (k > 0) {
+    const rsi = items.find(x => x.st === 'rsi')
+    if (rsi && !items.some(x => x.st === 'hit')) {
+      return rsi.tr?.rsiMissing ? { key: 'opp.row.rsiNone', v: { k, n } } : { key: 'opp.row.rsi', v: { k, n, v: Math.round(reading.rsi) } }
+    }
+    return { key: 'opp.row.hit', v: { k, n } }
+  }
+  const near = withAvg.filter(x => x.near).sort((a, b) => Math.abs(a.dist) - Math.abs(b.dist))[0]
+  if (near) return { key: 'opp.row.near', v: { m: near.n } }
+  return { key: 'opp.row.far', v: { n } }
+}
+
+function Dots({ items, t }) {
   return (
-    <Money>
-      <span className={s.n}>{shortAmount(v)}</span>
-      <span className={s.w}>{fmt.money(v)}</span>
-    </Money>
+    <>
+      <span className={s.dots} aria-hidden="true">
+        {items.map(it => (
+          <span key={it.n} className={s.dotCol}><i className={s.dot} data-st={it.st} /><span className={s.dotN}>{it.n}</span></span>
+        ))}
+        <span className={s.dotDays}>{t('opp.row.days')}</span>
+      </span>
+      <span className="sr-only">{items.map(it => t('opp.row.dot', { n: it.n, st: t(`opp.dot.${it.st}`) })).join('; ')}.</span>
+    </>
   )
 }
 
-// Celda de un tramo con monto.
-function TramoCell({ tr, reading, t, fmt }) {
-  if (tr.state === 'none') {
-    return (
-      <td data-st="none">
-        <span className={s.st} aria-hidden="true"><span className={s.n}>—</span><span className={s.w}>{t('opp.tbl.noneWide')}</span></span>
-        <span className="sr-only">{t('opp.res.st.none')}</span>
-      </td>
-    )
+// Texto del estado de una media en el detalle (con monto, el del tramo).
+function avgText(it, reading, t, fmt) {
+  const abs = it.dist == null ? '' : pctIn(t, fmt.pct(Math.abs(it.dist), { decimals: 1 }))
+  if (it.tr) {
+    if (it.st === 'none') return t('opp.res.st.none')
+    if (it.st === 'hit') return `${t('opp.res.st.today')} (${pctIn(t, fmt.pct(it.dist, { signed: true, decimals: 1 }))})`
+    if (it.st === 'rsi') return it.tr.rsiMissing ? t('opp.res.st.rsiNone') : t('opp.res.st.rsi', { v: Math.round(reading.rsi) })
+    return t('opp.res.st.wait', { p: abs })
   }
-  const pct = pctIn(t, fmt.pct(tr.dist, { signed: true, decimals: 1 }))
-  let st, sr, key
-  if (tr.state === 'today') {
-    key = 'today'
-    sr = t('opp.res.st.today')
-    st = <><Check size={12} strokeWidth={2.8} /><span className={s.n}>{t('opp.tbl.hoy')}</span><span className={s.w}>{t('opp.tbl.today')}</span></>
-  } else if (tr.rsiBlocked) {
-    key = 'rsi'
-    sr = tr.rsiMissing ? t('opp.res.st.rsiNone') : t('opp.res.st.rsi', { v: Math.round(reading.rsi) })
-    st = <><CircleAlert size={12} strokeWidth={2.4} /><span className={s.n}>{t('opp.tbl.rsiShort')}</span><span className={s.w}>{t(tr.rsiMissing ? 'opp.tbl.rsiMissingWide' : 'opp.tbl.rsiWide')}</span></>
-  } else {
-    key = 'wait'
-    sr = t('opp.res.st.wait', { p: pctIn(t, fmt.pct(Math.abs(tr.dist || 0), { decimals: 1 })) })
-    st = <><span className={s.w}><Circle size={10} strokeWidth={2.4} /></span>{pct}</>
-  }
-  return (
-    <td data-st={key}>
-      <span className={s.amt}><Amt v={tr.amount} fmt={fmt} /></span>
-      <span className={s.st} aria-hidden="true">{st}</span>
-      <span className="sr-only">{sr}</span>
-    </td>
-  )
+  if (it.st === 'none') return t('opp.tbl.sr.none')
+  if (Math.abs(it.dist) < 0.0005) return t('opp.tbl.sr.at')
+  return it.st === 'hit' ? t('opp.tbl.sr.below', { p: abs }) : t('opp.tbl.sr.above', { p: abs })
 }
 
-// Celda de solo distancia (lo que sigues, o lo que tienes sin monto en el reparto).
-function DistCell({ m, t, fmt }) {
-  if (!m || m.value == null) {
-    return <td data-st="none"><span className={s.st} aria-hidden="true">—</span><span className="sr-only">{t('opp.tbl.sr.none')}</span></td>
-  }
-  const pct = pctIn(t, fmt.pct(m.dist, { signed: true, decimals: 1 }))
-  const abs = pctIn(t, fmt.pct(Math.abs(m.dist), { decimals: 1 }))
-  const at = Math.abs(m.dist) < 0.0005
-  const sr = at ? t('opp.tbl.sr.at') : m.hit ? t('opp.tbl.sr.below', { p: abs }) : t('opp.tbl.sr.above', { p: abs })
-  return (
-    <td data-st={m.hit ? 'hit' : 'wait'}>
-      <span className={s.st} aria-hidden="true">{m.hit && <Check size={12} strokeWidth={2.8} />}{pct}</span>
-      <span className="sr-only">{sr}</span>
-    </td>
-  )
-}
-
-function Ticker({ tk, onOpen, t }) {
-  return onOpen
-    ? <button type="button" className={s.tk} data-long={tk.length > 6 || undefined} onClick={() => onOpen(tk)} aria-label={t('opp.open', { t: tk })}>{tk}</button>
-    : <span className={s.tk} data-long={tk.length > 6 || undefined}>{tk}</span>
-}
-
-const rsiSub = (r, t) => (r ? (r.rsi == null ? t('opp.tbl.rsiNone') : t('opp.tbl.rsi', { v: Math.round(r.rsi) })) : null)
-
-// Solo en la forma ancha: precio y caída desde el máximo de 1 año.
+// Precio y caída desde el máximo de 1 año.
 function Facts({ it, r, t, fmt }) {
   if (!r) return null
   const ccy = currencyOf(it.t, it.ccy)
   const dd = r.drawdown == null ? null : r.drawdown > -0.0005 ? t('opp.tbl.ddZero') : t('opp.tbl.dd', { p: pctIn(t, fmt.pct(Math.abs(r.drawdown), { decimals: 1 })) })
   return (
-    <span className={`${s.sub} ${s.wb}`}>
+    <p className={s.trLine}>
       {t('opp.tbl.price')} <Money>{ccy ? fmt.native(r.price, ccy) : Number(r.price).toLocaleString(moneyLocale(), { maximumFractionDigits: 2 })}</Money>
       {dd && <> · {dd}</>}
-    </span>
+    </p>
   )
 }
 
-// Sin lectura: "Leyendo…" mientras llega la historia; sin historia, solo si de verdad no hay.
-function NoReading({ loading, t }) {
-  return <td colSpan={4} className={s.noHist}>{t(loading ? 'opp.tbl.loading' : 'opp.tbl.noHistory')}</td>
-}
-
-function DistRow({ it, r, loading, t, fmt, onOpen, mine }) {
+function AssetRow({ it, reading, loading, plan = null, noAmount = false, open, onToggle, detailId, onOpen, t, fmt, w }) {
+  const { m } = useMoney()
+  const items = avgStates(reading, plan?.tramos || null)
+  const sent = rowSentence(reading, items, loading)
+  const pctW = (x) => pctIn(t, Math.round(x * 100))
+  const zone = reading ? rsiZone(reading.rsi) : 'na'
   return (
-    <tr>
-      <th scope="row">
-        <Ticker tk={it.t} onOpen={onOpen} t={t} />
-        {it.name && <span className={`${s.sub} ${s.w}`}>{it.name}</span>}
-        {mine && <span className={`${s.sub} ${s.n}`}>{t('opp.tbl.noAmount')}</span>}
-        {r && <span className={s.sub}>{rsiSub(r, t)}</span>}
-        <Facts it={it} r={r} t={t} fmt={fmt} />
-      </th>
-      {r ? SMAS.map((n, i) => <DistCell key={n} m={r.smas[i]} t={t} fmt={fmt} />) : <NoReading loading={loading} t={t} />}
-      <td className={s.tot}><span className={s.st}>{t('opp.tbl.noAmount')}</span></td>
-    </tr>
+    <li className={s.trItem}>
+      <button type="button" className={s.trRow} aria-expanded={open} aria-controls={detailId} onClick={onToggle}>
+        <span className={s.trMain}>
+          <span className={s.trHead}>
+            <span className={s.tk} data-long={it.t.length > 6 || undefined}>{it.t}</span>
+            {it.name && it.name !== it.t && <span className={s.trName}>{it.name}</span>}
+          </span>
+          <span className={s.trSent} data-k={sent.key}>{t(sent.key, sent.v)}</span>
+          {reading && <Dots items={items} t={t} />}
+        </span>
+        <span className={s.trSide}>
+          {plan && <span className={s.amt}><Money>{fmt.money(plan.amount)}</Money></span>}
+          {noAmount && <span className={s.trSub}>{t('opp.tbl.noAmount')}</span>}
+          <ChevronDown size={18} strokeWidth={2} aria-hidden="true" className={s.chev} />
+        </span>
+      </button>
+      <div id={detailId} className={s.trDetail} hidden={!open}>
+        {reading ? (
+          <dl className={s.trAvgs}>
+            {items.map((x, i) => (
+              <div key={x.n} className={s.trAvg} data-st={x.st}>
+                <dt>
+                  <i className={s.dot} data-st={x.st} aria-hidden="true" />
+                  {t('opp.tbl.col', { n: x.n })}
+                  {x.tr && <small> · {t('opp.tbl.wWide', { p: pctW(w[i]) })}</small>}
+                </dt>
+                <dd>
+                  {x.tr && x.tr.amount != null && <span className={s.amt}><Money>{fmt.money(x.tr.amount)}</Money></span>}
+                  <span>{avgText(x, reading, t, fmt)}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : <p className={s.trLine}>{t(loading ? 'opp.tbl.loading' : 'opp.tbl.noHistory')}</p>}
+        {plan?.tramos && <p className={s.trLine}>{t('opp.tbl.sr.row', { a: m(fmt.money(plan.today)), b: m(fmt.money(plan.wait)) })}</p>}
+        {reading && <p className={s.trLine}>{t(`opp.row.rsiZone.${zone}`, { v: reading.rsi == null ? '' : Math.round(reading.rsi) })}</p>}
+        <Facts it={it} r={reading} t={t} fmt={fmt} />
+        {onOpen && <button type="button" className={s.trOpen} onClick={() => onOpen(it.t)}>{t('opp.open', { t: it.t })}</button>}
+      </div>
+    </li>
   )
-}
-
-/**
- * Cuánto tapa la barra superior de la app el borde de arriba del contenedor de
- * scroll ([data-scroll-root]) que contiene a `el`: en el teléfono la barra
- * flota sobre el contenido (position absolute o fixed); en el escritorio
- * ocupa su propia fila y no tapa nada. El navegador ya deja el sticky debajo
- * del padding superior del contenedor, así que se descuenta.
- * → px relativo a ese padding (−padding si no hay nada encima).
- */
-export function coveredTop(el) {
-  const root = el?.closest?.('[data-scroll-root]')
-  if (!root || typeof getComputedStyle !== 'function') return 0
-  const top = root.getBoundingClientRect().top
-  let cover = 0
-  for (const sib of root.parentElement?.children || []) {
-    if (sib === root) continue
-    const pos = getComputedStyle(sib).position
-    if (pos !== 'absolute' && pos !== 'fixed') continue
-    const r = sib.getBoundingClientRect()
-    if (r.height > 0 && r.top <= top + 1 && r.bottom > top) cover = Math.max(cover, r.bottom - top)
-  }
-  // Suele ser negativo: el encabezado debe quedar pegado al borde de la barra
-  // (o al del contenedor, si nada lo tapa), sin la franja del padding por
-  // donde asomarían las filas al bajar.
-  const pad = parseFloat(getComputedStyle(root).paddingTop) || 0
-  return Math.round(cover - pad)
 }
 
 /**
@@ -186,109 +191,71 @@ export function coveredTop(el) {
  */
 export default function TramosTable({ plan, mine, watch, readings, t, fmt, lad = DEFAULT_LADDER, onOpen }) {
   const { m } = useMoney()
+  const uid = useId()
   const w = LADDERS[lad] || LADDERS[DEFAULT_LADDER]
-  // Dos modos, según el ancho:
-  //  · la tabla cabe: la región no se desplaza (overflow visible, sin tabindex)
-  //    y el encabezado de columnas queda fijo al bajar, justo debajo de lo que
-  //    tapa el borde superior del contenedor de scroll de la app (en el
-  //    teléfono, la barra superior flotante; en el escritorio, nada). Se mide.
-  //  · la tabla no cabe (letra grande, 320 px): scroll horizontal con la
-  //    columna del activo fija y la región enfocable; sin encabezado fijo
-  //    (un sticky vertical no funciona dentro de un overflow horizontal).
-  // useLayoutEffect: se decide antes de pintar, sin salto visible.
-  const twRef = useRef(null)
-  const [scrolls, setScrolls] = useState(false)
-  const [headTop, setHeadTop] = useState(0)
-  useLayoutEffect(() => {
-    const el = twRef.current
-    if (!el) return undefined
-    const check = () => {
-      setScrolls(el.scrollWidth > el.clientWidth + 1)
-      setHeadTop(coveredTop(el))
-    }
-    check()
-    // La barra superior puede cambiar de alto sin que cambie la tabla
-    // (rotación, safe-area): también se recalcula con la ventana.
-    window.addEventListener('resize', check)
-    if (typeof ResizeObserver !== 'function') return () => window.removeEventListener('resize', check)
-    const ro = new ResizeObserver(check)
-    ro.observe(el)
-    if (el.firstElementChild) ro.observe(el.firstElementChild)
-    return () => { ro.disconnect(); window.removeEventListener('resize', check) }
-  }, [])
+  const [open, setOpen] = useState(() => new Set())
+  const [totOpen, setTotOpen] = useState(false)
+  const toggle = (tk) => setOpen(prev => {
+    const next = new Set(prev)
+    if (next.has(tk)) next.delete(tk)
+    else next.add(tk)
+    return next
+  })
   const loading = (tk) => !(tk in readings)
   const rows = plan?.rows || []
   const inPlan = new Set(rows.map(r => r.t))
   const info = Object.fromEntries([...mine, ...watch].map(i => [i.t, i]))
-  const names = Object.fromEntries([...mine, ...watch].map(i => [i.t, i.name]))
   const mineRest = mine.filter(i => !inPlan.has(i.t))
   const watchRest = watch.filter(i => !inPlan.has(i.t))
   const cols = plan ? columnTotals(plan) : null
   const pctW = (x) => pctIn(t, Math.round(x * 100))
+  const row = (it, extra) => (
+    <AssetRow key={it.t} it={it} open={open.has(it.t)} onToggle={() => toggle(it.t)} detailId={`${uid}-${it.t}`}
+      onOpen={onOpen} t={t} fmt={fmt} w={w} {...extra} />
+  )
   return (
-    <>
-    <div ref={twRef} className={s.tw} data-scroll={scrolls ? 'x' : undefined} style={{ '--opp-head-top': `${headTop}px` }}
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- only when the table overflows sideways (large text, narrow screens): the region takes focus so keyboard users can scroll it (axe scrollable-region-focusable)
-      tabIndex={scrolls ? 0 : undefined} role="region" aria-labelledby="opp-tbl-cap">
-      <table className={s.mx}>
-        <caption id="opp-tbl-cap">{t(plan ? 'opp.tbl.caption' : 'opp.tbl.captionDist')}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{t('opp.tbl.asset')}</th>
+    <div className={s.tramos} data-tramos="">
+      <p id={`${uid}-cap`} className={s.trCap}>{t(plan ? 'opp.tbl.caption' : 'opp.tbl.captionDist')}</p>
+      <ul className={s.trList} aria-labelledby={`${uid}-cap`}>
+        {rows.map(r => row({ ...(info[r.t] || {}), t: r.t }, { reading: r.reading, loading: loading(r.t), plan: r }))}
+        {mineRest.map(it => row(it, { reading: readings[it.t] || null, loading: loading(it.t), noAmount: !!plan }))}
+      </ul>
+      {watchRest.length > 0 && (
+        <>
+          <p id={`${uid}-watch`} className={s.trGrp}>{t('opp.tbl.watch')}</p>
+          <ul className={s.trList} aria-labelledby={`${uid}-watch`}>
+            {watchRest.map(it => row(it, { reading: readings[it.t] || null, loading: loading(it.t) }))}
+          </ul>
+        </>
+      )}
+      {plan && (
+        <div className={s.trTot}>
+          <button type="button" className={s.trTotBtn} aria-expanded={totOpen} aria-controls={`${uid}-tot`} onClick={() => setTotOpen(o => !o)}>
+            <span>{t('opp.tot.toggle')}</span>
+            <span className={s.amt}><Money>{fmt.money(plan.total)}</Money></span>
+            <ChevronDown size={18} strokeWidth={2} aria-hidden="true" className={s.chev} />
+          </button>
+          <dl id={`${uid}-tot`} className={s.trAvgs} hidden={!totOpen}>
             {SMAS.map((n, i) => (
-              <th key={n} scope="col">
-                <span className={s.n}>{t('opp.tbl.colShort', { n })}</span><span className={s.w}>{t('opp.tbl.col', { n })}</span>
-                {plan && <small><span className={s.n}>{pctW(w[i])}</span><span className={s.w}>{t('opp.tbl.wWide', { p: pctW(w[i]) })}</span></small>}
-              </th>
+              <div key={n} className={s.trAvg}>
+                <dt>{t('opp.tbl.col', { n })}<small> · {t('opp.tbl.wWide', { p: pctW(w[i]) })}</small></dt>
+                <dd>
+                  <span>{t('opp.tbl.total')} <Money>{shortAmount(cols.total[i])}</Money></span>
+                  <span data-on={cols.today[i] > 0 || undefined}>{t('opp.tbl.today')} <Money>{shortAmount(cols.today[i])}</Money></span>
+                </dd>
+              </div>
             ))}
-            <th scope="col" className={s.tot}>{t('opp.tbl.total')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(r => (
-            <tr key={r.t}>
-              <th scope="row">
-                <Ticker tk={r.t} onOpen={onOpen} t={t} />
-                {names[r.t] && <span className={`${s.sub} ${s.w}`}>{names[r.t]}</span>}
-                <span className={`${s.sub} ${s.n}`}><Money>{shortAmount(r.amount)}</Money></span>
-                {r.reading && <span className={s.sub}>{rsiSub(r.reading, t)}</span>}
-                <Facts it={info[r.t] || { t: r.t }} r={r.reading} t={t} fmt={fmt} />
-                {r.tramos && <span className={`${s.n} sr-only`}>{t('opp.tbl.sr.row', { a: m(fmt.money(r.today)), b: m(fmt.money(r.wait)) })}</span>}
-              </th>
-              {r.tramos
-                ? r.tramos.map(tr => <TramoCell key={tr.n} tr={tr} reading={r.reading} t={t} fmt={fmt} />)
-                : <NoReading loading={loading(r.t)} t={t} />}
-              <td className={s.tot}>
-                <span className={s.amt}><Money>{fmt.money(r.amount)}</Money></span>
-                {r.tramos && <span className={s.st} data-on={r.today > 0 || undefined}>{t('opp.tbl.hoy')} <Money>{fmt.money(r.today)}</Money></span>}
-              </td>
-            </tr>
-          ))}
-          {mineRest.map(it => <DistRow key={it.t} it={it} r={readings[it.t] || null} loading={loading(it.t)} t={t} fmt={fmt} onOpen={onOpen} mine={!!plan} />)}
-        </tbody>
-        {watchRest.length > 0 && (
-          <tbody className={s.watch}>
-            <tr className={s.grp}><th scope="rowgroup" colSpan={5}>{t('opp.tbl.watch')}</th><td className={s.tot}>{' '}</td></tr>
-            {watchRest.map(it => <DistRow key={it.t} it={it} r={readings[it.t] || null} loading={loading(it.t)} t={t} fmt={fmt} onOpen={onOpen} />)}
-          </tbody>
-        )}
-        {plan && (
-          <tfoot>
-            <tr>
-              <th scope="row">{t('opp.tbl.total')}</th>
-              {cols.total.map((v, i) => <td key={SMAS[i]}><span className={s.amt}><Amt v={v} fmt={fmt} /></span></td>)}
-              <td className={s.tot}><span className={s.amt}><Amt v={plan.total} fmt={fmt} wide /></span></td>
-            </tr>
-            <tr className={s.hoyRow}>
-              <th scope="row"><span className={s.todayTx}>{t('opp.tbl.today')}</span></th>
-              {cols.today.map((v, i) => <td key={SMAS[i]} data-on={v > 0 || undefined}><span className={s.amt}><Amt v={v} fmt={fmt} /></span></td>)}
-              <td className={s.tot} data-on={plan.today > 0 || undefined}><span className={s.amt}><Amt v={plan.today} fmt={fmt} wide /></span></td>
-            </tr>
-          </tfoot>
-        )}
-      </table>
+            <div className={s.trAvg}>
+              <dt>{t('opp.tbl.total')}</dt>
+              <dd>
+                <span><Money>{fmt.money(plan.total)}</Money></span>
+                <span data-on={plan.today > 0 || undefined}>{t('opp.tbl.today')} <Money>{fmt.money(plan.today)}</Money></span>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      )}
+      {plan && plan.noData > 0 && <p className={s.tblNote}>{t('opp.tbl.noDataNote', { v: m(fmt.money(plan.noData)) })}</p>}
     </div>
-    {plan && plan.noData > 0 && <p className={s.tblNote}>{t('opp.tbl.noDataNote', { v: m(fmt.money(plan.noData)) })}</p>}
-    </>
   )
 }

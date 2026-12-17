@@ -36,7 +36,6 @@ export const es = {
   'pf.type.Bond': 'Bono',
   'pf.alloc.title': 'Por tipo de activo',
   'pf.alloc.Stock': 'Acciones',
-  'pf.alloc.ETF': 'ETF',
   'pf.alloc.Crypto': 'Cripto',
   'pf.alloc.Otro': 'Otros',
 
@@ -493,4 +492,15 @@ export const es = {
   'pf.div.proj.title': 'Proyección a 12 meses',
   'pf.div.unscheduledHere': "{amount} al año de {list} sin mes asignado: la fuente no dice cuándo paga. Registra un pago y aparecerán sus meses.",
   'pf.mov.divLink': 'Ver dividendos cobrados y proyección',
+  "pf.hero.label": "Valor de tus posiciones (sin efectivo)",
+  "pf.hero.actions": "Acciones del portafolio",
+  "pf.hero.day": "Hoy {v} ({p})",
+  "pf.hero.top": "Tu posición más grande es {t}, con {p}. Tu límite es {limit} %.",
+  "pf.hero.topOver": "{t} pesa {p}: supera tu límite de {limit} % por posición.",
+  "pf.hero.movNote": "Valor actual = posiciones {positions} + efectivo.",
+  "pf.hero.div.label": "Total cobrado en dividendos",
+  "pf.hero.div.none": "Aún sin dividendos registrados",
+  "pf.hero.div.ahead": "≈ {v} por mes en los próximos 12 meses",
+  "pf.hero.div.aheadLoading": "Calculando los próximos 12 meses…",
+  "pf.alloc.ETF": "Fondos (ETF)",
 }

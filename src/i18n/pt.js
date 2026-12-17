@@ -3098,6 +3098,8 @@ export const pt = {
     "settings.group.investments.kw": "investimentos, investidor, carteira, regra, risco, capital, alertas, avisos, exportar, csv, json, cópia, excluir, apagar, ajuda",
     "settings.inv.profile": "Perfil de investidor",
     "settings.inv.rule": "Regra de risco e capital",
+    "settings.inv.dispCcy": "Moeda dos valores",
+    "settings.inv.dispCcy.kw": "moeda, dólares, pesos, valores",
     "settings.inv.view": "Visão completa",
     "settings.inv.alerts": "Alertas de preço",
     "settings.inv.alerts.kw": "avisos, notificações, push",

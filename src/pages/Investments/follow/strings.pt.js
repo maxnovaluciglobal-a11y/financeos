@@ -2,9 +2,10 @@
 // que strings.es.js (follow.test.js). Sem emoji, sem exclamações, sem
 // conselho de compra ou venda.
 export default {
-  'fl.tabsLabel': 'Seções de Seguindo',
+  'fl.tabsLabel': 'Seções de Mercado',
   'fl.tab.lista': 'Minha lista',
   'fl.tab.descubrir': 'Descobrir',
+  'fl.tab.noticias': "Notícias e índices",
   'fl.sample': "Dados de exemplo · não são salvos",
   'fl.sampleData': 'Dados de exemplo: o mercado ao vivo não respondeu e estes preços não são reais.',
   'fl.loading': 'Carregando…',
@@ -226,8 +227,7 @@ export default {
   'fl.disc.followingT': 'Você já segue {t}',
   'fl.disc.csv': 'Exportar CSV',
   'fl.disc.csvDone': 'CSV baixado.',
-  'fl.disc.toMarket': "Índices em Mercado",
-
+  'fl.disc.toMarket': "Ver notícias e índices",
   // ── Comparar ──
   'fl.cmp.title': 'Comparar ativos',
   'fl.cmp.intro': 'Como foram até 4 ativos no mesmo período, partindo de 0%.',

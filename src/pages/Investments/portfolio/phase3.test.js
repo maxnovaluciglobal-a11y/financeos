@@ -16,7 +16,7 @@ vi.mock('../../../components/Money.jsx', () => ({ default: ({ children }) => chi
 const { default: Dividends, recentDividends } = await import('./Dividends.jsx')
 const { default: Movements } = await import('./Movements.jsx')
 const { makeFmt } = await import('./format.js')
-const { SceneSources } = await import('../hoy/SceneHero.jsx')
+const { HeroMix } = await import('../hoy/SceneHero.jsx')
 const { assetTradePrefill, opCurrency } = await import('../Asset.jsx')
 
 const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8')
@@ -50,6 +50,9 @@ describe('Dividendos: lo cobrado y la proyección en un solo lugar', () => {
     const html = render(true)
     const at = (k) => html.indexOf(k)
     expect(at('Dividendos cobrados')).toBeGreaterThan(-1)
+    // 17-dic-2026: el total va en la tarjeta morada, arriba de todo.
+    expect(html).toContain('data-hero="pf-div"')
+    expect(at('data-hero="pf-div"')).toBeLessThan(at('Dividendos cobrados'))
     expect(html).toContain('Total cobrado')
     expect(html).toContain('2 pagos registrados')
     expect(html).toContain('Por activo')
@@ -102,21 +105,24 @@ describe('Movimientos: sin el resumen duplicado de dividendos', () => {
 describe('Resumen › "De dónde viene la ganancia" abre Portafolio › Dividendos', () => {
   const parts = { price: 100, dividends: 20, fx: null }
   const money = (v) => `US$${v}`
-  it('con onDividends y dividendos, un botón "Ver dividendos"', () => {
-    const html = renderToStaticMarkup(h(SceneSources, { parts, money, onDividends: () => {} }))
+  // 17-dic-2026: "De dónde viene la ganancia" es una línea bajo la torta (HeroMix).
+  const items = [{ key: 'VOO', label: 'VOO', v: 60, share: 0.6, tone: '0' }, { key: '_cash', label: null, v: 40, share: 0.4, tone: 'cash' }]
+  it('con onDividends y dividendos, la línea y un botón "Ver dividendos"', () => {
+    const html = renderToStaticMarkup(h(HeroMix, { items, parts, money, gain: 120, onDividends: () => {} }))
+    expect(html).toMatch(/del precio \(US\$100\) y de dividendos \(US\$20\)/)
     expect(html).toContain('Ver dividendos')
     expect(html).toContain('<button')
   })
   it('sin onDividends (interruptor apagado) o sin dividendos, nada nuevo', () => {
-    expect(renderToStaticMarkup(h(SceneSources, { parts, money }))).not.toContain('<button')
-    expect(renderToStaticMarkup(h(SceneSources, { parts: { price: 100, dividends: null, fx: 5 }, money, onDividends: () => {} }))).not.toContain('<button')
+    expect(renderToStaticMarkup(h(HeroMix, { items, parts, money }))).not.toContain('<button')
+    expect(renderToStaticMarkup(h(HeroMix, { items, parts: { price: 100, dividends: null, fx: 5 }, money, onDividends: () => {} }))).not.toContain('<button')
   })
   it('el cableado: Hoy lo pasa solo con el interruptor y Portafolio abre la sub-pestaña', () => {
     expect(read('../hoy/Hoy.jsx')).toContain("onDividends={v3 ? () => intent('dividendos') : null}")
     const tab = read('./PortfolioTab.jsx')
     expect(tab).toContain("it === 'dividendos') setSub(it)")
-    expect(tab).toContain('<Dividends {...common} v3={v3}')
-    expect(tab).toContain('<Movements {...common} v3={v3}')
+    expect(tab).toContain('<Dividends {...withFrame} v3={v3}')
+    expect(tab).toContain('<Movements {...withFrame} v3={v3}')
     expect(tab).toContain('useState(investV3Here)')
     queuePortIntent('dividendos')
     expect(takePortIntent()).toBe('dividendos')

@@ -101,4 +101,7 @@ export default {
   'is.help.open': 'Abrir la ayuda',
   'is.help.privacy': 'Política de privacidad',
   'is.foot': 'moyiq · Inversiones · análisis educativo · no es asesoría financiera.',
+  "is.ccy.title": "Moneda de las cifras",
+  "is.ccy.label": "Mostrar los montos de Portafolio en",
+  "is.ccy.note": "Cambia solo cómo se muestran las cifras de Portafolio. Resumen sigue en dólares.",
 }

@@ -3,6 +3,9 @@
 // cambio del día y del último año. En Vista completa, además tendencia y RSI,
 // filtros, tus propios símbolos y exportar lo que se ve a CSV (Invest
 // renderScreenerSection, :4514).
+// 17-dic-2026: la tabla pasó a filas (símbolo y nombre a la izquierda, precio
+// y Hoy a la derecha, Último año debajo, "Seguir" visible): la tabla se
+// cortaba a 375 px y el botón de seguir quedaba fuera de la pantalla.
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Check, Download, Plus } from 'lucide-react'
 import Money from '../../../components/Money.jsx'
@@ -38,6 +41,51 @@ export function useDiscover(demo) {
   // Demo: algo cayó al ejemplo (la API no respondió).
   const sample = Object.values(st.quotes).some(q => q?.sample) || Object.values(st.hist).some(isSample)
   return { ...st, sample, load }
+}
+
+// Lista de filas (17-dic-2026): cabe de 320 a 390 px sin scroll de costado.
+// La fila abre la ficha; "Seguir" es un botón aparte de 44 px. `hist` dice qué
+// historias ya llegaron (sin ella, "calculando…" en Último año, tendencia y RSI).
+export function DiscoverList({ t, rows, hist, watch, full, onOpen, onFollow }) {
+  return (
+    <ul className={s.list} aria-label={t('fl.disc.title')}>
+      {rows.map(r => {
+        const on = watch.includes(r.t)
+        const pending = !(r.t in hist)
+        const calc = <span className={s.rowSub}>{t('fl.cell.calc')}</span>
+        return (
+          <li key={r.t} className={`${s.item} ${f.discItem}`}>
+            {/* Sin aria-label: el lector dice símbolo, nombre, precio y Hoy (lo que se ve). */}
+            {/* eslint-disable-next-line jsx-a11y/control-has-associated-label -- the name is the visible text inside (ticker, name, price, day change) */}
+            <button type="button" className={f.discOpen} onClick={() => onOpen(r.t)}>
+              <span className={f.rowMain}>
+                <span className={f.line}>
+                  <span className={f.tk}>{r.t}</span>
+                  {r.name && r.name !== r.t && <span className={f.name}>{r.name}</span>}
+                </span>
+              </span>
+              <span className={f.rowRight}>
+                <span className={s.rowValue}>{r.price != null ? <Money>{fmtPx(r.price, r.ccy || 'USD')}</Money> : '—'}</span>
+                <span className={f.discDay}><span className={f.discLbl}>{t('fl.col.day')}</span><Day v={r.changePct} /></span>
+              </span>
+            </button>
+            <div className={f.discFoot}>
+              <p className={f.discMeta}>
+                <span className={f.discStat}><span className={f.discLbl}>{t('fl.col.year')}</span>{pending ? calc : <Day v={r.yearPct} />}</span>
+                {full && <span className={f.discStat}><span className={f.discLbl}>{t('fl.col.trend')}</span>{pending ? calc : r.trend ? t(`fl.trend.${r.trend}`) : t('fl.cell.na')}</span>}
+                {full && <span className={f.discStat}><span className={f.discLbl}>{t('fl.col.rsi')}</span>{pending ? calc : rsiText(t, r)}</span>}
+              </p>
+              <button type="button" className={`${f.chip} ${f.discFollow}`} aria-pressed={on} disabled={on} onClick={() => onFollow(r.t)}
+                aria-label={on ? t('fl.disc.followingT', { t: r.t }) : t('fl.disc.followT', { t: r.t })}>
+                {on ? <Check size={14} strokeWidth={2.2} aria-hidden="true" /> : <Plus size={14} strokeWidth={2.2} aria-hidden="true" />}
+                {on ? t('fl.disc.following') : t('fl.disc.follow')}
+              </button>
+            </div>
+          </li>
+        )
+      })}
+    </ul>
+  )
 }
 
 export default function DiscoverPane({ t, full, demo, watch, onOpen, onFollow, onSay, onMarket = null, v3 = false }) {
@@ -129,45 +177,7 @@ export default function DiscoverPane({ t, full, demo, watch, onOpen, onFollow, o
             {full && shown.length > 0 && <button type="button" className={s.btn} onClick={exportCsv}><Download size={16} strokeWidth={2} aria-hidden="true" />{t('fl.disc.csv')}</button>}
           </div>
           {shown.length ? (
-            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the table can scroll sideways on a phone; the region takes focus so keyboard users can scroll it (axe scrollable-region-focusable)
-            <div className={s.tableScroll} tabIndex={0} role="region" aria-label={t('fl.disc.title')}>
-              <table className={s.table}>
-                <thead>
-                  <tr>
-                    <th scope="col">{t('fl.col.asset')}</th>
-                    <th scope="col">{t('fl.col.price')}</th>
-                    <th scope="col">{t('fl.col.day')}</th>
-                    <th scope="col">{t('fl.col.year')}</th>
-                    {full && <th scope="col" title={t('fl.col.trendHint')}>{t('fl.col.trend')}</th>}
-                    {full && <th scope="col" title={t('fl.col.rsiHint')}>{t('fl.col.rsi')}</th>}
-                    <th scope="col"><span className={s.srOnly}>{t('fl.col.actions')}</span></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {shown.map(r => {
-                    const on = watch.includes(r.t)
-                    const pending = !(r.t in dz.hist)
-                    return (
-                      <tr key={r.t}>
-                        <th scope="row"><button type="button" className={s.link} style={{ minWidth: 44 }} onClick={() => onOpen(r.t)} aria-label={t('fl.row.open', { t: r.t })}>{r.t}</button></th>
-                        <td>{r.price != null ? <Money>{fmtPx(r.price, r.ccy || 'USD')}</Money> : '—'}</td>
-                        <td><Day v={r.changePct} /></td>
-                        <td>{pending ? <span className={s.rowSub}>{t('fl.cell.calc')}</span> : <Day v={r.yearPct} />}</td>
-                        {full && <td>{pending ? <span className={s.rowSub}>{t('fl.cell.calc')}</span> : r.trend ? t(`fl.trend.${r.trend}`) : t('fl.cell.na')}</td>}
-                        {full && <td>{pending ? <span className={s.rowSub}>{t('fl.cell.calc')}</span> : rsiText(t, r)}</td>}
-                        <td>
-                          <button type="button" className={f.chip} aria-pressed={on} disabled={on} onClick={() => onFollow(r.t)}
-                            aria-label={on ? t('fl.disc.followingT', { t: r.t }) : t('fl.disc.followT', { t: r.t })}>
-                            {on ? <Check size={14} strokeWidth={2.2} aria-hidden="true" /> : <Plus size={14} strokeWidth={2.2} aria-hidden="true" />}
-                            {on ? t('fl.disc.following') : t('fl.disc.follow')}
-                          </button>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <DiscoverList t={t} rows={shown} hist={dz.hist} watch={watch} full={full} onOpen={onOpen} onFollow={onFollow} />
           ) : <p className={s.note}>{t('fl.disc.none')}</p>}
           {allFailed && <p className={s.note}>{t('fl.disc.failed', { list: failed.join(', ') })}</p>}
           {dz.sample && !demo && <p className={s.note} role="note">{t('fl.sampleLive')}</p>}

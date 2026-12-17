@@ -34,6 +34,9 @@ import { ViewToggle } from '../esencial/ViewToggle.jsx'
 import { useInvestView } from '../esencial/useInvestView.js'
 import { investSceneHere } from '../../../utils/uiFlags.js'
 import s from './investSettings.module.css'
+import SheetSelect from '../../../components/ui/SheetSelect.jsx'
+import { DISPLAY_CCY } from '../../../utils/investValuation.js'
+import { readDisplayCcy, saveDisplayCcy } from '../portfolio/view.js'
 
 const InvestHelp = lazy(() => import('../help/InvestHelp.jsx'))
 const USD = { ccy: 'USD', rate: 1, fallback: false, missing: false }
@@ -88,6 +91,7 @@ function Screen({ setPage, onOpenFeatures, isDemo = false }) {
 
       {hasAccount && <ProfileBlock t={t} lang={lang} demo={demo} access={access} />}
       {hasAccount && scene && <ViewBlock t={t} />}
+      {hasAccount && <DispCcyBlock t={t} />}
       {(status === 'granted' || demo)
         ? <BookBlocks key={epoch} t={t} demo={demo} go={go} alerts={<AlertsBlock t={t} demo={demo} go={go} />} />
         : hasAccount && (
@@ -112,6 +116,27 @@ function Screen({ setPage, onOpenFeatures, isDemo = false }) {
       )}
       <p className={s.foot} role="note">{t('is.foot')}</p>
     </div>
+  )
+}
+
+// Moneda de las cifras de Portafolio (17-dic-2026): salió de la página de
+// Posiciones (era un selector suelto a mitad de pantalla) y vive acá. Misma
+// clave del dispositivo (DISPLAY_CCY_KEY); Portafolio la lee al abrir y
+// muestra "Cifras en …" en la esquina de su tarjeta.
+function DispCcyBlock({ t }) {
+  const id = useId()
+  const [ccy, setCcy] = useState(readDisplayCcy)
+  const pick = (c) => { saveDisplayCcy(c); setCcy(c) }
+  return (
+    <Block id="invDispCcy" title={t('is.ccy.title')}>
+      <div className={s.field}>
+        <label htmlFor={`${id}-ccy`} className={s.fieldLabel}>{t('is.ccy.label')}</label>
+        <SheetSelect id={`${id}-ccy`} className={s.input} value={ccy} onChange={(e) => pick(e.target.value)}>
+          {DISPLAY_CCY.map(c => <option key={c} value={c}>{c}</option>)}
+        </SheetSelect>
+      </div>
+      <p className={s.note}>{t('is.ccy.note')}</p>
+    </Block>
   )
 }
 

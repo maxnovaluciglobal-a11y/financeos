@@ -2,16 +2,27 @@
 // que la revisión independiente marcó antes de publicar.
 import fs from 'node:fs'
 import { describe, it, expect } from 'vitest'
-import { askAnswer, askKeys, mixOf, sceneVerdict } from './SceneHero.jsx'
+import { askAnswer, askKeys, heroSentence, mixOf, sourceParts } from './SceneHero.jsx'
 
 const money = (v, signed) => `${signed && v > 0 ? '+' : ''}US$${v}`
 
-describe('sceneVerdict', () => {
+describe('heroSentence (la oración de la tarjeta de Resumen)', () => {
   it('compara contra lo que corresponde a la base de la cifra', () => {
-    expect(sceneVerdict({ basis: 'deposits', pct: 0.13, gain: 1562 })).toMatchObject({ dir: 'up', base: 'put' })
-    expect(sceneVerdict({ basis: 'purchases', pct: 0.1, gain: 100 })).toMatchObject({ base: 'paid' })
-    expect(sceneVerdict({ basis: 'cost', pct: -0.05, gain: -50 })).toMatchObject({ dir: 'down', base: 'cost' })
-    expect(sceneVerdict({ basis: 'deposits', pct: null, gain: 0 })).toBeNull()
+    const up = heroSentence({ basis: 'deposits', pct: 0.13, gain: 1562 }, money)
+    expect(up.k).toBe('invest.hero.sum.gain.put')
+    expect(up.v.v).toBe('+US$1562')
+    expect(heroSentence({ basis: 'purchases', pct: 0.1, gain: 100 }, money).k).toBe('invest.hero.sum.gain.paid')
+    expect(heroSentence({ basis: 'cost', pct: -0.05, gain: -50 }, money).k).toBe('invest.hero.sum.loss.cost')
+    expect(heroSentence({ basis: 'deposits', pct: 0, gain: 0 }, money).k).toBe('invest.hero.sum.even.put')
+    expect(heroSentence({ basis: 'deposits', pct: null, gain: 0 }, money)).toBeNull()
+  })
+})
+
+describe('sourceParts (de dónde vino la ganancia, en una línea)', () => {
+  it('solo las partes que pesan, en orden precio, dividendos, dólar', () => {
+    expect(sourceParts({ price: 1480, dividends: 82, fx: 0 }).map(([k]) => k)).toEqual(['price', 'dividends'])
+    expect(sourceParts({ price: -10, dividends: null, fx: 5 }).map(([k]) => k)).toEqual(['price', 'fx'])
+    expect(sourceParts(null)).toEqual([])
   })
 })
 
@@ -42,9 +53,9 @@ describe('cableado', () => {
     expect(askKeys({ basis: 'cost' })).toEqual([])
     expect(askKeys(null)).toEqual([])
   })
-  it('Operación abre el registro de operación, no "Agregar posición"', () => {
+  it('la acción principal abre el registro de operación, no "Agregar posición"', () => {
     const src = read('./Hoy.jsx')
-    expect(src).toContain("onTrade={() => intent('trade')}")
+    expect(src).toContain("primary={{ label: t('invest.hero.sum.trade'), icon: Plus, onClick: () => intent('trade') }}")
     expect(read('../portfolio/PortfolioTab.jsx')).toContain("it === 'trade') setTrade({ type: 'buy' })")
   })
   it('sin escena, Resumen pinta la cabecera completa del hub (pestañas y lupa nunca desaparecen)', () => {

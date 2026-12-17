@@ -36,7 +36,6 @@ export const pt = {
   'pf.type.Bond': 'Título',
   'pf.alloc.title': 'Por tipo de ativo',
   'pf.alloc.Stock': 'Ações',
-  'pf.alloc.ETF': 'ETFs',
   'pf.alloc.Crypto': 'Cripto',
   'pf.alloc.Otro': 'Outros',
 
@@ -135,7 +134,7 @@ export const pt = {
   'pf.exp.ops': 'CSV de operações',
   'pf.exp.opsSub': 'Todo o seu registro de Movimentos',
   'pf.exp.json': 'Cópia de segurança (JSON)',
-  'pf.exp.jsonSub': 'Posições, operações, Seguindo, capital e metas',
+  'pf.exp.jsonSub': 'Posições, operações, o que você segue, capital e metas',
 
   'pf.del.title': 'Excluir {t}',
   'pf.del.body': "Unidades: {units} · Entrada {entry} · Preço {price}. Suas operações deste ativo não são apagadas.",
@@ -487,4 +486,15 @@ export const pt = {
   'pf.div.proj.title': 'Projeção de 12 meses',
   'pf.div.unscheduledHere': "{amount} por ano de {list} sem mês definido: a fonte não diz quando paga. Registre um pagamento e os meses vão aparecer.",
   'pf.mov.divLink': 'Ver dividendos recebidos e projeção',
+  "pf.hero.label": "Valor das suas posições (sem caixa)",
+  "pf.hero.actions": "Ações do portfólio",
+  "pf.hero.day": "Hoje {v} ({p})",
+  "pf.hero.top": "Sua maior posição é {t}, com {p}. Seu limite é {limit} %.",
+  "pf.hero.topOver": "{t} pesa {p}: passa do seu limite de {limit} % por posição.",
+  "pf.hero.movNote": "Valor atual = posições {positions} + caixa.",
+  "pf.hero.div.label": "Total recebido em dividendos",
+  "pf.hero.div.none": "Ainda sem dividendos registrados",
+  "pf.hero.div.ahead": "≈ {v} por mês nos próximos 12 meses",
+  "pf.hero.div.aheadLoading": "Calculando os próximos 12 meses…",
+  "pf.alloc.ETF": "Fundos (ETF)",
 }

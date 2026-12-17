@@ -27,6 +27,11 @@
 // "¿Cuánto podrías tener?" y los planes guardados. Lo que pedía una parte
 // vieja abre lo suyo (normPlanArrival). El interruptor se recuerda en el
 // dispositivo (STAGGER_KEY: un 0/1, sin tickers).
+// Plantilla común de Inversiones (17-dic-2026): arriba de "Repartir un monto",
+// la tarjeta morada (PlanHero: lo que tienes para invertir, la oración de "Tu
+// plan de compras hoy" y la torta invertido/libre/efectivo) con UNA acción
+// lima ("Repartir un monto", que lleva al monto) y "Calcular una compra"
+// (abre la calculadora plegada). Solo en la vista única (v3).
 import { INVEST_ORIGIN } from '../../../core/investBridge.js'
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../../../context/AppContext.jsx'
@@ -46,6 +51,7 @@ import Calculator, { ruleDecimals } from './Calculator.jsx'
 import Aportes from './Aportes.jsx'
 import Plans, { planLabel } from './Plans.jsx'
 import Fold from './Fold.jsx'
+import PlanHero from './PlanHero.jsx'
 import { usePlanT } from './dict.js'
 import s from './planificar.module.css'
 import { takeOppQueue } from '../oportunidades/queue.js'
@@ -204,6 +210,9 @@ export default function Planificar({ demo = false, view, onTab, onOpen }) {
   const [calcSeed, setCalcSeed] = useState(null)
   const [apSeed, setApSeed] = useState(null)
   const [trade, setTrade] = useState(null)
+  // "Repartir un monto" de la tarjeta: cada toque lleva el foco al monto
+  // (Aportes mira focusAmount; un número nuevo vuelve a disparar el efecto).
+  const [focusTick, setFocusTick] = useState(0)
 
   // La regla llega con el perfil; si la persona ya la cambió aquí, manda la suya.
   useEffect(() => { if (!ruleTouched.current) setRule(pb.rule) }, [pb.rule])
@@ -402,12 +411,13 @@ export default function Planificar({ demo = false, view, onTab, onOpen }) {
     return (
       <div className={s.wrap}>
         {demo && <p className={s.sample}>{t('plan.sample')}</p>}
+        <PlanHero pb={pb} fmt={fmt} t={t} demo={demo} onSplit={() => setFocusTick(n => n + 1)} onCalc={() => go('calc')} />
         {/* Destino de "Repartir" (Resumen) y de abrir un plan de aporte: el título de la vista. */}
         <div ref={el => { refs.current.v3 = el }} tabIndex={-1} className={s.wrap} role="group" aria-labelledby="plan-ap-title">
           {stopEditing('aporte')}
           <Aportes {...common} capital={pb.capital} targets={targets} seed={apSeed} editing={editing?.k === 'aporte' ? editing : null}
             onSavePlan={saveAportePlan} onDeposit={(prefill) => setTrade(prefill)} onTab={onTab} arriveUsd={arriveUsd} arriveFree={arrival?.sub === 'oportunidades'}
-            v3 stagger={stagger} onStagger={setStagger} focusAmount={arr.focus} onGoTargets={() => go('objetivos')}
+            v3 stagger={stagger} onStagger={setStagger} focusAmount={focusTick || arr.focus} onGoTargets={() => go('objetivos')}
             renderStagger={({ amount, alloc }) => (
               <Suspense fallback={<p className={s.note} role="status">{t('plan.loading')}</p>}>
                 <Oportunidades pb={pb} fmt={fmt} demo={demo} capital={pb.capital} targets={targets} onTab={onTab} onOpen={onOpen}

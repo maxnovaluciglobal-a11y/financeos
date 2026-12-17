@@ -36,7 +36,6 @@ export const de = {
   'pf.type.Bond': 'Anleihe',
   'pf.alloc.title': 'Nach Anlageart',
   'pf.alloc.Stock': 'Aktien',
-  'pf.alloc.ETF': 'ETFs',
   'pf.alloc.Crypto': 'Krypto',
   'pf.alloc.Otro': 'Sonstige',
 
@@ -135,7 +134,7 @@ export const de = {
   'pf.exp.ops': 'CSV der Transaktionen',
   'pf.exp.opsSub': 'Ihr ganzes Bewegungsjournal',
   'pf.exp.json': 'Sicherung (JSON)',
-  'pf.exp.jsonSub': 'Positionen, Transaktionen, Verfolgt, Kapital und Ziele',
+  'pf.exp.jsonSub': 'Positionen, Transaktionen, verfolgte Werte, Kapital und Ziele',
 
   'pf.del.title': '{t} löschen',
   'pf.del.body': "Stück: {units} · Einstieg {entry} · Kurs {price}. Ihre Transaktionen zu diesem Wert werden nicht gelöscht.",
@@ -487,4 +486,15 @@ export const de = {
   'pf.div.proj.title': 'Prognose für 12 Monate',
   'pf.div.unscheduledHere': "{amount} pro Jahr von {list} ohne zugeordneten Monat: Die Quelle meldet nicht, wann gezahlt wird. Erfassen Sie eine Zahlung, dann erscheinen die Monate.",
   'pf.mov.divLink': 'Erhaltene Dividenden und Prognose ansehen',
+  "pf.hero.label": "Wert Ihrer Positionen (ohne Bargeld)",
+  "pf.hero.actions": "Portfolio-Aktionen",
+  "pf.hero.day": "Heute {v} ({p})",
+  "pf.hero.top": "Ihre größte Position ist {t} mit {p}. Ihr Limit liegt bei {limit} %.",
+  "pf.hero.topOver": "{t} hat {p}: über Ihrem Limit von {limit} % pro Position.",
+  "pf.hero.movNote": "Aktueller Wert = Positionen {positions} + Bargeld.",
+  "pf.hero.div.label": "Erhaltene Dividenden gesamt",
+  "pf.hero.div.none": "Noch keine Dividenden erfasst",
+  "pf.hero.div.ahead": "≈ {v} pro Monat in den nächsten 12 Monaten",
+  "pf.hero.div.aheadLoading": "Die nächsten 12 Monate werden berechnet…",
+  "pf.alloc.ETF": "Fonds (ETF)",
 }

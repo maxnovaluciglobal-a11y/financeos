@@ -51,8 +51,8 @@ describe('encabezado de Inversiones', () => {
     expect(row).not.toContain('helpBtn')
     expect(row).not.toContain('<EduNotice')
   })
-  it('con la escena: 4 pestañas (sin Mercado), la lupa en la fila de pestañas y sin el interruptor', () => {
-    expect(hub).toContain("const tabs = scene ? INVEST_TABS.filter(k => k !== 'mercado') : INVEST_TABS")
+  it('con la escena: 4 pestañas (Mercado es la de Siguiendo desde el 17-dic-2026), la lupa en la fila de pestañas y sin el interruptor', () => {
+    expect(hub).toContain('const tabs = INVEST_TABS')
     expect(hub).toContain('<div className={s.tabRow}>{tabBar}{searchToggle}</div>')
     const sceneHead = hub.slice(hub.indexOf('const head = scene'), hub.indexOf(': ('))
     expect(sceneHead).not.toContain('ViewToggle')

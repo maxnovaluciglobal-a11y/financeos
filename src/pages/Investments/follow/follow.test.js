@@ -18,6 +18,7 @@ import { FOLLOW_TABS } from '../../../utils/investNav.js'
 import { DEMO_WATCH, demoAlerts, demoFollowHistory, demoFollowQuotes } from '../../../demo/demoInvestFollow.js'
 import { sampleQuote } from '../../../demo/demoInvestAsset.js'
 import ListPane from './ListPane.jsx'
+import { DiscoverList } from './DiscoverPane.jsx'
 import { AlertPickList, PushOffer, alertLineText, bellTarget, shortDate } from './AlertParts.jsx'
 import { setDateLocale, setMoneyLocale } from '../../../utils/index.js'
 import AlertSheet from './AlertSheet.jsx'
@@ -317,5 +318,43 @@ describe('privacidad de Siguiendo', () => {
       if (f === 'shared.js') { expect(code).toMatch(/safeStorage/); continue }
       expect(code, f).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie/)
     }
+  })
+})
+
+// 17-dic-2026: Descubrir en filas que caben a 375 px (la tabla cortaba el "+").
+describe('Descubrir en filas', () => {
+  const tks = DEMO_WATCH.slice(0, 3)
+  const quotes = demoFollowQuotes(tks)
+  const hist = Object.fromEntries(tks.map(tk => [tk, demoFollowHistory(tk)]))
+  const rows = tks.map(tk => followRow(tk, quotes[tk], hist[tk]))
+  const noop = () => {}
+  const render = (props = {}) => renderToStaticMarkup(h(DiscoverList, { t, rows, hist, watch: [tks[1]], full: false, onOpen: noop, onFollow: noop, ...props }))
+  it('lista real, sin tabla ni región con scroll de costado', () => {
+    const html = render()
+    expect(html).not.toContain('<table')
+    expect(html).not.toContain('tabindex')
+    expect(html.match(/<li /g)).toHaveLength(tks.length)
+  })
+  it('cada fila: símbolo, precio, Hoy y Último año; un botón que abre la ficha y otro para seguir', () => {
+    const out = text(render())
+    for (const tk of tks) expect(out).toContain(tk)
+    expect(out).toContain(t('fl.col.day'))
+    expect(out).toContain(t('fl.col.year'))
+    const html = render()
+    // por fila: abrir + seguir
+    expect(html.match(/<button /g)).toHaveLength(tks.length * 2)
+    expect(html).toContain(`aria-label="${interpolate(es['fl.disc.followT'], { t: tks[0] })}"`)
+    expect(html).toContain(`aria-label="${interpolate(es['fl.disc.followingT'], { t: tks[1] })}"`)
+    expect(out).toContain(es['fl.disc.follow'])
+    expect(out).toContain(es['fl.disc.following'])
+  })
+  it('esencial sin tendencia ni RSI; completa con las dos lecturas', () => {
+    expect(text(render())).not.toContain(t('fl.col.rsi'))
+    const full = text(render({ full: true }))
+    expect(full).toContain(t('fl.col.trend'))
+    expect(full).toContain(t('fl.col.rsi'))
+  })
+  it('sin la historia todavía: "calculando…" en Último año', () => {
+    expect(text(render({ hist: {} }))).toContain(t('fl.cell.calc'))
   })
 })

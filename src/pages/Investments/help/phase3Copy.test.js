@@ -68,7 +68,7 @@ describe('Inversiones fase 3: variantes V3 de los textos de navegación', () => 
 })
 
 describe('Inversiones fase 3: la ayuda con la fase encendida', () => {
-  it('describe 4 pestañas y "Repartir un monto"; apagada, sigue la de cinco', () => {
+  it('describe 4 pestañas y "Repartir un monto"; apagada, también 4 (Mercado dentro de la pestaña que era Siguiendo, 17-dic-2026)', () => {
     const on = renderToStaticMarkup(h(HelpBody, { t: tFor(hEs), v3: true }))
     expect(on).toContain('<p>Inversiones tiene cuatro pestañas.</p>')
     expect(on).toContain('Repartir un monto')
@@ -76,7 +76,8 @@ describe('Inversiones fase 3: la ayuda con la fase encendida', () => {
     expect(on).not.toContain('cinco pestañas')
     expect(on).not.toContain('Planificar › Tus tramos')
     const off = renderToStaticMarkup(h(HelpBody, { t: tFor(hEs) }))
-    expect(off).toContain('<p>Inversiones tiene cinco pestañas.</p>')
+    expect(off).toContain('<p>Inversiones tiene cuatro pestañas.</p>')
+    expect(off).toContain('Tus tramos')
   })
   it('en inglés también: four tabs y "Split an amount"', () => {
     const on = renderToStaticMarkup(h(HelpBody, { t: tFor(hEn), v3: true }))

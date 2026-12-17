@@ -8,6 +8,10 @@
 // dividendos. Arriba lo cobrado (total, pagos, por activo y los últimos, con
 // "Registrar un dividendo"), que antes vivía en Movimientos; debajo la
 // proyección. Movimientos deja la lista de operaciones y un enlace aquí.
+// Rediseño del 17-dic-2026 (etapa 1): con la fase 3 abre con la tarjeta
+// morada común (InvestHero): lo cobrado en grande, "≈ US$9 por mes en los
+// próximos 12 meses" y el gráfico de 12 meses (antes la tarjeta "Proyección a
+// 12 meses", al fondo); debajo "Registrar un dividendo" y luego las tablas.
 import { useEffect, useMemo } from 'react'
 import { ListPlus, RefreshCw } from 'lucide-react'
 import Money, { useMoney } from '../../../components/Money.jsx'
@@ -15,6 +19,8 @@ import { projectDividends } from '../../../utils/investDividends.js'
 import { sortOpsDesc } from '../../../utils/investLedger.js'
 import { fundamentalSources, monthsSummary, movementTotals } from './view.js'
 import Sources from './Sources.jsx'
+import { plainFrame } from './Positions.jsx'
+import InvestHero, { HeroActions } from '../hub/InvestHero.jsx'
 import { moneyLocale } from '../../../utils/index.js'
 import s from './portfolio.module.css'
 import { unitKey } from '../units.js'
@@ -56,10 +62,10 @@ export function recentDividends(ops, n = RECENT_DIVIDENDS) {
 }
 
 // Lo cobrado: total y pagos en la moneda elegida, por activo y los últimos.
-function Collected({ pb, fmt, t, actions }) {
+function Collected({ pb, fmt, t, actions, inHero = false }) {
   const mt = useMemo(() => movementTotals(pb.ops, pb.ccyOf, pb.toUsd), [pb.ops, pb.ccyOf, pb.toUsd])
   const recent = useMemo(() => recentDividends(pb.ops), [pb.ops])
-  const record = (
+  const record = inHero ? null : (
     <div className={s.actionsRow}>
       <button type="button" className={`${s.btn} ${s.btnPrimary}`} onClick={() => actions.openTrade({ type: 'dividend' })}>
         <ListPlus size={18} aria-hidden="true" />{t('pf.div.got.record')}
@@ -76,7 +82,7 @@ function Collected({ pb, fmt, t, actions }) {
   else {
     body = (
       <>
-        <div className={s.cells}>
+        {!inHero && <div className={s.cells}>
           <div className={s.cell}>
             <span className={s.cellLabel}>{t('pf.div.got.total')}</span>
             <span className={s.cellValue}><Money>{fmt.money(mt.dividends)}</Money></span>
@@ -86,7 +92,7 @@ function Collected({ pb, fmt, t, actions }) {
             <span className={s.cellLabel}>{t('pf.div.got.assets')}</span>
             <span className={s.cellValue}>{mt.divRows.length}</span>
           </div>
-        </div>
+        </div>}
         {record}
         <div className={s.tableScroll}>
           <table className={s.table}>
@@ -127,29 +133,69 @@ function Collected({ pb, fmt, t, actions }) {
   )
 }
 
-export default function Dividends({ pb, fmt, demo, t, actions, v3 = false }) {
-  if (v3 && pb.phase === 'loading') return <p className={s.note} role="status">{t('pf.loading')}</p>
-  const got = v3 ? <Collected pb={pb} fmt={fmt} t={t} actions={actions} /> : null
-  // Con lo cobrado arriba, la proyección va bajo su propio h2: sus secciones, h3.
-  const proj = <Projection pb={pb} fmt={fmt} demo={demo} t={t} actions={actions} v3={v3} nested={!!got} />
-  if (!got) return proj
+export default function Dividends({ pb, fmt, demo, t, actions, v3 = false, frame = plainFrame }) {
+  if (v3) return <DividendsV3 pb={pb} fmt={fmt} demo={demo} t={t} actions={actions} frame={frame} />
+  return frame({ children: <Projection pb={pb} fmt={fmt} demo={demo} t={t} actions={actions} v3={false} /> })
+}
+
+// Las 12 barras del año que viene (en la tarjeta morada o en una sección).
+function MonthBars({ proj, fmt, t, hero = false }) {
+  const { m } = useMoney()
+  const max = Math.max(0, ...proj.months.map(x => x.usd))
+  const summary = monthsSummary(proj.months, fmt.monthLong, (usd) => m(fmt.money(usd)))
+  const labeled = pickBarLabels(proj.months.map(x => x.usd))
   return (
-    <>
-      {got}
-      <h2 className={s.sectionTitle}>{t('pf.div.proj.title')}</h2>
-      {proj}
-    </>
+    <div className={`${s.bars} ${hero ? s.barsHero : ''}`} role="img" aria-label={t('pf.div.monthsAria', { list: summary })}>
+      {proj.months.map((x, i) => (
+        <div key={x.ym} className={s.bar}>
+          <span className={s.barAmt} aria-hidden="true" data-edge={i === 0 ? 'start' : i === proj.months.length - 1 ? 'end' : undefined}>{x.usd > 0 && labeled.has(i) ? m(compactMoney(fmt.money(x.usd))) : ''}</span>
+          <span className={s.barFill} data-empty={x.usd > 0 ? undefined : 'true'} style={{ height: x.usd > 0 ? Math.max(6, Math.round((x.usd / max) * (hero ? 64 : 90))) : 3 }} aria-hidden="true" />
+          <span className={s.barLabel} aria-hidden="true">{fmt.monthShort(x.ym)}</span>
+        </div>
+      ))}
+    </div>
   )
 }
 
-function Projection({ pb, fmt, demo, t, actions, v3, nested = false }) {
+// Fase 3: lo cobrado en la tarjeta, la proyección como contexto y gráfico.
+function DividendsV3({ pb, fmt, demo, t, actions, frame }) {
+  const { loadFundamentals } = pb
+  useEffect(() => { if (pb.phase === 'ready') loadFundamentals() }, [pb.phase, loadFundamentals])
+  const mt = useMemo(() => movementTotals(pb.ops, pb.ccyOf, pb.toUsd), [pb.ops, pb.ccyOf, pb.toUsd])
+  const f = pb.funds
+  const proj = useMemo(() => projectDividends({ rows: pb.positions.rows, fundamentals: f.data, ops: pb.ops, toUsd: pb.toUsd }), [pb.positions.rows, f.data, pb.ops, pb.toUsd])
+  if (pb.phase === 'loading') return frame({ children: <p className={s.note} role="status">{t('pf.loading')}</p> })
+  const projReady = pb.holdings.length > 0 && f.phase === 'ready' && proj.rows.length > 0
+  const pays = mt.dividendPays ? t(mt.dividendPays === 1 ? 'pf.div.got.pays.one' : 'pf.div.got.pays.many', { n: mt.dividendPays }) : t('pf.hero.div.none')
+  const ahead = projReady
+    ? t('pf.hero.div.ahead', { v: fmt.money(proj.monthlyAvgUsd) })
+    : pb.holdings.length > 0 && (f.phase === 'loading' || f.phase === 'idle') ? t('pf.hero.div.aheadLoading') : null
+  const hero = (
+    <InvestHero id="pf-div" label={t('pf.hero.div.label')}
+      value={<Money>{fmt.money(mt.dividends)}</Money>}
+      sentence={<Money>{ahead ? `${pays} · ${ahead}` : pays}</Money>}
+      chart={projReady && proj.scheduledUsd > 0 ? <MonthBars proj={proj} fmt={fmt} t={t} hero /> : null} />
+  )
+  const buttons = (
+    <HeroActions label={t('pf.hero.actions')}
+      primary={{ label: t('pf.div.got.record'), icon: ListPlus, onClick: () => actions.openTrade({ type: 'dividend' }) }} />
+  )
+  return frame({ hero, buttons, children: (
+    <>
+      <Collected pb={pb} fmt={fmt} t={t} actions={actions} inHero />
+      <h2 className={s.sectionTitle}>{t('pf.div.proj.title')}</h2>
+      <Projection pb={pb} fmt={fmt} demo={demo} t={t} actions={actions} v3 nested inHero />
+    </>
+  ) })
+}
+
+function Projection({ pb, fmt, demo, t, actions, v3, nested = false, inHero = false }) {
   const { m } = useMoney()
   const H = nested ? 'h3' : 'h2'
   const { loadFundamentals } = pb
   useEffect(() => { if (pb.phase === 'ready') loadFundamentals() }, [pb.phase, loadFundamentals])
   const f = pb.funds
   const proj = useMemo(() => projectDividends({ rows: pb.positions.rows, fundamentals: f.data, ops: pb.ops, toUsd: pb.toUsd }), [pb.positions.rows, f.data, pb.ops, pb.toUsd])
-  const max = Math.max(0, ...proj.months.map(x => x.usd))
   const srcNames = demo && (f.sample || f.sample == null) ? [] : fundamentalSources(f.data)
 
   if (pb.phase === 'loading') return <p className={s.note} role="status">{t('pf.loading')}</p>
@@ -185,12 +231,10 @@ function Projection({ pb, fmt, demo, t, actions, v3, nested = false }) {
     if (r.source === 'api') return `${base} · ${t('pf.freq.fromSource')}`
     return base
   }
-  const summary = monthsSummary(proj.months, fmt.monthLong, (usd) => m(fmt.money(usd)))
-  const labeled = pickBarLabels(proj.months.map(x => x.usd))
   return (
     <>
       <p className={s.note}>{t('pf.div.sub')}</p>
-      <section className={s.band} aria-label={t('pf.div.bandLabel')}>
+      <section className={inHero ? s.cells : s.band} aria-label={t('pf.div.bandLabel')}>
         <div className={s.stat}>
           <span className={s.statLabel}>{t('pf.div.annual')}</span>
           <span className={s.statValue}><Money>{fmt.money(proj.totalUsd)}</Money></span>
@@ -216,17 +260,9 @@ function Projection({ pb, fmt, demo, t, actions, v3, nested = false }) {
 
       <section className={s.section} aria-labelledby="pf-div-months">
         <H id="pf-div-months" className={s.sectionTitle}>{t('pf.div.months')}</H>
-        {proj.scheduledUsd > 0 ? (
-          <div className={s.bars} role="img" aria-label={t('pf.div.monthsAria', { list: summary })}>
-            {proj.months.map((x, i) => (
-              <div key={x.ym} className={s.bar}>
-                <span className={s.barAmt} aria-hidden="true" data-edge={i === 0 ? 'start' : i === proj.months.length - 1 ? 'end' : undefined}>{x.usd > 0 && labeled.has(i) ? m(compactMoney(fmt.money(x.usd))) : ''}</span>
-                <span className={s.barFill} data-empty={x.usd > 0 ? undefined : 'true'} style={{ height: x.usd > 0 ? Math.max(6, Math.round((x.usd / max) * 90)) : 3 }} aria-hidden="true" />
-                <span className={s.barLabel} aria-hidden="true">{fmt.monthShort(x.ym)}</span>
-              </div>
-            ))}
-          </div>
-        ) : <p className={s.note}>{t('pf.div.noCalendar')}</p>}
+        {proj.scheduledUsd > 0
+          ? (inHero ? null : <MonthBars proj={proj} fmt={fmt} t={t} />)
+          : <p className={s.note}>{t('pf.div.noCalendar')}</p>}
         {proj.unscheduledUsd > 0 && (
           <p className={s.note}>{t(v3 ? 'pf.div.unscheduledHere' : 'pf.div.unscheduled', { amount: m(fmt.money(proj.unscheduledUsd)), list: proj.rows.filter(r => !r.months?.length).map(r => r.t).join(', ') })}</p>
         )}

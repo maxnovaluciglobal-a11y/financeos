@@ -11,7 +11,13 @@
 // solo en Vista completa. Desde Resumen, "Alerta" (queueNewAlert) llega a Mi
 // lista con la hoja "Nueva alerta" abierta. Tus posiciones (solo sus símbolos,
 // en memoria) alimentan la búsqueda de "Seguir" y los chips de la hoja.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+// Etapa 3 (17-dic-2026, aprobada por Walter): la pestaña se llama "Mercado" y
+// suma una tercera píldora, Noticias e índices, que monta la pantalla de
+// Mercado de siempre (market/Market.jsx, en su chunk) con la tarjeta morada
+// arriba. "Ver lo que sigues" de esa pantalla vuelve a Mi lista sin salir de
+// la pestaña; `request` ({ sub, n }) es la píldora pedida por el hub con la
+// pestaña ya abierta ("Ver mercado" desde otra parte).
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../../../context/AppContext.jsx'
 import { investApi } from '../../../core/investApi.js'
 import { FOLLOW_TABS, OPEN_EVENT, bootFollowTab, rememberFollowTab, tabKeyTarget, takeFollowFocus, takeNewAlert, takeQueuedCompare } from '../../../utils/investNav.js'
@@ -34,6 +40,8 @@ import ComparePane from './ComparePane.jsx'
 import s from '../portfolio/portfolio.module.css'
 import f from './follow.module.css'
 
+const Market = lazy(() => import('../market/Market.jsx'))
+
 // Activos para Comparar desde Mi lista: los de la lista (hasta 4); con menos
 // de 2, la comparación de siempre.
 export function compareFromList(list) {
@@ -49,7 +57,7 @@ export async function heldTickers(demo) {
   } catch { return [] }
 }
 
-export default function Follow({ demo = false, view = 'esencial', onOpen, onTab = null }) {
+export default function Follow({ demo = false, view = 'esencial', onOpen, onTab = null, request = null }) {
   const { t, ready } = useFollowT()
   const [v3] = useState(() => investV3Here())
   const app = useApp() || {}
@@ -70,6 +78,15 @@ export default function Follow({ demo = false, view = 'esencial', onOpen, onTab 
   const [cmp, setCmp] = useState(() => { const q = takeQueuedCompare(); return q ? { list: q, n: 1 } : null })
   const refs = useRef({})
   useEffect(() => { rememberFollowTab(sub, safeStorage) }, [sub])
+  // Píldora pedida por el hub con la pestaña ya abierta.
+  useEffect(() => { if (request?.sub && FOLLOW_TABS.includes(request.sub)) setSub(request.sub) }, [request])
+  // Desde Noticias e índices: "Ver lo que sigues" (onTab('siguiendo')) es Mi
+  // lista, en la misma pestaña; lo demás va al hub.
+  const marketTab = useCallback((to) => {
+    if (to === 'siguiendo' || to === 'lista') { setSub('lista'); refs.current.lista?.focus(); return }
+    if (to === 'mercado' || to === 'noticias') { setSub('noticias'); return }
+    onTab?.(to)
+  }, [onTab])
   // Aviso push tocado con Siguiendo ya abierta: Mi lista, con las alertas a la vista.
   useEffect(() => {
     const onOpenLink = (e) => {
@@ -139,7 +156,8 @@ export default function Follow({ demo = false, view = 'esencial', onOpen, onTab 
   if (!ready) return <p className={s.note} role="status">{t('invest.card.loading')}</p>
 
   // Un solo aviso corto de datos de ejemplo por pantalla.
-  const sample = demo ? t('fl.sample') : sub === 'lista' && (d.quotesSample || d.histSample) ? t('fl.sampleLive') : null
+  // Noticias e índices trae sus propios avisos de datos de ejemplo.
+  const sample = sub === 'noticias' ? null : demo ? t('fl.sample') : sub === 'lista' && (d.quotesSample || d.histSample) ? t('fl.sampleLive') : null
 
   return (
     <div className={s.wrap}>
@@ -161,7 +179,12 @@ export default function Follow({ demo = false, view = 'esencial', onOpen, onTab 
             onNewAlert={(sym) => setSheet({ prev: null, symbol: sym })} onCompare={(list) => setCmp(c => ({ list: compareFromList(list), n: (c?.n || 0) + 1 }))}
             onSay={say} onErr={sayErr} />
         )}
-        {sub === 'descubrir' && <DiscoverPane t={t} full={full} demo={demo} v3={v3} watch={d.watch.list} onOpen={onOpen} onFollow={onFollow} onSay={say} onMarket={onTab ? () => onTab('mercado') : null} />}
+        {sub === 'descubrir' && <DiscoverPane t={t} full={full} demo={demo} v3={v3} watch={d.watch.list} onOpen={onOpen} onFollow={onFollow} onSay={say} onMarket={() => { setSub('noticias'); refs.current.noticias?.focus() }} />}
+        {sub === 'noticias' && (
+          <Suspense fallback={<p className={s.note} role="status">{t('invest.mkt.fresh.loading')}</p>}>
+            <Market demo={demo} onOpen={onOpen} onTab={marketTab} view={view} hero />
+          </Suspense>
+        )}
       </div>
 
       <AlertSheet open={!!sheet} onClose={() => setSheet(null)} prev={sheet?.prev || null} symbol={sheet?.symbol || ''}

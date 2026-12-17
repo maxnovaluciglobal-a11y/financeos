@@ -19,16 +19,31 @@
 // la lupa al final de la fila de pestañas, "Vista completa" en Ajustes ›
 // Inversiones, y en Resumen las pestañas van DEBAJO de la escena (Hoy las
 // recibe en `tabs`), como Ingresos/Gastos debajo de la escena del Inicio.
+// Rediseño del 17-dic-2026 (etapa 1, aprobado por Walter): la fila de
+// pestañas va SIEMPRE arriba, también en Resumen (antes quedaba debajo de la
+// escena), y cada pestaña abre con la misma tarjeta morada (InvestHero.jsx).
+// Mercado (sin pestaña propia con la escena) entra con una entrada nueva en el
+// historial: Atrás (botón de la app, de Android o gesto de iOS) vuelve a la
+// pestaña de donde se vino. Al volver de la ficha de un activo, la pantalla
+// recupera el scroll cuando sus datos terminan de cargar (restoreScroll.js).
+// Etapa 3 (17-dic-2026, aprobada por Walter): Mercado entra en la pestaña que
+// se llamaba Siguiendo, ahora "Mercado" (id 'siguiendo'), con las píldoras Mi
+// lista · Descubrir · Noticias e índices. Lo que pedía la pestaña Mercado
+// (go('mercado')) abre esa tercera píldora: desde otra pestaña, con una
+// entrada nueva en el historial (Atrás vuelve de donde se vino); ya dentro de
+// Mercado, solo cambia la píldora. Sale el "‹ Volver" propio: la pestaña está
+// a la vista en la fila de arriba.
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { ChevronLeft, CircleHelp, Search, X } from 'lucide-react'
+import { CircleHelp, Search, X } from 'lucide-react'
 import { useT } from '../../../i18n/useT.js'
-import { INVEST_TABS, OPEN_EVENT, bootTab, isTab, normTab, openAsset, rememberTab, tabKeyTarget } from '../../../utils/investNav.js'
+import { INVEST_TABS, MARKET_ALIAS, MARKET_SUB, OPEN_EVENT, bootTab, isTab, normTab, openAsset, queueFollowSub, rememberTab, tabKeyTarget } from '../../../utils/investNav.js'
 import { demoInvestRows } from '../../../demo/demoInvest.js'
 import PortfolioTab from '../portfolio/PortfolioTab.jsx'
 import TickerSearch from './TickerSearch.jsx'
 import { EduNotice, ViewToggle } from '../esencial/ViewToggle.jsx'
 import { useInvestView } from '../esencial/useInvestView.js'
 import { investSceneHere, investV3Here } from '../../../utils/uiFlags.js'
+import { restoreWhenReady, savedScroll } from './restoreScroll.js'
 import s from './hub.module.css'
 
 // Pestañas que no entran (letra grande, 360 px): fundido en el borde que tiene
@@ -53,10 +68,10 @@ function useTabsFade() {
   return ref
 }
 
-// Resumen (F2) y Mercado (F6) en su propio chunk: solo se bajan al abrir la pestaña.
+// Resumen (F2) en su propio chunk: solo se baja al abrir la pestaña.
 const Hoy = lazy(() => import('../hoy/Hoy.jsx'))
-const Market = lazy(() => import('../market/Market.jsx'))
-// Siguiendo (F4), igual: Mi lista, Alertas, Descubrir y Comparar con sus textos.
+// Mercado (ex Siguiendo, F4), igual: Mi lista, Descubrir y Noticias e índices
+// (que carga la pantalla de Mercado, F6, en su propio chunk).
 const Follow = lazy(() => import('../follow/Follow.jsx'))
 // Planificar (F5): calculadora, aportes y planes guardados.
 const Planificar = lazy(() => import('../planificar/Planificar.jsx'))
@@ -74,7 +89,9 @@ export default function InvestHub({ setPage, demo = false }) {
   const [scene] = useState(investSceneHere)
   // Fase 3: sin "Vista completa" (tampoco en la vista clásica, ?ui=invest-clasico).
   const [v3] = useState(investV3Here)
-  const tabs = scene ? INVEST_TABS.filter(k => k !== 'mercado') : INVEST_TABS
+  const tabs = INVEST_TABS
+  // Pedido de píldora con Mercado ya abierta ({ sub, n }: n cambia en cada pedido).
+  const [followReq, setFollowReq] = useState(null)
   const fadeRef = useTabsFade()
   const [view, setView] = useInvestView()
   const [help, setHelp] = useState(false)
@@ -83,6 +100,16 @@ export default function InvestHub({ setPage, demo = false }) {
   const searchBtn = useRef(null)
   const closeSearch = useCallback(() => { setSearch(false); searchBtn.current?.focus() }, [])
   const refs = useRef({})
+  const hubRef = useRef(null)
+
+  // Volver de la ficha (Atrás): el scroll guardado, cuando la lista ya cargó.
+  useEffect(() => {
+    let st = null
+    try { st = history.state } catch { st = null }
+    const top = savedScroll(st)
+    if (!top || typeof document === 'undefined') return undefined
+    return restoreWhenReady({ root: document.querySelector('[data-scroll-root]'), watch: hubRef.current, top })
+  }, [])
 
   useEffect(() => { rememberTab(tab, safeStorage) }, [tab])
   // Atrás/Adelante entre dos entradas de Inversiones: la pestaña de esa entrada.
@@ -114,20 +141,34 @@ export default function InvestHub({ setPage, demo = false }) {
   const go = useCallback((to) => {
     const next = normTab(to)
     if (!isTab(next)) return
+    // "Ver mercado", la cinta, "Índices en Mercado"…: Mercado › Noticias e índices.
+    if (to === MARKET_ALIAS) {
+      if (tab === next) { setFollowReq(r => ({ sub: MARKET_SUB, n: (r?.n || 0) + 1 })); return }
+      queueFollowSub(MARKET_SUB)
+      // Una entrada propia en el historial: Atrás vuelve a la pestaña de antes
+      // en vez de salir de Inversiones.
+      try { history.pushState({ ...(history.state || {}), invTab: next, invFollow: MARKET_SUB, invMarketFrom: tab }, '') } catch { /* sin historial: solo cambia la pestaña */ }
+    }
     setTab(next)
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => refs.current[next]?.focus())
     else setTimeout(() => refs.current[next]?.focus(), 0)
-  }, [])
+  }, [tab])
 
-  // Mercado (oculta con la escena) no deja ninguna pestaña elegida: la primera
-  // recibe la parada de Tab.
+  // Tocar la pestaña de donde se vino a Noticias e índices es Atrás: la
+  // entrada que se empujó no queda repetida en el historial.
+  const pick = (k) => {
+    let st = null
+    try { st = history.state } catch { st = null }
+    if (k !== tab && st?.invMarketFrom === k && normTab(st?.invTab) === tab) { try { history.back(); return } catch { /* sigue abajo */ } }
+    setTab(k)
+  }
   const stop = tabs.includes(tab) ? tab : tabs[0]
   const tabBar = (
     <div role="tablist" aria-label={t('invest.hub.tabsLabel')} className={s.tabs} data-tour="inv-tabs" data-count={tabs.length} ref={fadeRef}>
       {tabs.map(k => (
         <button key={k} ref={el => { refs.current[k] = el }} type="button" role="tab" id={`invest-tab-${k}`}
           aria-selected={tab === k} aria-controls={`invest-panel-${k}`} tabIndex={stop === k ? 0 : -1}
-          className={s.tab} onClick={() => setTab(k)} onKeyDown={e => onKey(e, k)}>
+          className={s.tab} onClick={() => pick(k)} onKeyDown={e => onKey(e, k)}>
           {t(`invest.hub.tab.${k}`)}
         </button>
       ))}
@@ -156,29 +197,20 @@ export default function InvestHub({ setPage, demo = false }) {
         {searchPanel}
       </>
     )
-  const inScene = scene && tab === 'resumen'
-  const sceneTabs = <>{tabBar}{searchPanel}</>
-  const loadingHoy = <>{inScene && head}<p className={s.wipBody} role="status">{t('invest.card.loading')}</p></>
+  const loadingHoy = <p className={s.wipBody} role="status">{t('invest.card.loading')}</p>
 
   return (
-    <div className={s.hub}>
-      {!inScene && head}
-      {scene && tab === 'mercado' && (
-        <button type="button" className={s.back} onClick={() => go('resumen')}>
-          <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />{t('invest.hub.tab.resumen')}
-        </button>
-      )}
+    <div className={s.hub} ref={hubRef}>
+      {head}
 
       <div role="tabpanel" id={`invest-panel-${tab}`} aria-labelledby={tabs.includes(tab) ? `invest-tab-${tab}` : undefined} aria-label={tabs.includes(tab) ? undefined : t(`invest.hub.tab.${tab}`)} tabIndex={0}>
         {tab === 'resumen'
-          ? <Suspense fallback={loadingHoy}><Hoy demo={demo} onOpen={open} onTab={go} view={view} scene={scene} tabs={inScene ? sceneTabs : null} tools={inScene ? searchToggle : null} head={inScene ? head : null} /></Suspense>
+          ? <Suspense fallback={loadingHoy}><Hoy demo={demo} onOpen={open} onTab={go} view={view} scene={scene} /></Suspense>
           : tab === 'portafolio'
             ? <PortfolioTab setPage={setPage} demo={demo} view={view} onTab={go} />
-            : tab === 'mercado'
-              ? <Suspense fallback={<p className={s.wipBody} role="status">{t('invest.mkt.fresh.loading')}</p>}><Market demo={demo} onOpen={open} onTab={go} view={view} /></Suspense>
-              : tab === 'siguiendo'
-                ? <Suspense fallback={<p className={s.wipBody} role="status">{t('invest.card.loading')}</p>}><Follow demo={demo} onOpen={open} view={view} onTab={go} /></Suspense>
-                : <Suspense fallback={<p className={s.wipBody} role="status">{t('invest.card.loading')}</p>}><Planificar demo={demo} view={view} onTab={go} onOpen={open} /></Suspense>}
+            : tab === 'siguiendo'
+              ? <Suspense fallback={<p className={s.wipBody} role="status">{t('invest.card.loading')}</p>}><Follow demo={demo} onOpen={open} view={view} onTab={go} request={followReq} /></Suspense>
+              : <Suspense fallback={<p className={s.wipBody} role="status">{t('invest.card.loading')}</p>}><Planificar demo={demo} view={view} onTab={go} onOpen={open} /></Suspense>}
       </div>
 
       {/* Pie común: el aviso educativo (Resumen ya lo trae en su pie) y la ayuda de Inversiones. */}

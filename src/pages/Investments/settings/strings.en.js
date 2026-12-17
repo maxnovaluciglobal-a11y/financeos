@@ -98,4 +98,7 @@ export default {
   'is.help.open': 'Open help',
   'is.help.privacy': 'Privacy policy',
   'is.foot': 'moyiq · Investments · educational analysis · not financial advice.',
+  "is.ccy.title": "Currency for amounts",
+  "is.ccy.label": "Show Portfolio amounts in",
+  "is.ccy.note": "Only changes how Portfolio amounts are shown. Summary stays in dollars.",
 }

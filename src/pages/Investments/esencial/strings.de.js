@@ -3,7 +3,7 @@ export default {
   'ess.view.label': 'Vollansicht',
   'ess.view.off': 'Aus',
   'ess.view.on': 'An',
-  'ess.view.hint': "Zeigt zusätzlich Stopps, Risiko, Indikatoren und das Marktband.",
+  'ess.view.hint': "Zeigt zusätzlich Stopps, Risiko, Indikatoren und das Indexband unter Markt.",
   'ess.edu': 'Informationen zu Lernzwecken, keine Anlageempfehlung.',
 
   'ess.put.title': 'Eingezahlt im Vergleich zum Gewinn',

@@ -232,7 +232,7 @@ export default {
 
     'help.g.investments.summary': "Tu portafolio de inversiones en una mirada. Es información, no asesoría de inversión.",
     'help.g.investments.s1': "Mira el valor estimado de tu portafolio y de cuándo es el dato.",
-    'help.g.investments.s2': "Muévete entre Resumen, Portafolio, Mercado, Siguiendo y Planificar.",
+    'help.g.investments.s2': "Muévete entre Resumen, Portafolio, Mercado y Planificar.",
     'help.g.investments.s3': "Toca la lupa y busca un símbolo para abrir su ficha.",
     'help.g.investments.s4': "Al pie de cada pestaña, «Abrir la ayuda de Inversiones» explica cada una.",
     'help.g.investments.tip1': "Es un módulo opcional: se enciende y se apaga en Ajustes › Funciones.",
@@ -305,7 +305,7 @@ export default {
     'tour.inv.hero.title': "El valor de tu portafolio",
     'tour.inv.hero.body': "Un valor estimado, con la hora del dato. Es información, no asesoría.",
     'tour.inv.tabs.title': "Las pestañas",
-    'tour.inv.tabs.body': "Resumen, Portafolio, Mercado, Siguiendo y Planificar.",
+    'tour.inv.tabs.body': "Resumen, Portafolio, Mercado (Mi lista, Descubrir y Noticias e índices) y Planificar.",
     'tour.inv.tools.title': "Vista y buscador",
     'tour.inv.tools.body': "Cambia la vista o toca la lupa para buscar un símbolo.",
     'tour.subs.kpis.title': "Lo que pagas",

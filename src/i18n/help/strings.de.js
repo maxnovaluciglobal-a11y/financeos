@@ -232,7 +232,7 @@ export default {
 
     'help.g.investments.summary': "Ihr Anlageportfolio auf einen Blick. Das ist eine Information, keine Anlageberatung.",
     'help.g.investments.s1': "Sehen Sie den geschätzten Wert Ihres Portfolios und von wann die Daten sind.",
-    'help.g.investments.s2': "Wechseln Sie zwischen Übersicht, Portfolio, Markt, Verfolgt und Planen.",
+    'help.g.investments.s2': "Wechseln Sie zwischen Übersicht, Portfolio, Markt und Planen.",
     'help.g.investments.s3': "Tippen Sie auf die Lupe und suchen Sie ein Symbol, um seine Seite zu öffnen.",
     'help.g.investments.s4': "Unten in jedem Tab erklärt „Hilfe zu Investments öffnen“ den jeweiligen Tab.",
     'help.g.investments.tip1': "Es ist ein optionales Modul: Sie schalten es unter Einstellungen › Funktionen ein und aus.",
@@ -305,7 +305,7 @@ export default {
     'tour.inv.hero.title': "Der Wert Ihres Portfolios",
     'tour.inv.hero.body': "Ein geschätzter Wert mit der Uhrzeit der Daten. Das ist eine Information, keine Beratung.",
     'tour.inv.tabs.title': "Die Tabs",
-    'tour.inv.tabs.body': "Übersicht, Portfolio, Markt, Verfolgt und Planen.",
+    'tour.inv.tabs.body': "Übersicht, Portfolio, Markt (Meine Liste, Entdecken und Nachrichten und Indizes) und Planen.",
     'tour.inv.tools.title': "Ansicht und Suche",
     'tour.inv.tools.body': "Wechseln Sie die Ansicht oder tippen Sie auf die Lupe, um ein Symbol zu suchen.",
     'tour.subs.kpis.title': "Was Sie zahlen",

@@ -259,11 +259,13 @@ const BANNED = {
   pt: /\b(favorá?veis|favorável|desfavorável|sina(l|is)|oportunidades?|comprar|vender|ideal|te convém|lhe convém|vale a pena)\b/i,
   de: /(\bgünstig|\bungünstig|\bSignal|\bChance|\bGelegenheit|\bkaufen\b|\bverkaufen\b|\bKauf\b|\bVerkauf\b|\bideal\b|\blohnt)/i,
 }
+// "Buen precio" y sus pares también califican el momento (17-dic-2026: la
+// fila de Tus tramos decía "En buen precio"; Resumen ya lo evitaba).
 const EVALUATIVE = {
-  es: /\b(favorables?|desfavorables?|ideal(es)?|te conviene)\b/i,
-  en: /\b(favou?rable|unfavou?rable|ideal|you should)\b/i,
-  pt: /\b(favorável|favoráveis|desfavorável|ideal|te convém|lhe convém)\b/i,
-  de: /(\bgünstig|\bungünstig|\bideal\b)/i,
+  es: /\b(favorables?|desfavorables?|ideal(es)?|te conviene|buen(os)? precios?)\b/i,
+  en: /\b(favou?rable|unfavou?rable|ideal|you should|good prices?)\b/i,
+  pt: /\b(favorável|favoráveis|desfavorável|ideal|te convém|lhe convém)\b|\bbo(m|ns) preço/i,
+  de: /(\bgünstig|\bungünstig|\bideal\b|\bgute[nrs]? (Preis|Kurs))/i,
 }
 const DICTS = { es, en, pt, de }
 

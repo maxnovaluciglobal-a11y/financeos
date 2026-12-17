@@ -7,6 +7,10 @@
 // Fase 3 (prop `v3`, uiFlags.investV3): lo cobrado en dividendos pasa a
 // Dividendos (un solo lugar); aquí quedan las operaciones de dividendo en la
 // lista y un enlace a esa sub-pestaña.
+// Rediseño del 17-dic-2026 (etapa 1): arriba la tarjeta morada común
+// (InvestHero) con el Efectivo en grande y Depositado / Valor actual /
+// Rendimiento como contexto; debajo "Registrar operación" (principal) y
+// Depositar, Retirar y Exportar; luego las píldoras y el resto.
 import { useMemo, useState } from 'react'
 import { Trash2, ArrowDownToLine, ArrowUpFromLine, ListPlus, Download, ChevronRight } from 'lucide-react'
 import Money from '../../../components/Money.jsx'
@@ -16,7 +20,8 @@ import { resolveUserRate } from '../../../utils/investNetWorth.js'
 import { costTable, filterOps, sortOpsDesc } from '../../../utils/investLedger.js'
 import { aporteOffer, movementTotals, tickersOf } from './view.js'
 import { toneOf } from './format.js'
-import { Dir } from './Positions.jsx'
+import { Dir, plainFrame } from './Positions.jsx'
+import InvestHero, { HeroActions } from '../hub/InvestHero.jsx'
 import s from './portfolio.module.css'
 import { unitKey } from '../units.js'
 
@@ -37,7 +42,7 @@ function opLabel(o, t) {
   return t(`pf.op.${o.type}`)
 }
 
-export default function Movements({ pb, fmt, demo, t, actions, settings, expenses, setAsides, v3 = false }) {
+export default function Movements({ pb, fmt, demo, t, actions, settings, expenses, setAsides, v3 = false, frame = plainFrame }) {
   const [fTicker, setFTicker] = useState('')
   const [fType, setFType] = useState('')
   const [hideAporte, setHideAporte] = useState(false)
@@ -56,24 +61,25 @@ export default function Movements({ pb, fmt, demo, t, actions, settings, expense
   }, [pb.opsState, settings, pb.market.latam, pb.market.at, expenses, setAsides, month, ops])
   const hasHoldings = pb.holdings.length > 0
 
-  if (pb.phase === 'loading') return <p className={s.note} role="status">{t('pf.loading')}</p>
-  if (pb.opsState === 'missing') return <div className={s.notice} role="status">{t('pf.mov.missing')}</div>
+  if (pb.phase === 'loading') return frame({ children: <p className={s.note} role="status">{t('pf.loading')}</p> })
+  if (pb.opsState === 'missing') return frame({ children: <div className={s.notice} role="status">{t('pf.mov.missing')}</div> })
   if (pb.opsState === 'error') {
-    return (
+    return frame({ children: (
       <div className={s.notice} role="alert">
         {t('pf.mov.loadError')}
         <div className={s.noticeActions}><button type="button" className={s.btn} onClick={pb.reload}>{t('pf.retry')}</button></div>
       </div>
-    )
+    ) })
   }
 
   const actionBtns = (
-    <div className={s.actionsRow}>
-      <button type="button" className={`${s.btn} ${s.btnPrimary}`} onClick={() => actions.openTrade({ type: 'buy' })}><ListPlus size={18} aria-hidden="true" />{t('pf.mov.record')}</button>
-      <button type="button" className={s.btn} onClick={() => actions.openTrade({ type: 'deposit' })}><ArrowDownToLine size={18} aria-hidden="true" />{t('pf.mov.deposit')}</button>
-      <button type="button" className={s.btn} onClick={() => actions.openTrade({ type: 'withdrawal' })}><ArrowUpFromLine size={18} aria-hidden="true" />{t('pf.mov.withdraw')}</button>
-      {ops.length > 0 && <button type="button" className={s.btn} onClick={actions.exportOperations}><Download size={18} aria-hidden="true" />{t('pf.mov.export')}</button>}
-    </div>
+    <HeroActions label={t('pf.hero.actions')}
+      primary={{ label: t('pf.mov.record'), icon: ListPlus, onClick: () => actions.openTrade({ type: 'buy' }) }}
+      secondary={[
+        { key: 'dep', label: t('pf.mov.deposit'), icon: ArrowDownToLine, onClick: () => actions.openTrade({ type: 'deposit' }) },
+        { key: 'wd', label: t('pf.mov.withdraw'), icon: ArrowUpFromLine, onClick: () => actions.openTrade({ type: 'withdrawal' }) },
+        ...(ops.length > 0 ? [{ key: 'exp', label: t('pf.export'), icon: Download, onClick: actions.exportOperations }] : []),
+      ]} />
   )
 
   const aporte = offer && !hideAporte && (
@@ -87,37 +93,15 @@ export default function Movements({ pb, fmt, demo, t, actions, settings, expense
     </div>
   )
 
+  const ret = L.gain == null ? '—' : L.returnPct != null ? fmt.pct(L.returnPct, { signed: true }) : fmt.money(L.gain, { signed: true })
   const ledgerBand = (ops.length > 0 || hasHoldings) && (
-    <section className={s.band} aria-label={t('pf.cash.label')}>
-      <div className={s.stat}>
-        <span className={s.statLabel}>{t('pf.cash.cash')}</span>
-        <span className={`${s.statValue} ${s.tone}`} data-tone={L.cash < 0 ? 'down' : undefined}><Money>{fmt.money(L.cash)}</Money></span>
-        <span className={s.statSub}>
-          {Object.keys(L.cashByCcy).length > 1
-            ? Object.entries(L.cashByCcy).map(([c, v]) => fmt.inCcy(v, c === '?' ? 'USD' : c)).join(' · ')
-            : t('pf.cash.cashSub')}
-        </span>
-      </div>
-      <div className={s.stat}>
-        <span className={s.statLabel}>{t('pf.cash.contributed')}</span>
-        <span className={s.statValue}><Money>{fmt.money(L.contributed)}</Money></span>
-        <span className={s.statSub}>{t('pf.cash.contributedSub')}{L.openingCount > 0 ? ` ${t(L.openingCount === 1 ? 'pf.cash.opening.one' : 'pf.cash.opening.many', { n: L.openingCount })}` : ''}</span>
-      </div>
-      <div className={s.stat}>
-        <span className={s.statLabel}>{t('pf.cash.value')}</span>
-        <span className={s.statValue}><Money>{fmt.money(L.value)}</Money></span>
-        <span className={s.statSub}>{t('pf.cash.valueSub', { positions: fmt.money(L.positionsValue) })}</span>
-      </div>
-      <div className={s.stat}>
-        <span className={s.statLabel}>{t('pf.cash.return')}</span>
-        {L.gain == null
-          ? <><span className={s.statValue}>—</span><span className={s.statSub}>{t('pf.cash.returnNoFx')}</span></>
-          : <>
-            <span className={`${s.statValue} ${s.tone}`} data-tone={toneOf(L.gain)}><Dir n={L.gain} /> {L.returnPct != null ? fmt.pct(L.returnPct, { signed: true }) : <Money>{fmt.money(L.gain, { signed: true })}</Money>}</span>
-            <span className={s.statSub}>{L.returnPct != null ? <><Money>{fmt.money(L.gain, { signed: true })}</Money> {t('pf.cash.returnSub')}</> : t('pf.cash.returnNone')}</span>
-          </>}
-      </div>
-    </section>
+    <InvestHero id="pf-cash" label={t('pf.cash.cash')}
+      value={<Money>{fmt.money(L.cash)}</Money>}
+      sub={Object.keys(L.cashByCcy).length > 1
+        ? <Money>{Object.entries(L.cashByCcy).map(([c, v]) => fmt.inCcy(v, c === '?' ? 'USD' : c)).join(' · ')}</Money>
+        : t('pf.cash.cashSub')}
+      sentence={<Money>{`${t('pf.cash.contributed')} ${fmt.money(L.contributed)} · ${t('pf.cash.value')} ${fmt.money(L.value)} · ${t('pf.cash.return')} ${ret}`}</Money>}
+      note={<span>{L.gain == null ? t('pf.cash.returnNoFx') : L.returnPct == null ? t('pf.cash.returnNone') : t('pf.hero.movNote', { positions: fmt.money(L.positionsValue) })}{L.openingCount > 0 ? ` ${t(L.openingCount === 1 ? 'pf.cash.opening.one' : 'pf.cash.opening.many', { n: L.openingCount })}` : ''}</span>} />
   )
 
   const notes = (
@@ -138,26 +122,24 @@ export default function Movements({ pb, fmt, demo, t, actions, settings, expense
   )
 
   if (!ops.length) {
-    return (
+    return frame({ hero: hasHoldings ? ledgerBand : null, children: (
       <>
         <p className={s.note}>{t(demo ? 'pf.mov.subDemo' : 'pf.mov.sub')}</p>
         {aporte}
-        {hasHoldings && ledgerBand}
         <section className={s.empty} aria-labelledby="pf-mov-empty">
           <h2 id="pf-mov-empty" className={s.emptyTitle}>{t('pf.mov.emptyTitle')}</h2>
           <p className={s.note}>{t('pf.mov.emptyBody')}</p>
           {actionBtns}
         </section>
       </>
-    )
+    ) })
   }
 
   const st = mt.stats
-  return (
+  return frame({ hero: ledgerBand, buttons: actionBtns, children: (
     <>
       <p className={s.note}>{t(demo ? 'pf.mov.subDemo' : 'pf.mov.sub')}</p>
       {aporte}
-      {ledgerBand}
       {notes}
 
       <section className={s.section} aria-labelledby="pf-mov-sum">
@@ -173,8 +155,6 @@ export default function Movements({ pb, fmt, demo, t, actions, settings, expense
         {mt.excluded > 0 && <p className={s.note}>{t(mt.excluded === 1 ? 'pf.mov.excluded.one' : 'pf.mov.excluded.many', { n: mt.excluded })}</p>}
         <p className={s.note}>{t('pf.mov.ccyNote', { ccy: fmt.dccy })}</p>
       </section>
-
-      {actionBtns}
 
       <section className={s.section} aria-labelledby="pf-mov-stats">
         <h2 id="pf-mov-stats" className={s.sectionTitle}>{t('pf.stats.title')}</h2>
@@ -304,5 +284,5 @@ export default function Movements({ pb, fmt, demo, t, actions, settings, expense
       )}
       <p className={s.note}>{t('pf.legal')}</p>
     </>
-  )
+  ) })
 }

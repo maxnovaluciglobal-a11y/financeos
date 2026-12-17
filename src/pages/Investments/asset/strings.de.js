@@ -21,7 +21,7 @@ export default {
   'asset.act.compare': 'Mit {b} vergleichen',
   'asset.act.share': 'Teilen',
   'asset.act.more': 'Weitere Aktionen',
-  'asset.follow.added': 'Sie folgen {t}: Sie finden es unter Verfolgt.',
+  'asset.follow.added': 'Sie folgen {t}: Sie finden es unter Markt › Meine Liste.',
   'asset.follow.removed': 'Sie folgen {t} nicht mehr.',
   'asset.share.text': '{t}{name}: {price}, {pct} heute. Gesehen in moyiq.',
   'asset.share.copied': 'Kopiert: {t}, Kurs und Tagesveränderung.',
@@ -283,7 +283,7 @@ export default {
   'asset.cmp.loading': 'Verlauf von {t} wird geladen …',
   'asset.cmp.error': 'Der Verlauf von {t} konnte nicht geladen werden.',
   'asset.cmp.note': 'Ohne risikofreien Zins. Es sind historische Daten: Sie sagen keine Ergebnisse voraus.',
-  'asset.cmp.more': 'Bis zu 4 Werte unter Verfolgt vergleichen',
+  'asset.cmp.more': 'Bis zu 4 Werte unter Markt › Meine Liste vergleichen',
   // Cabecera: frescura del precio y estado de la bolsa (Invest: freshTag, marketStatusBadge).
   'asset.fresh.live': 'Aktuell · {time}',
   'asset.fresh.delayed': 'Bis zu {n} Min. verzögert · {time}',
@@ -363,6 +363,9 @@ export default {
   'asset.line.label': 'Schlusskurs von {t}, {range}: von {from} auf {to} ({pct}).',
   'asset.line.labelShort': 'Kursdiagramm von {t}, {range}.',
   'asset.line.legend': 'Schlusskurs jedes Tages',
+  'asset.mode.advanced': 'Erweitertes Diagramm anzeigen',
+  'asset.mode.simple': 'Einfaches Diagramm anzeigen',
+  'asset.mode.advancedHint': 'Kerzen, Durchschnitte und Indikatoren',
 
   // Rediseño de la ficha (26-nov-2026)
   'asset.act.alertShort': 'Alarm',

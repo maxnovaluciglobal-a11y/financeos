@@ -30,7 +30,7 @@
 // El orden de las filas es el del portafolio: nunca se ordena por estado ni
 // por conveniencia, y nada usa el perfil de riesgo de la persona.
 import { planCapital, DEFAULT_LADDER, DEFAULT_RSI_RULE } from '../oportunidades/capital.js'
-import { readSignal } from '../oportunidades/signals.js'
+import { readSignal, readingOf } from '../oportunidades/signals.js'
 
 export const NEAR_RULE = 0.02
 // Comparar distancias en millonésimas: 102 / 100 − 1 da 0,020000000000000018
@@ -82,7 +82,7 @@ export function summarizeRules(items, opts = {}) {
     seen.add(it.t)
     const reading = it.reading !== undefined ? it.reading
       : it.rows === undefined ? undefined
-        : it.rows ? readSignal(it.rows.map(r => r.close), { crypto: !!it.crypto }) : null
+        : readingOf(it.rows, { crypto: !!it.crypto })
     const r = classifyAsset(it.t, reading, opts)
     rows.push({ ...r, label: it.label || it.t })
     if (r.state === 'loading') { loading++; continue }

@@ -251,8 +251,8 @@ describe('core/investAlerts (invest_alerts con RLS)', () => {
 describe('navegación a Siguiendo', () => {
   const mem = () => { const m = new Map(); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) } }
   beforeEach(() => __resetInvestNav())
-  it('2 sub-pestañas; la guardada vale y una rara cae en Mi lista', () => {
-    expect(FOLLOW_TABS).toEqual(['lista', 'descubrir'])
+  it('3 sub-pestañas (Mercado: Mi lista, Descubrir, Noticias e índices); la guardada vale y una rara cae en Mi lista', () => {
+    expect(FOLLOW_TABS).toEqual(['lista', 'descubrir', 'noticias'])
     const st = mem()
     expect(bootFollowTab({ storage: st })).toBe('lista')
     rememberFollowTab('descubrir', st)

@@ -1,9 +1,8 @@
 /* Planificar › Tus tramos (Inversiones v2, rediseño del 24-nov-2026: opción A,
    matriz). Misma familia que Planificar: tarjetas de 18 px, campos de 44 px,
    cifras tabulares. El estado de cada tramo va con ícono + palabra o cifra
-   (nunca solo color). La tarjeta es un contenedor: la tabla pasa a su forma
-   ancha (montos con US$, nombres, columna Total) cuando la tarjeta mide
-   720 px o más, no por el ancho de la ventana. */
+   (nunca solo color). Desde el 17-dic-2026, una fila por activo con puntos
+   en vez de la matriz. */
 .edu { display: flex; gap: 6px; align-items: flex-start; margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--fill); font-size: var(--t-footnote); line-height: 1.5; color: var(--tx); }
 .edu svg { flex: 0 0 auto; margin-top: 3px; }
 
@@ -41,96 +40,70 @@
 .bar i[data-k="today"] { background: rgb(255 255 255 / .9); }
 .bar i[data-k="wait"] { background: rgb(255 255 255 / .45); }
 
-/* Matriz */
-.tw { overflow: visible; margin: 0 -4px; padding: 0 4px; border-radius: 14px; }
-/* No cabe a lo ancho: se desplaza de costado con la columna del activo fija. */
-.tw[data-scroll="x"] { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.tw:focus-visible { outline: 2px solid var(--focus, var(--tx)); outline-offset: 2px; }
-.mx { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--t-footnote); font-variant-numeric: tabular-nums; background: var(--sur); border: 0.5px solid var(--brd); border-radius: 14px; overflow: clip; }
-.mx caption { caption-side: top; text-align: left; padding: 0 0 6px; font-size: var(--t-footnote); line-height: 1.45; color: var(--th); }
-.mx th, .mx td { padding: 8px 4px; border-bottom: 0.5px solid var(--brd); vertical-align: middle; white-space: nowrap; }
-.mx td { text-align: right; color: var(--tx); }
-.mx thead th { font-weight: 600; color: var(--tm); text-align: right; padding-top: 10px; }
-.mx thead th small { display: block; font-size: var(--t-caption, 11px); font-weight: 400; color: var(--th); }
-.mx th:first-child { position: sticky; left: 0; z-index: 1; width: 74px; min-width: 74px; padding-left: 8px; text-align: left; background: var(--sur); }
-.mx tbody tr:last-child > * { border-bottom: 0; }
-.mx thead th { background: var(--sur); }
-/* Cabe a lo ancho: el encabezado de columnas (medias y pesos) queda fijo al
-   bajar, debajo de la barra superior que flota sobre el contenido en el
-   teléfono (--opp-head-top, medido en TramosTable). Fondo opaco en claro y
-   oscuro (--sur). Con scroll horizontal no hay encabezado fijo. */
-.tw:not([data-scroll]) thead th { position: sticky; top: var(--opp-head-top, 0px); z-index: 2; box-shadow: 0 0.5px 0 var(--brd); }
-.tw:not([data-scroll]) thead th:first-child { z-index: 3; }
+/* Filas por activo (17-dic-2026; antes, la matriz del 24-nov-2026). Cada
+   fila es un botón de 44 px o más que abre su detalle; cuatro puntos de
+   20·50·100·200 días con su número debajo y texto para lector de pantalla. */
+.tramos { display: flex; flex-direction: column; gap: 8px; }
+.trCap { margin: 0; font-size: var(--t-footnote); line-height: 1.45; color: var(--th); }
+.trList { margin: 0; padding: 0; list-style: none; border-radius: 14px; border: 0.5px solid var(--brd); background: var(--sur); }
+.trItem + .trItem { border-top: 0.5px solid var(--brd); }
+.trGrp { margin: 6px 0 0; font-size: var(--t-caption, 12px); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--th); }
+.trRow {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  width: 100%; min-height: 56px; padding: 10px 12px; border: 0; border-radius: 14px; background: none; color: var(--tx);
+  font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.trRow:active { background: var(--fill); }
+.trRow:focus-visible { outline: 2px solid var(--focus, var(--tx)); outline-offset: -2px; }
+.trMain { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.trHead { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.trName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-footnote); color: var(--th); }
+.trSent { font-size: var(--t-footnote); line-height: 1.4; color: var(--tm); }
+.trSent[data-k="opp.row.hit"] { color: var(--pos); font-weight: 600; }
+.trSent[data-k="opp.row.rsi"], .trSent[data-k="opp.row.rsiNone"] { color: var(--warn); }
+.trSide { display: flex; align-items: center; gap: 6px; }
+.trSub { font-size: var(--t-caption, 12px); color: var(--th); }
+.chev { flex-shrink: 0; color: var(--th); transition: transform .2s ease; }
+[aria-expanded="true"] > .trSide .chev, [aria-expanded="true"] > .chev { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
 
-.tk { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; margin: -14px 0; padding: 0; border: 0; background: none; font: inherit; font-size: var(--t-subhead); font-weight: 700; color: var(--tx); white-space: nowrap; }
+.dots { display: inline-flex; align-items: flex-end; gap: 10px; margin-top: 2px; }
+.dotCol { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 24px; }
+.dotN, .dotDays { font-size: var(--t-caption, 11px); line-height: 1.2; color: var(--th); font-variant-numeric: tabular-nums; }
+.dotDays { padding-bottom: 0; }
+.dot { display: inline-block; flex-shrink: 0; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--th); background: transparent; box-sizing: border-box; }
+.dot[data-st="hit"] { background: var(--pos); border-color: var(--pos); }
+.dot[data-st="rsi"] { background: var(--warn); border-color: var(--warn); }
+.dot[data-st="none"] { border-style: dashed; border-color: var(--brd2, var(--th)); opacity: .8; }
+
+.trDetail { display: flex; flex-direction: column; gap: 6px; padding: 0 12px 12px; }
+.trDetail[hidden] { display: none; }
+.trAvgs { display: flex; flex-direction: column; gap: 0; margin: 0; }
+.trAvgs[hidden] { display: none; }
+.trAvg { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; padding: 6px 0; border-bottom: 0.5px solid var(--brd); font-size: var(--t-footnote); line-height: 1.4; }
+.trAvg dt { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--tx); }
+.trAvg dt small { font-weight: 400; color: var(--th); font-size: var(--t-caption, 12px); }
+.trAvg dt .dot { width: 10px; height: 10px; border-width: 1.5px; }
+.trAvg dd { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 10px; margin: 0; color: var(--tm); font-variant-numeric: tabular-nums; text-align: right; }
+.trAvg[data-st="hit"] dd { color: var(--pos); }
+.trAvg[data-st="rsi"] dd { color: var(--warn); }
+.trAvg dd [data-on] { color: var(--pos); font-weight: 600; }
+.trLine { margin: 0; font-size: var(--t-footnote); line-height: 1.45; color: var(--tm); }
+.trOpen { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--tx); font: inherit; font-size: var(--t-footnote); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.trOpen:focus-visible { outline: 2px solid var(--focus, var(--tx)); outline-offset: 2px; border-radius: 4px; }
+.trTot { border-radius: 14px; border: 0.5px solid var(--brd); background: var(--sur); }
+.trTot .trAvgs { padding: 0 12px 10px; }
+.trTotBtn {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 12px; border: 0; border-radius: 14px;
+  background: none; color: var(--tx); font: inherit; font-size: var(--t-footnote); font-weight: 600; text-align: left; cursor: pointer;
+}
+.trTotBtn > span:first-child { flex: 1; }
+.trTotBtn:focus-visible { outline: 2px solid var(--focus, var(--tx)); outline-offset: -2px; }
+
+.tk { font-size: var(--t-subhead); font-weight: 700; color: var(--tx); white-space: nowrap; }
 .tk[data-long] { font-size: var(--t-footnote); }
-button.tk { cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-button.tk:focus-visible { outline: 2px solid var(--focus, var(--tx)); outline-offset: 2px; border-radius: 4px; }
-.wb, .sub.wb { display: none; }
 .tblNote { margin: -4px 0 0; font-size: var(--t-footnote); line-height: 1.5; color: var(--th); }
-.sub { display: block; margin-top: 2px; font-size: var(--t-caption, 11px); font-weight: 400; color: var(--th); }
-
-.amt { display: block; font-weight: 600; }
-.st { display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px; margin-top: 2px; font-size: var(--t-caption, 11px); color: var(--th); }
-.st svg { flex: 0 0 auto; }
-.mx td[data-st="today"], .mx td[data-st="hit"] { background: color-mix(in srgb, var(--color-accent) 22%, var(--sur)); box-shadow: inset 3px 0 0 var(--color-accent); }
-.mx td[data-st="today"] .st, .mx td[data-st="hit"] .st, .todayTx { color: var(--pos); font-weight: 600; }
-.mx td[data-st="rsi"] { background: var(--warn-bg, var(--fill)); }
-.mx td[data-st="rsi"] .st, .rsiTx { color: var(--warn); }
-.mx td[data-st="none"] .st { color: var(--th); }
-.noHist { text-align: left !important; color: var(--th) !important; white-space: normal !important; font-size: var(--t-caption, 11px); }
-
-/* Lo que sigues: solo distancia */
-.watch td .st { margin-top: 0; }
-.mx .watch tr:first-child > * { border-top: 0.5px solid var(--brd); }
-.mx .grp th { position: static; padding: 10px 8px 4px; font-size: var(--t-caption, 11px); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--th); background: linear-gradient(var(--fill), var(--fill)), var(--sur); border-bottom: 0; text-align: left; }
-.mx .grp td { background: linear-gradient(var(--fill), var(--fill)), var(--sur); border-bottom: 0; }
-
-/* Totales */
-/* --fill es translúcido en oscuro: sobre --sur queda opaco, así la columna fija
-   no deja ver las cifras que pasan por debajo al desplazar. */
-.mx tfoot th, .mx tfoot td, .mx tfoot th:first-child { border-bottom: 0; background: linear-gradient(var(--fill), var(--fill)), var(--sur); }
-.mx tfoot tr:first-child > * { border-top: 1px solid var(--brd2, var(--brd)); }
-.mx tfoot tr:last-child th { border-bottom-left-radius: 14px; }
-.hoyRow > * { padding-top: 0 !important; }
-.hoyRow td .amt { color: var(--th); }
-.hoyRow td[data-on] .amt { color: var(--pos); }
-.hoyRow th { font-size: var(--t-caption, 11px); }
-.mx tfoot tr:last-child > td:nth-child(5) { border-bottom-right-radius: 14px; }
-
-/* Tarjeta angosta (360 px, letra alemana o portuguesa): un poco más ceñida
-   para que siga sin scroll horizontal; en 320 px la región se desplaza. */
-@container tramos (max-width: 315px) {
-  .mx th, .mx td { padding-left: 2px; padding-right: 2px; }
-  .mx th:first-child { width: 62px; min-width: 62px; padding-left: 6px; }
-  .tk { font-size: var(--t-footnote); }
-  .mx { font-size: var(--t-caption, 11px); }
-  .amt { font-size: var(--t-footnote); }
-}
-
-/* Formas corta (teléfono) y ancha (tarjeta ≥ 720 px) */
-.w { display: none; }
-.n { display: inline; }
-.sub.n { display: block; }
-.tot { display: none; }
-@container tramos (min-width: 720px) {
-  .w { display: inline; }
-  .n, .sub.n { display: none; }
-  .sub.w { display: inline; margin-left: 6px; }
-  .sub.wb { display: block; white-space: normal; }
-  .mx tbody th:first-child { white-space: normal; }
-  .mx thead th { white-space: normal; }
-  .mx tbody th:first-child .tk { white-space: nowrap; }
-  .tot { display: table-cell; }
-  .tk[data-long] { font-size: var(--t-subhead); }
-  .mx th, .mx td { padding: 10px 12px; }
-  .mx th:first-child { width: 230px; min-width: min(330px, 32cqi); }
-  .st { font-size: var(--t-footnote); }
-  .mx thead th small { font-size: var(--t-footnote); }
-  .tot .st[data-on] { color: var(--pos); font-weight: 600; }
-  .mx tfoot tr:last-child > td:nth-child(5) { border-bottom-right-radius: 0; }
-  .mx tfoot tr:last-child > td.tot { border-bottom-right-radius: 14px; }
-}
+.amt { font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; font-size: var(--t-footnote); line-height: 1.5; color: var(--th); }
 .legend > span { display: inline-flex; align-items: center; gap: 5px; }

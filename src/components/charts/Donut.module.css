@@ -1,0 +1,35 @@
+/* Donut.jsx — torta de anillo (17-dic-2026). Leyenda en texto real al lado;
+   en el teléfono angosto pasa debajo. Colores de los tokens del tema. */
+.donut { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.svg { flex: none; display: block; }
+.track { stroke: var(--fill); }
+.arc { stroke: var(--cat-5); }
+.legend { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.item { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: var(--t-subhead); font-variant-numeric: tabular-nums; color: var(--tx); }
+.item:has(.amount) { grid-template-columns: 12px minmax(0, 1fr) auto auto; }
+.dot { width: 10px; height: 10px; border-radius: 3px; background: var(--cat-5); }
+.name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pct { font-weight: 600; }
+.amount { color: var(--th); text-align: right; }
+@media (max-width: 420px) { .amount { display: none; } .item:has(.amount) { grid-template-columns: 12px minmax(0, 1fr) auto; } }
+@media (max-width: 300px) { .donut { flex-direction: column; align-items: flex-start; } .legend { width: 100%; } }
+
+/* Tarjeta (claro y oscuro): la paleta categórica del tema. */
+[data-tone="0"].arc { stroke: var(--cat-1); } [data-tone="0"].dot { background: var(--cat-1); }
+[data-tone="1"].arc { stroke: var(--cat-2); } [data-tone="1"].dot { background: var(--cat-2); }
+[data-tone="2"].arc { stroke: var(--cat-7); } [data-tone="2"].dot { background: var(--cat-7); }
+[data-tone="3"].arc { stroke: var(--cat-4); } [data-tone="3"].dot { background: var(--cat-4); }
+[data-tone="4"].arc { stroke: var(--cat-3); } [data-tone="4"].dot { background: var(--cat-3); }
+[data-tone="others"].arc { stroke: var(--cat-5); } [data-tone="others"].dot { background: var(--cat-5); }
+[data-tone="cash"].arc { stroke: var(--lime-400, #D0F06E); } [data-tone="cash"].dot { background: var(--lime-400, #D0F06E); box-shadow: inset 0 0 0 1px var(--brd); }
+
+/* Sobre la escena morada: lima, blanco y lilas; texto en blanco (≥ 4,5:1). */
+.donut[data-variant="hero"] .track { stroke: var(--on-grad-chip); }
+.donut[data-variant="hero"] .item { color: var(--on-grad-text); }
+.donut[data-variant="hero"] .amount { color: var(--on-grad-text-2); }
+.donut[data-variant="hero"] [data-tone="0"].arc { stroke: var(--on-grad-accent); } .donut[data-variant="hero"] [data-tone="0"].dot { background: var(--on-grad-accent); }
+.donut[data-variant="hero"] [data-tone="1"].arc { stroke: var(--gray-0, #fff); } .donut[data-variant="hero"] [data-tone="1"].dot { background: var(--gray-0, #fff); }
+.donut[data-variant="hero"] [data-tone="2"].arc { stroke: var(--purple-200, #CBBFEA); } .donut[data-variant="hero"] [data-tone="2"].dot { background: var(--purple-200, #CBBFEA); }
+.donut[data-variant="hero"] [data-tone="3"].arc { stroke: var(--amber-500, #F5A524); } .donut[data-variant="hero"] [data-tone="3"].dot { background: var(--amber-500, #F5A524); }
+.donut[data-variant="hero"] [data-tone="others"].arc { stroke: var(--gray-400); } .donut[data-variant="hero"] [data-tone="others"].dot { background: var(--gray-400); }
+.donut[data-variant="hero"] [data-tone="cash"].dot { box-shadow: none; }

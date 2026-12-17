@@ -5,6 +5,12 @@
 // eliminar operación, importar CSV, restaurar la copia JSON y exportar.
 // La sub-pestaña vive en la entrada del historial y en fos_invest_port_tab
 // (investNav). Los datos, solo en memoria (usePortfolioBook).
+// Rediseño del 17-dic-2026 (etapa 1): cada sub-pestaña abre con la tarjeta
+// morada común (hub/InvestHero.jsx) y su acción principal; las píldoras
+// Posiciones / Movimientos / Dividendos van debajo de esas acciones. Cada
+// sub-pestaña arma su tarjeta y sus botones y los entrega a `frame`, que pone
+// las píldoras y el panel en su lugar. "Moneda de las cifras" pasó a Ajustes ›
+// Inversiones (la misma clave del dispositivo, DISPLAY_CCY_KEY).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../../../context/AppContext.jsx'
 import { PORT_TABS, bootPortTab, rememberPortTab, tabKeyTarget, openAsset, queuePlanSection } from '../../../utils/investNav.js'
@@ -193,27 +199,36 @@ export default function PortfolioTab({ setPage, demo = false, view = 'esencial',
 
   const knownTickers = useMemo(() => [...new Set(pb.holdings.map(h => h.t))], [pb.holdings])
 
-  return (
-    <div className={s.wrap}>
-      <div role="tablist" aria-label={t('pf.tabsLabel')} className={s.subtabs}>
-        {tabs.map(k => (
-          <button key={k} ref={el => { refs.current[k] = el }} type="button" role="tab" id={`pf-tab-${k}`}
-            aria-selected={sub === k} aria-controls={`pf-panel-${k}`} tabIndex={sub === k ? 0 : -1}
-            className={s.subtab} onClick={() => setSub(k)} onKeyDown={onSubKey}>
-            {t(`pf.tab.${k}`)}
-          </button>
-        ))}
-      </div>
-
+  const tablist = (
+    <div role="tablist" aria-label={t('pf.tabsLabel')} className={s.subtabs}>
+      {tabs.map(k => (
+        <button key={k} ref={el => { refs.current[k] = el }} type="button" role="tab" id={`pf-tab-${k}`}
+          aria-selected={sub === k} aria-controls={`pf-panel-${k}`} tabIndex={sub === k ? 0 : -1}
+          className={s.subtab} onClick={() => setSub(k)} onKeyDown={onSubKey}>
+          {t(`pf.tab.${k}`)}
+        </button>
+      ))}
+    </div>
+  )
+  // Plantilla común: tarjeta → acciones → píldoras → (aviso de ejemplo) → panel.
+  const frame = ({ hero = null, buttons = null, children = null }) => (
+    <>
+      {hero}
+      {buttons}
+      {tablist}
       {/* Un solo aviso corto de datos de ejemplo (antes dos párrafos). */}
       {demo && <p className={s.sampleShort} role="note">{t((pb.market.sample || pb.market.fxSample) ? 'pf.sampleShortPrices' : 'pf.sampleShort')}</p>}
+      <div role="tabpanel" id={`pf-panel-${sub}`} aria-labelledby={`pf-tab-${sub}`} className={s.wrap}>{children}</div>
+    </>
+  )
+  const withFrame = { ...common, frame }
 
-      <div role="tabpanel" id={`pf-panel-${sub}`} aria-labelledby={`pf-tab-${sub}`} className={s.wrap}>
-        {sub === 'posiciones' && <Positions {...common} actions={actions} targets={targets} />}
-        {sub === 'movimientos' && <Movements {...common} v3={v3} actions={actions} expenses={app.expenses} setAsides={app.setAsides} />}
-        {sub === 'dividendos' && <Dividends {...common} v3={v3} actions={actions} />}
-        {sub === 'objetivos' && !v3 && <Targets {...common} actions={actions} targets={targets} setTargets={setTargets} />}
-      </div>
+  return (
+    <div className={s.wrap}>
+      {sub === 'posiciones' && <Positions {...withFrame} actions={actions} targets={targets} />}
+      {sub === 'movimientos' && <Movements {...withFrame} v3={v3} actions={actions} expenses={app.expenses} setAsides={app.setAsides} />}
+      {sub === 'dividendos' && <Dividends {...withFrame} v3={v3} actions={actions} />}
+      {sub === 'objetivos' && !v3 && frame({ children: <Targets {...common} actions={actions} targets={targets} setTargets={setTargets} /> })}
 
       <PositionSheet open={!!pos} onClose={() => setPos(null)} prev={pos?.prev || null} prefill={pos?.prefill || null}
         onSave={savePosition} rates={pb.rates.rates} demo={demo} stopColumn={pb.columns.stop} />

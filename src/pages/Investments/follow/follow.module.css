@@ -113,3 +113,21 @@
 .earnRow:focus-visible { outline: 2px solid var(--focus, var(--tx)); outline-offset: 2px; border-radius: 8px; }
 .earnDate { font-variant-numeric: tabular-nums; color: var(--tx); }
 .earnWhen { font-size: var(--t-footnote, 13px); color: var(--th); }
+
+/* Descubrir en filas (17-dic-2026): cabe de 320 a 390 px. Arriba, la fila que
+   abre la ficha (símbolo + nombre | precio + Hoy); abajo, Último año (y en la
+   Vista completa tendencia y RSI) con "Seguir" a la derecha, de 44 px. */
+.discItem { display: flex; flex-direction: column; gap: 0; padding: 4px 0 8px; }
+.discOpen {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  width: 100%; min-height: 48px; padding: 6px 0 2px; border: 0; background: none; color: var(--tx);
+  font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.discOpen:active { background: var(--fill); }
+.discOpen:focus-visible { outline: 2px solid var(--focus, var(--tx)); outline-offset: 2px; border-radius: 8px; }
+.discDay { display: inline-flex; align-items: center; gap: 6px; }
+.discLbl { font-size: var(--t-caption, 12px); color: var(--th); }
+.discFoot { display: flex; align-items: center; justify-content: space-between; gap: 8px 10px; min-width: 0; }
+.discMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; min-width: 0; margin: 0; font-size: var(--t-footnote, 13px); color: var(--tm); }
+.discStat { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.discFollow { flex-shrink: 0; padding: 8px 12px; font-size: var(--t-footnote, 13px); font-weight: 600; color: var(--tx); }

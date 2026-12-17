@@ -3,9 +3,10 @@
 // y variables (follow.test.js). Sin emoji ni exclamaciones; nada de "comprar"
 // ni "vender" como consejo: son lecturas de datos, no recomendaciones.
 export default {
-  'fl.tabsLabel': 'Secciones de Siguiendo',
+  'fl.tabsLabel': 'Secciones de Mercado',
   'fl.tab.lista': 'Mi lista',
   'fl.tab.descubrir': 'Descubrir',
+  'fl.tab.noticias': "Noticias e índices",
   'fl.sample': "Datos de ejemplo · no se guardan",
   'fl.sampleData': 'Datos de ejemplo: el mercado en vivo no respondió y estos precios no son reales.',
   'fl.loading': 'Cargando…',
@@ -227,8 +228,7 @@ export default {
   'fl.disc.followingT': 'Ya sigues {t}',
   'fl.disc.csv': 'Exportar CSV',
   'fl.disc.csvDone': 'CSV descargado.',
-  'fl.disc.toMarket': "Índices en Mercado",
-
+  'fl.disc.toMarket': "Ver noticias e índices",
   // ── Comparar ──
   'fl.cmp.title': 'Comparar activos',
   'fl.cmp.intro': 'Cómo les fue a hasta 4 activos en el mismo período, partiendo de 0 %.',

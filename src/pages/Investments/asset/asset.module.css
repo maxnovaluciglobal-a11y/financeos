@@ -210,3 +210,17 @@
 .indDot[data-tone="neg"] { background: var(--neg); }
 .indDot[data-tone="warn"] { background: var(--warn); }
 .indToggle { display: inline-flex; align-items: center; min-height: 44px; margin: 6px 0 0; padding: 0; border: 0; background: none; color: var(--tx); font: inherit; font-size: var(--t-subhead); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+
+/* Gráfico simple por defecto (17-dic-2026): la línea pide menos alto que las
+   velas, y "Ver gráfico avanzado" es un botón secundario de 44 px que queda en
+   el mismo lugar en los dos modos. */
+.chartBoxLine { min-height: 220px; }
+.modeRow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.modeBtn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px;
+  border: 1px solid var(--brd); border-radius: 999px; background: var(--sur); color: var(--tx);
+  font: inherit; font-size: var(--t-footnote); font-weight: 600; cursor: pointer;
+}
+.modeBtn svg { flex-shrink: 0; color: var(--tm); }
+.modeBtn:focus-visible { outline: 2px solid var(--focus, var(--tx)); outline-offset: 2px; }
+.modeHint { font-size: var(--t-footnote); color: var(--th); }

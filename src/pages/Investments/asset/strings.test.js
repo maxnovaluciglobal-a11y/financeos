@@ -63,7 +63,7 @@ describe('textos de la ficha del activo', () => {
   it('alertas y comparador ya están en Siguiendo (sin "más adelante"); el compartir no lleva datos de la posición', () => {
     for (const d of Object.values(L)) expect(Object.entries(d).filter(([, v]) => /más adelante|mais adiante|come later|later in|kommt später|kommen später/i.test(v)).map(([k]) => k)).toEqual([])
     expect('asset.alert.soon' in es).toBe(false)
-    expect(es['asset.cmp.more']).toMatch(/Siguiendo/)
+    expect(es['asset.cmp.more']).toMatch(/Mercado › Mi lista/)
     expect(vars(es['asset.share.text'])).toEqual(['name', 'pct', 'price', 't'])
   })
 })

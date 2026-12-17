@@ -105,3 +105,11 @@ export function joinList(items, t) {
   if (a.length <= 1) return a.join('')
   return t('opp.and', { a: a.slice(0, -1).join(', '), b: a[a.length - 1] })
 }
+
+/**
+ * Lectura de una historia diaria ({ close }[]) tal como la usan Resumen, Tus
+ * tramos y Mi lista: null si no hay historia. Un solo lugar para convertir.
+ */
+export function readingOf(rows, { crypto = false } = {}) {
+  return rows ? readSignal(rows.map(r => r.close), { crypto: !!crypto }) : null
+}

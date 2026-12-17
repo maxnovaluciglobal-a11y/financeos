@@ -1,9 +1,10 @@
 // Following texts (Investments F4), English. Same keys and variables as
 // strings.es.js (follow.test.js). No emoji, no exclamations, no buy/sell advice.
 export default {
-  'fl.tabsLabel': 'Following sections',
+  'fl.tabsLabel': 'Market sections',
   'fl.tab.lista': 'My list',
   'fl.tab.descubrir': 'Discover',
+  'fl.tab.noticias': "News and indexes",
   'fl.sample': "Sample data · not saved",
   'fl.sampleData': 'Sample data: live market data did not respond and these prices are not real.',
   'fl.loading': 'Loading…',
@@ -225,8 +226,7 @@ export default {
   'fl.disc.followingT': 'You already follow {t}',
   'fl.disc.csv': 'Export CSV',
   'fl.disc.csvDone': 'CSV downloaded.',
-  'fl.disc.toMarket': "Indexes in Market",
-
+  'fl.disc.toMarket': "See news and indexes",
   // ── Compare ──
   'fl.cmp.title': 'Compare assets',
   'fl.cmp.intro': 'How up to 4 assets did over the same period, starting from 0%.',

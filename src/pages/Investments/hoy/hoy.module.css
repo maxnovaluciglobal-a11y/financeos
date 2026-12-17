@@ -421,3 +421,30 @@
   .tickIc { display: block; }
 }
 @media (prefers-reduced-motion: reduce) { .tickTrack[data-run] { animation: none; } }
+
+/* ── Rediseño del 17-dic-2026 (InvestHero, etapa 1) ── */
+/* "Comparar con S&P 500": interruptor de texto debajo del gráfico. */
+.cmpToggle {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 2px; border: 0; background: none;
+  color: var(--tx); font: inherit; font-size: var(--t-footnote); font-weight: 600; cursor: pointer;
+}
+.cmpBox { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid currentColor; display: inline-grid; place-items: center; }
+.cmpToggle[aria-pressed="true"] .cmpBox { background: currentColor; box-shadow: inset 0 0 0 3px var(--sur); }
+.card[data-scene] .cmpToggle { color: var(--on-grad-text); }
+.card[data-scene] .cmpToggle[aria-pressed="true"] .cmpBox { background: var(--on-grad-accent); border-color: var(--on-grad-accent); box-shadow: none; }
+.card[data-scene] .cmpToggle:focus-visible { outline: 2px solid var(--on-grad-text); outline-offset: 2px; }
+.cmpToggle:focus-visible { outline: 2px solid var(--focus, var(--tx)); outline-offset: 2px; }
+/* Dentro de la tarjeta común el gráfico ya no lleva su propio margen. */
+.card[data-scene][data-compact] { padding-top: 0; }
+
+/* "Cómo se reparte" con la torta y la línea de dónde vino la ganancia. */
+.srcLine { margin: 0; font-size: var(--t-subhead); line-height: var(--t-subhead-lh, 1.45); color: var(--tx); font-variant-numeric: tabular-nums; }
+.cardLinks { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+/* Filas-enlace ("Ver tus posiciones ›", "Mercado y noticias ›"). */
+.rowLink {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 0 16px;
+  border: 0.5px solid var(--brd); border-radius: 16px; background: var(--sur); color: var(--tx);
+  font: inherit; font-size: var(--t-subhead); font-weight: 600; text-align: left; cursor: pointer;
+}
+.rowLink:focus-visible { outline: 2px solid var(--focus, var(--tx)); outline-offset: 2px; }
+.rowLink svg { flex: none; color: var(--th); }

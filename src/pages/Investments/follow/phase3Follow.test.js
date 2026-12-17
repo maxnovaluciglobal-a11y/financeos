@@ -66,7 +66,7 @@ describe('Próximos resultados de lo que sigues (Mi lista)', () => {
     const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'DiscoverPane.jsx'), 'utf8')
     expect(src).toContain("t('fl.disc.toMarket')")
     expect(src).not.toContain('fl.disc.inMarket')
-    expect(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'Follow.jsx'), 'utf8')).toContain("onMarket={onTab ? () => onTab('mercado') : null}")
+    expect(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'Follow.jsx'), 'utf8')).toContain("onMarket={() => { setSub('noticias'); refs.current.noticias?.focus() }}")
   })
   it('textos nuevos en los 4 idiomas', () => {
     const keys = ['fl.disc.toMarket', 'fl.earn.title', 'fl.earn.note', 'fl.earn.empty', 'fl.earn.loading', 'fl.earn.failed', 'fl.earn.open']

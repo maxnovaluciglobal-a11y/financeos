@@ -98,4 +98,7 @@ export default {
   'is.help.open': 'Abrir a ajuda',
   'is.help.privacy': 'Política de privacidade',
   'is.foot': 'moyiq · Investimentos · análise educativa · não é consultoria financeira.',
+  "is.ccy.title": "Moeda dos valores",
+  "is.ccy.label": "Mostrar os valores do Portfólio em",
+  "is.ccy.note": "Muda só como os valores do Portfólio aparecem. O Resumo continua em dólares.",
 }

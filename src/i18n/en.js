@@ -3098,6 +3098,8 @@ export const en = {
     "settings.group.investments.kw": "investments, investor, portfolio, rule, risk, capital, alerts, notifications, export, csv, json, backup, delete, erase, help",
     "settings.inv.profile": "Investor profile",
     "settings.inv.rule": "Risk rule and capital",
+    "settings.inv.dispCcy": "Currency for amounts",
+    "settings.inv.dispCcy.kw": "currency, dollars, pesos, amounts",
     "settings.inv.view": "Full view",
     "settings.inv.alerts": "Price alerts",
     "settings.inv.alerts.kw": "notifications, push",

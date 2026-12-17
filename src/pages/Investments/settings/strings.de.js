@@ -98,4 +98,7 @@ export default {
   'is.help.open': 'Hilfe öffnen',
   'is.help.privacy': 'Datenschutzerklärung',
   'is.foot': 'moyiq · Investments · Analyse zu Lernzwecken · keine Finanzberatung.',
+  "is.ccy.title": "Währung der Beträge",
+  "is.ccy.label": "Portfolio-Beträge anzeigen in",
+  "is.ccy.note": "Ändert nur die Anzeige der Portfolio-Beträge. Die Übersicht bleibt in Dollar.",
 }

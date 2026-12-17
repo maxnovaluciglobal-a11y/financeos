@@ -232,7 +232,7 @@ export default {
 
     'help.g.investments.summary': "Your investment portfolio at a glance. This is information, not investment advice.",
     'help.g.investments.s1': "See the estimated value of your portfolio and when the data is from.",
-    'help.g.investments.s2': "Move between Summary, Portfolio, Market, Following and Plan.",
+    'help.g.investments.s2': "Move between Summary, Portfolio, Market and Plan.",
     'help.g.investments.s3': "Tap the magnifier and search for a symbol to open its page.",
     'help.g.investments.s4': "At the bottom of each tab, “Open Investments help” explains each one.",
     'help.g.investments.tip1': "It is an optional module: you turn it on and off in Settings › Features.",
@@ -305,7 +305,7 @@ export default {
     'tour.inv.hero.title': "Your portfolio's value",
     'tour.inv.hero.body': "An estimated value, with the time of the data. This is information, not advice.",
     'tour.inv.tabs.title': "The tabs",
-    'tour.inv.tabs.body': "Summary, Portfolio, Market, Following and Plan.",
+    'tour.inv.tabs.body': "Summary, Portfolio, Market (My list, Discover and News and indexes) and Plan.",
     'tour.inv.tools.title': "View and search",
     'tour.inv.tools.body': "Change the view or tap the magnifier to search for a symbol.",
     'tour.subs.kpis.title': "What you pay",

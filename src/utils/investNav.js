@@ -26,13 +26,25 @@
 // pedir "Comparar" con ese activo (queueFollow, una vez, en memoria): abre la
 // hoja de Comparar sobre Mi lista. Desde Resumen, "Alerta" (queueNewAlert)
 // abre Mi lista con la hoja "Nueva alerta".
+// Etapa 3 del rediseño (17-dic-2026, decisión de Walter): Mercado deja de ser
+// una pestaña aparte y entra en la pestaña que se llamaba Siguiendo, que ahora
+// se llama "Mercado" (el id interno sigue siendo 'siguiendo', así enlaces,
+// historial y lo guardado siguen valiendo) con 3 sub-pestañas: Mi lista,
+// Descubrir y Noticias e índices ('noticias', lo que antes era Mercado). Todo
+// lo que pedía 'mercado' (?open=invest-mercado, onTab('mercado'), una entrada
+// del historial o la pestaña guardada con ese nombre) abre Mercado › Noticias
+// e índices.
 import { bootInitialSearch } from './deepLink.js'
 
-export const INVEST_TABS = ['resumen', 'portafolio', 'siguiendo', 'planificar', 'mercado']
+export const INVEST_TABS = ['resumen', 'portafolio', 'siguiendo', 'planificar']
 export const DEFAULT_TAB = 'resumen'
 // Nombres anteriores (20-nov-2026, coherencia 360 I-7): enlaces, historial y
 // la pestaña guardada en el dispositivo con el nombre viejo abren la nueva.
-export const LEGACY_TABS = { hoy: 'resumen', lista: 'siguiendo' }
+// 'mercado' (hasta el 17-dic-2026 una pestaña) abre Mercado › Noticias e
+// índices (MARKET_SUB, ver bootTab y queueInvestTab).
+export const LEGACY_TABS = { hoy: 'resumen', lista: 'siguiendo', follow: 'siguiendo', mercado: 'siguiendo' }
+export const MARKET_ALIAS = 'mercado'
+export const MARKET_SUB = 'noticias'
 export const TAB_KEY = 'fos_invest_tab'
 export const ASSET_PAGE = 'investAsset'
 export const ASSET_EVENT = 'fos:invest-asset'
@@ -42,13 +54,13 @@ export const PORT_TABS = ['posiciones', 'movimientos', 'dividendos', 'objetivos'
 export const DEFAULT_PORT_TAB = 'posiciones'
 export const PORT_TAB_KEY = 'fos_invest_port_tab'
 
-export const FOLLOW_TABS = ['lista', 'descubrir']
+export const FOLLOW_TABS = ['lista', 'descubrir', 'noticias']
 export const DEFAULT_FOLLOW_TAB = 'lista'
 export const FOLLOW_TAB_KEY = 'fos_invest_follow_tab'
 export const isFollowTab = (t) => FOLLOW_TABS.includes(t)
 // Sub-pestañas de antes del 26-nov-2026 (enlaces, historial, lo guardado):
 // abren Mi lista, que ahora tiene las alertas y el botón Comparar.
-export const LEGACY_FOLLOW = { alertas: 'lista', comparar: 'lista' }
+export const LEGACY_FOLLOW = { alertas: 'lista', comparar: 'lista', mercado: 'noticias' }
 export function normFollowTab(t) {
   if (isFollowTab(t)) return t
   return Object.prototype.hasOwnProperty.call(LEGACY_FOLLOW, t) ? LEGACY_FOLLOW[t] : null
@@ -69,7 +81,8 @@ export function normAssetTicker(t) {
 // Enlaces a una sub-pestaña: ?open=invest-alertas (el aviso push de una
 // alerta de precio) abre Siguiendo › Mi lista con las alertas a la vista.
 // El nombre del enlace no cambia: lo usan los avisos ya enviados.
-export const OPEN_SUBS = { alertas: { tab: 'siguiendo', follow: 'alertas' } }
+// ?open=invest-mercado (y invest-noticias) abre Mercado › Noticias e índices.
+export const OPEN_SUBS = { alertas: { tab: 'siguiendo', follow: 'alertas' }, mercado: { tab: 'siguiendo', follow: MARKET_SUB }, noticias: { tab: 'siguiendo', follow: MARKET_SUB } }
 const openName = (open) => /^invest-([a-z]+)$/.exec(String(open || ''))?.[1] ?? null
 
 // ?open=invest-<pestaña> → pestaña, o null.
@@ -117,6 +130,7 @@ let queued = null
 export function queueInvestTab(tab, sub = null) {
   const tb = normTab(tab)
   queued = tb ? { tab: tb, sub: isPortTab(sub) ? sub : null } : null
+  if (tab === MARKET_ALIAS) queueFollowSub(MARKET_SUB)
 }
 
 function readHistoryState() {
@@ -145,7 +159,11 @@ export function bootTab({ search = bootSearch(), storage = null } = {}) {
   }
   let saved = null
   try { saved = storage?.getItem(TAB_KEY) ?? null } catch { saved = null }
-  return initialTab({ state: readHistoryState(), linkTab, saved })
+  const state = readHistoryState()
+  // La pestaña Mercado de antes (en el historial o guardada): Noticias e índices.
+  const raw = normTab(state?.invTab) ? state.invTab : linkTab ? null : saved
+  if (raw === MARKET_ALIAS) { queueFollowSub(MARKET_SUB); mergeHistoryState({ invTab: 'siguiendo' }) }
+  return initialTab({ state, linkTab, saved })
 }
 
 export function rememberTab(tab, storage = null) {
@@ -178,6 +196,12 @@ export function queueFollow({ sub = null, compare = null } = {}) {
   // La sub-pestaña puede venir con su nombre viejo ('alertas', 'comparar').
   followQueued = { sub: normFollowTab(sub) ? sub : null, compare: list && list.length ? list : null, focus: null, newAlert: false }
   queueInvestTab('siguiendo')
+}
+// Solo la sub-pestaña de Mercado (sin tocar la pestaña): la toma bootFollowTab
+// al montar. La usa el hub al llevar a Noticias e índices desde otra pestaña.
+export function queueFollowSub(sub) {
+  if (!normFollowTab(sub)) return
+  followQueued = { ...(followQueued || { compare: null, focus: null, newAlert: false }), sub }
 }
 // "Alerta" desde Resumen: Siguiendo › Mi lista con la hoja "Nueva alerta"
 // abierta al llegar (sin símbolo: la hoja ofrece tus activos para elegir).

@@ -5,7 +5,8 @@
 // renderCapital, CAP_LADDERS, repartoPorDesvio) llevado a algo que se lee sin
 // saber de bolsa y sin repetir cada activo. Orden del 26-nov-2026 (propuesta 9
 // de la auditoría del flujo de Inversiones): lo principal primero.
-//  1. La matriz activos × tramos (TramosTable.jsx), justo bajo el título: su
+//  1. Las filas por activo de Tus tramos (TramosTable.jsx; matriz hasta el
+//     17-dic-2026), justo bajo el título: su
 //     leyenda corta hace de bajada (sin un párrafo que diga lo mismo). Con
 //     monto, el reparto y el estado de cada tramo; sin monto, la distancia del
 //     precio a cada media. Aparte, lo que sigues (signals.js). Y la leyenda.
@@ -25,7 +26,7 @@
 // persona, nunca "compra" ni un orden de conveniencia (la lista sigue el orden
 // del portafolio, por valor).
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, Circle, CircleAlert, Info, SlidersHorizontal, X } from 'lucide-react'
+import { Info, SlidersHorizontal, X } from 'lucide-react'
 import Money, { useMoney } from '../../../components/Money.jsx'
 import { investData } from '../../../core/investData.js'
 import { DEMO_WATCH } from '../../../demo/demoInvestHoy.js'
@@ -165,7 +166,7 @@ export default function Oportunidades({ pb, fmt, demo, capital, targets, arriveU
     <section className={ext ? s.ext : `${p.card} ${s.card}`} aria-labelledby="opp-title">
       {ext ? <h3 id="opp-title" className={p.subTitle}>{t('opp.title')}</h3> : <h2 id="opp-title" className={p.title}>{t('opp.title')}</h2>}
 
-      {/* 1 · Matriz y leyenda */}
+      {/* 1 · Filas por activo y leyenda */}
       <div aria-live="polite">
         {!items.length && <p className={p.note}>{t('opp.empty')}</p>}
         {loadingNow && <p className={p.note} role="status">{t('opp.loading')}</p>}
@@ -182,10 +183,10 @@ export default function Oportunidades({ pb, fmt, demo, capital, targets, arriveU
       )}
       {showTable && (
         <p className={s.legend}>
-          <span className={s.todayTx}><Check size={13} strokeWidth={2.8} aria-hidden="true" />{t('opp.leg.today')}</span>
-          <span><Circle size={11} strokeWidth={2.4} aria-hidden="true" />{t('opp.leg.wait')}</span>
-          {rsiRule && <span className={s.rsiTx}><CircleAlert size={13} strokeWidth={2.4} aria-hidden="true" />{t('opp.leg.rsi')}</span>}
-          <span><span aria-hidden="true">—</span>{t('opp.leg.none')}</span>
+          <span><i className={s.dot} data-st="hit" aria-hidden="true" />{t('opp.leg.today')}</span>
+          <span><i className={s.dot} data-st="wait" aria-hidden="true" />{t('opp.leg.wait')}</span>
+          {rsiRule && <span><i className={s.dot} data-st="rsi" aria-hidden="true" />{t('opp.leg.rsi')}</span>}
+          <span><i className={s.dot} data-st="none" aria-hidden="true" />{t('opp.leg.none')}</span>
         </p>
       )}
       {/* Un solo aviso de ejemplo por pantalla: en el demo ya lo dice Planificar arriba. */}

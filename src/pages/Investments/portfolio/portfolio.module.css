@@ -146,6 +146,9 @@
 .cell { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 14px; background: var(--sur); border: 0.5px solid var(--brd); min-width: 0; }
 .cellLabel { font-size: var(--t-footnote); color: var(--th); }
 .cellValue { font-size: var(--t-title3, 20px); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--tx); overflow-wrap: anywhere; }
+/* 17-dic-2026: una cifra no se parte en dos renglones ("US$11.400,0 / 0"): se achica. */
+.cell { container-type: inline-size; }
+@container (max-width: 170px) { .cellValue { font-size: 17px; overflow-wrap: normal; white-space: nowrap; } }
 .cellSub { font-size: var(--t-footnote); color: var(--th); }
 
 /* Tabla simple (por activo, dividendos, costo promedio) */
@@ -205,3 +208,10 @@
 .opRow { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: center; gap: 10px; min-height: 64px; padding: 8px 0; }
 .opRow .link { min-height: 44px; font-size: inherit; }
 .divRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 64px; padding: 10px 0; }
+
+/* Dividendos (17-dic-2026): las barras de 12 meses dentro de la tarjeta morada. */
+.barsHero { height: 112px; padding-top: 16px; }
+.barsHero .barFill { background: var(--on-grad-accent); }
+.barsHero .barFill[data-empty="true"] { background: var(--on-grad-chip); }
+.barsHero .barLabel { color: var(--on-grad-text-2); }
+.barsHero .barAmt { color: var(--on-grad-text); }

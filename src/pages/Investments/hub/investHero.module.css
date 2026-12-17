@@ -1,0 +1,55 @@
+/* InvestHero.jsx — la tarjeta morada común de Inversiones (17-dic-2026).
+   Misma familia que la escena de antes: degradado Impulso, texto blanco,
+   lima de acento, Inter. Objetivos de 44 px y foco visible. */
+.hero {
+  display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 16px 16px 18px; border-radius: 20px;
+  background: var(--gr-impulso); color: var(--on-grad-text); box-shadow: var(--sh-2);
+  /* Contenedor para la cifra: su ch dice qué tamaño entra (como .bandValue). */
+  container: invhero / inline-size; font-size: var(--t-body);
+}
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; }
+.label { margin: 0; font-size: var(--t-subhead); font-weight: 600; color: var(--on-grad-text-2); letter-spacing: 0; }
+.corner { flex: none; }
+.corner :where(span) {
+  display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px; background: var(--on-grad-chip);
+  font-size: var(--t-caption, 12px); font-weight: 600; color: var(--on-grad-text);
+}
+.value {
+  --hv-fit: 24px;
+  margin: 2px 0 0; font-family: var(--display); font-weight: 700; font-size: min(clamp(32px, 9.5vw, 44px), var(--hv-fit));
+  line-height: 1.15; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+@container invhero (min-width: 18.6ch) { .value { --hv-fit: 28px; } }
+@container invhero (min-width: 21.2ch) { .value { --hv-fit: 32px; } }
+@container invhero (min-width: 23.9ch) { .value { --hv-fit: 36px; } }
+@container invhero (min-width: 26.5ch) { .value { --hv-fit: 40px; } }
+@container invhero (min-width: 29.2ch) { .value { --hv-fit: 44px; } }
+.sub { font-size: var(--t-footnote); color: var(--on-grad-text-2); font-variant-numeric: tabular-nums; }
+.sentence { margin: 4px 0 0; font-size: var(--t-subhead); line-height: 1.4; font-weight: 500; color: var(--on-grad-text); font-variant-numeric: tabular-nums; }
+.chart { margin-top: 10px; min-width: 0; }
+.note {
+  display: flex; align-items: flex-start; gap: 6px; margin: 10px 0 0; padding-top: 8px; border-top: 0.5px solid var(--on-grad-track);
+  font-size: var(--t-footnote); line-height: 1.45; color: var(--on-grad-text); font-variant-numeric: tabular-nums;
+}
+.note svg { flex: none; margin-top: 2px; }
+.hero :where(button):focus-visible { outline: 2px solid var(--on-grad-text); outline-offset: 2px; }
+
+/* ── Acciones debajo de la tarjeta: una principal lima y las demás calladas ── */
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.primary, .secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px;
+  border-radius: 999px; font: inherit; font-size: var(--t-subhead); font-weight: 600; cursor: pointer;
+}
+.actions { flex-wrap: nowrap; }
+/* Con varias secundarias (Movimientos): la principal ocupa su fila y las
+   demás se reparten la siguiente, sin salirse de la pantalla. */
+.actions[data-many] { flex-wrap: wrap; }
+.actions[data-many] .primary { flex: 1 1 100%; }
+.actions[data-many] .secondary { flex: 1 1 0; min-width: 0; padding: 0 10px; }
+.primary { flex: 1 1 0; min-width: 0; padding: 0 14px; text-align: center; line-height: 1.2; border: 0; background: var(--color-accent); color: var(--text-on-accent); }
+.secondary { flex: 0 0 auto; padding: 0 14px; border: 0.5px solid var(--brd); background: var(--sur); color: var(--tx); }
+.secondary:disabled { opacity: .55; cursor: not-allowed; }
+.primary svg, .secondary svg { flex: none; }
+.primary:active, .secondary:active { transform: scale(.98); }
+.primary:focus-visible, .secondary:focus-visible { outline: 2px solid var(--focus, var(--tx)); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .primary:active, .secondary:active { transform: none; } }

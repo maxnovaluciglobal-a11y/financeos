@@ -44,9 +44,10 @@ export const GLOSSARY = {
   inversiones: { es: 'Inversiones', en: 'Investments', pt: 'Investimentos', de: 'Investments', def: 'La sección de moyiq donde ves lo que invertiste', keys: ['nav.investments'] },
   resumen: { es: 'Resumen', en: 'Summary', pt: 'Resumo', de: 'Übersicht', def: 'Primera pestaña de Inversiones (reemplaza a "Hoy" como nombre de pestaña)' },
   portafolio: { es: 'Portafolio', en: 'Portfolio', pt: 'Carteira', de: 'Portfolio', def: 'Todo lo que tienes invertido', keys: ['invest.hub.tab.portafolio'] },
-  siguiendo: { es: 'Siguiendo', en: 'Following', pt: 'Seguindo', de: 'Verfolgt', def: 'Los activos que sigues sin tenerlos (reemplaza a "Lista")', keys: ['invest.hub.tab.siguiendo'] },
+  // 17-dic-2026 (etapa 3): la pestaña que se llamaba Siguiendo es "Mercado"; los activos que sigues son "Mi lista".
+  miLista: { es: 'Mi lista', en: 'My list', pt: 'Minha lista', de: 'Meine Liste', def: 'Los activos que sigues sin tenerlos, en Mercado (reemplaza a "Lista" y a la pestaña Siguiendo)' },
   planificar: { es: 'Planificar', en: 'Plan', pt: 'Planejar', de: 'Planen', def: 'Aporte mensual y cómo repartirlo', keys: ['invest.hub.tab.planificar'] },
-  mercado: { es: 'Mercado', en: 'Market', pt: 'Mercado', de: 'Markt', def: 'Cómo está el mercado hoy, en general', keys: ['invest.hub.tab.mercado'], cognate: true },
+  mercado: { es: 'Mercado', en: 'Market', pt: 'Mercado', de: 'Markt', def: 'Cómo está el mercado hoy, en general', keys: ['invest.hub.tab.mercado', 'invest.hub.tab.siguiendo'], cognate: true },
   aporte: { es: 'Aporte', en: 'Contribution', pt: 'Aporte', de: 'Einzahlung', def: 'Dinero que mandas a Inversiones', cognate: true },
   // Resumen y Portafolio, una sola pareja (decisión de Walter, 25-nov-2026): reemplaza a "Pusiste / El mercado sumó".
   depositado: { es: 'Depositado', en: 'Deposited', pt: 'Depositado', de: 'Eingezahlt', def: 'Tus depósitos menos tus retiros, más lo que compraste con dinero de afuera', cognate: true },
@@ -119,14 +120,14 @@ export const RETIRED = [
   { lang: 'en', re: /average cost/i, use: 'Average price' },
   { lang: 'pt', re: /custo m[eé]dio/i, use: 'Preço médio' },
   { lang: 'de', re: /Durchschnittskosten/i, use: 'Durchschnittspreis' },
-  // Siguiendo (reemplaza a "Lista")
-  { lang: 'es', re: /\btu lista\b/i, use: 'Siguiendo' },
-  { lang: 'en', re: /watchlist/i, use: 'Following' },
-  { lang: 'pt', re: /\bsua lista\b/i, use: 'Seguindo' },
+  // Mi lista (reemplaza a "Lista" y a Siguiendo)
+  { lang: 'es', re: /\btu lista\b/i, use: 'Mi lista' },
+  { lang: 'en', re: /watchlist/i, use: 'My list' },
+  { lang: 'pt', re: /\bsua lista\b/i, use: 'Minha lista' },
   { lang: 'es', re: /lista de seguimiento/i, use: 'los activos que sigues' },
   { lang: 'pt', re: /lista de acompanhamento/i, use: 'os ativos que você segue' },
   { lang: 'de', re: /Beobachtungsliste/i, use: 'die Werte, die Sie verfolgen' },
-  { lang: 'de', re: /Watchlist|\bIhrer Liste\b/i, use: 'Verfolgt' },
+  { lang: 'de', re: /Watchlist|\bIhrer Liste\b/i, use: 'Meine Liste' },
   { lang: 'de', re: /\bBeobachtet\b/, use: 'Verfolgt' },
   // Resultado: sin "no realizado" sin explicar
   { lang: 'es', re: /resultado no realizado/i, use: 'Resultado (si vendieras hoy)' },

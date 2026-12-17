@@ -97,6 +97,28 @@ describe('gráfico de la vista esencial', () => {
     const html = renderToStaticMarkup(h(ChartPanel, { ...props, simple: false }))
     for (const k of [es['asset.layer.rsi'], es['asset.layer.macd'], es['asset.legend.sma20']]) expect(html, k).toContain(k)
   })
+  // 17-dic-2026: la ficha abre con la línea; las velas quedan detrás de "Ver gráfico avanzado".
+  it('por defecto (sin preferencia guardada) abre la línea simple con su leyenda y el botón al avanzado', () => {
+    const html = renderToStaticMarkup(h(ChartPanel, props))
+    const out = text(html)
+    expect(html).toMatch(/role="img"[^>]*aria-label="Precio de cierre de AAPL/)
+    expect(out).toContain(es['asset.line.legend'])
+    expect(out).toContain('invest.card.source') // la fuente sigue (aquí sin el diccionario de la app)
+    expect(out).toContain(es['asset.mode.advanced'])
+    expect(out).toContain(es['asset.mode.advancedHint'])
+    for (const k of [es['asset.layer.hint'], es['asset.layer.whatLabel'], es['asset.chart.attr'], es['asset.layer.bb']]) expect(out, k).not.toContain(k)
+  })
+  it('el modo avanzado ofrece volver al simple y conserva la línea de crédito y fuente', () => {
+    const out = text(renderToStaticMarkup(h(ChartPanel, { ...props, simple: false, layers: {} })))
+    expect(out).toContain(es['asset.mode.simple'])
+    expect(out).not.toContain(es['asset.mode.advanced'])
+    expect(out).toContain(es['asset.layer.hint'])
+    expect(out).toContain(es['asset.chart.attr'])
+  })
+  it('el botón de modo es un botón real de 44 px', () => {
+    const html = renderToStaticMarkup(h(ChartPanel, props))
+    expect(html).toMatch(/<button type="button" class="[^"]*modeBtn[^"]*">/)
+  })
   it('linePath necesita al menos 2 puntos y no sale del alto', () => {
     expect(linePath([1], 100, 50)).toBeNull()
     const d = linePath([1, 3, 2], 100, 50)

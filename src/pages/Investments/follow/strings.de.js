@@ -2,9 +2,10 @@
 // und Variablen wie strings.es.js (follow.test.js). Ohne Emoji, ohne
 // Ausrufezeichen, ohne Kauf- oder Verkaufsrat.
 export default {
-  'fl.tabsLabel': 'Bereiche von Verfolgt',
+  'fl.tabsLabel': 'Bereiche von Markt',
   'fl.tab.lista': 'Meine Liste',
   'fl.tab.descubrir': 'Entdecken',
+  'fl.tab.noticias': "Nachrichten und Indizes",
   'fl.sample': "Beispieldaten · werden nicht gespeichert",
   'fl.sampleData': 'Beispieldaten: Die Live-Marktdaten haben nicht geantwortet, diese Preise sind nicht echt.',
   'fl.loading': 'Wird geladen…',
@@ -226,8 +227,7 @@ export default {
   'fl.disc.followingT': 'Sie verfolgen {t} bereits',
   'fl.disc.csv': 'CSV exportieren',
   'fl.disc.csvDone': 'CSV heruntergeladen.',
-  'fl.disc.toMarket': "Indizes unter Markt",
-
+  'fl.disc.toMarket': "Nachrichten und Indizes ansehen",
   // ── Vergleichen ──
   'fl.cmp.title': 'Werte vergleichen',
   'fl.cmp.intro': 'Wie sich bis zu 4 Werte im selben Zeitraum entwickelt haben, ab 0 %.',

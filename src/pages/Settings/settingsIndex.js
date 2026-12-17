@@ -58,6 +58,7 @@ export const SETTINGS_GROUPS = [
     // "Vista completa" vive acá solo con la escena (uiFlags.investScene).
     ...(investSceneHere() ? [{ id: 'invView', label: 'settings.inv.view' }] : []),
     { id: 'invRule',    label: 'settings.inv.rule' },
+    { id: 'invDispCcy', label: 'settings.inv.dispCcy', kw: 'settings.inv.dispCcy.kw' },
     { id: 'invAlerts',  label: 'settings.inv.alerts', kw: 'settings.inv.alerts.kw' },
     { id: 'invData',    label: 'settings.inv.data', kw: 'settings.inv.data.kw' },
     { id: 'invDelete',  label: 'settings.inv.erase' },

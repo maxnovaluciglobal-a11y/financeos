@@ -13,7 +13,9 @@
 // todo lo demás (tu regla, la lista por activo, el mercado, los avisos de tu
 // regla y el aviso educativo): nada se pierde. Los avisos de regla que llegan
 // (notices) se ven siempre, aun plegada. `split` (opcional) agrega el acceso
-// "Repartir tus US$… sin invertir" dentro del detalle.
+// "Repartir tus US$… sin invertir" dentro del detalle. `title` y `countText`
+// (17-dic-2026) dejan a Resumen nombrarla en palabras simples ("Tu plan de
+// compras hoy"); sin ellos, los textos de siempre.
 import { useEffect, useId, useMemo, useState } from 'react'
 import { Bell, ChevronDown, ChevronRight, Circle, CircleCheck, CircleDashed, CircleDot, Info, X } from 'lucide-react'
 import { fmtDayMonth, fmtDecimal, fmtPct } from '../../../utils/index.js'
@@ -78,7 +80,7 @@ function marketLine(m, t) {
  * demo / sample: las preferencias de aviso quedan en memoria y no hay
  * notificación del sistema. rule: { ladder, rsiRule } (por defecto, la de Tus tramos).
  */
-export default function TusReglasHoy({ items = [], spyRows, vix = null, demo = false, sample = false, rule = null, onSee, onRetry, pushState = null, native = null, store = null, now = null, split = null, defaultOpen = false, v3 = false }) {
+export default function TusReglasHoy({ items = [], spyRows, vix = null, demo = false, sample = false, rule = null, onSee, onRetry, pushState = null, native = null, store = null, now = null, split = null, defaultOpen = false, v3 = false, title = null, countText = null }) {
   const { t, ready } = useReglasT()
   const detailId = useId()
   const [open, setOpen] = useState(defaultOpen)
@@ -124,12 +126,12 @@ export default function TusReglasHoy({ items = [], spyRows, vix = null, demo = f
       </div>
     )
   } else if (!sum.total) body = <p className={s.text}>{t('rul.empty.noTramos')}</p>
-  else body = <p className={s.count}>{t(sum.met === 1 ? 'rul.countOne' : 'rul.countMany', { n: sum.met, m: sum.total })}</p>
+  else body = <p className={s.count}>{countText ? countText(sum.met, sum.total) : t(sum.met === 1 ? 'rul.countOne' : 'rul.countMany', { n: sum.met, m: sum.total })}</p>
 
   return (
     <section className={s.card} aria-labelledby="hoy-rules-title">
       <div className={s.head}>
-        <h2 id="hoy-rules-title" className={s.title}>{t('rul.title')}</h2>
+        <h2 id="hoy-rules-title" className={s.title}>{title || t('rul.title')}</h2>
         {sum.date && <span className={s.date}>{t('rul.date', { d: fmtDayMonth(sum.date) })}</span>}
       </div>
 

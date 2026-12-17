@@ -126,7 +126,8 @@ describe('Ayuda de Inversiones: pantalla', () => {
     expect(html).toContain(`aria-label="${es['hlp.close']}"`)
     expect(html).toContain('role="note"')
     // Párrafos separados.
-    expect(html).toContain('<p>Inversiones tiene cinco pestañas.</p>')
+    // Desde el 17-dic-2026 (Mercado dentro de la pestaña que era Siguiendo), 4 pestañas también sin la fase 3.
+    expect(html).toContain('<p>Inversiones tiene cuatro pestañas.</p>')
   })
   it('en inglés no queda nada en español', () => {
     const html = renderToStaticMarkup(h(HelpBody, { t: tFor(en) }))

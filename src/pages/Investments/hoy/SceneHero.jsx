@@ -1,85 +1,39 @@
-// src/pages/Investments/hoy/SceneHero.jsx — escena de Resumen (14-dic-2026,
-// prototipo "Inversiones con escena" aprobado por Walter; uiFlags.investScene).
-// Lo mismo que la escena del Inicio, para el portafolio: el valor en grande,
-// la variación de hoy y la ganancia en una línea, un veredicto en una píldora
-// (descriptivo: cuánto vale frente a lo que se puso, nunca qué hacer), el
-// gráfico montaña con su lupa (ValueChart con `scene`: el mismo SVG accesible,
-// la línea de lo invertido y el índice opcional) y 4 acciones redondas.
+// src/pages/Investments/hoy/SceneHero.jsx — piezas de Resumen con la escena.
+// Rediseño del 17-dic-2026 (etapa 1, aprobado por Walter): la tarjeta morada
+// es la común de Inversiones (hub/InvestHero.jsx) con "Tu dinero invertido
+// hoy", la cifra con el efectivo y UNA oración ("+US$1.562 (+13 %) sobre lo
+// que depositaste": Depositado y Ganancia unidos, sin cifras que se parten),
+// y el gráfico de valor. Salen de la tarjeta la cinta del mercado (pasa a
+// Mercado), la píldora "Al alza" y las 4 acciones redondas (una principal y
+// "Más"). Aquí quedan:
+//  · heroSentence: la oración de la tarjeta;
+//  · HeroMix: "Cómo se reparte" en una torta (Donut) con su leyenda, y debajo
+//    de dónde vino la ganancia en una línea ("del precio (+US$1.480) y de
+//    dividendos (+US$82)") con "Ver dividendos" y "Repartir" el efectivo;
+//  · SceneAsk: "Pregúntale a moyiq".
 // Las cifras son las de DepositGain (utils/investDeposit.js): no hay cálculo nuevo.
 import { useState } from 'react'
-import { ArrowLeftRight, Bell, ChevronRight, Plus, Upload } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import Money from '../../../components/Money.jsx'
+import Donut from '../../../components/charts/Donut.jsx'
 import { useT } from '../../../i18n/useT.js'
 import { fmtPct } from '../../../utils/index.js'
 import s from './hoy.module.css'
 
 const EPS = 0.005
 
-// Veredicto de la píldora: dirección y contra qué se compara.
-export function sceneVerdict(dep) {
-  if (!dep || dep.pct == null || !Number.isFinite(dep.pct)) return null
-  const dir = dep.pct > EPS / 100 && dep.gain > EPS ? 'up' : dep.pct < -EPS / 100 && dep.gain < -EPS ? 'down' : 'flat'
+// La oración de la tarjeta: cuánto ganó o perdió frente a la base de la cifra
+// (lo depositado, lo pagado en compras o el costo). Descriptiva, nunca qué hacer.
+export function heroSentence(dep, money) {
+  if (!dep || dep.pct == null || !Number.isFinite(dep.pct) || !Number.isFinite(dep.gain)) return null
   const base = dep.basis === 'cost' ? 'cost' : dep.basis === 'purchases' ? 'paid' : 'put'
-  return { dir, base, pct: Math.abs(dep.pct) }
+  const dir = dep.gain < -EPS ? 'loss' : dep.gain > EPS ? 'gain' : 'even'
+  return { k: `invest.hero.sum.${dir}.${base}`, v: { v: money(dep.gain, true), pct: fmtPct(dep.pct, { signed: true }) } }
 }
 
-export default function SceneHero({ dep, sub, money, tools = null, links = null, ticker = null, onTrade, onDeposit, onAlert, onImport, children }) {
-  const { t } = useT()
-  if (!dep) return null
-  const v = sceneVerdict(dep)
-  const actions = [
-    { key: 'trade', Ic: Plus, run: onTrade },
-    { key: 'deposit', Ic: ArrowLeftRight, run: onDeposit },
-    { key: 'alert', Ic: Bell, run: onAlert },
-    { key: 'import', Ic: Upload, run: onImport },
-  ].filter(a => a.run)
-  return (
-    <section className={`${s.band} ${s.scene}`} aria-labelledby="hoy-scene-label" data-tour="inv-scene">
-      <div className={s.sceneHead}>
-        <span id="hoy-scene-label" className={s.bandLabel}>{t('invest.hoy.band.label')}</span>
-        {tools && <span className={s.sceneTools}>{tools}</span>}
-      </div>
-      <div className={s.bandValue}><Money>{money(dep.value)}</Money></div>
-      {sub && <div className={s.bandSub}>{sub}</div>}
-      {/* Solo el día: la ganancia ya está en la píldora y en la tarjeta Ganancia
-          (15-dic-2026, salía tres veces). */}
-      {dep.day != null && (
-        <p className={s.sceneLine}>
-          <span><Money>{t('invest.scene.today', { v: money(dep.day, true), pct: dep.dayPct != null ? fmtPct(dep.dayPct, { signed: true }) : '' })}</Money></span>
-        </p>
-      )}
-      {/* El mercado en una línea que rota (SceneTicker, 15-dic-2026). */}
-      {ticker}
-      {v && (
-        <p className={s.scenePill}>
-          <span className={s.scenePillKey}>{t(`invest.scene.verdict.${v.dir}`)}</span>
-          <span className={s.scenePillText}>{t(`invest.scene.verdict.${v.dir}.${v.base}`, { pct: fmtPct(v.pct) })}</span>
-        </p>
-      )}
-      {/* Las 4 acciones antes del gráfico (15-dic-2026): debajo quedaban en el
-          px 1026 de 844, fuera de la primera pantalla. */}
-      {actions.length > 0 && (
-        <div className={s.sceneActs} role="group" aria-label={t('invest.scene.act.label')}>
-          {actions.map(a => {
-            const Icon = a.Ic
-            return (
-              <button key={a.key} type="button" className={s.sceneAct} onClick={a.run}>
-                <span className={s.sceneActIc} aria-hidden="true"><Icon size={22} strokeWidth={1.8} /></span>
-                {t(`invest.scene.act.${a.key}`)}
-              </button>
-            )
-          })}
-        </div>
-      )}
-      {children}
-      {links}
-    </section>
-  )
-}
-
-// "Cómo se reparte": una barra apilada con las posiciones más grandes, el
-// resto en "Otros" y el efectivo sin invertir. Los colores son decorativos:
-// la lista de abajo dice cada nombre y su porcentaje.
+// "Cómo se reparte": las posiciones más grandes, el resto en "Otros" y el
+// efectivo sin invertir. Los colores son decorativos: la leyenda dice cada
+// nombre y su porcentaje.
 const MIX_TOP = 4
 export function mixOf(rows, cash = 0) {
   const priced = (rows || []).filter(r => r.valueUsd != null && r.valueUsd > 0).slice().sort((a, b) => b.valueUsd - a.valueUsd)
@@ -92,77 +46,36 @@ export function mixOf(rows, cash = 0) {
   return items.map((x, i) => ({ ...x, share: x.v / total, tone: x.key === '_cash' ? 'cash' : x.key === '_others' ? 'others' : String(i) }))
 }
 
-export function SceneMix({ items, money }) {
-  const { t } = useT()
-  if (!items?.length) return null
+// De dónde vino la ganancia: las partes que pesan (precio, dividendos, dólar).
+export function sourceParts(parts) {
+  return parts ? [['price', parts.price], ['dividends', parts.dividends], ['fx', parts.fx]].filter(([, v]) => v != null && Math.abs(v) >= EPS) : []
+}
+const joinList = (items, lang) => {
+  try { return new Intl.ListFormat(lang, { style: 'long', type: 'conjunction' }).format(items) } catch { return items.join(', ') }
+}
+
+export function HeroMix({ items, money, parts = null, gain = 0, onDividends = null, split = null }) {
+  const { t, lang } = useT()
+  const list = sourceParts(parts)
+  if (!items?.length && list.length < 2) return null
   const name = (x) => (x.key === '_cash' ? t('invest.scene.mix.cash') : x.key === '_others' ? t('invest.scene.mix.others') : x.label)
+  const slices = (items || []).map(x => ({ key: x.key, label: name(x), value: x.v, tone: x.tone, amount: <Money>{money(x.v)}</Money> }))
+  const loc = lang || 'es'
+  const srcText = list.length >= 2
+    ? t(gain < -EPS ? 'invest.hero.src.loss' : 'invest.hero.src.gain', { list: joinList(list.map(([k, v]) => t(`invest.hero.src.${k}`, { v: money(v, true) })), loc) })
+    : null
   return (
-    <section className={s.card} aria-labelledby="hoy-mix-title">
+    <section className={s.card} aria-labelledby="hoy-mix-title" data-testid="hoy-mix">
       <h2 id="hoy-mix-title" className={s.cardTitle}>{t('invest.scene.mix.title')}</h2>
-      <div className={s.mixBar} aria-hidden="true">
-        {items.map(x => <span key={x.key} className={s.mixSeg} data-tone={x.tone} style={{ flexGrow: x.share }} />)}
-      </div>
-      <ul className={s.mixList}>
-        {items.map(x => (
-          <li key={x.key} className={s.mixItem}>
-            <span className={s.mixDot} data-tone={x.tone} aria-hidden="true" />
-            <span className={s.mixName}>{name(x)}</span>
-            <span className={s.mixPct}>{fmtPct(x.share)}</span>
-            <span className={s.mixVal}><Money>{money(x.v)}</Money></span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
-// Depositado y Ganancia debajo de la escena (espejo de Ingresos y Gastos del
-// Inicio). Las dos abren la explicación de cómo se calculan (#hoy-why).
-export function SceneCards({ dep, money, open, onToggle, whyId }) {
-  const { t } = useT()
-  if (!dep) return null
-  const lost = dep.gain < -EPS
-  const putKey = dep.basis === 'deposits' ? 'invest.dep.deposited' : dep.basis === 'purchases' ? 'invest.dep.paid' : 'invest.dep.cost'
-  const tone = lost ? 'down' : dep.gain > EPS ? 'up' : undefined
-  const card = (label, value, sub, dataTone) => (
-    <button type="button" className={s.sceneCard} aria-expanded={open} aria-controls={whyId} onClick={onToggle}>
-      <span className={s.sceneCardLabel}>{label}</span>
-      <span className={s.sceneCardValue} data-tone={dataTone}><Money>{value}</Money></span>
-      {sub && <span className={s.sceneCardSub}>{sub}</span>}
-    </button>
-  )
-  return (
-    <div className={s.sceneCards}>
-      {card(t(putKey), money(dep.deposited), t('invest.scene.cards.how'))}
-      {card(t(lost ? 'invest.dep.loss' : 'invest.dep.gain'), lost ? money(Math.abs(dep.gain)) : money(dep.gain, true),
-        dep.pct != null ? t(dep.basis === 'cost' ? 'invest.dep.gainSubCost' : 'invest.dep.gainSub', { pct: fmtPct(dep.pct, { signed: true }) }) : null, tone)}
-    </div>
-  )
-}
-
-// "De dónde viene la ganancia": precio, dividendos y dólar en barras. Solo
-// con 2 partes o más (si todo es precio, no aporta nada). Fase 3
-// (uiFlags.investV3): con dividendos, `onDividends` agrega "Ver dividendos",
-// que abre Portafolio › Dividendos (lo cobrado y la proyección).
-export function SceneSources({ parts, money, onDividends = null }) {
-  const { t } = useT()
-  const list = parts ? [['price', parts.price], ['dividends', parts.dividends], ['fx', parts.fx]].filter(([, v]) => v != null && Math.abs(v) >= EPS) : []
-  if (list.length < 2) return null
-  const max = Math.max(...list.map(([, v]) => Math.abs(v)))
-  return (
-    <section className={s.card} aria-labelledby="hoy-src-title">
-      <h2 id="hoy-src-title" className={s.cardTitle}>{t('invest.scene.src.title')}</h2>
-      <dl className={s.srcList}>
-        {list.map(([k, v]) => (
-          <div key={k} className={s.srcItem}>
-            <dt className={s.srcName}>{t(`invest.scene.src.${k}`)}</dt>
-            <dd className={s.srcVal} data-tone={v < 0 ? 'down' : 'up'}><Money>{money(v, true)}</Money></dd>
-            <span className={s.srcTrack} aria-hidden="true"><span className={s.srcBar} data-tone={v < 0 ? 'down' : 'up'} style={{ width: `${Math.max(2, (Math.abs(v) / max) * 100)}%` }} /></span>
-          </div>
-        ))}
-      </dl>
-      {onDividends && list.some(([k]) => k === 'dividends') && (
-        <button type="button" className={s.link} onClick={onDividends}>{t('invest.scene.src.seeDividends')}<ChevronRight size={14} aria-hidden="true" /></button>
+      {slices.length > 0 && <Donut slices={slices} pct={(f) => fmtPct(f, { decimals: 0 })} label={t('invest.scene.mix.title')} />}
+      {srcText && <p className={s.srcLine}><Money>{srcText}</Money></p>}
+      {(split || (onDividends && list.some(([k]) => k === 'dividends'))) && (
+        <div className={s.cardLinks}>
+          {onDividends && list.some(([k]) => k === 'dividends') && (
+            <button type="button" className={s.link} onClick={onDividends}>{t('invest.scene.src.seeDividends')}<ChevronRight size={14} aria-hidden="true" /></button>
+          )}
+          {split}
+        </div>
       )}
     </section>
   )
@@ -170,8 +83,7 @@ export function SceneSources({ parts, money, onDividends = null }) {
 
 // "Pregúntale a moyiq": respuestas armadas por reglas con tus datos. Solo
 // describen cómo va; nunca dicen qué comprar o vender (criterio legal:
-// información educativa, no asesoría). Las preguntas "¿Qué pesa más?" y "¿Qué
-// se movió hoy?" se retiraron el 15-dic-2026 (y sus textos, el 16-dic).
+// información educativa, no asesoría).
 export function askAnswer(key, { dep, money }) {
   if (key === 'dollar') {
     if (!dep || dep.pct == null) return { k: 'invest.scene.ask.none' }
@@ -182,10 +94,8 @@ export function askAnswer(key, { dep, money }) {
   return { k: 'invest.scene.ask.none' }
 }
 
-// Solo lo que no está a la vista (15-dic-2026): "qué pesa más" ya es la
-// primera barra de "Cómo se reparte" y "qué se movió hoy", la línea Hoy de la
-// escena. "¿Le gané al dólar guardado?" pide depósitos registrados: sin ellos
-// no hay dinero puesto contra el cual comparar, y la sección no se muestra.
+// "¿Le gané al dólar guardado?" pide depósitos registrados: sin ellos no hay
+// dinero puesto contra el cual comparar, y la sección no se muestra.
 export const askKeys = (dep) => (dep?.basis === 'deposits' ? ['dollar'] : [])
 export function SceneAsk({ dep, money }) {
   const { t } = useT()
