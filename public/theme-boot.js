@@ -24,8 +24,12 @@
 // vez. Los chunks lazy que falten los recupera vite:preloadError (main.jsx).
 (function () {
   try {
-    document.cookie = '__vdpl=; path=/app; max-age=0; secure; samesite=lax'
-    document.cookie = '__vdpl=; path=/app/assets; max-age=0; secure; samesite=lax'
+    // Todas las rutas en que alguna versión pudo dejarla (con y sin barra final).
+    var paths = ['/', '/app', '/app/', '/app/assets', '/app/assets/']
+    for (var i = 0; i < paths.length; i++) {
+      document.cookie = '__vdpl=; path=' + paths[i] + '; max-age=0; secure; samesite=lax'
+      document.cookie = '__vdpl=; path=' + paths[i] + '; max-age=0'
+    }
   } catch (e) { /* sin cookies: nada que borrar */ }
   try {
     window.addEventListener('error', function (ev) {
