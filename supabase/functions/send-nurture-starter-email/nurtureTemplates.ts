@@ -39,7 +39,7 @@ export const STARTER_TEMPLATES: Record<EmailLang, Record<StarterStep, StarterCop
       <h2>Tu cuenta ya está activa</h2>
       <p>Hola,</p>
       <p>Tu cuenta de moyiq ya está lista. Sin nada cargado todavía, el Inicio no tiene mucho que mostrarte — el primer paso que rinde es importar tus movimientos.</p>
-      <p>Ve a Movimientos → Importar y sube el archivo que descargues de tu banco (CSV o Excel, la mayoría de los bancos de la región lo dan así). Moyiq reconoce el formato de tu banco. Las reglas de categoría que creas se aplican solas; el resto llega con una categoría sugerida que confirmas en Por revisar.</p>
+      <p>Ve a Movimientos → Importar y sube el archivo que descargues de tu banco (CSV o Excel, la mayoría de los bancos de la región lo dan así). moyiq reconoce el formato de tu banco. Las reglas de categoría que creas se aplican solas; el resto llega con una categoría sugerida que confirmas en Por revisar.</p>
       <p>No hace falta cargar todo el historial. Con el último mes alcanza para que el Inicio y el IQ Score empiecen a mostrar algo real.</p>
       ${emailButton(appLink("import", "starter-welcome"), `Importar movimientos →`)}
       <p style="${EMAIL_MUTED_STYLE}">Los datos se cifran en tu dispositivo antes de sincronizarse. Nadie del equipo puede ver tus montos ni categorías.</p>
@@ -91,7 +91,7 @@ export const STARTER_TEMPLATES: Record<EmailLang, Record<StarterStep, StarterCop
       <h2>Your account is active</h2>
       <p>Hello,</p>
       <p>Your moyiq account is ready. With nothing loaded yet, Home has little to show you — the first step that pays off is importing your transactions.</p>
-      <p>Go to Import and upload the file you download from your bank (CSV or Excel; most banks provide it that way). Moyiq recognizes your bank's format. The category rules you create are applied on their own; everything else comes with a suggested category that you confirm in To review.</p>
+      <p>Go to Import and upload the file you download from your bank (CSV or Excel; most banks provide it that way). moyiq recognizes your bank's format. The category rules you create are applied on their own; everything else comes with a suggested category that you confirm in To review.</p>
       <p>You don't need to load your full history. The last month is enough for Home and the IQ Score to start showing something real.</p>
       ${emailButton(appLink("import", "starter-welcome"), `Import transactions →`)}
       <p style="${EMAIL_MUTED_STYLE}">Your data is encrypted on your device before it syncs. No one on the team can see your amounts or categories.</p>
@@ -195,7 +195,7 @@ export const STARTER_TEMPLATES: Record<EmailLang, Record<StarterStep, StarterCop
       <h2>Ihr Konto ist aktiv</h2>
       <p>Guten Tag,</p>
       <p>Ihr moyiq-Konto ist eingerichtet. Solange noch nichts geladen ist, zeigt der Start wenig — der erste Schritt, der sich lohnt, ist der Import Ihrer Buchungen.</p>
-      <p>Öffnen Sie Importieren und laden Sie die Datei hoch, die Sie bei Ihrer Bank herunterladen (CSV oder Excel, die meisten Banken bieten das an). Moyiq erkennt das Format Ihrer Bank. Die Kategorieregeln, die Sie anlegen, werden von selbst angewendet; alles andere kommt mit einer vorgeschlagenen Kategorie, die Sie unter Zu prüfen bestätigen.</p>
+      <p>Öffnen Sie Importieren und laden Sie die Datei hoch, die Sie bei Ihrer Bank herunterladen (CSV oder Excel, die meisten Banken bieten das an). moyiq erkennt das Format Ihrer Bank. Die Kategorieregeln, die Sie anlegen, werden von selbst angewendet; alles andere kommt mit einer vorgeschlagenen Kategorie, die Sie unter Zu prüfen bestätigen.</p>
       <p>Die gesamte Historie ist nicht nötig. Der letzte Monat reicht, damit Start und IQ Score etwas Reales zeigen.</p>
       ${emailButton(appLink("import", "starter-welcome"), `Buchungen importieren →`)}
       <p style="${EMAIL_MUTED_STYLE}">Die Daten werden auf Ihrem Gerät verschlüsselt, bevor sie synchronisiert werden. Niemand im Team kann Ihre Beträge oder Kategorien sehen.</p>

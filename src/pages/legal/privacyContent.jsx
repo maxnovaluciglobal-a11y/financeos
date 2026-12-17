@@ -46,7 +46,7 @@ function EsBody() {
       <div className={s.section}>
         <h2>1. Quién opera moyiq</h2>
         <p>
-          Moyiq es desarrollado y distribuido por MAXNOVA & LUCI Global LLC. Esta política explica
+          moyiq es desarrollado y distribuido por MAXNOVA & LUCI Global LLC. Esta política explica
           qué datos se quedan en tu dispositivo, qué datos guardamos en nuestros
           servidores, con qué proveedores trabajamos y cómo ejercer tus derechos sobre esos datos.
         </p>
@@ -303,7 +303,7 @@ function EsBody() {
           script o pedirnos la exclusión en support@moyiq.app.
         </p>
         <p>
-          Moyiq no incluye otras herramientas de analítica (Google Analytics, Mixpanel, Hotjar u
+          moyiq no incluye otras herramientas de analítica (Google Analytics, Mixpanel, Hotjar u
           otras) ni seguimiento de comportamiento: fuera de los hitos del párrafo siguiente, la app no
           registra qué tocas ni qué pantallas ves. La app no se conecta con cuentas bancarias y nunca pide credenciales del banco.
         </p>
@@ -339,7 +339,7 @@ function EsBody() {
       <div className={s.section}>
         <h2>9. Cookies y almacenamiento del navegador</h2>
         <p>
-          Moyiq usa IndexedDB y localStorage para guardar los datos en el dispositivo. No usa
+          moyiq usa IndexedDB y localStorage para guardar los datos en el dispositivo. No usa
           cookies de seguimiento ni de terceros. El almacenamiento que usa es el estrictamente
           necesario para que la aplicación funcione.
         </p>
@@ -457,7 +457,7 @@ function EsBody() {
       <div className={s.section}>
         <h2>15. Menores de edad</h2>
         <p>
-          Moyiq no está dirigido a menores de 18 años. No recopilamos intencionalmente
+          moyiq no está dirigido a menores de 18 años. No recopilamos intencionalmente
           información de menores.
         </p>
       </div>
@@ -496,7 +496,7 @@ function EnBody() {
       <div className={s.section}>
         <h2>1. Who operates moyiq</h2>
         <p>
-          Moyiq is developed and distributed by MAXNOVA & LUCI Global LLC. This policy explains
+          moyiq is developed and distributed by MAXNOVA & LUCI Global LLC. This policy explains
           which data stays on the user's device, which data we store on our servers, which service
           providers we use, and how to exercise rights over that data.
         </p>
@@ -746,7 +746,7 @@ function EnBody() {
           support@moyiq.app.
         </p>
         <p>
-          Moyiq does not include other analytics tools (Google Analytics, Mixpanel, Hotjar, or
+          moyiq does not include other analytics tools (Google Analytics, Mixpanel, Hotjar, or
           others) or behavior tracking: apart from the milestones in the next paragraph, the app does
           not record what you tap or which screens you view. The app does not connect to bank accounts and never asks for bank credentials.
         </p>
@@ -781,7 +781,7 @@ function EnBody() {
       <div className={s.section}>
         <h2>9. Cookies and browser storage</h2>
         <p>
-          Moyiq uses IndexedDB and localStorage to keep data on the device. It does not use
+          moyiq uses IndexedDB and localStorage to keep data on the device. It does not use
           tracking or third-party cookies. The storage it uses is strictly what the app needs to
           work.
         </p>
@@ -898,7 +898,7 @@ function EnBody() {
       <div className={s.section}>
         <h2>15. Minors</h2>
         <p>
-          Moyiq is not directed at people under 18. We do not knowingly collect information from
+          moyiq is not directed at people under 18. We do not knowingly collect information from
           minors.
         </p>
       </div>
@@ -1842,7 +1842,7 @@ function DeBody() {
       <div className={s.section}>
         <h2>16. Minderjährige</h2>
         <p>
-          Moyiq richtet sich nicht an Personen unter 18 Jahren. Wir erheben wissentlich keine
+          moyiq richtet sich nicht an Personen unter 18 Jahren. Wir erheben wissentlich keine
           Daten von Minderjährigen.
         </p>
       </div>

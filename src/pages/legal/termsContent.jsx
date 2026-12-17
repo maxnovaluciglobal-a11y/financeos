@@ -34,7 +34,7 @@ function EsBody({ store = false } = {}) {
         <p>
           Al crear una cuenta y usar moyiq, el usuario acepta estos Términos de Uso en su
           totalidad. Si no está de acuerdo con alguna parte, debe dejar de usar la herramienta.
-          Moyiq es operado por MAXNOVA & LUCI Global LLC.
+          moyiq es operado por MAXNOVA & LUCI Global LLC.
         </p>
         <CompanyBlock lang="es" />
       </div>
@@ -42,7 +42,7 @@ function EsBody({ store = false } = {}) {
       <div className={s.section}>
         <h2>2. Naturaleza del servicio</h2>
         <p>
-          Moyiq es una herramienta de software para <strong>organización, diagnóstico y
+          moyiq es una herramienta de software para <strong>organización, diagnóstico y
           seguimiento financiero personal</strong>. Su propósito es ayudar a registrar,
           visualizar y comprender las finanzas personales.
         </p>
@@ -149,7 +149,7 @@ function EsBody({ store = false } = {}) {
       <div className={s.section}>
         <h2>{n(11)}. Almacenamiento local y pérdida de datos</h2>
         <p>
-          Moyiq almacena los datos financieros localmente en el dispositivo del usuario. Salvo
+          moyiq almacena los datos financieros localmente en el dispositivo del usuario. Salvo
           que el usuario active la sincronización cifrada opcional,{' '}
           <strong>MAXNOVA & LUCI Global LLC no almacena ni puede recuperar esos datos</strong>{' '}
           (y aun con sincronización activa, solo almacena datos cifrados; las copias con frase de paso no las puede leer, ver el punto 5 de la Política de Privacidad).
@@ -200,7 +200,7 @@ function EsBody({ store = false } = {}) {
       <div className={s.section}>
         <h2>{n(15)}. Disponibilidad del servicio</h2>
         <p>
-          Moyiq es una PWA (Progressive Web App) que funciona sin conexión una vez cargada. El
+          moyiq es una PWA (Progressive Web App) que funciona sin conexión una vez cargada. El
           inicio de sesión, la validación del plan y la sincronización requieren conexión. MAXNOVA &
           LUCI Global LLC no garantiza disponibilidad ininterrumpida del servicio de alojamiento.
         </p>
@@ -255,7 +255,7 @@ function EnBody({ store = false } = {}) {
         <h2>1. Acceptance of the terms</h2>
         <p>
           By creating an account and using moyiq, the user accepts these Terms of Use in full. If
-          the user disagrees with any part, they must stop using the tool. Moyiq is operated by
+          the user disagrees with any part, they must stop using the tool. moyiq is operated by
           MAXNOVA & LUCI Global LLC.
         </p>
         <CompanyBlock lang="en" />
@@ -264,7 +264,7 @@ function EnBody({ store = false } = {}) {
       <div className={s.section}>
         <h2>2. Nature of the service</h2>
         <p>
-          Moyiq is a software tool for <strong>personal financial organization, diagnosis, and
+          moyiq is a software tool for <strong>personal financial organization, diagnosis, and
           tracking</strong>. Its purpose is to help record, visualize, and understand personal
           finances.
         </p>
@@ -371,7 +371,7 @@ function EnBody({ store = false } = {}) {
       <div className={s.section}>
         <h2>{n(11)}. Local storage and data loss</h2>
         <p>
-          Moyiq stores financial data locally on the user's device. Unless the user turns on the
+          moyiq stores financial data locally on the user's device. Unless the user turns on the
           optional encrypted sync,{' '}
           <strong>MAXNOVA & LUCI Global LLC does not store and cannot recover that data</strong>{' '}
           (and even with sync on, it only stores encrypted data; it cannot read copies protected by a passphrase, see section 5 of the Privacy Policy).
@@ -421,7 +421,7 @@ function EnBody({ store = false } = {}) {
       <div className={s.section}>
         <h2>{n(15)}. Service availability</h2>
         <p>
-          Moyiq is a Progressive Web App that works offline once loaded. Sign-in, plan validation,
+          moyiq is a Progressive Web App that works offline once loaded. Sign-in, plan validation,
           and sync require a connection. MAXNOVA & LUCI Global LLC does not guarantee uninterrupted
           availability of the hosting service.
         </p>
@@ -721,7 +721,7 @@ function DeBody({ store = false } = {}) {
         <p>
           (1) moyiq ist eine Anwendung zur Organisation persönlicher Finanzen: Erfassung von
           Einnahmen und Ausgaben, Budgets, Schulden, Ziele und Abos sowie Import von
-          Kontoauszügen. Moyiq verbindet sich nicht mit Ihrem Bankkonto und fragt keine
+          Kontoauszügen. moyiq verbindet sich nicht mit Ihrem Bankkonto und fragt keine
           Bankzugangsdaten ab.
         </p>
         <p>

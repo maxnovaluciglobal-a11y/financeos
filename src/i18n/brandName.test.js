@@ -1,5 +1,5 @@
 // Rebranding moyiq (Entrega 1, plan §4 Fase 1.3): el nombre se escribe
-// "moyiq" (y "Moyiq" al inicio de frase), nunca "MOY IQ". Esta prueba recorre
+// "moyiq", siempre en minúscula (también al inicio de frase, decisión del 17-dic-2026), nunca "MOY IQ". Esta prueba recorre
 // src/, supabase/functions/, public/, index.html y vite.config.js (manifest)
 // y falla si aparece "MOY IQ" fuera de los alias
 // permitidos: el aviso del cambio de nombre, el nombre anterior en los
@@ -94,5 +94,21 @@ describe('nombre de marca: moyiq, nunca "MOY IQ"', () => {
     expect(html).toMatch(/apple-mobile-web-app-title" content="moyiq"/)
     const vite = readFileSync(join(ROOT, 'vite.config.js'), 'utf8')
     expect(vite).toMatch(/name: 'moyiq', short_name: 'moyiq'/)
+  })
+})
+
+// Decisión del 17-dic-2026: la marca va siempre en minúscula, también al
+// inicio de frase. Revisa los textos de src/ (sin tests ni comentarios).
+describe('marca en minúscula', () => {
+  it('no hay "Moyiq" con mayúscula en los textos de la app', () => {
+    const bad = []
+    for (const f of walk(join(ROOT, 'src'))) {
+      if (/\.test\./.test(f)) continue
+      readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
+        if (/^\s*(\/\/|\*|\/\*)/.test(line)) return
+        if (/(^|[^A-Za-z/._-])Moyiq\b/.test(line)) bad.push(`${relative(ROOT, f)}:${i + 1}`)
+      })
+    }
+    expect(bad).toEqual([])
   })
 })

@@ -15,7 +15,7 @@ function EsBody() {
   return (
     <div className={s.legalWrap}>
       <div className={s.warnBox} style={{ marginBottom: 0 }}>
-        <strong>Moyiq es una herramienta de organización financiera personal.</strong>{' '}
+        <strong>moyiq es una herramienta de organización financiera personal.</strong>{' '}
         No es un asesor financiero, tributario ni de inversión, ni una entidad regulada. Los datos
         y análisis que muestra se basan exclusivamente en la información que ingresa el usuario y
         no constituyen recomendaciones profesionales.
@@ -23,7 +23,7 @@ function EsBody() {
 
       <div className={s.section}>
         <h2>Qué es moyiq</h2>
-        <p>Moyiq es una herramienta de software que permite:</p>
+        <p>moyiq es una herramienta de software que permite:</p>
         <ul className={s.list}>
           <li>Registrar y categorizar ingresos y gastos</li>
           <li>Establecer presupuestos mensuales por categoría</li>
@@ -122,7 +122,7 @@ function EnBody() {
   return (
     <div className={s.legalWrap}>
       <div className={s.warnBox} style={{ marginBottom: 0 }}>
-        <strong>Moyiq is a personal finance organization tool.</strong>{' '}
+        <strong>moyiq is a personal finance organization tool.</strong>{' '}
         It is not a financial, tax, or investment advisor, nor a regulated entity. The data and
         analyses it shows are based only on the information the user enters and are not
         professional recommendations.
@@ -130,7 +130,7 @@ function EnBody() {
 
       <div className={s.section}>
         <h2>What moyiq is</h2>
-        <p>Moyiq is a software tool that lets you:</p>
+        <p>moyiq is a software tool that lets you:</p>
         <ul className={s.list}>
           <li>Record and categorize income and expenses</li>
           <li>Set monthly budgets by category</li>
@@ -335,7 +335,7 @@ function DeBody() {
   return (
     <div className={s.legalWrap}>
       <div className={s.warnBox} style={{ marginBottom: 0 }}>
-        <strong>Moyiq ist ein Werkzeug zur Organisation persönlicher Finanzen.</strong>{' '}
+        <strong>moyiq ist ein Werkzeug zur Organisation persönlicher Finanzen.</strong>{' '}
         Es ist keine Finanz-, Steuer- oder Anlageberatung und kein reguliertes Institut. Die
         angezeigten Daten und Auswertungen beruhen ausschließlich auf Ihren eigenen Angaben und
         stellen keine professionellen Empfehlungen dar.
@@ -343,7 +343,7 @@ function DeBody() {
 
       <div className={s.section}>
         <h2>Was moyiq ist</h2>
-        <p>Moyiq ist eine Software, mit der Sie:</p>
+        <p>moyiq ist eine Software, mit der Sie:</p>
         <ul className={s.list}>
           <li>Einnahmen und Ausgaben erfassen und kategorisieren</li>
           <li>Monatliche Budgets je Kategorie festlegen</li>
@@ -416,7 +416,7 @@ function DeBody() {
         </p>
         <ul className={s.list}>
           <li>Ihren Klientinnen und Klienten die Art des Werkzeugs klar zu erklären</li>
-          <li>Moyiq nicht als Ersatz für professionelle Beratung darzustellen</li>
+          <li>moyiq nicht als Ersatz für professionelle Beratung darzustellen</li>
           <li>Die in Ihrem Land geltenden Vorschriften einzuhalten</li>
         </ul>
       </div>
