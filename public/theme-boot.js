@@ -22,7 +22,8 @@
 // app no llegaba a arrancar. La cookie ya no se fija (utils/skewCookie.js); acá
 // se borra la que haya y, si el script principal igual falla, se recarga una
 // vez. Los chunks lazy que falten los recupera vite:preloadError (main.jsx).
-(function () {
+// El ; inicial evita que se lea como llamada al resultado del bloque de arriba.
+;(function () {
   try {
     // Todas las rutas en que alguna versión pudo dejarla (con y sin barra final).
     var paths = ['/', '/app', '/app/', '/app/assets', '/app/assets/']
