@@ -10,7 +10,8 @@
 // T04 (07-oct-2026): todo el texto pasa por i18n (pro.gate.*). El título es
 // neutro ("{feature} está en Pro"), así que la vieja prop `feminine` ya no hace
 // nada (se acepta para no romper usos existentes). El precio sale de
-// config.pricing con formato según idioma (utils/pricing.js). El CTA abre la
+// config.pricing con formato según idioma (utils/pricing.js, proPriceLabel: el
+// formato único de C-21, que sigue al selector anual/mensual). El CTA abre la
 // landing en una pestaña nueva: en la PWA instalada en iOS (standalone), una
 // navegación en la misma pestaña deja a la persona fuera de la app sin forma
 // de volver.
@@ -28,7 +29,7 @@ import PeriodToggle from './PeriodToggle.jsx'
 import RenewalNote from './RenewalNote.jsx'
 import { useT } from '../../i18n/useT.js'
 import config from '../../config.js'
-import { proPriceVars, withCheckoutLang, checkoutFor, checkoutPlanForHref, DEFAULT_BILLING_PERIOD } from '../../utils/pricing.js'
+import { proPriceLabel, withCheckoutLang, checkoutFor, checkoutPlanForHref, DEFAULT_BILLING_PERIOD } from '../../utils/pricing.js'
 import TrialStartButton from './TrialStartButton.jsx'
 import { useProTrial } from '../../core/proTrial.js'
 import { useTrialUiT } from '../proTrial/uiDict.js'
@@ -101,7 +102,8 @@ export default function ProGate({ children, feature, featureKey, feminine, previ
   const list = DEFAULT_PRO_BENEFITS
   const cta = checkoutFor(period)
   const trialDays = config.pricing.trialDays
-  const priceVars = proPriceVars(lang)
+  // C-21: mismo formato de precio que la pantalla de planes y la landing, según el selector.
+  const price = proPriceLabel(t, period, lang)
   const ctaLabel = t('menu.upgrade.title')
   // La cuenta todavía puede empezar los 14 días sin tarjeta (lo dice el servidor).
   const canTrial = config.pricing.noCardTrial === true && trialState.status?.eligible === true
@@ -158,10 +160,6 @@ export default function ProGate({ children, feature, featureKey, feminine, previ
       )}
 
       {webPay && <>
-      <p style={{ fontSize: 'var(--t-subhead)', color: 'var(--th)', marginBottom: 20 }}>
-        {t('pro.gate.price', priceVars)}
-      </p>
-
       {canTrial && (
         <div style={{ maxWidth: 360, margin: '0 auto 18px' }}>
           <TrialStartButton style={{ fontSize: 'var(--t-headline)', fontWeight: 700, padding: '10px 24px', minHeight: 48, width: '100%' }} source="gate" />
@@ -172,6 +170,9 @@ export default function ProGate({ children, feature, featureKey, feminine, previ
 
       <div style={{ maxWidth: 320, margin: '0 auto 16px' }}>
         <PeriodToggle value={period} onChange={setPeriod} />
+        <p className="num" aria-live="polite" style={{ fontSize: 'var(--t-subhead)', color: 'var(--tm)', margin: '10px 0 0' }}>
+          {price.text}
+        </p>
       </div>
 
       <a

@@ -9,10 +9,11 @@
 // 17-dic-2026, segunda pasada (aprobada por Walter): filas compactas de una
 // sola altura (≈ 64–72 px): símbolo y nombre con una línea que dice qué es
 // (assetInfo.js), precio con "hoy" y "1 año" en una línea chica, y un "+" de
-// 44 px que pasa a check al seguir. Las listas, en una fila con scroll de
-// costado (la elegida queda a la vista).
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Check, Download, Plus } from 'lucide-react'
+// 44 px que pasa a check al seguir. Las listas, detrás de "Filtrar: … ▾"
+// (ListFilter, 18-dic-2026).
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { Check, ChevronDown, Download, Plus } from 'lucide-react'
+import Sheet from '../../../components/ui/Sheet.jsx'
 import Money from '../../../components/Money.jsx'
 import { investApi } from '../../../core/investApi.js'
 import { runLimited } from '../../../utils/investHoy.js'
@@ -109,44 +110,42 @@ export function DiscoverList({ t, rows, hist, watch, full, onOpen, onFollow }) {
   )
 }
 
-// Las listas en una fila con scroll de costado: difuminado en el borde que
-// tiene más chips, y la lista elegida siempre a la vista.
-export function ListChips({ t, lists, value, onPick }) {
-  const box = useRef(null)
-  const [edge, setEdge] = useState({ start: true, end: false })
-  const measure = useCallback(() => {
-    const el = box.current
-    if (!el) return
-    const max = el.scrollWidth - el.clientWidth
-    setEdge({ start: el.scrollLeft <= 2, end: el.scrollLeft >= max - 2 })
-  }, [])
-  useLayoutEffect(() => {
-    const el = box.current
-    const btn = el?.querySelector('[aria-pressed="true"]')
-    if (el && btn) {
-      const l = btn.offsetLeft - el.offsetLeft
-      if (l < el.scrollLeft || l + btn.offsetWidth > el.scrollLeft + el.clientWidth) {
-        const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-        el.scrollTo?.({ left: Math.max(0, l - 24), behavior: reduce ? 'auto' : 'smooth' })
-      }
-    }
-    measure()
-  }, [value, measure])
-  useEffect(() => {
-    if (typeof window === 'undefined') return undefined
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [measure])
+// Las listas detrás de un solo control (P-05, 18-dic-2026, Walter): antes eran
+// una tercera fila de píldoras bajo Mercado y Mi lista/Descubrir/Noticias.
+// "Filtrar: ETF amplios ▾" abre una hoja con todas las listas y su línea de
+// qué es cada una; la elegida va marcada. Así Inversiones muestra como mucho
+// dos filas de pestañas. Las mismas listas, nada se pierde.
+export function ListFilter({ t, lists, value, onPick }) {
+  const [open, setOpen] = useState(false)
+  const head = useRef(null)
+  const id = useId()
+  const cur = lists.find(l => l.id === value)
+  const name = cur ? t(`fl.disc.list.${cur.id}`) : value === 'custom' ? t('fl.disc.filterCustom') : t('fl.disc.filterNone')
   return (
-    <div ref={box} className={f.chipRow} role="group" aria-label={t('fl.disc.lists')} onScroll={measure}
-      data-fade-start={edge.start ? undefined : 'true'} data-fade-end={edge.end ? undefined : 'true'}>
-      {lists.map(l => (
-        <button key={l.id} type="button" className={f.chip} aria-pressed={value === l.id}
-          onClick={() => onPick(l.id)} onFocus={(e) => e.currentTarget.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })}>
-          {t(`fl.disc.list.${l.id}`)}
-        </button>
-      ))}
-    </div>
+    <>
+      <button type="button" className={`${f.chip} ${f.filterBtn}`} aria-haspopup="dialog" aria-expanded={open}
+        onClick={() => setOpen(true)} data-disc-filter="">
+        <span>{t('fl.disc.filterBtn', { name })}</span><ChevronDown size={16} strokeWidth={2.2} aria-hidden="true" />
+      </button>
+      <Sheet open={open} onClose={() => setOpen(false)} ariaLabelledby={`${id}-t`} initialFocusRef={head} initialDetent="medium">
+        <div className={f.filterSheet}>
+          <h2 id={`${id}-t`} ref={head} tabIndex={-1} className={f.filterTitle}>{t('fl.disc.lists')}</h2>
+          <div className={f.filterList} role="group" aria-labelledby={`${id}-t`}>
+            {lists.map(l => (
+              <button key={l.id} type="button" className={f.filterOpt} aria-pressed={value === l.id}
+                onClick={() => { setOpen(false); if (value !== l.id) onPick(l.id) }}>
+                <span className={f.filterOptText}>
+                  <span className={f.filterOptName}>{t(`fl.disc.list.${l.id}`)}</span>
+                  <small>{t(`fl.disc.desc.${l.id}`)}</small>
+                </span>
+                {value === l.id && <Check size={18} strokeWidth={2.4} aria-hidden="true" />}
+              </button>
+            ))}
+          </div>
+          <button type="button" className={f.filterClose} onClick={() => setOpen(false)}>{t('fl.disc.filterClose')}</button>
+        </div>
+      </Sheet>
+    </>
   )
 }
 
@@ -193,7 +192,7 @@ export default function DiscoverPane({ t, full, demo, watch, onOpen, onFollow, o
       <div className={s.sectionHead}><h2 id={`${id}-h`} className={s.sectionTitle}>{t('fl.disc.title')}</h2></div>
       <p className={s.note}>{t('fl.disc.intro')}</p>
 
-      <ListChips t={t} lists={DISCOVER_LISTS} value={dz.key} onPick={(lid) => load(lid, discoverTickers(lid, { v3 }))} />
+      <ListFilter t={t} lists={DISCOVER_LISTS} value={dz.key} onPick={(lid) => load(lid, discoverTickers(lid, { v3 }))} />
       {listMeta && <p className={s.note}>{t(`fl.disc.desc.${listMeta.id}`)}</p>}
       {/* Los índices (SPY, QQQ…) están en Mercado: un enlace en vez de explicar la ruta. */}
       {v3 && onMarket && listMeta?.id === 'etfBroad' && <button type="button" className={s.link} onClick={onMarket}>{t('fl.disc.toMarket')}</button>}

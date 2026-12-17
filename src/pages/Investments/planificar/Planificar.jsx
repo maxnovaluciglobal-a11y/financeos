@@ -472,7 +472,7 @@ export default function Planificar({ demo = false, view, onTab, onOpen }) {
             {stopEditing('aporte')}
             <Aportes {...common} capital={pb.capital} targets={targets} seed={apSeed} editing={editing?.k === 'aporte' ? editing : null}
               onSavePlan={saveAportePlan} onDeposit={(prefill) => setTrade(prefill)} onTab={onTab} arriveUsd={arriveUsd} arriveFree={arrival?.sub === 'oportunidades'} arriveCash={arrival?.from === 'cash'}
-              v3 stagger={stagger} onStagger={setStagger} focusAmount={arr.focus} onGoTargets={() => go('objetivos')}
+              v3 stagger={stagger} onStagger={setStagger} focusAmount={arr.focus} onGoTargets={() => go('objetivos')} onAddPosition={tgActions.addPosition}
               renderStagger={({ amount, alloc }) => (
                 <Suspense fallback={<p className={s.note} role="status">{t('plan.loading')}</p>}>
                   <Oportunidades pb={pb} fmt={fmt} demo={demo} capital={pb.capital} targets={targets} onTab={onTab} onOpen={onOpen}

@@ -11,6 +11,7 @@ export default {
   "settings.upgrade.title": "{days} Tage Pro kostenlos, ohne Karte",
   "settings.upgrade.btn": "{days} Tage Pro starten",
   "proTrial.tryFree": "{days} Tage kostenlos testen",
+  "proTrial.goHomeWithPro": "Zur Übersicht mit {days} Tagen Pro",
   "proTrial.title": "Drei Dinge, die Sie in Pro ausprobieren können",
   "proTrial.sub": "Jeder Schritt wird abgehakt, sobald Sie seinen Bildschirm öffnen.",
   "proTrial.step.cashflow": "Den Monatsabschluss öffnen und sehen, wie Ihr Monat endet",

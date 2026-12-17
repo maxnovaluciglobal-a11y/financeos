@@ -16,7 +16,7 @@ import Logo, { Monogram } from '../Logo.jsx'
 import { NAV_ICONS } from '../icons/Icons.jsx'
 import { signOutAuth } from '../../core/auth.js'
 import { useKeyboardOpen } from '../../hooks/useKeyboardOpen.js'
-import { NAV, ALL_ITEMS, pageLabel, showProChip, navItemVisible } from './navConfig.js'
+import { NAV, ALL_ITEMS, pageLabel, showProChip, navItemVisible, applyTabLayout } from './navConfig.js'
 import TabBar, { AddFab } from './TabBar.jsx'
 import { runViewTransition } from './viewTransition.js'
 import { installReducedMotionScroll, scrollBehavior } from './reducedMotion.js'
@@ -110,6 +110,9 @@ export default function Shell({ page, setPage, onBack, backTo, children }) {
 
   // R14/L2: raíces (Inicio · Movimientos · Presupuestos · Metas · Menú) con barra; el resto se abre
   // "empujado": "‹" arriba, sin barra y sin "+" (salvo páginas de registrar).
+  // Decisión 10 (18-dic-2026): con "Inversiones en la barra", Inversiones es
+  // raíz en lugar de Presupuestos; se aplica antes de decidir el chrome.
+  applyTabLayout(settings)
   const chrome = chromeFor(page)
   // Una subpantalla dentro de la página (hoy, Ajustes › Perfil y país…) toma
   // el "‹" de la barra: dice a dónde vuelve (la raíz de Ajustes) y vuelve con
@@ -344,7 +347,7 @@ export default function Shell({ page, setPage, onBack, backTo, children }) {
             24-nov-2026) y el "+" al lado. La misma barra en todas las raíces; las
             pantallas empujadas no la llevan. Se oculta con el teclado abierto. */}
         <div className={keyboardOpen ? s.tabbarHidden : undefined}>
-          {chrome.tabBar && <TabBar page={page} onNavigate={navigate} onReselect={scrollToTop} onAdd={() => setQuickAdd('expense')} t={t} />}
+          {chrome.tabBar && <TabBar page={page} onNavigate={navigate} onReselect={scrollToTop} onAdd={() => setQuickAdd('expense')} t={t} settings={settings} />}
           {chrome.fab && !chrome.tabBar && <AddFab onAdd={() => setQuickAdd(page === 'income' ? 'income' : 'expense')} t={t} />}
         </div>
       </div>

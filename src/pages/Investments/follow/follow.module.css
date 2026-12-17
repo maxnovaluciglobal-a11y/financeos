@@ -168,18 +168,23 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .discFollow:focus-visible { outline: 2px solid var(--focus, var(--tx)); outline-offset: 2px; }
 .discFollow[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--text-on-accent); cursor: default; }
 
-/* Las listas en una fila con scroll de costado y difuminado en el borde con
-   más chips (no se esconde la barra del todo: queda el gesto y el teclado). */
-.chipRow {
-  --fade: 28px;
-  display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity;
-  scroll-padding-inline: 4px; padding: 3px 4px 6px; margin: 0 -4px; scrollbar-width: none;
+/* Las listas detrás de "Filtrar: … ▾" (P-05, 18-dic-2026): un control y una hoja. */
+.filterBtn { align-self: flex-start; color: var(--tx); font-weight: 600; }
+.filterBtn > svg { flex-shrink: 0; }
+.filterSheet { display: flex; flex-direction: column; gap: 12px; padding: 4px 18px 18px; }
+.filterTitle { margin: 0; font-family: var(--display); font-size: var(--t-headline); font-weight: 600; color: var(--tx); }
+.filterTitle:focus { outline: none; }
+.filterList { display: flex; flex-direction: column; gap: 8px; }
+.filterOpt {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 10px 14px;
+  border: 1px solid var(--brd); border-radius: 14px; background: var(--sur); color: var(--tx); font: inherit; text-align: left; cursor: pointer;
 }
-.chipRow::-webkit-scrollbar { display: none; }
-.chipRow > .chip { flex-shrink: 0; scroll-snap-align: start; }
-.chipRow[data-fade-end="true"] { -webkit-mask-image: linear-gradient(to right, black calc(100% - var(--fade)), transparent); mask-image: linear-gradient(to right, black calc(100% - var(--fade)), transparent); }
-.chipRow[data-fade-start="true"] { -webkit-mask-image: linear-gradient(to right, transparent, black var(--fade)); mask-image: linear-gradient(to right, transparent, black var(--fade)); }
-.chipRow[data-fade-start="true"][data-fade-end="true"] { -webkit-mask-image: linear-gradient(to right, transparent, black var(--fade), black calc(100% - var(--fade)), transparent); mask-image: linear-gradient(to right, transparent, black var(--fade), black calc(100% - var(--fade)), transparent); }
+.filterOpt[aria-pressed="true"] { border-color: var(--tx); background: var(--fill); }
+.filterOpt:focus-visible, .filterClose:focus-visible { outline: 2px solid var(--focus, var(--tx)); outline-offset: 2px; }
+.filterOptText { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.filterOptName { font-size: var(--t-body); font-weight: 600; }
+.filterOpt small { font-size: var(--t-footnote); color: var(--th); line-height: 1.4; }
+.filterClose { min-height: 44px; border: 1px solid var(--brd); border-radius: 999px; background: var(--sur); color: var(--tx); font: inherit; font-weight: 600; cursor: pointer; }
 /* Teléfonos (< 420 px): "hoy" y "1 año" van uno debajo del otro bajo el precio,
    así el nombre y la línea de qué es no quedan aplastados (a 320 px la línea
    única dejaba ~90 px a la izquierda). La fila sigue de una sola altura. */

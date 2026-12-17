@@ -440,7 +440,7 @@ describe('paridad de las claves de la oferta de Pro con prueba (es/en/pt/de)', (
 
   it('las 4 lenguas tienen exactamente las mismas claves', () => {
     const base = pick(es)
-    expect(base.length).toBe(14) // 9 (sin billing.trialBadge ni billing.trialNote desde el modelo A) + billing.renewal.monthly, billing.renewal.noTrial, billing.renewal.annual, billing.cancelLink (LEG-N5) + billing.native.unavailable (app de tienda, 19-nov-2026)
+    expect(base.length).toBe(17) // 18-dic-2026 (C-21): + billing.price.annual, billing.price.annualPerMonth, billing.price.monthly (formato único del precio). Antes 14: 9 (sin billing.trialBadge ni billing.trialNote desde el modelo A) + billing.renewal.monthly, billing.renewal.noTrial, billing.renewal.annual, billing.cancelLink (LEG-N5) + billing.native.unavailable (app de tienda, 19-nov-2026)
     expect(pick(en)).toEqual(base)
     expect(pick(pt)).toEqual(base)
     expect(pick(de)).toEqual(base)
@@ -541,7 +541,7 @@ describe('paridad de proTrial. y pro.demo. (es/en/pt/de)', () => {
   const pick = (dict) => Object.keys(dict).filter(k => !k.endsWith('@native') && (k.startsWith('proTrial.') || k.startsWith('pro.demo.') || k.startsWith('pro.gate.preview'))).sort()
   it('las 4 lenguas tienen las mismas claves y variables', () => {
     const base = pick(es)
-    expect(base.length).toBe(41) // 17-dic-2026 (C-04): −8 proTrial.feature.* (lista única pro.feature.*), −gateHint, +tryFree. Antes 49: 13 + 33 de la prueba sin tarjeta (modelo A, 26-nov-2026; viven en components/proTrial/) + pro.demo.chipHint (insignia PRO del demo, 30-nov-2026) + ended.why/whyIntro ("¿Qué te faltó?", 12-dic-2026)
+    expect(base.length).toBe(42) // 18-dic-2026 (C-09): +goHomeWithPro (cierre del onboarding). 17-dic-2026 (C-04): −8 proTrial.feature.* (lista única pro.feature.*), −gateHint, +tryFree. Antes 49: 13 + 33 de la prueba sin tarjeta (modelo A, 26-nov-2026; viven en components/proTrial/) + pro.demo.chipHint (insignia PRO del demo, 30-nov-2026) + ended.why/whyIntro ("¿Qué te faltó?", 12-dic-2026)
     for (const d of [en, pt, de]) expect(pick(d)).toEqual(base)
     const vars = (s) => (String(s).match(/\{\w+\}/g) || []).sort().join(',')
     for (const k of base) for (const d of [en, pt, de]) expect(vars(d[k]), k).toBe(vars(es[k]))

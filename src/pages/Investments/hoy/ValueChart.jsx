@@ -154,8 +154,9 @@ export default function ValueChart({ points, index, invested, range, cmp, cmpOpt
           <>
             {/* En la escena la cifra grande ya está arriba (con el efectivo): solo el cambio del período. */}
             {!scene && <span className={s.pvhValue}>{m(money0(ch.to))}</span>}
-            <span className={s.tone} data-tone={dirOf(ch.abs)}><Arrow n={ch.abs} />{m(money(ch.abs, true))} · {fmtPct(ch.pct, { signed: true })}</span>
-            <span className={s.pvhMeta}>{rangeLabel}</span>
+            {/* Tarjeta de Resumen (compact, P-02): el cambio del período ya es la frase principal de arriba. */}
+            {!compact && <span className={s.tone} data-tone={dirOf(ch.abs)}><Arrow n={ch.abs} />{m(money(ch.abs, true))} · {fmtPct(ch.pct, { signed: true })}</span>}
+            {!compact && <span className={s.pvhMeta}>{rangeLabel}</span>}
             {invested > 0 && <span className={s.pvhMeta}><i className={s.keyInv} />{t('invest.hoy.pvh.invested')} {m(money0(invested))}</span>}
             {ich && <span className={s.pvhMeta}><i className={s.keyIx} />{cmpLabel} <span className={s.tone} data-tone={dirOf(ich.abs)}>{fmtPct(ich.pct, { signed: true })}</span></span>}
           </>

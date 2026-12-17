@@ -374,4 +374,9 @@ export default {
   'fl.what.enel': 'Strom in Chile',
   'fl.what.beerCl': 'Bier und Getränke aus Chile',
   'fl.what.cmpc': 'Papier und Zellstoff aus Chile',
+  // Descubrir: las listas en una hoja (P-05, 18-dic-2026).
+  'fl.disc.filterBtn': 'Filtern: {name}',
+  'fl.disc.filterNone': 'Liste wählen',
+  'fl.disc.filterCustom': 'Ihre Symbole',
+  'fl.disc.filterClose': 'Schließen',
 }

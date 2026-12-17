@@ -38,7 +38,7 @@ export default {
     "tour.inc.kpis.title": "Your income this month",
     "tour.inc.kpis.body": "Month total, number of records and the average.",
     "tour.inc.form.title": "Add income",
-    "tour.inc.form.body": "Source, amount and date. To see it with expenses, open Transactions.",
+    "tour.inc.form.body": "Opens “+” with Income already chosen: amount, category and date. To see it with expenses, open Transactions.",
     "tour.bud.split.title": "Income split",
     "tour.bud.split.body": "How much of your income goes to budgets, to savings and unassigned. Tap it to open the split.",
     "tour.debt.kpis.title": "What you owe",

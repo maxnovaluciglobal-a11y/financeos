@@ -6,7 +6,7 @@ import { useT } from '../i18n/useT.js'
 import Turnstile from './Turnstile.jsx'
 import Logo from './Logo.jsx'
 import { pricingUrl } from '../utils/landingUrls.js'
-import { formatPrice, proPriceVars, withCheckoutLang, checkoutFor, checkoutPlan, annualPerMonth, DEFAULT_BILLING_PERIOD } from '../utils/pricing.js'
+import { proPriceVars, proPriceLabel, withCheckoutLang, checkoutFor, checkoutPlan, DEFAULT_BILLING_PERIOD } from '../utils/pricing.js'
 import PeriodToggle from './ui/PeriodToggle.jsx'
 import RenewalNote from './ui/RenewalNote.jsx'
 import config from '../config.js'
@@ -17,6 +17,7 @@ import { nativePlatform } from '../native/platform.js'
 import { webCheckoutAllowed } from '../native/storePolicy.js'
 import { trackEvent } from '../utils/webAnalytics.js'
 import { proFeatureKeys } from '../utils/proFeatures.js'
+import { skipPlansScreen } from './plansScreen.js'
 // "Probar 14 días gratis" (solo si la cuenta puede empezar la prueba): diferido, fuera del JS inicial.
 const GateTrialAction = lazy(() => import('./proTrial/GateTrialAction.jsx'))
 
@@ -24,8 +25,8 @@ const GateTrialAction = lazy(() => import('./proTrial/GateTrialAction.jsx'))
 const GATE_PRO_FEATURES = 4
 
 // Pro se ofrece con la elección anual/mensual, igual que la landing (auditoría
-// 360, C-03 / COM-3). Anual preseleccionado: el precio grande es el mensual
-// equivalente (US$ 3,33) y el cobro real va en la nota de abajo. Modelo A
+// 360, C-03 / COM-3). Anual preseleccionado: el precio grande es el que se cobra
+// (US$ 39,99/año) con el equivalente por mes debajo (C-21, 18-dic-2026). Modelo A
 // (26-nov-2026): la compra va a los Payment Links sin prueba; la prueba de 14
 // días es sin tarjeta y se ofrece dentro de la app después del onboarding
 // (components/ProTrialNotices.jsx), así que quien elige Starter acá no pierde nada.
@@ -36,12 +37,64 @@ const GATE_PRO_FEATURES = 4
 // suscribirse a Pro. "Tengo una clave" es un enlace chico que despliega el campo
 // (sin foco automático al abrir la pantalla). La lista de Pro sale de
 // utils/proFeatures.js (C-04).
+// C-21 (18-dic-2026): el precio de Pro sale del formateador único
+// (utils/pricing.js, proPriceLabel): "US$ 39,99/año" con "(US$ 3,33/mes)" debajo,
+// o "US$ 4,99/mes", según el selector.
 function usePlans(t, lang, period) {
-  const proPrice = period === 'annual' ? annualPerMonth() : config.pricing.proMonthly
+  const pro = proPriceLabel(t, period, lang)
   return [
-    { name: 'Starter', price: t('licenseGate.free'), suffix: '',                     desc: t('licenseGate.planStarterDesc'), product: 'starter', highlight: false },
-    { name: 'Pro',      price: `US$ ${formatPrice(proPrice, lang)}`, suffix: t('licenseGate.perMonth'), desc: t('licenseGate.planProShort'), product: 'pro', highlight: true },
+    { name: 'Starter', price: t('licenseGate.free'), note: '', desc: t('licenseGate.planStarterDesc'), product: 'starter', highlight: false },
+    { name: 'Pro',      price: pro.main, note: pro.note, desc: t('licenseGate.planProShort'), product: 'pro', highlight: true },
   ]
+}
+
+// Starter elegido (o la prueba empezada): se recuerda en el dispositivo y en la
+// cuenta, y se registra el lead de Starter. `marketing` es la casilla de la
+// pantalla (sin marcar por defecto); sin pantalla (app de tienda, C-03) va false.
+function recordStarterChoice({ userEmail, userId, lang, marketing = false, token }) {
+  acknowledgeStarter()
+  // Best-effort, mismo criterio que handleActivate: Starter no tiene
+  // clave, así que sin esto nadie que arranca gratis quedaba registrado
+  // en ningún lado (ver registerStarterLead). userEmail viene de AuthGate
+  // (login ya obligatorio) — no hace falta pedirlo de nuevo acá.
+  if (userEmail) {
+    const email = userEmail
+    ;(token ?? Promise.resolve(''))
+      .then(tk => registerStarterLead(email, lang, marketing === true, tk))
+      .catch(logRejection('LicenseGate:90'))
+  }
+  // Recuerda la elección contra la cuenta — sin esto, loguearse desde otro
+  // dispositivo volvía a mostrar esta misma pantalla de elegir plan.
+  if (userId) setServerEntitlement(userId, 'starter').catch(logRejection('LicenseGate:93'))
+}
+
+// Cuánto se espera el token de Turnstile antes de entrar sin pantalla de planes.
+const STORE_TOKEN_WAIT_MS = 4000
+
+// C-03 (18-dic-2026): app de tienda sin compra dentro de la tienda → sin pantalla
+// de planes (components/plansScreen.js). Se monta solo el captcha (aparece si
+// Cloudflare pide un clic) para el alta del lead, y se entra en Starter.
+function StoreStarterEntry({ onActivate, userEmail, userId }) {
+  const { t, lang } = useT()
+  const captcha = useRef(null)
+  const started = useRef(false)
+  useEffect(() => {
+    // Una sola vez aunque React repita el efecto (StrictMode en desarrollo).
+    if (started.current) return
+    started.current = true
+    const wait = new Promise(resolve => setTimeout(() => resolve(''), STORE_TOKEN_WAIT_MS))
+    const token = Promise.race([captcha.current?.getToken() ?? Promise.resolve(''), wait])
+    // Sin casilla de marketing: el consentimiento nunca se da por aceptado.
+    recordStarterChoice({ userEmail, userId, lang, marketing: false, token })
+    token.finally(() => onActivate())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  return (
+    <div aria-busy="true" style={{ minHeight: '100dvh', background: 'var(--bg)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, padding: '24px 16px' }}>
+      <Logo size={28} />
+      <Turnstile ref={captcha} action="starter" errorText={t('authGate.errorCaptcha')} />
+    </div>
+  )
 }
 
 async function startCheckout(product, lang, period, account) {
@@ -50,7 +103,11 @@ async function startCheckout(product, lang, period, account) {
   window.location.href = withCheckoutLang(url, lang, account)
 }
 
-export default function LicenseGate({ onActivate, userEmail, userId }) {
+export default function LicenseGate(props) {
+  return skipPlansScreen() ? <StoreStarterEntry {...props} /> : <PlansScreen {...props} />
+}
+
+function PlansScreen({ onActivate, userEmail, userId }) {
   const { t, lang } = useT()
   const [period, setPeriod]     = useState(DEFAULT_BILLING_PERIOD)
   // App de tienda (App Store 3.1.1, Play §2): sin clave de licencia, sin precio y
@@ -116,7 +173,7 @@ export default function LicenseGate({ onActivate, userEmail, userId }) {
   }
 
   function handleStarter() {
-    recordStarterChoice()
+    recordStarter()
     onActivate()
   }
 
@@ -124,25 +181,12 @@ export default function LicenseGate({ onActivate, userEmail, userId }) {
   // recuerda en la cuenta es Starter, igual que cuando la prueba se empieza desde
   // la hoja de después del onboarding: al vencer, la cuenta vuelve a Starter.
   function handleTrialStarted() {
-    recordStarterChoice()
+    recordStarter()
     onActivate()
   }
 
-  function recordStarterChoice() {
-    acknowledgeStarter()
-    // Best-effort, mismo criterio que handleActivate: Starter no tiene
-    // clave, así que sin esto nadie que arranca gratis quedaba registrado
-    // en ningún lado (ver registerStarterLead). userEmail viene de AuthGate
-    // (login ya obligatorio) — no hace falta pedirlo de nuevo acá.
-    if (userEmail) {
-      const email = userEmail
-      ;(captcha.current?.getToken() ?? Promise.resolve(''))
-        .then(token => registerStarterLead(email, lang, marketing, token))
-        .catch(logRejection('LicenseGate:90'))
-    }
-    // Recuerda la elección contra la cuenta — sin esto, loguearse desde otro
-    // dispositivo volvía a mostrar esta misma pantalla de elegir plan.
-    if (userId) setServerEntitlement(userId, 'starter').catch(logRejection('LicenseGate:93'))
+  function recordStarter() {
+    recordStarterChoice({ userEmail, userId, lang, marketing, token: captcha.current?.getToken() })
   }
 
   const s = {
@@ -221,9 +265,10 @@ export default function LicenseGate({ onActivate, userEmail, userId }) {
               }}
             >
               <div style={{ fontFamily: 'var(--display)', fontSize: 'var(--t-subhead)', fontWeight: 600, color: p.highlight ? 'var(--grn)' : 'var(--tx)', marginBottom: 2 }}>{p.name}</div>
-              <div className="num" style={{ fontSize: 'var(--t-title-3)', color: 'var(--tx)', marginBottom: 4, overflowWrap: 'anywhere' }}>
-                {p.price}{p.suffix && <span style={{ fontSize: 'var(--t-footnote)', fontWeight: 400, color: 'var(--th)' }}>{p.suffix}</span>}
+              <div className="num" style={{ fontSize: 'var(--t-title-3)', color: 'var(--tx)', marginBottom: p.note ? 0 : 4, overflowWrap: 'anywhere' }}>
+                {p.price}
               </div>
+              {p.note && <div className="num" style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', marginBottom: 4 }}>{p.note}</div>}
               <div style={{ fontFamily: 'var(--sans)', fontSize: 'var(--t-footnote)', color: 'var(--tm)', lineHeight: 1.4 }}>{p.desc}</div>
             </div>
           ))}

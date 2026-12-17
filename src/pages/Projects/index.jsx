@@ -12,17 +12,24 @@ import { Card, PageHeader, EmptyState } from '../../components/ui/index.jsx'
 import { Building2 } from 'lucide-react'
 import ProGate from '../../components/ui/ProGate.jsx'
 import { fmtMoney, currencySymbol } from '../../utils/index.js'
+import { propertyNames, addPropertyPatch } from '../../utils/properties.js'
 
-export default function Projects({ setPage }) {
+export default function Projects() {
   const { incomes, expenses, debts, settings, updateSettings } = useApp()
   const { t } = useT()
   const sym = currencySymbol(settings.currency, settings.language)
 
+  // F-33: la lista de propiedades (creadas + nombres ya usados). Una recién
+  // agregada sale aunque todavía no tenga movimientos.
+  const names = useMemo(() => propertyNames({ settings, incomes, expenses, debts }), [settings, incomes, expenses, debts])
   const groups = useMemo(() => {
     const map = {}
+    const canon = new Map(names.map(n => [n.toLowerCase(), n]))
+    for (const n of names) map[n] = { name: n, ingresos: 0, egresos: 0, count: 0 }
     const push = (r, kind) => {
-      const key = (r?.project || '').trim()
-      if (!key) return
+      const raw = (r?.project || '').trim().replace(/\s+/g, ' ')
+      if (!raw) return
+      const key = canon.get(raw.toLowerCase()) || raw
       if (!map[key]) map[key] = { name: key, ingresos: 0, egresos: 0, count: 0 }
       const amt = Number(r.amount) || 0
       if (kind === 'inc') map[key].ingresos += amt
@@ -34,7 +41,7 @@ export default function Projects({ setPage }) {
     return Object.values(map)
       .map(g => ({ ...g, neto: g.ingresos - g.egresos }))
       .sort((a, b) => b.neto - a.neto)
-  }, [incomes, expenses])
+  }, [incomes, expenses, names])
 
   const totalNeto = groups.reduce((s, g) => s + g.neto, 0)
 
@@ -47,6 +54,30 @@ export default function Projects({ setPage }) {
 
   const [editing, setEditing] = useState(null)   // nombre de la propiedad en edición
   const [draft, setDraft]     = useState('')
+  // "Agregar propiedad" (F-33)
+  const [adding, setAdding]   = useState(false)
+  const [newName, setNewName] = useState('')
+  const [addErr, setAddErr]   = useState('')
+  async function addProperty() {
+    const patch = addPropertyPatch(settings, newName, names)
+    if (!patch) { if (newName.trim()) setAddErr(t('projects.add.exists')); return }
+    await updateSettings({ ...settings, ...patch })
+    setAdding(false); setNewName(''); setAddErr('')
+  }
+  const addForm = adding && (
+    <Card data-testid="projects-add">
+      <label htmlFor="proj-add-name" style={{ display: 'block', fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', fontWeight: 600, marginBottom: 6 }}>{t('projects.add.name')}</label>
+      <div style={{ display: 'flex', gap: 6 }}>
+        {/* eslint-disable-next-line jsx-a11y/no-autofocus -- the user just tapped "Agregar propiedad"; focus moves into the field that appeared */}
+        <input id="proj-add-name" type="text" value={newName} autoFocus placeholder={t('projects.add.ph')} aria-describedby="proj-add-hint"
+          onChange={e => { setNewName(e.target.value); setAddErr('') }} onKeyDown={e => e.key === 'Enter' && addProperty()}
+          style={{ flex: 1, minWidth: 0, minHeight: 44, padding: '6px 9px', borderRadius: 6, border: '.5px solid var(--brd2)', background: 'var(--sur2)', color: 'var(--tx)', fontFamily: 'var(--sans)', fontSize: 'var(--t-subhead)' }} />
+        <button type="button" className="fos-btn-primary" style={{ width: 'auto' }} onClick={addProperty}>{t('projects.add.save')}</button>
+        <button type="button" className="fos-btn-secondary" style={{ width: 'auto' }} onClick={() => { setAdding(false); setNewName(''); setAddErr('') }}>{t('projects.cancelBtn')}</button>
+      </div>
+      <div id="proj-add-hint" role={addErr ? 'alert' : undefined} style={{ fontSize: 'var(--t-footnote)', color: addErr ? 'var(--neg)' : 'var(--th)', fontFamily: 'var(--sans)', marginTop: 6 }}>{addErr || t('projects.add.hint')}</div>
+    </Card>
+  )
 
   function startEdit(name) {
     setEditing(name)
@@ -66,13 +97,19 @@ export default function Projects({ setPage }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <PageHeader title={t('projects.title')} sub={t('projects.sub')} />
 
-      {groups.length === 0 ? (
+      {addForm}
+      {groups.length === 0 ? (adding ? null :
         // Estado vacío con salida (ronda 3): ícono, título, la explicación y el
         // botón que lleva a registrar un ingreso con su propiedad.
         <EmptyState icon={Building2} title={t('projects.empty')} text={t('projects.emptyHint')}
-          cta={setPage ? t('projects.emptyCta') : null} onCta={setPage ? () => setPage('income') : null} />
+          cta={t('projects.emptyCta')} onCta={() => setAdding(true)} />
       ) : (
         <>
+          {!adding && (
+            <button type="button" className="fos-btn-secondary" data-testid="projects-add-btn" style={{ width: 'auto', alignSelf: 'flex-start' }} onClick={() => setAdding(true)}>
+              {t('projects.add')}
+            </button>
+          )}
           <Card data-tour="proj-total">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}>
               <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', fontWeight: 600}}>

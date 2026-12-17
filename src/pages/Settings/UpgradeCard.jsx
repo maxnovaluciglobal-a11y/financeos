@@ -11,7 +11,7 @@ import RenewalNote from '../../components/ui/RenewalNote.jsx'
 import TrialStartButton from '../../components/ui/TrialStartButton.jsx'
 import { useT } from '../../i18n/useT.js'
 import config from '../../config.js'
-import { checkoutFor, checkoutPlan, DEFAULT_BILLING_PERIOD, withCheckoutLang } from '../../utils/pricing.js'
+import { checkoutFor, checkoutPlan, DEFAULT_BILLING_PERIOD, withCheckoutLang, proPriceLabel } from '../../utils/pricing.js'
 import { trackEvent } from '../../utils/webAnalytics.js'
 import { useAccount } from '../../hooks/useAccount.js'
 import { nativePlatform } from '../../native/platform.js'
@@ -56,6 +56,8 @@ export default function UpgradeCard({ subStyle }) {
       <div style={{display:'flex',flexDirection:'column',gap:8,flexShrink:0,minWidth:240}}>
         {canTrial && <TrialStartButton className="fos-btn-primary" source="settings" />}
         <PeriodToggle value={period} onChange={setPeriod} />
+        {/* C-21: el precio con el mismo formato que la pantalla de planes y la landing. */}
+        <div className="num" aria-live="polite" style={{...subStyle,margin:0}}>{proPriceLabel(t, period, lang).text}</div>
         {/* Un solo primario por subpantalla: con la prueba disponible lo es "Empezar". */}
         {canTrial
           ? <Btn variant="ghost" size="sm" onClick={buy}>{t('menu.upgrade.title')}</Btn>

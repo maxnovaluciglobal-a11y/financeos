@@ -13,6 +13,14 @@
 // cambian en «Cambiar moneda o idioma» (plegado; idiomas con su nombre propio).
 // Propiedades salió del onboarding (es de Pro): se enciende en Ajustes › Funciones.
 // Sin región en el navegador no se preselecciona ningún país (antes, Chile).
+// Paso 3 (18-dic-2026, decisiones de Walter):
+//  - C-26: hasta tener 1 ingreso y 3 gastos, el IQ Score no muestra número ni
+//    estado: «Tu IQ Score aparece con más datos» y qué falta (utils/iqReady.js).
+//  - C-09: la oferta de la prueba de Pro es el cierre del paso: «Ir al inicio» e
+//    «Ir al inicio con 14 días de Pro» (solo web, con la prueba sin tarjeta y la
+//    cuenta todavía elegible; mismo start_pro_trial de siempre). El día del
+//    onboarding ya no sale la hoja aparte de ProTrialNotices: terminar el
+//    onboarding la da por vista (la prueba sigue en Ajustes y en cada ProGate).
 // Las claves i18n del flujo viejo de 9 pasos se borraron el 08-oct-2026 (chore
 // de fase 3) tras comprobar con grep que nada las leía.
 
@@ -40,6 +48,11 @@ import { newAccountModules } from '../utils/modules.js'
 import SheetSelect from './ui/SheetSelect.jsx'
 import { NEXT_PAGE, PAGE_LABEL } from './onboardingNext.js'
 import { tagSample } from '../utils/sampleData.js'
+import { iqReady, iqNextStep } from '../utils/iqReady.js'
+import { fetchTrialEligibility, markTrialNoticeSeen } from '../core/proTrial.js'
+import { canShowWebCheckout, canShowProMarketing } from '../native/storePolicy.js'
+import TrialStartButton from './ui/TrialStartButton.jsx'
+import { useTrialUiT } from './proTrial/uiDict.js'
 
 const TOTAL = 3
 // Autónimos: el nombre de cada idioma en su propio idioma, igual en las 4 interfaces.
@@ -81,6 +94,9 @@ function saveOnboardingProgress(step, answers, firstTxSaved) {
 // recorrido del Inicio» y en el Centro de ayuda.
 function markHomeTourSeen() {
   import('./help/helpCore.js').then(({ markSeen }) => markSeen('dashboard')).catch(logRejection('Onboarding:homeTour'))
+  // C-09 (18-dic-2026): la oferta de la prueba ya fue el cierre del paso 3; la hoja
+  // aparte de después del onboarding no sale ese día.
+  markTrialNoticeSeen('offer')
 }
 function clearOnboardingProgress() {
   try { localStorage.removeItem(ONBOARDING_LS_KEY) } catch { /* almacenamiento o API del navegador no disponible: se sigue sin ello */ }
@@ -153,6 +169,7 @@ const fieldLabel = { display: 'block', fontSize: 'var(--t-footnote)', fontWeight
 export default function Onboarding({ onComplete }) {
   const { settings, updateSettings, incomes, expenses, debts, goals, rehydrate } = useApp()
   const { t, lang } = useT()
+  const { t: tt } = useTrialUiT()
   const saved = useMemo(() => loadOnboardingProgress(), [])
   const [step, setStep] = useState(() => saved?.step ?? 0)
   const [firstTxSaved, setFirstTxSaved] = useState(() => !!saved?.firstTxSaved)
@@ -169,6 +186,16 @@ export default function Onboarding({ onComplete }) {
   const [allCountries, setAllCountries] = useState(() => !!answers.country && !PRIMARY_COUNTRIES.includes(answers.country))
   // Moneda e idioma plegados: ya vienen sugeridos por el país y el sistema.
   const [showFormat, setShowFormat] = useState(false)
+  // C-09: «Ir al inicio con 14 días de Pro» solo en la web (la app de tienda no
+  // ofrece Pro) y si el servidor dice que la cuenta puede empezar la prueba.
+  const trialAllowed = config.pricing.noCardTrial === true && canShowWebCheckout() && canShowProMarketing()
+  const [trialEligible, setTrialEligible] = useState(false)
+  useEffect(() => {
+    if (step !== 2 || !trialAllowed) return undefined
+    let alive = true
+    fetchTrialEligibility().then(ok => { if (alive) setTrialEligible(ok) }).catch(logRejection('Onboarding:trial'))
+    return () => { alive = false }
+  }, [step, trialAllowed])
 
   // Persiste paso + respuestas para retomar si se cierra la app a mitad del flujo
   useEffect(() => { saveOnboardingProgress(step, answers, firstTxSaved) }, [step, answers, firstTxSaved])
@@ -299,7 +326,10 @@ export default function Onboarding({ onComplete }) {
     // t cambia en cada render; el idioma es lo que importa
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, incomes, expenses, debts, goals, activeMonth, lang, settings])
-  const weakest = score ? weakestFactor(score.breakdown) : null
+  // C-26: sin 1 ingreso y 3 gastos, sin número ni estado.
+  const ready = iqReady({ incomes, expenses })
+  const shownScore = ready ? score : null
+  const weakest = shownScore ? weakestFactor(shownScore.breakdown) : null
 
   const currentLang = settings.language || 'es'
   const langName = (LANGUAGES.find(l => l.code === currentLang) || LANGUAGES[0]).name
@@ -468,11 +498,13 @@ export default function Onboarding({ onComplete }) {
   // ── Paso 3 · Tu IQ Score ───────────────────────────────────────────────────
   const nextPage = weakest ? NEXT_PAGE[weakest.key] : null
   const nextMsg = weakest ? nextStepMessage(weakest, (n) => fmtDecimal(n, 1)) : null
+  const pendingStep = shownScore ? null : iqNextStep({ incomes, expenses })
+  const showTrial = trialAllowed && trialEligible
   return (
     <div style={wrap} ref={wrapRef}><div style={box}>
       {header}
       <h1 ref={headingRef} tabIndex={-1} style={h1s}>{t('onboarding.v2.step3.title')}</h1>
-      {score ? (
+      {shownScore ? (
         <>
           <p style={subs}>{t('onboarding.v2.step3.sub')}</p>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 16 }}>
@@ -513,12 +545,40 @@ export default function Onboarding({ onComplete }) {
           )}
         </>
       ) : (
-        <p style={{ ...subs, marginBottom: 22 }}>{t('onboarding.v2.step3.empty')}</p>
+        <>
+          {/* C-26: sin cifra ni estado hasta tener 1 ingreso y 3 gastos. */}
+          <p style={{ ...subs, margin: '0 0 6px', color: 'var(--tx)', fontWeight: 600 }}>{t('iq.pending.title')}</p>
+          <p style={{ ...subs, marginBottom: 16 }}>{t('iq.pending.rule')}</p>
+          {pendingStep && (
+            <div style={{ padding: '12px 14px', borderRadius: 'var(--rl)', border: 0, background: 'var(--fill)', marginBottom: 18 }}>
+              <div style={{ fontSize: 'var(--t-footnote)', fontWeight: 600, color: 'var(--th)', fontFamily: 'var(--sans)', marginBottom: 4 }}>{t('onboarding.v2.step3.next')}</div>
+              <p style={{ fontSize: 'var(--t-body)', color: 'var(--tx)', fontFamily: 'var(--sans)', lineHeight: 1.5, margin: 0 }}>{t(pendingStep.key, pendingStep.vars)}</p>
+              <button type="button" className="fos-link" style={{ marginLeft: -4 }} onClick={() => { setFirstTxSaved(false); setStep(1) }} disabled={busy}>
+                {t('onboarding.v2.step3.addMore')} <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          )}
+        </>
       )}
 
-      <button type="button" className="fos-btn-primary" onClick={() => finish('dashboard')} disabled={busy}>
-        {t('onboarding.v2.step3.cta')}
-      </button>
+      {/* C-09: la oferta de la prueba es el cierre del onboarding, con las dos
+          salidas al mismo peso (como la hoja que reemplaza, decisión del 26-nov). */}
+      {showTrial ? (
+        <div style={{ display: 'grid', gap: 8 }}>
+          <button type="button" className="fos-btn-secondary" onClick={() => finish('dashboard')} disabled={busy}>
+            {t('onboarding.v2.step3.cta')}
+          </button>
+          <TrialStartButton className="fos-btn-secondary" source="onboarding" labelKey="proTrial.goHomeWithPro"
+            onStarted={() => finish('dashboard')} />
+          <p style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', lineHeight: 1.5, margin: '2px 0 0' }}>
+            {tt('proTrial.note')}
+          </p>
+        </div>
+      ) : (
+        <button type="button" className="fos-btn-primary" onClick={() => finish('dashboard')} disabled={busy}>
+          {t('onboarding.v2.step3.cta')}
+        </button>
+      )}
     </div></div>
   )
 }

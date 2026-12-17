@@ -375,4 +375,9 @@ export default {
   'fl.what.enel': 'Electricidad en Chile',
   'fl.what.beerCl': 'Cerveza y bebidas de Chile',
   'fl.what.cmpc': 'Papel y celulosa de Chile',
+  // Descubrir: las listas en una hoja (P-05, 18-dic-2026).
+  'fl.disc.filterBtn': 'Filtrar: {name}',
+  'fl.disc.filterNone': 'elige una lista',
+  'fl.disc.filterCustom': 'tus símbolos',
+  'fl.disc.filterClose': 'Cerrar',
 }

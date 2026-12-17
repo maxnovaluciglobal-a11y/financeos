@@ -10,6 +10,8 @@
 // queda a la vista como chip quitable. El donut "Por categoría" (que deja el
 // Inicio) abre con el resumen, y tocar una porción filtra la lista.
 
+import PropertySelect from '../../components/PropertySelect.jsx'
+import { propertyNames } from '../../utils/properties.js'
 import { monthLeft } from '../../utils/monthLeft.js'
 import { useState, useMemo, useEffect, useRef } from 'react'
 import SignalIcon, { InlineIcon } from '../../components/icons/SignalIcon.jsx'
@@ -256,14 +258,13 @@ function FormGasto({ onSave, onCancel, sym, projects = [], onImport, settings, i
         <input type="checkbox" checked={!!f.inv} onChange={e => set('inv', e.target.checked)} style={{ width:16, height:16, flexShrink:0, marginTop:1 }} />
         <span style={{ minWidth:0 }}>{t('mov.form.invCheck')}</span>
       </label>
-      <div style={{ marginBottom:12 }}>
-        <FormGroup label={t('mov.form.project')}>
-          <input style={inp} list="fnos-projects-exp" value={f.project} placeholder={t('mov.form.projectPh')}
-            onChange={e => set('project', e.target.value)}/>
-        </FormGroup>
-        {/* eslint-disable-next-line jsx-a11y/control-has-associated-label -- datalist suggestion: per HTML an option without text is labelled by its value, which is the project name itself */}
-        <datalist id="fnos-projects-exp">{projects.map(p => <option key={p} value={p} />)}</datalist>
-      </div>
+      {/* F-33 (18-dic-2026): la propiedad se elige de la lista (Propiedades ›
+          "Agregar propiedad"); ya no es texto libre. */}
+      {projects.length > 0 && (
+        <div style={{ marginBottom:12 }}>
+          <PropertySelect value={f.project} onChange={v => set('project', v)} names={projects} style={inp} labelStyle={lbl} />
+        </div>
+      )}
       <div style={{ display:'flex', gap:8, justifyContent:'flex-end' }}>
         <button onClick={onCancel} style={{ background: 'var(--fill)', border: 0,
           borderRadius:6, padding:'6px 14px', fontSize:'var(--t-footnote)', color:'var(--th)', cursor:'pointer' }}>
@@ -470,7 +471,7 @@ export default function Movements({ setPage }) {
   , [incomes, activeMonth])
 
   // Nombres de propiedades/proyectos ya usados (autocompletar en el form)
-  const projectOptions = useMemo(() => [...new Set([...incomes, ...expenses].map(r => r?.project).filter(Boolean))], [incomes, expenses])
+  const projectOptions = useMemo(() => propertyNames({ settings, incomes, expenses, debts: ctx.debts }), [settings, incomes, expenses, ctx.debts])
 
   const totalSubs  = useMemo(() =>
     activeSubs.reduce((s,sub) => s + toMonthly(Number(sub.amount)||0, sub.frequency), 0)

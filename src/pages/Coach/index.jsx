@@ -3,6 +3,8 @@
 // Sin IA externa · Sin backend · 100% offline
 // Las sugerencias son orientativas y no constituyen asesoría financiera.
 
+import { iqReady } from '../../utils/iqReady.js'
+import IqPending from '../../components/iq/IqPending.jsx'
 import { useMemo } from 'react'
 import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
@@ -149,15 +151,19 @@ export default function Coach() {
 
       {/* Score + KPIs */}
       <div data-tour="coach-score" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 16, background: 'var(--box-bg)', boxShadow: 'var(--box-sh)', border: 0, borderRadius: 'var(--r)', padding: '16px', marginBottom: 4, alignItems: 'center' }}>
-        {/* Score circle */}
+        {/* Score circle (C-26: sin número hasta 1 ingreso y 3 gastos) */}
+        {!iqReady({ incomes, expenses }) ? <div style={{ padding: '0 12px', maxWidth: 160 }}><IqPending incomes={incomes} expenses={expenses} /></div> : (
         <div style={{ textAlign: 'center', padding: '0 12px' }}>
           <div style={{ fontSize: 'var(--t-footnote)', fontWeight: 600, color: 'var(--th)', fontFamily: 'var(--sans)'}}>{t('coach.score.label')}</div>
           <div style={{ fontSize: 42, fontWeight: 700, color: scoreColor, fontFamily: 'var(--sans)', lineHeight: 1, letterSpacing: '-2px' }}>
             {score}
           </div>
           <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', marginTop: 2 }}>/100</div>
+          {/* F-09 (18-dic-2026): qué es el IQ, dicho bajo el número. */}
+          <div data-testid="iq-subtitle" style={{ fontSize: 'var(--t-footnote)', color: 'var(--tm)', fontFamily: 'var(--sans)', marginTop: 4, maxWidth: 120, lineHeight: 1.3 }}>{t('score.subtitle')}</div>
           <ScoreState level={level} label={t(SCORE_LEVELS[level].key)} size={14} style={{ fontSize: 'var(--t-subhead)', marginTop: 6, justifyContent: 'center' }} />
         </div>
+        )}
 
         {/* KPIs */}
         <div>

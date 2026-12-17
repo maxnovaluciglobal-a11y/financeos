@@ -21,6 +21,11 @@
 // monto van en píldoras cortas ("Libre: US$…"), "Cada cuánto aportas" pasa a
 // "¿Cuánto podrías tener?" (es del aporte que se repite) y "Cómo lo repartes"
 // muestra una línea con el reparto y "Cambiar", que abre los controles.
+// 18-dic-2026 (Walter): apenas hay monto, "3 formas de repartir" (SplitWays:
+// mantener tu mezcla, partes iguales, acercarte a tus objetivos) con los
+// montos ya calculados sobre tus posiciones. Nada viene elegido: el reparto
+// arranca vacío también con objetivos, y tocar una forma la aplica aquí. El
+// reparto a mano ("Escribir mi reparto", "Partir de: Mis objetivos") sigue.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import Money, { useMoney } from '../../../components/Money.jsx'
@@ -35,6 +40,8 @@ import { moneyLocale } from '../../../utils/index.js'
 import { APORTE_EVENT, readAporte } from '../hoy/aporteStore.js'
 import Fold from './Fold.jsx'
 import { readLadder } from '../reglas/rulePrefs.js'
+import { splitWays } from '../../../utils/investSplitWays.js'
+import SplitWays from './SplitWays.jsx'
 import s from './planificar.module.css'
 
 const readKey = (k) => { try { return localStorage.getItem(k) } catch { return null } }
@@ -84,14 +91,12 @@ export function StaggerSwitch({ t, on, onChange }) {
   )
 }
 
-// Reparto de partida en la vista única: hacia tus objetivos si hay, si no
-// parejo entre tus posiciones. [] sin posiciones.
-// Sin objetivos propios, el reparto empieza vacío (17-dic-2026, decisión de
-// Walter: un 25/25/25/25 que la persona no eligió funciona como sugerencia).
-// "En partes iguales" sigue a un toque, como elección de la persona.
-export function startAlloc(base, targets) {
-  if (!base.length) return []
-  return targets && Object.keys(targets).length ? allocByDrift(base, targets) : []
+// Reparto de partida en la vista única: siempre vacío.
+// 17-dic-2026 (Walter): sin 25/25/25/25 que la persona no eligió. 18-dic-2026
+// (Walter): tampoco "hacia tus objetivos" por defecto; las 3 formas de
+// repartir se muestran sin ninguna elegida y la persona toca la suya.
+export function startAlloc() {
+  return []
 }
 
 // "¿Cuánto podrías tener?" proyecta un aporte que se repite cada mes. Si el
@@ -104,7 +109,8 @@ export const ONE_OFF_SOURCES = ['capital', 'cash']
 export const showsProjection = (source) => !ONE_OFF_SOURCES.includes(source)
 
 export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, onSavePlan, onDeposit, onTab, onGoOpp = null, arriveUsd = null,
-  v3 = false, stagger = false, onStagger = null, renderStagger = null, onGoTargets = null, focusAmount = false, arriveFree = false, arriveCash = false }) {
+  v3 = false, stagger = false, onStagger = null, renderStagger = null, onGoTargets = null, focusAmount = false, arriveFree = false, arriveCash = false,
+  onAddPosition = null }) {
   const { m } = useMoney()
   const amountRef = useRef(null)
   // Lo libre del capital que trae Resumen (arriveFree) ya llega fijado desde
@@ -155,13 +161,9 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
 
   const amount = amountOf(monthly)
   const base = useMemo(() => rebalanceBase(pb.positions.rows), [pb.positions.rows])
-  // Vista única: un reparto de partida, una sola vez (si luego lo vacías, queda vacío).
-  const started = useRef(false)
-  useEffect(() => {
-    if (!v3 || started.current || seed || !base.length) return
-    started.current = true
-    setAlloc(a => (a.length ? a : startAlloc(base, targets)))
-  }, [v3, seed, base, targets])
+  // "3 formas de repartir" sobre tus posiciones de hoy (ninguna elegida).
+  const ways = useMemo(() => splitWays(pb.positions.rows, amount, targets), [pb.positions.rows, amount, targets])
+  function pickWay(w) { setAlloc(w.alloc.map(a => ({ ...a }))); setPreset(null); setAllocOpen(false) }
   // Llegada desde Resumen ("Repartir"): el foco va al monto.
   useEffect(() => {
     if (!v3 || !focusAmount) return
@@ -221,7 +223,9 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
     </>
   )
   // Vista única: sin símbolos, los controles quedan abiertos (hay que escribirlos).
-  const editorOpen = !v3 || allocOpen || alloc.length === 0
+  // Con posiciones, el reparto a mano queda detrás de "Escribir mi reparto"
+  // (las 3 formas van primero); sin posiciones, abierto como antes.
+  const editorOpen = !v3 || allocOpen || (alloc.length === 0 && ways.empty)
   const allocLine = cleanAlloc.map(a => `${a.t}\u00A0${pctTxt(a.p).replace(' ', '\u00A0')}`).join(' · ')
   const goTargets = v3 && onGoTargets ? onGoTargets : onTab ? () => { rememberPortTab('objetivos', safeStore); onTab('portafolio') } : null
 
@@ -262,6 +266,9 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
         {!v3 && cadence}
       </section>
 
+      {v3 && <SplitWays t={t} fmt={fmt} m={m} data={ways} amount={amount} alloc={cleanAlloc} onPick={pickWay}
+        onGoTargets={onGoTargets} onAddPosition={onAddPosition} />}
+
       {/* Con "Escalonar" encendido, la tabla de tramos va justo debajo del
           monto (como "Tus tramos" antes): se ve sin bajar hasta el reparto. */}
       {v3 && stagger && renderStagger && renderStagger({ amount: amount > 0 ? amount : null, alloc: cleanAlloc })}
@@ -276,6 +283,13 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
             <p className={s.setTxt} id="plan-alloc-sum">{allocLine || t('plan.ap.alloc.none')}</p>
             <button type="button" className={s.link} aria-expanded={allocOpen} aria-controls="plan-alloc-edit" aria-describedby="plan-alloc-sum"
               onClick={() => setAllocOpen(o => !o)}>{t(allocOpen ? 'plan.ap.alloc.close' : 'plan.ap.alloc.change')}</button>
+          </div>
+        )}
+        {v3 && alloc.length === 0 && !ways.empty && (
+          <div className={s.setRow}>
+            <p className={s.setTxt} id="plan-alloc-sum">{t(amount > 0 ? 'plan.ways.manualHint' : 'plan.ways.manualHintNoAmount')}</p>
+            <button type="button" className={s.link} aria-expanded={allocOpen} aria-controls="plan-alloc-edit"
+              onClick={() => setAllocOpen(o => !o)}>{t(allocOpen ? 'plan.ap.alloc.close' : 'plan.ways.manual')}</button>
           </div>
         )}
         <div id="plan-alloc-edit" className={s.wrap} hidden={!editorOpen}>

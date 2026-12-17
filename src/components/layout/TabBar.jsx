@@ -13,8 +13,8 @@
 // La pestaña activa sale de activeTabFor(page) (R04): las páginas internas
 // encienden su pestaña madre, así la barra nunca queda sin activo.
 import { useLayoutEffect, useRef, useState } from 'react'
-import { Home, ArrowLeftRight, LayoutGrid, Plus, Wallet } from 'lucide-react'
-import { activeTabFor, TAB_HOME, TAB_MOVEMENTS, TAB_BUDGETS, TAB_MENU } from './navConfig.js'
+import { Home, ArrowLeftRight, LayoutGrid, Plus, Wallet, ChartLine } from 'lucide-react'
+import { activeTabFor, tabIdsFor, TAB_HOME, TAB_MOVEMENTS, TAB_BUDGETS, TAB_INVEST, TAB_MENU } from './navConfig.js'
 import { tabPress } from './pageStack.js'
 import s from './shell.module.css'
 
@@ -30,12 +30,22 @@ const GridOn = solid('M4.5 3h4A1.5 1.5 0 0 1 10 4.5v4A1.5 1.5 0 0 1 8.5 10h-4A1.
 // Índice de la pestaña que va justo después del "+" (2 a cada lado).
 const ADD_AT = 2
 
-export const TABS = [
-  { id: TAB_HOME,      Ic: Home,           On: HomeOn,      lb: 'nav.dashboard' },
-  { id: TAB_MOVEMENTS, Ic: ArrowLeftRight, On: MovementsOn, lb: 'nav.sec.movements' },
-  { id: TAB_BUDGETS,   Ic: Wallet,         On: WalletOn,    lb: 'nav.budgets' },
-  { id: TAB_MENU,      Ic: LayoutGrid,     On: GridOn,      lb: 'nav.menuLabel' },
-]
+// Inversiones (decisión 10): lucide no trae versión rellena; la activa va con
+// el trazo más grueso, como pide la píldora rellena.
+function InvestOn() { return <ChartLine size={22} strokeWidth={2.6} /> }
+
+const TAB_DEFS = {
+  [TAB_HOME]:      { id: TAB_HOME,      Ic: Home,           On: HomeOn,      lb: 'nav.dashboard' },
+  [TAB_MOVEMENTS]: { id: TAB_MOVEMENTS, Ic: ArrowLeftRight, On: MovementsOn, lb: 'nav.sec.movements' },
+  [TAB_BUDGETS]:   { id: TAB_BUDGETS,   Ic: Wallet,         On: WalletOn,    lb: 'nav.budgets' },
+  [TAB_INVEST]:    { id: TAB_INVEST,    Ic: ChartLine,      On: InvestOn,    lb: 'nav.investments' },
+  [TAB_MENU]:      { id: TAB_MENU,      Ic: LayoutGrid,     On: GridOn,      lb: 'nav.menuLabel' },
+}
+// Pestañas de la barra para estos ajustes: con "Inversiones en la barra"
+// (navConfig.investTabOn) Inversiones ocupa el lugar de Presupuestos.
+export const tabsFor = (settings) => tabIdsFor(settings).map(id => TAB_DEFS[id])
+// La barra por defecto (sin Inversiones en ella).
+export const TABS = tabsFor({})
 
 // Texto agrandado del sistema (AND-11, A-05 de la revisión integral 17-dic-2026):
 // la WebView de Android escala la letra con su textZoom y la consulta de
@@ -113,14 +123,15 @@ function useTabLabelMode(pillRef, deps) {
   return mode
 }
 
-export default function TabBar({ page, onNavigate, onReselect, onAdd, t }) {
+export default function TabBar({ page, onNavigate, onReselect, onAdd, t, settings }) {
   const active = activeTabFor(page)
   const pillRef = useRef(null)
-  const mode = useTabLabelMode(pillRef, TABS.map(tab => t(tab.lb)))
+  const tabs = tabsFor(settings)
+  const mode = useTabLabelMode(pillRef, tabs.map(tab => t(tab.lb)))
   return (
     <nav className={s.tabbar} aria-label={t('nav.tabsLabel')} data-tabbar data-labels={mode === 'full' ? undefined : mode}>
       <div className={s.tabPill} ref={pillRef}>
-      {TABS.map((tab, i) => {
+      {tabs.map((tab, i) => {
         const { id, Ic, On, lb } = tab
         const on = active === id
         const btn = (

@@ -5,7 +5,7 @@
 // necesita otro idioma que español.
 import { es } from '../i18n/es.js'
 import { effectiveBudgetLimits, budgetStatus } from '../utils/budgets.js'
-import { SAVINGS, BUDGET, DEBT, EMERGENCY, SUBSCRIPTIONS, savingsTarget, emergencyTargetMonths, debtLoadLevel, isHighRateDebt, minPaymentCoversInterest, isCardWithBalance } from '../core/finance/policy.js'
+import { SAVINGS, BUDGET, DEBT, EMERGENCY, SUBSCRIPTIONS, savingsTarget, emergencyTargetMonths, debtLoadLevel, emergencyLevel, isHighRateDebt, minPaymentCoversInterest, isCardWithBalance } from '../core/finance/policy.js'
 import { monthGoalStatuses } from '../pages/Goals/goalStatus.js'
 import { currentMonth, fmtSignedMoney, fmtPct, currencySymbol, fmtDecimal } from '../utils/index.js'
 import { personalDebtRatio, personalDebts } from '../utils/personal.js'
@@ -275,8 +275,11 @@ export const COACH_RULES = [
   {
     id: 'emergency_fund_warn',
     category: 'ccat.emergency',
+    // F-10 (18-dic-2026): la tarjeta dice el mismo nivel que la barra del fondo
+    // de emergencia (emergencyLevel): antes la barra decía "Riesgo" y la
+    // tarjeta "Atención" para el mismo colchón.
     evaluate: (m, tr) => m.emergencyFundMonths > 0 && m.emergencyFundMonths < emergencyGoalMonths(m) ? {
-      severity: 'attention',
+      severity: emergencyLevel(m.emergencyFundMonths, emergencyGoalMonths(m)) === 'risk' ? 'warning' : 'attention',
       title: tr('cr.emWarn.title'),
       msg: tr(pl('cr.emWarn.msg', m.emergencyFundMonths), { n: fmtDecimal(m.emergencyFundMonths), target: emergencyGoalMonths(m) }),
       action: tr('cr.emWarn.action'),

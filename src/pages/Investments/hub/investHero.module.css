@@ -27,6 +27,8 @@
 @container invhero (min-width: 29.2ch) { .value { --hv-fit: 44px; } }
 .sub { font-size: var(--t-footnote); color: var(--on-grad-text-2); font-variant-numeric: tabular-nums; }
 .sentence { margin: 4px 0 0; font-size: var(--t-subhead); line-height: 1.4; font-weight: 500; color: var(--on-grad-text); font-variant-numeric: tabular-nums; }
+.sentenceSub { margin: 2px 0 0; font-size: var(--t-footnote); line-height: 1.4; color: var(--on-grad-text); font-variant-numeric: tabular-nums; }
+.sentenceSub > span { display: block; }
 .chart { margin-top: 10px; min-width: 0; }
 .note {
   display: flex; align-items: flex-start; gap: 6px; margin: 10px 0 0; padding-top: 8px; border-top: 0.5px solid var(--on-grad-track);

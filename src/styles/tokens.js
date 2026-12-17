@@ -27,6 +27,8 @@ export const TOKENS_LIGHT = {
   '--gray-400': '#A3A7AE',
   '--gray-500': '#878B93',
   '--gray-600': '#6B6F78',
+  '--gray-650': '#585C65',
+  '--gray-350': '#B4B8BE',
   '--gray-700': '#3F4249',
   '--gray-800': '#2A2C31',
   '--gray-900': '#1C1D21',

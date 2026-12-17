@@ -48,6 +48,11 @@
   --gray-400: #A3A7AE;
   --gray-500: #878B93;
   --gray-600: #6B6F78;
+  /* Derivados para texto secundario (revisión integral 17-dic-2026, P-17): el gris 600
+     daba 4,51 sobre la tarjeta morado 50 y 3,92 sobre morado 100; el 400 en oscuro,
+     4,93 sobre el tinte ámbar. Avisos y ayudas suben a ≥ 5,2 en cualquier superficie. */
+  --gray-650: #585C65;   /* claro: 6,70 blanco · 6,01 morado 50 · 5,22 morado 100 · 6,26 tinte ámbar */
+  --gray-350: #B4B8BE;   /* oscuro: 8,45 grafito · 7,01 sobre 800 · 5,98 tinte ámbar · 6,07 relleno */
   --gray-700: #3F4249;
   --gray-800: #2A2C31;
   --gray-900: #1C1D21;
@@ -146,7 +151,7 @@
   /* Texto: grafito para leer, gris para ordenar (D3: etiquetas en gris 600, no 400). */
   --text-primary:   var(--gray-900);
   --text-subtle:    var(--gray-700);   /* párrafo secundario (antes --tm) */
-  --text-secondary: var(--gray-600);   /* meta, etiquetas, ayudas (antes --th) */
+  --text-secondary: var(--gray-650);   /* meta, etiquetas, ayudas, avisos (antes --th). Era gris 600 (P-17) */
   --text-disabled:  var(--gray-400);
   --text-on-brand:  var(--gray-0);
   --text-on-accent: var(--gray-900);   /* sobre lima 13,13 */
@@ -196,7 +201,7 @@
   --chart-expense: var(--purple-700);
   --chart-net:     var(--gray-900);
   --chart-prev:    var(--gray-400);
-  --chart-axis:    var(--gray-600);
+  --chart-axis:    var(--text-secondary);
   --chart-grid:    var(--gray-200);
   --cat-1: var(--purple-700); --cat-2: var(--purple-400); --cat-3: var(--green-600); --cat-4: var(--amber-600);
   --cat-5: var(--gray-600);   --cat-6: var(--red-500);    --cat-7: var(--teal-600);  --cat-8: var(--purple-300);
@@ -223,7 +228,7 @@
 
   --text-primary:   var(--gray-50);
   --text-subtle:    var(--gray-300);
-  --text-secondary: var(--gray-400);
+  --text-secondary: var(--gray-350);   /* era gris 400 (P-17) */
   --text-disabled:  var(--gray-600);
   --text-on-brand:  var(--gray-0);
   --text-on-accent: var(--gray-900);
@@ -258,7 +263,7 @@
   --chart-expense: var(--purple-300);
   --chart-net:     var(--gray-50);
   --chart-prev:    var(--gray-500);
-  --chart-axis:    var(--gray-400);
+  --chart-axis:    var(--text-secondary);
   --chart-grid:    rgb(250 250 250 / .10);
   --cat-1: var(--purple-300); --cat-2: var(--purple-200); --cat-3: var(--green-500); --cat-4: var(--amber-500);
   --cat-5: var(--gray-400);   --cat-6: var(--red-400);    --cat-7: var(--teal-400);  --cat-8: var(--purple-100);
@@ -282,7 +287,7 @@
   --type-cifra:   1.75rem;  --type-cifra-lh:   2rem;     --type-cifra-w: 600;   --type-cifra-tr: -.02em;     /* 28/32 */
   --type-lead:    1.125rem; --type-lead-lh:    1.75rem;  --type-lead-w: 400;    --type-lead-tr: -.01em;      /* 18/28 */
   --type-body:    .9375rem; --type-body-lh:    1.5rem;   --type-body-w: 400;    --type-body-tr: 0;           /* 15/24 */
-  --type-small:   .8125rem; --type-small-lh:   1.25rem;  --type-small-w: 400;   --type-small-tr: 0;          /* 13/20 */
+  --type-small:   .875rem;  --type-small-lh:   1.25rem;  --type-small-w: 400;   --type-small-tr: 0;          /* 14/20 (era 13, P-17) */
   --type-etiqueta: .6875rem; --type-etiqueta-lh: 1rem;   --type-etiqueta-w: 500; --type-etiqueta-tr: .06em;  /* 11/16 MAYÚS. */
   --type-tab:     .6875rem; --type-tab-lh:     1rem;     --type-tab-w: 500;     --type-tab-tr: 0;            /* 11/16 */
   --type-dec: .5em; --type-dec-tr: -.02em;   /* decimales a la mitad solo en cifra-l y cifra-xl */
@@ -303,7 +308,8 @@
    una sola escala para iOS y Android, sacada de la HIG (tamaño por defecto) y cruzada con
    Material 3. En rem (raíz al 100 %) para que siga el tamaño de letra del usuario.
    Tres pesos: 400, 600 y 700; 500 solo en --t-caption (barra de pestañas, insignias, ejes).
-   Piso de lectura: 13 (--t-footnote). Nada que se lea va más chico.
+   Piso de lectura: 14 (--t-footnote; era 13 hasta la revisión integral del 17-dic-2026, P-17).
+   Nada que se lea va más chico; --t-caption (12) queda solo para pestañas, insignias y ejes.
    Uso: font-size: var(--t-body); line-height: var(--t-body-lh); o la clase .t-<rol> de globals.css. */
 :root {
   --t-large-title: 2.125rem;  --t-large-title-lh: 2.5625rem;  /* 34/41 700 · título de pestaña */
@@ -313,7 +319,7 @@
   --t-body:        1.0625rem; --t-body-lh:        1.375rem;   /* 17/22 400 · párrafos */
   --t-callout:     1rem;      --t-callout-lh:     1.3125rem;  /* 16/21 400 · campos (16 evita el zoom de iOS) */
   --t-subhead:     .9375rem;  --t-subhead-lh:     1.25rem;    /* 15/20 400 · secundario de fila, descripciones */
-  --t-footnote:    .8125rem;  --t-footnote-lh:    1.125rem;   /* 13/18 400 · fechas, notas, ayudas (piso) */
+  --t-footnote:    .875rem;   --t-footnote-lh:    1.25rem;    /* 14/20 400 · fechas, notas, ayudas, avisos (piso; era 13/18) */
   --t-caption:     .75rem;    --t-caption-lh:     1rem;       /* 12/16 500 · pestañas, insignias, ejes. Era 11: la revisión de
                                                               geometría del 26-nov-2026 pide 12 como piso de lectura */
   --t-hero:        3.5rem;    --t-hero-lh:        3.5rem;     /* 56/56 600 · cifra del Inicio */
@@ -372,8 +378,9 @@
   /* Hoja inferior */
   --sheet-radius: var(--radius-xl);
   /* Material de vidrio de las hojas (24-nov-2026). En claro la hoja sigue
-     sólida: sobre el lavanda de la superficie el texto secundario queda justo
-     en 4,5:1 y cualquier transparencia lo baja (contrast.test.js §4). */
+     sólida: sobre el lavanda de la superficie el texto secundario quedaba justo
+     en 4,5:1 con el gris 600 (hoy 6,01 con el 650) y la transparencia lo baja
+     (contrast.test.js §4). */
   --sheet-bg: var(--color-surface);
   --sheet-blur: none;
 

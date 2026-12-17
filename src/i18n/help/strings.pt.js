@@ -38,7 +38,7 @@ export default {
     "tour.inc.kpis.title": "Suas receitas do mês",
     "tour.inc.kpis.body": "Total do mês, quantos registros e a média.",
     "tour.inc.form.title": "Registre uma receita",
-    "tour.inc.form.body": "Fonte, valor e data. Para vê-la junto com as despesas, abra Movimentos.",
+    "tour.inc.form.body": "Abre o «+» com Receita já escolhida: valor, categoria e data. Para vê-la junto com as despesas, abra Movimentos.",
     "tour.bud.split.title": "Divisão da renda",
     "tour.bud.split.body": "Quanto da receita vai para orçamentos, para poupança e sem atribuir. Toque para abrir a divisão.",
     "tour.debt.kpis.title": "O que você deve",

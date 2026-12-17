@@ -42,7 +42,7 @@ import { cashBook } from '../../../utils/investCash.js'
 import {
   VIX_SYM, STRIP_SYMS, aportePending, assetSpark, historySymbol, aporteUsd, buildSeries, fetchRangeOf, fxSymbol,
   rebase, regimeOf, reviewToday, scoreCloses, sliceRange, stripFadeOf, stripFormat, summarizeFreshness, topPositions,
-  vixLevel, withLivePoint, PVH_CMP, PVH_RANGES, pvhCmpFor, REVIEW_MAX_CHIPS,
+  vixLevel, withLivePoint, PVH_CMP, PVH_RANGES, pvhCmpFor, REVIEW_MAX_CHIPS, change,
 } from '../../../utils/investHoy.js'
 import { convertHoldings, currencyOf, holdingRows, portfolioTotals, toUsd } from '../../../utils/investValuation.js'
 import { positionRows, riskSummary } from '../../../utils/investPositions.js'
@@ -60,7 +60,7 @@ import { queuePlanAporte } from '../../../utils/investNav.js'
 import { investV3Here } from '../../../utils/uiFlags.js'
 import { isSample } from '../../../demo/demoMarketApi.js'
 import ValueChart from './ValueChart.jsx'
-import { HeroMix, SceneAsk, heroSentence, mixOf } from './SceneHero.jsx'
+import { HeroMix, SceneAsk, heroLines, mixOf } from './SceneHero.jsx'
 import InvestHero, { HeroActions } from '../hub/InvestHero.jsx'
 import { ChooserSheet } from '../portfolio/sheets.jsx'
 import NoteFold from '../../../components/ui/NoteFold.jsx'
@@ -813,7 +813,9 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
   // (está en Portafolio) y la línea de régimen y VIX (está en Mercado).
   if (scene && dep) {
     const goAlert = () => { queueNewAlert(); onTab('siguiendo') }
-    const sentence = heroSentence(dep, money0)
+    // P-02: la frase principal sigue al selector 1M/1A/Todo del gráfico.
+    const pch = chart.state === 'ready' && chart.pts?.length >= 2 ? change(chart.pts) : null
+    const lines = heroLines(dep, money0, pch && HERO_RANGES.includes(range) ? { range, pct: pch.pct } : null)
     const moreOptions = [
       { id: 'deposit', icon: <ArrowLeftRight size={20} aria-hidden="true" />, label: t('invest.hero.more.deposit'), sub: t('invest.hero.more.depositSub'), onPick: () => intent('deposit') },
       { id: 'alert', icon: <Bell size={20} aria-hidden="true" />, label: t('invest.hero.more.alert'), sub: t('invest.hero.more.alertSub'), onPick: goAlert },
@@ -840,7 +842,8 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
           sub={F.cashUsd > 0.005
             ? <><span>{bandSub}</span><br /><Money>{t('invest.total.split', { p: money(F.positionsUsd), c: money(F.cashUsd) })}</Money></>
             : F.withCash ? bandSub : <><span>{bandSub}</span><br /><span>{t('invest.total.onlyPositions')}</span></>}
-          sentence={sentence ? <Money>{sentence.map(x => t(x.k, x.v)).join(' · ')}</Money> : null}
+          sentence={lines ? <Money>{t(lines.main.k, lines.main.v)}</Money> : null}
+          sentenceSub={lines?.sub.length ? lines.sub.map(x => <span key={x.k}><Money>{t(x.k, x.v)}</Money></span>) : null}
           chart={(
             <ValueChart points={chart.pts} index={chart.index} invested={chart.invested} range={range} cmp={cmp} cmpOptions={cmpOptions}
               onRange={pickRange} onCmp={pickCmp} state={chart.state} notes={chartNotes} calcNotes={[]} money={money} money0={money0}

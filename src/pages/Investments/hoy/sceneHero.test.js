@@ -2,7 +2,8 @@
 // que la revisión independiente marcó antes de publicar.
 import fs from 'node:fs'
 import { describe, it, expect } from 'vitest'
-import { askAnswer, askKeys, heroSentence, mixOf, sourceParts } from './SceneHero.jsx'
+import { askAnswer, askKeys, heroLines, heroSentence, mixOf, sourceParts } from './SceneHero.jsx'
+import es from '../i18n/strings.es.js'
 
 const money = (v, signed) => `${signed && v > 0 ? '+' : ''}US$${v}`
 
@@ -22,6 +23,30 @@ describe('heroSentence (la oración de la tarjeta de Resumen)', () => {
     expect(heroSentence({ basis: 'deposits', pct: 0.1, gain: 10, day: null }, money)).toHaveLength(1)
     expect(heroSentence({ basis: 'deposits', pct: null, gain: 0 }, money)[0].v.pct).toBe('—')
     expect(heroSentence(null, money)).toBeNull()
+  })
+})
+
+describe('heroLines (P-02, 18-dic-2026: una frase principal por período)', () => {
+  const dep = { basis: 'deposits', pct: 0.289, gain: 3473, day: 12, dayPct: 0.001 }
+  it('con el cambio del período: la principal es el período; debajo, la ganancia total desde que empezaste y Hoy', () => {
+    const l = heroLines(dep, money, { range: '1A', pct: -0.022 })
+    expect(l.main.k).toBe('invest.hero.period.1A')
+    expect(l.main.v.pct).toMatch(/^−2,2/)
+    expect(l.sub.map(x => x.k)).toEqual(['invest.hero.since', 'invest.hero.sum.today'])
+    expect(l.sub[0].v.v).toBe('+US$3473')
+    // El selector manda: otro período, otra frase.
+    expect(heroLines(dep, money, { range: '1M', pct: 0.01 }).main.k).toBe('invest.hero.period.1M')
+    expect(heroLines(dep, money, { range: 'MAX', pct: 0.3 }).main.k).toBe('invest.hero.period.MAX')
+  })
+  it('sin el cambio del período (cargando o sin historial): la ganancia total arriba', () => {
+    const l = heroLines(dep, money, null)
+    expect(l.main.k).toBe('invest.hero.sum.gain')
+    expect(l.sub.map(x => x.k)).toEqual(['invest.hero.sum.today'])
+    expect(heroLines(null, money, { range: '1A', pct: 0 })).toBeNull()
+  })
+  it('textos: "En el último año: …" y "Ganancia total desde que empezaste: …"', () => {
+    expect(es['invest.hero.period.1A']).toBe('En el último año: {pct}')
+    expect(es['invest.hero.since']).toMatch(/^Ganancia total desde que empezaste/)
   })
 })
 

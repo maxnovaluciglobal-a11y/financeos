@@ -1,6 +1,8 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeAll } from 'vitest'
+import { loadLang } from '../i18n/langCache.js'
+import { translate } from '../i18n/translate.js'
 import config from '../config.js'
-import { formatPrice, proPriceVars, withCheckoutLang, checkoutFor, checkoutPlan, checkoutPlanForHref, annualPerMonth, annualSavingPct, BILLING_PERIODS, DEFAULT_BILLING_PERIOD } from './pricing.js'
+import { formatPrice, proPriceVars, proPriceLabel, withCheckoutLang, checkoutFor, checkoutPlan, checkoutPlanForHref, annualPerMonth, annualSavingPct, BILLING_PERIODS, DEFAULT_BILLING_PERIOD } from './pricing.js'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -142,5 +144,43 @@ describe('checkout atado a la cuenta (C-39 / PRD-2)', () => {
     expect(withCheckoutLang('https://buy.stripe.com/abc', 'es', { id: 'no-uuid', email: 'x' })).toBe('https://buy.stripe.com/abc?client_reference_id=lang_es')
     expect(withCheckoutLang('https://buy.stripe.com/abc', 'es', null)).toBe('https://buy.stripe.com/abc?client_reference_id=lang_es')
     expect(withCheckoutLang('https://moyiq.app/#pricing', 'es', { id: ID, email: 'a@b.co' })).toBe('https://moyiq.app/#pricing')
+  })
+})
+
+// C-21 (18-dic-2026): un solo formato del precio de Pro en todas las pantallas,
+// según el selector: anual "US$ 39,99/año (US$ 3,33/mes)", mensual "US$ 4,99/mes".
+describe('proPriceLabel (formato único del precio de Pro)', () => {
+  beforeAll(async () => { await Promise.all(['en', 'pt', 'de'].map(l => loadLang(l))) })
+  const tFor = (lang) => (key, vars) => translate(lang, key, vars)
+
+  it.each([
+    ['es', 'US$ 39,99/año (US$ 3,33/mes)', 'US$ 4,99/mes'],
+    ['en', 'US$ 39.99/year (US$ 3.33/month)', 'US$ 4.99/month'],
+    ['pt', 'US$ 39,99/ano (US$ 3,33/mês)', 'US$ 4,99/mês'],
+    ['de', 'US$ 39,99/Jahr (US$ 3,33/Monat)', 'US$ 4,99/Monat'],
+  ])('%s: anual y mensual', (lang, annual, monthly) => {
+    expect(proPriceLabel(tFor(lang), 'annual', lang).text).toBe(annual)
+    expect(proPriceLabel(tFor(lang), 'monthly', lang).text).toBe(monthly)
+  })
+
+  it('el anual separa lo que se cobra del equivalente por mes; el mensual no tiene nota', () => {
+    const t = tFor('es')
+    expect(proPriceLabel(t, 'annual', 'es')).toEqual({ main: 'US$ 39,99/año', note: '(US$ 3,33/mes)', text: 'US$ 39,99/año (US$ 3,33/mes)' })
+    expect(proPriceLabel(t, 'monthly', 'es')).toEqual({ main: 'US$ 4,99/mes', note: '', text: 'US$ 4,99/mes' })
+    // Cualquier período que no sea 'monthly' cuenta como anual, igual que checkoutFor.
+    expect(proPriceLabel(t, undefined, 'es').main).toBe('US$ 39,99/año')
+  })
+
+  it('sigue a config.pricing', () => {
+    expect(proPriceLabel(tFor('en'), 'annual', 'en', { proMonthly: 10, proAnnual: 90 }).text).toBe('US$ 90.00/year (US$ 7.50/month)')
+  })
+
+  it('las pantallas de Pro usan este formateador, no uno propio', () => {
+    const SRC = join(dirname(fileURLToPath(import.meta.url)), '..')
+    for (const f of ['components/LicenseGate.jsx', 'components/ui/ProGate.jsx', 'pages/Settings/UpgradeCard.jsx']) {
+      const text = readFileSync(join(SRC, f), 'utf8')
+      expect(text, f).toMatch(/proPriceLabel\(/)
+      expect(text, f).not.toMatch(/annualPerMonth|pro\.gate\.price|licenseGate\.perMonth/)
+    }
   })
 })

@@ -6,7 +6,7 @@
 // Reportes usaban solo calcNetWorth y mostraban otra cifra con el mismo nombre.
 import { useMemo } from 'react'
 import { useApp } from '../context/AppContext.jsx'
-import { calcNetWorth } from '../utils/netWorth.js'
+import { calcNetWorth, excludeInvestedGoals } from '../utils/netWorth.js'
 import { withInvest } from '../utils/investNetWorth.js'
 import { useInvestPortfolio } from './useInvestPortfolio.js'
 
@@ -15,6 +15,7 @@ export function useNetWorth() {
   const base = useMemo(() => calcNetWorth({ goals, debts, receivables, incomes, expenses, settings }),
     [goals, debts, receivables, incomes, expenses, settings])
   const { inv } = useInvestPortfolio()
-  const nw = useMemo(() => withInvest(base, inv), [base, inv])
+  // F-34: sin las metas marcadas "Está invertido" cuando el portafolio suma.
+  const nw = useMemo(() => excludeInvestedGoals(withInvest(base, inv), inv), [base, inv])
   return { base, inv, nw }
 }

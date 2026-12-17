@@ -61,7 +61,9 @@ import SyncErrorNotice from '../../components/backup/SyncErrorNotice.jsx'
 import { PageHeader } from '../../components/ui/index.jsx'
 import { Switch } from '../Settings/settingsUi.jsx'
 import MonthSheet from '../../components/recurring/MonthSheet.jsx'
-import { Plus, Minus, ArrowLeftRight, Upload, PiggyBank, SlidersHorizontal, Wallet, Target, Repeat, ChevronRight } from 'lucide-react'
+import { Plus, Minus, ArrowLeftRight, Upload, PiggyBank, SlidersHorizontal, Target, Repeat, ChevronRight } from 'lucide-react'
+import { budgetsIsTab } from '../../components/layout/navConfig.js'
+import { homePlanShortcut } from './homeShortcuts.js'
 import Money from '../../components/Money.jsx'
 import { AskSheet } from './ask/AskMoyiq.jsx'
 import { takeAskRequest } from './ask/askRequest.js'
@@ -320,6 +322,11 @@ export default function Dashboard({ setPage }) {
     ctx.showToast?.(t('refcur.saved'))
   }
 
+  // F-30 (18-dic-2026): el atajo que era Presupuestos es Deudas, porque
+  // Presupuestos ya es pestaña. Si Inversiones ocupa esa pestaña (decisión 10),
+  // vuelve a ser Presupuestos: así sigue a un toque desde el Inicio.
+  const planShortcut = homePlanShortcut(budgetsIsTab(), t, (page) => setPage?.(page))
+
   // Acciones rápidas (patrón rial #19): + Gasto · + Ingreso · Convertir ·
   // Importar. Sin moneda de referencia (fuera de VE/AR y sin moneda dual) no
   // hay nada que convertir: el tercer atajo es Presupuestos.
@@ -328,7 +335,7 @@ export default function Dashboard({ setPage }) {
     { key: 'inc', label: t('home.quick.income'),  Ic: Plus,  run: () => openQuickAdd('income') },
     refOn
       ? { key: 'conv', label: t('home.quick.convert'), Ic: ArrowLeftRight, run: () => setConvOpen(true) }
-      : { key: 'bud',  label: t('nav.budgets'),        Ic: PiggyBank,      run: () => setPage('budgets') },
+      : { ...planShortcut, Ic: planShortcut.key === 'bud' ? PiggyBank : planShortcut.Ic },
     { key: 'imp', label: t('home.quick.import'),  Ic: Upload, run: () => setPage('import') },
   ] : []
 
@@ -337,7 +344,7 @@ export default function Dashboard({ setPage }) {
   // sigue en Más y en Movimientos.
   const go = (page) => () => setPage?.(page)
   const roundActions = setPage ? [
-    { key: 'bud', label: t('nav.budgets'), Ic: Wallet, run: go('budgets') },
+    planShortcut,
     { key: 'goal', label: t('nav.goals'), Ic: Target, run: go('goals') },
     refOn
       ? { key: 'conv', label: t('home.quick.convert'), Ic: ArrowLeftRight, run: () => setConvOpen(true) }

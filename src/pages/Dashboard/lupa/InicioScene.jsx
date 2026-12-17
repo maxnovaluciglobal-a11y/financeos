@@ -31,6 +31,7 @@ import { Isotipo, Logotipo } from '../../../components/Logo.jsx'
 import HelpButton, { useHelpUnread } from '../../../components/help/HelpButton.jsx'
 import { openHelp } from '../../../components/help/helpCore.js'
 import { SCORE_LEVELS } from '../../../utils/financialScore.js'
+import { iqReady } from '../../../utils/iqReady.js'
 import { prevMonthOf } from '../dashboardModel.js'
 import { monthLabel } from '../../shared/constants.js'
 import HeroDetailSheet from '../HeroDetailSheet.jsx'
@@ -77,8 +78,16 @@ function BigNumber({ parts }) {
 
 
 // ── Cabecera de app ────────────────────────────────────────────────────────
-function IqChip({ healthScore, onOpen, t }) {
+// C-26 (18-dic-2026): hasta tener 1 ingreso y 3 gastos (utils/iqReady.js) el chip
+// no muestra número ni estado: solo «IQ», y su nombre accesible dice que aparece
+// con más datos.
+function IqChip({ healthScore, ready = true, onOpen, t }) {
   if (!healthScore) return null
+  if (!ready) return (
+    <button type="button" className={s.iq} onClick={onOpen} data-tour="home-iq" aria-label={t('iq.pending.aria')}>
+      <span className={s.iqTag} aria-hidden="true">IQ</span>
+    </button>
+  )
   const level = SCORE_LEVELS[healthScore.level] ? healthScore.level : 'attention'
   return (
     <button type="button" className={s.iq} data-level={level} onClick={onOpen} data-tour="home-iq"
@@ -192,7 +201,7 @@ export default function InicioScene({ series, pace: paceData, kpis, activeMonth,
           </button>
           <Logotipo size={30} title="moyiq" className={s.logo} style={{ color: 'var(--on-grad-text)' }} />
           <div className={s.headerEnd}>
-            <IqChip healthScore={healthScore} onOpen={onOpen ? () => onOpen('coach') : undefined} t={t} />
+            <IqChip healthScore={healthScore} ready={iqReady({ incomes, expenses })} onOpen={onOpen ? () => onOpen('coach') : undefined} t={t} />
             {onAsk && (
               <button type="button" className={s.askBtn} onClick={onAsk} aria-haspopup="dialog" aria-label={t('home.ask.open.aria')} data-tour="home-ask-btn">
                 <span className={s.askAvatar} aria-hidden="true"><Isotipo size={15} decorative style={{ color: 'var(--purple-700)' }} /></span>

@@ -41,9 +41,9 @@ describe('el Inicio en 5 bloques', () => {
 })
 
 describe('nada se pierde: todo a un toque desde Más', () => {
-  it('Más tiene Panorama (lectura del mes, IQ Score, análisis), Señales del mes y Pregúntale a moyiq', () => {
+  it('Más tiene Panorama (cabecera que abre el índice, F-12), Señales del mes y Pregúntale a moyiq', () => {
     for (const country of ['CL', 'AR', 'MX', 'US']) {
-      const ids = moreSections(country, {}).flatMap(s => s.items.map(i => i.id))
+      const ids = moreSections(country, {}).flatMap(s => [s.page, ...s.items.map(i => i.id)]).filter(Boolean)
       for (const id of ['panorama', 'coach', 'ask']) expect(ids, `${country}:${id}`).toContain(id)
     }
   })

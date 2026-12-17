@@ -39,6 +39,41 @@ export default function FeaturesScreen() {
         </div>
         <Switch checked={moduleOn(settings, 'investments')} labelledBy="settings-feat-investments" onChange={() => toggle('investments')} />
       </Setting>}
+      {/* Decisión 10 (18-dic-2026): con Inversiones encendido se pregunta UNA vez si
+          va en la barra (en lugar de Presupuestos). Es una pregunta en la misma
+          pantalla donde se encendió, no una hoja que salga sola: no compite con
+          las hojas automáticas (core/autoSheet.js). Respondida, queda como
+          interruptor para cambiarla cuando se quiera. */}
+      {canShowInvestments() && moduleOn(settings, 'investments') && <InvestTabSetting settings={settings} updateSettings={updateSettings} t={t} />}
     </div>
+  )
+}
+
+// settings.investTab: undefined = sin preguntar · true = en la barra · false = "Ahora no".
+export function InvestTabSetting({ settings, updateSettings, t }) {
+  const set = (v) => updateSettings({ ...settings, investTab: v })
+  if (settings.investTab === undefined) {
+    return (
+      <div role="group" aria-labelledby="settings-feat-investtab-ask" data-testid="invest-tab-ask"
+        style={{ ...srow, flexDirection: 'column', alignItems: 'stretch', borderBottom: 'none', borderTop: '0.5px solid var(--brd)' }}>
+        <div>
+          <div style={slbl} id="settings-feat-investtab-ask">{t('settings.features.investTab.ask')}</div>
+          <div style={ssub}>{t('settings.features.investTab.sub')}</div>
+        </div>
+        <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+          <button type="button" className="fos-btn-primary" style={{ width: 'auto', flex: 1 }} onClick={() => set(true)}>{t('settings.features.investTab.yes')}</button>
+          <button type="button" className="fos-btn-secondary" style={{ width: 'auto', flex: 1 }} onClick={() => set(false)}>{t('settings.features.investTab.notNow')}</button>
+        </div>
+      </div>
+    )
+  }
+  return (
+    <Setting id="investTab" style={{ ...srow, borderBottom: 'none', borderTop: '0.5px solid var(--brd)' }}>
+      <div>
+        <div style={slbl} id="settings-feat-investtab">{t('settings.features.investTab')}</div>
+        <div style={ssub}>{t('settings.features.investTab.sub')}</div>
+      </div>
+      <Switch checked={settings.investTab === true} labelledBy="settings-feat-investtab" onChange={() => set(settings.investTab !== true)} />
+    </Setting>
   )
 }

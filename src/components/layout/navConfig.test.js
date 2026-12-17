@@ -38,36 +38,45 @@ describe('activeTabFor (R04, Inicio v2): cada página enciende una de las 3 pest
   })
 })
 
-import { moreSections, PANORAMA_PAGES, navItemVisible } from './navConfig.js'
+import { moreSections, PANORAMA_PAGES, navItemVisible, MORE_MAX_ROWS, REACHED_ELSEWHERE } from './navConfig.js'
 
 const COUNTRIES = ['CL', 'VE', 'AR', 'MX', 'CO', 'PE', 'EC', 'ES', 'PT', 'DE', 'US']
 const flat = (secs) => secs.flatMap(g => g.items.flatMap(i => [i.id, ...(i.items || []).map(x => x.id)]))
 
-describe('"Más" (poda P1, Inicio v2, revisión 17-dic): 4 grupos, ≤ 14 filas, nada inalcanzable', () => {
-  it('4 grupos en orden: Mi dinero · Análisis · Herramientas · Cuenta', () => {
-    expect(moreSections('CL').map(g => g.sec)).toEqual(['more.sec.money', 'more.sec.panorama', 'nav.sec.tools', 'nav.sec.account'])
-    expect(moreSections('CL')[0].items.map(i => i.id)).toEqual(['goals', 'debts', 'recurring', 'income', 'import'])
+describe('"Más" (poda P1, Inicio v2, revisión 17 y 18-dic): 4 grupos, ≤ 15 filas, nada inalcanzable', () => {
+  it('4 grupos en orden: Mi dinero · Panorama · Herramientas · Cuenta; Ingresos ya no es fila (F-13)', () => {
+    expect(moreSections('CL').map(g => g.sec)).toEqual(['more.sec.money', 'nav.panorama', 'nav.sec.tools', 'nav.sec.account'])
+    expect(moreSections('CL')[0].items.map(i => i.id)).toEqual(['goals', 'debts', 'recurring', 'import'])
+    for (const cc of COUNTRIES) expect(flat(moreSections(cc, {})), cc).not.toContain('income')
   })
 
-  it('como mucho 14 filas en cualquier país, con todos los módulos encendidos', () => {
+  it('como mucho 15 filas en cualquier país, con todos los módulos encendidos', () => {
+    expect(MORE_MAX_ROWS).toBe(15)
     for (const cc of COUNTRIES) {
       const rows = moreSections(cc, {}).reduce((n, g) => n + g.items.length, 0)
-      expect(rows, cc).toBeLessThanOrEqual(14)
+      expect(rows, cc).toBeLessThanOrEqual(MORE_MAX_ROWS)
     }
   })
 
-  it('Señales del mes y Pregúntale a moyiq están a un toque, en Análisis (P-04, F-02)', () => {
+  it('F-12: la cabecera Panorama abre el índice y Señales, Patrimonio, Cierre del mes y Reportes son filas directas', () => {
     for (const cc of COUNTRIES) {
-      const an = moreSections(cc, {}).find(g => g.sec === 'more.sec.panorama').items
-      expect(an.map(i => i.id), cc).toEqual(['panorama', 'coach', 'ask'])
-      expect(an.find(i => i.id === 'ask').action).toBe('ask')
+      const pano = moreSections(cc, {}).find(g => g.sec === 'nav.panorama')
+      expect(pano.page, cc).toBe('panorama')
+      expect(pano.items.map(i => i.id), cc).toEqual(['coach', 'networth', 'cashflow', 'reports', 'ask'])
+      expect(pano.items.find(i => i.id === 'ask').action).toBe('ask')
+      expect(pano.items.find(i => i.id === 'cashflow').lb).toBe('nav.projection')
     }
+  })
+
+  it('Ingresos sigue alcanzable desde Movimientos (REACHED_ELSEWHERE)', () => {
+    expect(REACHED_ELSEWHERE.income).toBe('movements')
+    expect(activeTabFor('income')).toBe('movements')
   })
 
   it('cada ítem del NAV de cada país es pestaña, fila, hoja del país o Panorama', () => {
     for (const cc of COUNTRIES) {
       const ids = flat(moreSections(cc, {}))
-      const reach = new Set([...TAB_IDS, ...ids, ...PANORAMA_PAGES, 'dashboard'])
+      const reach = new Set([...TAB_IDS, ...ids, ...PANORAMA_PAGES, ...Object.keys(REACHED_ELSEWHERE), 'panorama', 'dashboard'])
       for (const it_ of ALL_ITEMS.filter(i => navItemVisible(i, cc, {}))) {
         expect(reach.has(it_.id), `${cc}:${it_.id}`).toBe(true)
       }
@@ -139,8 +148,11 @@ describe('módulo Inversiones en "Más"', () => {
     expect(it_).toBeDefined()
     expect(showProChip(it_, 'starter')).toBe(false)
   })
-  it('≤ 14 filas en todo país y toda combinación de módulos', () => {
-    for (const cc of COUNTRIES) for (const st of STATES) expect(rowsOf(cc, st), `${cc} ${JSON.stringify(st)}`).toBeLessThanOrEqual(14)
+  it('≤ 15 filas en todo país y toda combinación de módulos, también con Inversiones en la barra', () => {
+    for (const cc of COUNTRIES) for (const st of STATES) {
+      expect(rowsOf(cc, st), `${cc} ${JSON.stringify(st)}`).toBeLessThanOrEqual(MORE_MAX_ROWS)
+      expect(rowsOf(cc, { ...st, investTab: true }), `${cc} tab ${JSON.stringify(st)}`).toBeLessThanOrEqual(MORE_MAX_ROWS)
+    }
   })
   // I-5 (benchmark/05-coherencia-360): un mismo destino no cambia de lugar según el país.
   it('encendido: Inversiones está en Herramientas en TODO país y toda combinación de módulos', () => {
@@ -151,7 +163,7 @@ describe('módulo Inversiones en "Más"', () => {
   })
   it('nada desaparece: cada ítem visible del NAV sigue alcanzable con cualquier combinación de módulos', () => {
     for (const cc of COUNTRIES) for (const st of STATES) {
-      const reach = new Set([...TAB_IDS, ...flat(moreSections(cc, st)), ...PANORAMA_PAGES, 'dashboard'])
+      const reach = new Set([...TAB_IDS, ...flat(moreSections(cc, st)), ...PANORAMA_PAGES, ...Object.keys(REACHED_ELSEWHERE), 'panorama', 'dashboard'])
       for (const it_ of ALL_ITEMS.filter(i => navItemVisible(i, cc, st))) {
         expect(reach.has(it_.id), `${cc} ${JSON.stringify(st)}: ${it_.id}`).toBe(true)
       }
@@ -160,7 +172,7 @@ describe('módulo Inversiones en "Más"', () => {
   it('AR con todo encendido: calculadora a un toque, Inflación, Propiedades y Modo asesor directos (opción D liberó la fila de Presupuestos)', () => {
     const tools = moreSections('AR', on).find(g => g.sec === 'nav.sec.tools').items
     expect(tools.map(i => i.id)).toEqual(['multidolar', 'inflacion', 'projects', 'advisor', 'investments'])
-    expect(rowsOf('AR', on)).toBe(14)
+    expect(rowsOf('AR', on)).toBe(15)
   })
   it('AR sin Propiedades: Modo asesor y "Activar más funciones" quedan directos; Inflación sigue directa', () => {
     const st = { modules: { properties: false, advisor: true, investments: true } }
@@ -177,9 +189,8 @@ describe('módulo Inversiones en "Más"', () => {
     for (const cc of COUNTRIES.filter(c => c !== 'AR')) for (const st of STATES) {
       const tools = moreSections(cc, st).find(g => g.sec === 'nav.sec.tools')?.items || []
       expect(tools.map(i => i.id), cc).not.toContain('moreTools')
-      const ids = flat(moreSections(cc, st))
       if (st.modules.advisor) expect(moreSections(cc, st).find(g => g.sec === 'nav.sec.tools').items.map(i => i.id), cc).toContain('advisor')
-      expect(ids).toContain('panorama')
+      expect(moreSections(cc, st).find(g => g.sec === 'nav.panorama').page).toBe('panorama')
     }
   })
   it('el riel de escritorio lo muestra solo encendido', () => {

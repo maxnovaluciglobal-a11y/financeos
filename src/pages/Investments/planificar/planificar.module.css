@@ -143,3 +143,23 @@
 .setRow { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .setTxt { flex: 1; min-width: 0; margin: 0; font-size: var(--t-footnote); line-height: 1.45; color: var(--tm); font-variant-numeric: tabular-nums; }
 .setRow > button { flex: 0 0 auto; }
+
+/* "3 formas de repartir" (18-dic-2026): tarjetas que se tocan; ninguna viene
+   elegida. La elegida, con borde de tinta (como .pick). */
+.ways { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 640px) { .ways { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } }
+.way {
+  display: flex; flex-direction: column; gap: 8px; min-height: 44px; padding: 12px 14px; border: 1px solid var(--brd); border-radius: 14px;
+  background: var(--sur); color: var(--tx); font: inherit; text-align: left; cursor: pointer;
+}
+.way[aria-pressed="true"] { border-color: var(--tx); background: var(--fill); box-shadow: inset 0 0 0 1px var(--tx); }
+.way:focus-visible { outline: 2px solid var(--focus, var(--tx)); outline-offset: 2px; }
+.wayHead { display: flex; flex-direction: column; gap: 2px; }
+.wayTitle { font-size: var(--t-subhead); font-weight: 600; color: var(--tx); }
+.wayHint { font-size: var(--t-footnote); color: var(--th); line-height: 1.4; }
+.wayRows { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.wayRow { display: inline-flex; gap: 6px; font-size: var(--t-footnote); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wayTicker { color: var(--tm); }
+.wayAmt { color: var(--tx); font-weight: 600; }
+.wayFoot { font-size: var(--t-footnote); font-weight: 600; color: var(--tx); text-decoration: underline; text-underline-offset: 2px; }
+.way[aria-pressed="true"] .wayFoot { text-decoration: none; }

@@ -10,7 +10,9 @@ import { useT } from '../../i18n/useT.js'
 import { Card, CardHeader, PageHeader, Empty } from '../../components/ui/index.jsx'
 import NoteFold from '../../components/ui/NoteFold.jsx'
 import { fmtMoney as fmtMoneyRaw, currencySymbol } from '../../utils/index.js'
-import { netWorthOverlapNote } from '../../utils/investNetWorth.js'
+import { portfolioInNetWorth } from '../../utils/investNetWorth.js'
+import { isInvestedGoal } from '../../utils/netWorth.js'
+import { Switch } from '../Settings/settingsUi.jsx'
 import { useNetWorth } from '../../hooks/useNetWorth.js'
 import InvestLine from './InvestLine.jsx'
 import CountUp from '../../components/CountUp.jsx'
@@ -21,12 +23,15 @@ import { Suspense } from 'react'
 import LoyaltyCard from './LoyaltyCard.jsx'
 
 export default function NetWorth() {
-  const { settings } = useApp()
+  const { settings, goals, updateGoal } = useApp()
   const { t } = useT()
   const sym = currencySymbol(settings.currency, settings.language)
   // Ocultar montos (T13): fmtMoney enmascara cuando settings.hideAmounts está activo.
   const { m } = useMoney()
   const fmtMoney = (n, s) => m(fmtMoneyRaw(n, s))
+
+  // Metas con ahorro: candidatas a "Está invertido" (F-34).
+  const savedGoals = (goals || []).filter(g => (Number(g?.saved) || 0) > 0)
 
   // Cálculo compartido (mismo que usa el resumen en Reportes/PDF)
   const { inv, nw } = useNetWorth()
@@ -73,11 +78,10 @@ export default function NetWorth() {
               <Row label={t('networth.propsPositive')} value={Math.max(0, propertiesNet)} sym={sym} color="var(--pos)" />
               <Row label={t('networth.receivables')} value={receivablesPending} sym={sym} color="var(--pos)" />
               {inv && <InvestLine inv={inv} sym={sym} />}
-              {/* I-17: metas y portafolio suman al mismo total; hasta las metas vinculadas (F9), se dice. */}
-              {netWorthOverlapNote({ savedInGoals }, inv) && (
-                <div data-testid="networth-invest-overlap" style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', lineHeight: 1.5, padding: '2px 0 4px' }}>
-                  {t('networth.investments.overlap')}
-                </div>
+              {/* F-34 (18-dic-2026): en lugar del aviso de doble conteo, un interruptor
+                  "Está invertido" por meta; la marcada sale del total (utils/netWorth.js). */}
+              {portfolioInNetWorth(inv) && savedGoals.length > 0 && (
+                <InvestedGoals goals={savedGoals} sym={sym} t={t} onToggle={(g) => updateGoal?.({ ...g, inInvestments: !isInvestedGoal(g) })} />
               )}
               <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 10, marginTop: 6, borderTop: '.5px solid var(--brd)' }}>
                 <span style={{ fontSize: 'var(--t-footnote)', fontWeight: 600, color: 'var(--tx)' }}>{t('networth.totalAssets')}</span>
@@ -118,6 +122,26 @@ function Row({ label, value, sym, color }) {
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '5px 0' }}>
       <span style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)' }}>{label}</span>
       <span style={{ fontSize: 'var(--t-footnote)', fontWeight: 600, fontFamily: 'var(--num)', color }}><Money>{fmtMoney(value, sym)}</Money></span>
+    </div>
+  )
+}
+
+// F-34: una fila por meta con ahorro, con su interruptor. Persistido en la meta.
+function InvestedGoals({ goals, sym, t, onToggle }) {
+  const { m } = useMoney()
+  return (
+    <div data-testid="networth-invested-goals" style={{ padding: '8px 0 4px', borderTop: '.5px solid var(--brd)', marginTop: 4 }}>
+      <div style={{ fontSize: 'var(--t-footnote)', fontWeight: 600, color: 'var(--tx)', fontFamily: 'var(--sans)' }}>{t('networth.goalsInvested.title')}</div>
+      <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', lineHeight: 1.5, marginBottom: 2 }}>{t('networth.goalsInvested.sub')}</div>
+      {goals.map(g => (
+        <div key={g.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <span style={{ minWidth: 0, fontSize: 'var(--t-footnote)', color: 'var(--tx)', fontFamily: 'var(--sans)' }}>
+            {g.name} · <span className="num" style={{ color: 'var(--th)' }}><Money>{m(fmtMoneyRaw(Number(g.saved) || 0, sym))}</Money></span>
+            <span style={{ display: 'block', color: 'var(--th)' }}>{t('networth.goalInvested')}</span>
+          </span>
+          <Switch checked={isInvestedGoal(g)} label={t('networth.goalInvested.aria', { goal: g.name })} onChange={() => onToggle(g)} />
+        </div>
+      ))}
     </div>
   )
 }

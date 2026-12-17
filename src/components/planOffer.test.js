@@ -61,9 +61,13 @@ describe.each(LANGS)('LicenseGate · %s', (lang) => {
     expect(out).not.toMatch(/Requiere tarjeta|Card required|Exige cartão|Karte erforderlich/)
   })
 
-  it('el anual viene preseleccionado y el precio grande es el mensual equivalente (US$ 3,33)', () => {
+  // C-21 (18-dic-2026): el precio grande es el que se cobra (anual) con el equivalente
+  // por mes debajo, mismo formato que ProGate, Ajustes y la landing.
+  it('el anual viene preseleccionado: "US$ 39,99/año" y "(US$ 3,33/mes)"', () => {
     const html = renderGate(lang)
     const out = text(html)
+    expect(out).toContain(t(lang, 'billing.price.annual', { y: ANNUAL_PRICE[lang] }))
+    expect(out).toContain(t(lang, 'billing.price.annualPerMonth', { pm: PERIOD_PRICE[lang] }))
     expect(out).toContain(`US$ ${PERIOD_PRICE[lang]}`)
     expect(out).not.toContain(`US$ ${MONTHLY_PRICE[lang]}`)
     const annualLabel = `${t(lang, 'billing.period.annual')} ${t(lang, 'billing.period.save', { pct: fmtPctPoints(33) })}`
@@ -91,6 +95,10 @@ describe.each(LANGS)('Tarjeta de Pro en Ajustes · %s', (lang) => {
       expect(out).not.toMatch(/\b(billing|licenseGate|settings|proTrial)\.[a-zA-Z]+/)
     } finally { globalThis.__TRIAL_ELIGIBLE = false }
   })
+  it('muestra el precio con el formato único (anual por defecto)', () => {
+    const out = text(renderCard(lang))
+    expect(out).toContain(`${t(lang, 'billing.price.annual', { y: ANNUAL_PRICE[lang] })} ${t(lang, 'billing.price.annualPerMonth', { pm: PERIOD_PRICE[lang] })}`)
+  })
   it('si ya usó la prueba (o pagó), solo la compra, sin prometer prueba', () => {
     const out = text(renderCard(lang))
     expect(out).toContain(t(lang, 'menu.upgrade.title'))
@@ -109,6 +117,11 @@ describe.each(LANGS)('ProGate · %s', (lang) => {
       expect(out).toContain(trialUiDict.lookup(lang, 'proTrial.orBuy'))
       expect(out).toContain(t(lang, 'menu.upgrade.title'))
     } finally { globalThis.__TRIAL_ELIGIBLE = false }
+  })
+  it('el precio sigue al selector con el formato único (anual por defecto)', () => {
+    const out = text(renderProGate(lang))
+    expect(out).toContain(`${t(lang, 'billing.price.annual', { y: ANNUAL_PRICE[lang] })} ${t(lang, 'billing.price.annualPerMonth', { pm: PERIOD_PRICE[lang] })}`)
+    expect(out).not.toMatch(/Desde US\$|From US\$|A partir de US\$|Ab US\$/)
   })
   it('sin prueba disponible: solo la compra', () => {
     const out = text(renderProGate(lang))

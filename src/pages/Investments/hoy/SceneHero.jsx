@@ -39,6 +39,24 @@ export function heroSentence(dep, money) {
   return parts.length ? parts : null
 }
 
+// P-02 (18-dic-2026, Walter): UNA frase principal según el período del
+// selector 1M/1A/Todo ("En el último año: −2,2 %") y debajo, más chica, la
+// ganancia total desde que empezaste y el cambio de hoy (las cifras y los
+// nombres de heroSentence, sin cálculo nuevo). Sin el cambio del período
+// (historial cargando, corto o con error), la principal es la ganancia total.
+// period: { range, pct } o null. → { main: { k, v }, sub: [{ k, v }] } o null.
+export function heroLines(dep, money, period = null) {
+  const parts = heroSentence(dep, money)
+  if (!parts) return null
+  const gain = parts.find(x => x.k === 'invest.hero.sum.gain')
+  const rest = parts.filter(x => x !== gain)
+  if (period && Number.isFinite(period.pct)) {
+    const main = { k: `invest.hero.period.${period.range}`, v: { pct: fmtPct(period.pct, { signed: true }) } }
+    return { main, sub: [...(gain ? [{ k: 'invest.hero.since', v: gain.v }] : []), ...rest] }
+  }
+  return { main: parts[0], sub: parts.slice(1) }
+}
+
 // "Cómo se reparte": las posiciones más grandes, el resto en "Otros" y el
 // efectivo sin invertir. Los colores son decorativos: la leyenda dice cada
 // nombre y su porcentaje.

@@ -53,7 +53,7 @@ describe('textos de Siguiendo', () => {
       'fl.disc.list.mexico', 'fl.disc.filters', 'fl.disc.meta', 'fl.cmp.chartSummary', 'fl.cmp.c.pair', 'fl.sugg.pct', 'fl.rsi.mid', 'fl.disc.follow', 'fl.sheet.level',
       'fl.list.addBtn', 'fl.cmp.period', 'fl.al.sum.assets', 'fl.sheet.edit', 'fl.disc.trend', 'fl.col.trend', 'fl.col.asset', 'fl.sheet.existing', 'fl.cmp.c.corr', 'fl.disc.failed',
       'fl.trend.all', 'fl.cell.calc', 'fl.find.follow', 'fl.pick.title', 'fl.al.pause', 'fl.disc.list.brasil', 'fl.disc.followT', 'fl.disc.csv', 'fl.cmp.p.3M', 'fl.cmp.p.6M', 'fl.cmp.c.sharpe',
-      'fl.row.countOne', 'fl.bar.alert', 'fl.what.emerging', 'fl.what.bankCl', 'fl.what.bankMx'])
+      'fl.row.countOne', 'fl.bar.alert', 'fl.what.emerging', 'fl.what.bankCl', 'fl.what.bankMx', 'fl.disc.filterBtn'])
     expect(Object.keys(es).filter(k => !same.has(k) && pt[k] === es[k])).toEqual([])
   })
   it('sin consejos de compra o venta; aviso de datos en Comparar', () => {

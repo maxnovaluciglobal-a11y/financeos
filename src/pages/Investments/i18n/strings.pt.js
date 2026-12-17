@@ -593,4 +593,9 @@ export default {
   "invest.hero.plan.title": "Seu plano de compras hoje",
   "invest.hero.plan.countOne": "{n} de {m} compras planejadas está hoje com o preço na média ou abaixo dela",
   "invest.hero.plan.countMany": "{n} de {m} compras planejadas estão hoje com o preço na média ou abaixo dela",
+  // Tarjeta de Resumen (P-02, 18-dic-2026): una frase principal por período y, debajo, la ganancia total.
+  "invest.hero.period.1M": "No último mês: {pct}",
+  "invest.hero.period.1A": "No último ano: {pct}",
+  "invest.hero.period.MAX": "Em todo o período: {pct}",
+  "invest.hero.since": "Ganho total desde que você começou: {v} ({pct})",
 }

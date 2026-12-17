@@ -16,12 +16,14 @@ describe('categoryState (UI-M5): estado en palabras por categoría', () => {
     expect(categoryState(99.99, 100)).toBe('near')
     expect(categoryState(100.01, 100)).toBe('over')
   })
-  it('revisión 30-nov #6: gastado justo el límite dice "Al límite", no "Cerca del límite"', () => {
+  // F-10 (18-dic-2026): justo en el límite sigue siendo su propio estado, pero
+  // su etiqueta es la de la escala única ("Atención"), no "Al límite".
+  it('revisión 30-nov #6: gastado justo el límite es "full" y se nombra con la escala única', () => {
     expect(categoryState(950000, 950000)).toBe('full')
     expect(categoryState(100.004, 100)).toBe('full')
     expect(CATEGORY_STATE_TONE.full).toBe('warn')
     for (const d of [es, en, pt, de]) expect(typeof d['budgets.state.full']).toBe('string')
-    expect(es['budgets.state.full']).toBe('Al límite')
+    expect(es['budgets.state.full']).toBe('Atención')
   })
 })
 

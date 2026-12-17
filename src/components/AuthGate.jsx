@@ -19,6 +19,7 @@ import { isCaptchaError } from '../core/turnstile.js'
 import { trackEvent, onceEvent } from '../utils/webAnalytics.js'
 import { isFreshDevice } from '../core/deviceOwner.js'
 import { authTabFromSearch, stashOpenForOAuth, stashOpenForSignup, clearSignupStash, authLinkErrorFrom, bootAuthLinkError, urlWithoutAuthError } from '../utils/deepLink.js'
+import { readDemoEmail, clearDemoEmail } from '../demo/demoEmail.js'
 
 const LEGAL_URLS = {
   es: { terms: 'https://moyiq.app/terms.html', privacy: 'https://moyiq.app/privacy.html' },
@@ -115,7 +116,9 @@ export default function AuthGate({ onAuthenticated }) {
   // 'login' | 'signup' (?open=signup de un correo, ?signup de la landing; en la
   // app de tienda recién instalada, sin cuenta previa en el dispositivo, C-15).
   const [tab, setTab] = useState(() => authTabFromSearch(window.location.search, window.location.hash, { newInstall: isNativeApp() && isFreshDevice() }))
-  const [email, setEmail] = useState('')
+  // C-27: quien viene del demo en este navegador encuentra su correo ya escrito en
+  // «Crear cuenta» (solo local, demo/demoEmail.js; no sale de acá hasta que envía).
+  const [email, setEmail] = useState(() => (tab === 'signup' ? readDemoEmail() : ''))
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -171,6 +174,7 @@ export default function AuthGate({ onAuthenticated }) {
       setError(friendlyError(t, result.error))
       return
     }
+    clearDemoEmail()
     if (result.data?.session) clearSignupStash()
     if (tab === 'signup' && !result.data?.session) {
       // Supabase nunca revela si un email ya está registrado (protección

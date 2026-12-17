@@ -15,7 +15,7 @@ import { createSampleMarketApi } from '../../../demo/demoMarketApi.js'
 import { DISCOVER_SAMPLE_TICKERS, discoverSample, sampleQuote } from '../../../demo/demoInvestAsset.js'
 import { ASSET_INFO, WHAT_KEYS, assetName, assetWhatKey } from './assetInfo.js'
 import { ruleStatusText } from './ListPane.jsx'
-import { DiscoverList, ListChips } from './DiscoverPane.jsx'
+import { DiscoverList, ListFilter } from './DiscoverPane.jsx'
 import { alertCountText, alertSentence, alertSentences, alertsSummaryText } from './AlertParts.jsx'
 import { ListEarningsView } from './ListEarnings.jsx'
 
@@ -133,12 +133,16 @@ describe('Descubrir: nombre y una línea para cada activo de cada lista', () => 
       expect(out).not.toMatch(/Hoy|hoy\s*—/)
     }
   })
-  it('las listas en una fila de chips: grupo con nombre, la elegida marcada', () => {
-    const html = renderToStaticMarkup(h(ListChips, { t, lists: DISCOVER_LISTS, value: 'bonds', onPick: noop }))
-    expect(html).toContain(`role="group" aria-label="${t('fl.disc.lists')}"`)
-    expect((html.match(/<button /g) || []).length).toBe(DISCOVER_LISTS.length)
-    expect((html.match(/aria-pressed="true"/g) || []).length).toBe(1)
-    expect(html).toMatch(/aria-pressed="true"[^>]*>Bonos</)
+  it('las listas detrás de un solo control "Filtrar: … ▾" que abre una hoja (P-05, 18-dic): sin tercera fila de píldoras', () => {
+    const html = renderToStaticMarkup(h(ListFilter, { t, lists: DISCOVER_LISTS, value: 'etfBroad', onPick: noop }))
+    expect((html.match(/<button /g) || []).length).toBe(1)
+    expect(html).toContain('aria-haspopup="dialog"')
+    expect(text(html)).toBe('Filtrar: ETF amplios')
+    expect(html).not.toContain('aria-pressed')
+    expect(text(renderToStaticMarkup(h(ListFilter, { t, lists: DISCOVER_LISTS, value: 'custom', onPick: noop })))).toBe('Filtrar: tus símbolos')
+    for (const [lang, d] of Object.entries(L)) {
+      for (const k of ['fl.disc.filterBtn', 'fl.disc.filterNone', 'fl.disc.filterCustom', 'fl.disc.filterClose']) expect(d[k], `${lang} ${k}`).toBeTruthy()
+    }
   })
   it('la introducción cabe en una línea y sigue diciendo que no son recomendaciones', () => {
     expect(es['fl.disc.intro']).toBe('Listas fijas de activos conocidos, iguales para todos. No son recomendaciones.')

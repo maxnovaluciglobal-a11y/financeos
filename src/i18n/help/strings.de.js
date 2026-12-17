@@ -38,7 +38,7 @@ export default {
     "tour.inc.kpis.title": "Ihre Einnahmen im Monat",
     "tour.inc.kpis.body": "Monatssumme, Anzahl der Einträge und Durchschnitt.",
     "tour.inc.form.title": "Einnahme erfassen",
-    "tour.inc.form.body": "Quelle, Betrag und Datum. Zusammen mit den Ausgaben sehen Sie sie unter Buchungen.",
+    "tour.inc.form.body": "Öffnet „+“ mit bereits gewählter Einnahme: Betrag, Kategorie und Datum. Zusammen mit den Ausgaben sehen Sie sie unter Buchungen.",
     "tour.bud.split.title": "Aufteilung des Einkommens",
     "tour.bud.split.body": "Wie viel der Einnahmen in Budgets, ins Sparen und unverteilt geht. Tippen Sie, um die Aufteilung zu öffnen.",
     "tour.debt.kpis.title": "Was Sie schulden",

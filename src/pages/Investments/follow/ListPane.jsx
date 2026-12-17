@@ -11,6 +11,8 @@
 // del símbolo; el estado de tu regla dice su media ("A 1,5 % de su media de
 // 200 días"); cada alerta va en palabras y sin recortar debajo de la fila, con
 // el botón "1 alerta"; "Seguir", "Alerta" y "Comparar" en una sola fila.
+// 18-dic-2026 (I-38): esa fila va arriba de todo (antes del título), sin
+// tarjeta morada: "Seguir" es la acción principal de la pantalla.
 // En Vista completa, además tendencia, RSI, MACD, volumen y rango de 52
 // semanas, con un año de cierres diarios (Invest renderWatch, :4379) y el
 // filtro por tendencia.
@@ -181,15 +183,10 @@ export default function ListPane({ t, d, full, demo = false, v3 = false, push, n
 
   return (
     <section className={s.section} aria-labelledby={`${id}-h`}>
-      <div className={`${s.sectionHead} ${f.head}`}>
-        <h2 id={`${id}-h`} className={s.sectionTitle} tabIndex={-1}>{t('fl.list.title')}</h2>
-        {rows.length > 0 && (
-          <button type="button" className={`${s.link} ${f.editBtn}`} onClick={() => setEditing(v => !v)}>
-            {editing ? t('fl.list.editDone') : t('fl.list.edit')}
-          </button>
-        )}
-      </div>
-      {/* Una sola fila de 320 a 390 px: la principal y dos secundarias compactas. */}
+      {/* I-38 (18-dic-2026, Walter): Mi lista no lleva tarjeta morada (excepción
+          documentada en hub/InvestHero.jsx); "Seguir", la acción principal (lima),
+          va arriba de todo, como el botón lima de las otras pestañas. Una sola
+          fila de 320 a 390 px: la principal y dos secundarias compactas. */}
       <div className={f.actions} role="group" aria-label={t('fl.bar.label')}>
         <button type="button" className={`${s.btn} ${s.btnPrimary} ${f.act}`} onClick={toggleAdd} aria-expanded={formOpen} aria-controls={`${id}-form`} disabled={empty}>
           <Plus size={16} strokeWidth={2.4} aria-hidden="true" />{t('fl.bar.follow')}
@@ -200,6 +197,14 @@ export default function ListPane({ t, d, full, demo = false, v3 = false, push, n
         <button type="button" className={`${s.btn} ${f.act}`} onClick={() => onCompare(d.watch.list)}>{t('fl.bar.compare')}</button>
       </div>
 
+      <div className={`${s.sectionHead} ${f.head}`}>
+        <h2 id={`${id}-h`} className={s.sectionTitle} tabIndex={-1}>{t('fl.list.title')}</h2>
+        {rows.length > 0 && (
+          <button type="button" className={`${s.link} ${f.editBtn}`} onClick={() => setEditing(v => !v)}>
+            {editing ? t('fl.list.editDone') : t('fl.list.edit')}
+          </button>
+        )}
+      </div>
       {formOpen && d.watch.phase !== 'error' && (
         <div id={`${id}-form`}>
           <FollowSearch t={t} inputId={`${id}-add`} held={held} watch={d.watch.list} demo={demo} busy={busy}

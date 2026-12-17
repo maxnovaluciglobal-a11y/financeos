@@ -14,6 +14,9 @@ import { useT } from '../../i18n/useT.js'
 import { localDateStr, fmtDecimal } from '../../utils/index.js'
 import { FACTOR_PAGE, prevMonthScore, prevMonthOf } from './dashboardModel.js'
 import DeltaLine from './DeltaLine.jsx'
+import { useAppOptional } from '../../context/AppContext.jsx'
+import { iqReady } from '../../utils/iqReady.js'
+import IqPending from '../../components/iq/IqPending.jsx'
 import s from './Home.module.css'
 
 const SCORE_KEY = 'fos_score_history'
@@ -49,7 +52,12 @@ function Sparkline({ history, color }) {
 // desde la entrega. Ajustar si el despliegue se atrasa.
 const SCORE_METHOD_NOTICE_UNTIL = new Date(2027, 1, 28).getTime()
 
-export default function ScoreCard({ healthScore, activeMonth, isCurrentMonth, setPage, compact = false, linkPage = 'panorama', linkLabelKey = 'home.score.viewPanorama' }) {
+// F-09 (18-dic-2026): el IQ abre SIEMPRE Señales del mes (antes la tarjeta
+// llevaba a Panorama y el chip del Inicio a Señales).
+export const IQ_TARGET = 'coach'
+export default function ScoreCard({ healthScore, activeMonth, isCurrentMonth, setPage, compact = false, linkLabelKey = 'panorama.grid.viewDiagnosis' }) {
+  const app = useAppOptional()
+  const linkPage = IQ_TARGET
   const { t } = useT()
   const [history, setHistory] = useState(() => {
     try { return JSON.parse(localStorage.getItem(SCORE_KEY) || '[]') } catch { return [] }
@@ -71,6 +79,14 @@ export default function ScoreCard({ healthScore, activeMonth, isCurrentMonth, se
   }, [healthScore?.score])
 
   if (!healthScore) return null
+  // C-26: sin datos suficientes, ni número ni estado.
+  if (app && !iqReady({ incomes: app.incomes, expenses: app.expenses })) {
+    return (
+      <button type="button" className={s.scoreRow} onClick={setPage ? () => setPage('coach') : undefined}>
+        <IqPending incomes={app.incomes} expenses={app.expenses} />
+      </button>
+    )
+  }
 
   // Variación vs. el último puntaje de un mes anterior. Solo en el mes en curso:
   // el historial es del calendario real, no del mes que se esté mirando.
@@ -116,6 +132,7 @@ export default function ScoreCard({ healthScore, activeMonth, isCurrentMonth, se
             <CountUp value={healthScore.score} format={(v) => Math.round(v)} duration={900} overshoot />
           </div>
           <div className={s.scoreOf}>/ 100</div>
+          <div className={s.scoreOf} data-testid="iq-subtitle">{t('score.subtitle')}</div>
         </div>
         <div className={s.scoreMeta}>
           <h2 id="home-score-title" className={s.scoreLabel} style={{ margin: 0 }}>

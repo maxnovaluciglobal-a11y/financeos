@@ -1,6 +1,8 @@
 // src/pages/More/index.jsx — pestaña "Más" del TabBar (antes "Menú", R11).
-// Poda P1 (30-oct-2026): 4 grupos con nombre y ≤ 10 filas (moreSections() en
-// navConfig.js): Mi dinero · Panorama · Herramientas · Cuenta. Arriba, la
+// Poda P1 (30-oct-2026): 4 grupos con nombre (moreSections() en navConfig.js,
+// tope MORE_MAX_ROWS): Mi dinero · Panorama · Herramientas · Cuenta. Desde el
+// 18-dic-2026 (F-12) la cabecera "Panorama" abre el índice y Señales,
+// Patrimonio, Cierre del mes y Reportes son filas directas. Arriba, la
 // cabecera de cuenta (email y plan; el estado del respaldo vive en Ajustes ›
 // Datos y en "Para hacer" del Inicio cuando está vencido). Al final, tema,
 // cerrar sesión, legales y versión.
@@ -135,7 +137,14 @@ export default function More({ setPage }) {
         .filter(g => g.items.length > 0)
         .map(g => (
         <div key={g.sec} className={s.group}>
-          <h2 className={s.groupTitle}>{t(g.sec)}</h2>
+          {/* F-12: la cabecera "Panorama" abre el índice; sus análisis van debajo como filas. */}
+          {g.page
+            ? <h2 className={s.groupTitle}>
+                <button type="button" className={s.groupLink} onClick={() => setPage(g.page)}>
+                  {t(g.sec)}<ChevronRight size={14} strokeWidth={2} aria-hidden="true" />
+                </button>
+              </h2>
+            : <h2 className={s.groupTitle}>{t(g.sec)}</h2>}
           <div className={s.list}>
             {g.items.map(it => (
               <button key={it.id} type="button" className={s.row} onClick={() => open(it)}

@@ -38,7 +38,7 @@ export default {
     "tour.inc.kpis.title": "Tus ingresos del mes",
     "tour.inc.kpis.body": "Total del mes, cuántos registros y el promedio.",
     "tour.inc.form.title": "Registra un ingreso",
-    "tour.inc.form.body": "Fuente, monto y fecha. Para verlo junto a los gastos, abre Movimientos.",
+    "tour.inc.form.body": "Abre el «+» con Ingreso ya elegido: monto, categoría y fecha. Para verlo junto a los gastos, abre Movimientos.",
     "tour.bud.split.title": "Reparto del ingreso",
     "tour.bud.split.body": "Cuánto del ingreso va a presupuestos, a ahorro y sin asignar. Tócalo para abrir el reparto.",
     "tour.debt.kpis.title": "Lo que debes",

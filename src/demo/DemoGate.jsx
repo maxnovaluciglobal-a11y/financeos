@@ -28,6 +28,7 @@ import BootSplash from '../components/ui/BootSplash.jsx'
 import Turnstile from '../components/Turnstile.jsx'
 import { isNativeApp } from '../native/platform.js'
 import { trackEvent } from '../utils/webAnalytics.js'
+import { saveDemoEmail } from './demoEmail.js'
 
 const LS_KEY = 'fnos_demo_gate_passed'
 
@@ -70,6 +71,8 @@ export default function DemoGate({ onPass }) {
       .then(token => registerDemoLead(cleanEmail, cleanNombre, consent, lang, token))
       .finally(() => {
         markPassed()
+        // C-27: solo en este navegador, para rellenar «Crear cuenta» (demo/demoEmail.js).
+        saveDemoEmail(cleanEmail)
         trackEvent('demo_gate_pass')
         setLoading(false)
         onPass()

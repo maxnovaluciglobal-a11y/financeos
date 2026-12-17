@@ -9,9 +9,17 @@
 //      calladas (HeroActions);
 //   4. el contenido; 5. los avisos legales al final.
 // Sin cálculos propios: quien la usa pasa las cifras ya formateadas.
+// sentenceSub (P-02, 18-dic-2026): una línea más chica bajo la oración (en
+// Resumen, la ganancia total desde que empezaste bajo la frase del período).
+// Excepción documentada (I-38, 18-dic-2026, Walter): Mercado › Mi lista y
+// Mercado › Noticias e índices NO llevan esta tarjeta morada. Son listas de
+// lo que sigues y del contexto del mercado, sin una cifra propia que poner
+// arriba. En Mi lista la acción principal ("Seguir", botón lima) va arriba de
+// la lista, como primera cosa de la pantalla (follow/ListPane.jsx); en
+// Noticias, el VIX y los índices (market/Market.jsx, ed7b9d0c).
 import s from './investHero.module.css'
 
-export default function InvestHero({ id, label, value, sub = null, sentence = null, chart = null, note = null, corner = null, tour }) {
+export default function InvestHero({ id, label, value, sub = null, sentence = null, sentenceSub = null, chart = null, note = null, corner = null, tour }) {
   const labelId = `${id}-label`
   return (
     <section className={s.hero} aria-labelledby={labelId} data-hero={id} data-tour={tour}>
@@ -22,6 +30,7 @@ export default function InvestHero({ id, label, value, sub = null, sentence = nu
       <div className={s.value}>{value}</div>
       {sub && <div className={s.sub}>{sub}</div>}
       {sentence && <p className={s.sentence}>{sentence}</p>}
+      {sentenceSub && <p className={s.sentenceSub}>{sentenceSub}</p>}
       {chart && <div className={s.chart}>{chart}</div>}
       {note && <p className={s.note}>{note}</p>}
     </section>

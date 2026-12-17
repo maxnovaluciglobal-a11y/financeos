@@ -10,6 +10,26 @@
 // `debts` puede venir mezclado (la store entera) o ya separado; `receivables`
 // es opcional. Un mismo registro nunca se cuenta dos veces (se une por id).
 import { splitDebts } from './debtDirection.js'
+import { portfolioInNetWorth } from './investNetWorth.js'
+
+// F-34 (decisión de Walter, 18-dic-2026): interruptor "Está invertido" por meta
+// en Patrimonio. Reemplaza el aviso "si parte del ahorro en metas ya está en
+// Inversiones, se cuenta dos veces": la persona marca la meta y su ahorro sale
+// del total MIENTRAS el portafolio sume al patrimonio (si no suma, sacarlo
+// haría desaparecer ese dinero). Se guarda en la meta (`inInvestments`).
+export const isInvestedGoal = (g) => g?.inInvestments === true
+
+export function excludeInvestedGoals(nw, inv) {
+  const x = Number(nw?.savedInvestedGoals) || 0
+  if (!(x > 0) || !portfolioInNetWorth(inv)) return { ...nw, goalsInInvestments: 0 }
+  return {
+    ...nw,
+    goalsInInvestments: x,
+    savedInGoals: nw.savedInGoals - x,
+    totalActivos: nw.totalActivos - x,
+    netWorth: nw.netWorth - x,
+  }
+}
 
 function byId(...lists) {
   const seen = new Map()
@@ -21,6 +41,8 @@ function byId(...lists) {
 export function calcNetWorth({ goals, debts, receivables, incomes, expenses, settings }) {
   const { owe, owed } = splitDebts(byId(debts, receivables))
   const savedInGoals = (goals || []).reduce((s, g) => s + (Number(g.saved) || 0), 0)
+  // F-34: lo ahorrado en metas marcadas "Está invertido" (ya está en Inversiones).
+  const savedInvestedGoals = (goals || []).filter(isInvestedGoal).reduce((s, g) => s + (Number(g.saved) || 0), 0)
   const pendingDebt  = owe.reduce((s, d) => s + (Number(d.balance) || 0), 0)
   const receivablesPending = owed.reduce((s, d) => s + Math.max(0, Number(d.balance) || 0), 0)
 
@@ -45,7 +67,7 @@ export function calcNetWorth({ goals, debts, receivables, incomes, expenses, set
   const totalActivos = savedInGoals + propsValueTotal + Math.max(0, propertiesNet) + receivablesPending
   const totalPasivos = pendingDebt + Math.max(0, -propertiesNet)
   return {
-    savedInGoals, propsValueTotal, propertiesNet, pendingDebt, receivablesPending,
+    savedInGoals, savedInvestedGoals, propsValueTotal, propertiesNet, pendingDebt, receivablesPending,
     totalActivos, totalPasivos,
     netWorth: totalActivos - totalPasivos,
     hasData: (goals?.length || 0) > 0 || owe.length > 0 || owed.length > 0 || propertiesNet !== 0 || propsValueTotal > 0,

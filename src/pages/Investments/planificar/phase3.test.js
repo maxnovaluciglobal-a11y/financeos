@@ -117,6 +117,26 @@ describe('Repartir un monto (Aportes con v3)', () => {
   const base = { pb, fmt, t, demo: true, view: 'esencial', capital: 20000, targets: null, onSavePlan: () => {}, onDeposit: () => {}, onTab: () => {} }
   const render = (props) => renderToStaticMarkup(h(Aportes, { ...base, ...props }))
 
+  it('3 formas de repartir (18-dic): con monto, tarjetas con montos y ninguna elegida; sin objetivos, "Define tus objetivos"', () => {
+    const html = render({ v3: true, stagger: false, onStagger: () => {}, arriveFree: true, arriveUsd: 9000, onGoTargets: () => {} })
+    const tx = text(html)
+    expect(tx).toContain('3 formas de repartir')
+    expect(tx).toContain('Mantener tu mezcla actual')
+    expect(tx).toContain('Partes iguales')
+    expect(tx).not.toContain('Acercarte a tus objetivos')
+    expect(tx).toContain('Define tus objetivos')
+    expect(html).not.toMatch(/data-way="[a-z]+"[^>]*aria-pressed="true"|aria-pressed="true"[^>]*data-way/)
+    expect(tx).toContain('US$5.400') // VOO, mezcla 60 %
+    expect(tx).toContain('US$4.500') // partes iguales
+    expect(tx).not.toMatch(/sugerid|recomendad/i)
+    // Con objetivos, la tercera tarjeta, tampoco elegida.
+    const withTg = text(render({ v3: true, stagger: false, onStagger: () => {}, arriveFree: true, arriveUsd: 9000, targets: { VOO: 50, QQQ: 50 } }))
+    expect(withTg).toContain('Acercarte a tus objetivos')
+    expect(withTg).toContain('Escribir mi reparto')
+    // Sin posiciones: estado vacío.
+    const empty = text(render({ v3: true, pb: { ...pb, positions: { rows: [], totals: { cost: 0, value: 0 } } }, arriveFree: true, arriveUsd: 9000 }))
+    expect(empty).toContain('Agrega una posición para ver cómo repartir.')
+  })
   it('fase apagada: la tarjeta de siempre, con el enlace a Tus tramos y sin interruptor', () => {
     const html = render({ onGoOpp: () => {} })
     expect(text(html)).toContain('Tu aporte mensual')
@@ -153,14 +173,12 @@ describe('Repartir un monto (Aportes con v3)', () => {
     expect(renderStagger).not.toHaveBeenCalled()
     expect(text(html)).not.toContain('TRAMOS')
   })
-  it('reparto de partida: hacia tus objetivos si hay; si no, vacío (sin 25/25/25/25 por defecto); nada sin posiciones', () => {
+  it('reparto de partida: siempre vacío, también con objetivos (18-dic: nada preseleccionado)', () => {
     const b = [{ t: 'VOO', valueUsd: 6000 }, { t: 'QQQ', valueUsd: 4000 }]
     expect(startAlloc([], { VOO: 50 })).toEqual([])
     expect(startAlloc(b, null)).toEqual([])
     expect(startAlloc(b, {})).toEqual([])
-    const tg = startAlloc(b, { VOO: 50, QQQ: 50 })
-    // QQQ está bajo su objetivo: recibe el monto.
-    expect(tg.find(a => a.t === 'QQQ')?.p).toBeGreaterThan(0)
+    expect(startAlloc(b, { VOO: 50, QQQ: 50 })).toEqual([])
   })
   it('"¿Cuánto podrías tener?" se oculta con un monto único (lo libre del capital o el efectivo) — 17-dic', () => {
     // Monto escrito a mano (o vacío): la proyección se ve.

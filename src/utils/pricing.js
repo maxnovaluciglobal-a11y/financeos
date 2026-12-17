@@ -61,6 +61,30 @@ export function annualPerMonth(pricing = config.pricing) {
   return Math.round((pricing.proAnnual / 12) * 100) / 100
 }
 
+// C-21 (18-dic-2026, decisión de Walter): el precio de Pro se lee igual en todas
+// las pantallas (pantalla de planes, ProGate, Ajustes) y en la landing, según el
+// selector de período:
+//   anual   → "US$ 39,99/año (US$ 3,33/mes)"
+//   mensual → "US$ 4,99/mes"
+// y debajo, la nota de renovación (RenewalNote). Este es el único formateador:
+// `main` es el precio que se cobra; `note` (solo anual) el equivalente por mes,
+// para las tarjetas que lo ponen en una segunda línea; `text`, todo junto.
+// `t` es el traductor de la pantalla (claves billing.price.*).
+export function proPriceVarsFor(lang = 'es', pricing = config.pricing) {
+  return { ...proPriceVars(lang, pricing), pm: formatPrice(annualPerMonth(pricing), lang) }
+}
+
+export function proPriceLabel(t, period, lang = 'es', pricing = config.pricing) {
+  const vars = proPriceVarsFor(lang, pricing)
+  if (period === 'monthly') {
+    const main = t('billing.price.monthly', vars)
+    return { main, note: '', text: main }
+  }
+  const main = t('billing.price.annual', vars)
+  const note = t('billing.price.annualPerMonth', vars)
+  return { main, note, text: `${main} ${note}` }
+}
+
 // Ahorro del anual frente a pagar 12 meses sueltos, en % entero (4.99 × 12 vs 39.99 = 33).
 export function annualSavingPct(pricing = config.pricing) {
   return Math.round((1 - pricing.proAnnual / (pricing.proMonthly * 12)) * 100)

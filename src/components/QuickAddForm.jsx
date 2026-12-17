@@ -48,6 +48,8 @@ import { withReview, quickAddNeedsReview } from '../utils/reviewFlags.js'
 import { registroAutomaticoHere } from '../utils/uiFlags.js'
 import { goalAcceptsSetAside } from '../utils/setAsideGoal.js'
 import { moduleOn } from '../utils/modules.js'
+import { propertyNames } from '../utils/properties.js'
+import PropertySelect from './PropertySelect.jsx'
 import { useSpeechEntry } from '../hooks/useSpeechEntry.js'
 import QuickLineField from './QuickLineField.jsx'
 import { navigateTo } from './quickAddBus.js'
@@ -140,6 +142,9 @@ function DateSegment({ date, setDate, t }) {
   )
 }
 
+// Nota escrita + nota de US$ (B4b), en ese orden.
+const joinNotes = (a, b) => [String(a || '').trim(), b].filter(Boolean).join(' · ')
+
 // prefill: alta que llegó por URL (utils/autoEntry.js, el Atajo de Apple Pay).
 // Solo rellena: guardar sigue siendo un toque de la persona.
 function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: externalAmountRef, autoFocus = false, stickySave = false, allowMoreDetails = false, allowSetAside = false, prefill = null, onDirtyChange }) {
@@ -178,6 +183,12 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
   const lineMode = useRef('text')                    // 'voice': la línea viene del dictado
   const [voiceHeard, setVoiceHeard] = useState('')   // lo que se escuchó, para confirmarlo a la vista
   const [intakeInfo, setIntakeInfo] = useState(null) // aviso del alta por URL
+  // F-13 (18-dic-2026): Ingresos se registra solo desde aquí, así que el "+"
+  // trae lo que tenía su formulario: propiedad (de la lista, F-33), nota y
+  // "es de inversión" (en los ingresos).
+  const [project, setProject] = useState('')
+  const [notes, setNotes] = useState('')
+  const [inv, setInv] = useState(false)
   const autoOn = registroAutomaticoHere()
   // ¿El usuario eligió la categoría a mano en esta apertura? La sugerencia
   // mientras escribe (B4a) nunca la pisa.
@@ -230,6 +241,7 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
     setUsdMode(false); setSuggestedMsg(''); catManual.current = false; setAutoCat(''); ruleCat.current = null
     setLine(''); setLineResult(null); lineFill.current = {}; lineMode.current = 'text'
     setVoiceHeard(''); setIntakeInfo(null)
+    setProject(''); setNotes(''); setInv(false)
     if (prefill && autoOn) applyPrefill(prefill)
     // lastMethod se lee al abrir; cambiarlo mientras el formulario está abierto no lo resetea
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -237,6 +249,9 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
 
   // Apartar (F-1): destinos = metas sin completar + "Apartado para invertir" (con
   // Inversiones encendido). Con uno solo, queda elegido.
+  const propsOn = moduleOn(settings || {}, 'properties')
+  const propNames = useMemo(() => (propsOn ? propertyNames({ settings, incomes, expenses }) : []), [propsOn, settings, incomes, expenses])
+
   const destinations = useMemo(() => {
     const out = (Array.isArray(goals) ? goals : []).filter(goalAcceptsSetAside)
       .map(g => ({ value: `goal:${g.id}`, dest: 'goal', goalId: g.id, label: g.name || t('qa.setAside.goal') }))
@@ -526,8 +541,8 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
     const data = type === 'expense'
       // Necesidad o Deseo según la categoría (policy.js); antes todo era
       // 'Necesidad' y la regla de deseos casi nunca se activaba.
-      ? { ...base, subcategory: '', method, type: defaultExpenseType(base.category), notes: usdNote, project: '' }
-      : { ...base, source: finalDesc, ...(usdNote ? { notes: usdNote } : {}) }
+      ? { ...base, subcategory: '', method, type: defaultExpenseType(base.category), notes: joinNotes(notes, usdNote), project: project || '' }
+      : { ...base, source: finalDesc, ...(joinNotes(notes, usdNote) ? { notes: joinNotes(notes, usdNote) } : {}), ...(project ? { project } : {}), ...(inv ? { inv: true } : {}) }
     // "Por revisar": lo que llegó por el Atajo de Apple Pay, otro enlace o el
     // dictado, guardado con la categoría que eligió la app (utils/review.js).
     const origin = intakeInfo ? (intakeInfo.source === 'applepay' ? 'applepay' : 'link')
@@ -901,6 +916,22 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
                 )
               })}
             </div>
+          )}
+
+          {/* Propiedad (F-33): de la lista, con el módulo Propiedades encendido y alguna creada. */}
+          {propsOn && propNames.length > 0 && (
+            <PropertySelect value={project} onChange={setProject} names={propNames} />
+          )}
+          {/* F-13: lo que traía el formulario de Ingresos. */}
+          {type === 'income' && (
+            <>
+              <input type="text" value={notes} onChange={e => setNotes(e.target.value)} placeholder={`${t('income.form.notes')} (${t('income.form.notesPh')})`}
+                aria-label={t('income.form.notes')} style={{ width: '100%', minHeight: 44, marginBottom: 8, textAlign: 'left' }} />
+              <label className={css.repeatLabel} style={{ marginBottom: 8 }}>
+                <input type="checkbox" checked={inv} onChange={e => setInv(e.target.checked)} />
+                {t('income.form.invCheck')}
+              </label>
+            </>
           )}
 
           {/* Se repite → movimiento fijo (con frecuencia). Toda la fila es el objetivo táctil. */}

@@ -1,8 +1,12 @@
 // src/components/ProTrialNotices.jsx — avisos de la prueba de 14 días de Pro sin
 // tarjeta (modelo A, 26-nov-2026). Uno a la vez (core/proTrial.js,
 // dueTrialNotice):
-//  - Después del onboarding: "Empieza 14 días de Pro gratis, sin tarjeta" con
-//    "Seguir con Starter" al mismo peso (mismo estilo de botón).
+//  - "Empieza 14 días de Pro gratis, sin tarjeta" con "Seguir con Starter" al
+//    mismo peso (mismo estilo de botón). Desde el 18-dic-2026 (C-09) la oferta
+//    del día del onboarding es el cierre de su paso 3 («Ir al inicio con 14 días
+//    de Pro»), y terminar el onboarding da esta hoja por vista: solo la ve, en
+//    una sesión posterior, una cuenta que ya había hecho el onboarding antes y
+//    nunca respondió la hoja.
 //  - Días 10 y 13: cuántos días quedan y qué herramientas de Pro usó.
 //  - Al terminar: "Volviste a Starter; tus datos siguen aquí".
 // App de tienda (native/storePolicy.js): sin oferta, sin recordatorios y sin

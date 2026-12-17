@@ -11,7 +11,7 @@ import Money, { useMoney } from '../../components/Money.jsx'
 import { IconAhorro } from '../../components/icons/Icons.jsx'
 import { useT } from '../../i18n/useT.js'
 import { fmtMoney, currentMonth } from '../../utils/index.js'
-import { calcNetWorth } from '../../utils/netWorth.js'
+import { calcNetWorth, excludeInvestedGoals } from '../../utils/netWorth.js'
 import { withInvest } from '../../utils/investNetWorth.js'
 import { useInvestPortfolio } from '../../hooks/useInvestPortfolio.js'
 import { useApp } from '../../context/AppContext.jsx'
@@ -31,7 +31,7 @@ export default function NetWorthCard({ goals, debts, receivables: receivablesPro
   const base = useMemo(() => calcNetWorth({ goals, debts, receivables, incomes, expenses, settings }),
     [goals, debts, receivables, incomes, expenses, settings])
   const { inv } = useInvestPortfolio()
-  const nw = useMemo(() => withInvest(base, inv), [base, inv])
+  const nw = useMemo(() => excludeInvestedGoals(withInvest(base, inv), inv), [base, inv])
   const month = currentMonth()
   const [history, setHistory] = useState(() => {
     try { return JSON.parse(localStorage.getItem(NW_KEY) || '[]') } catch { return [] }

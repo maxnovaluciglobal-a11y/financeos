@@ -48,6 +48,19 @@ describe('tokens de diseño (BRD-4, BRD-10)', () => {
     expect(hexVars(darkCss)).toEqual(up(TOKENS_DARK))
   })
 
+  it('texto de apoyo en 14 px o más y en rem (P-17, revisión integral 17-dic-2026)', () => {
+    const rem = (name) => {
+      const m = css.match(new RegExp(`${name}:\\s*([\\d.]+)rem`))
+      expect(m, `${name} en rem (sigue el tamaño de letra del teléfono)`).toBeTruthy()
+      return parseFloat(m[1]) * 16
+    }
+    expect(rem('--t-footnote')).toBeGreaterThanOrEqual(14)
+    expect(rem('--type-small')).toBeGreaterThanOrEqual(14)
+    expect(rem('--t-subhead')).toBeGreaterThanOrEqual(14)
+    // --t-caption (12) queda solo para pestañas, insignias y ejes: no baja más.
+    expect(rem('--t-caption')).toBeGreaterThanOrEqual(12)
+  })
+
   it('globals.css importa tokens.css y no define colores propios', () => {
     const g = readFileSync(join(HERE, 'globals.css'), 'utf8')
     expect(g).toMatch(/@import '\.\/tokens\.css';/)

@@ -11,6 +11,7 @@ export default {
   "settings.upgrade.title": "{days} days of Pro free, no card",
   "settings.upgrade.btn": "Start {days} days of Pro",
   "proTrial.tryFree": "Try {days} days free",
+  "proTrial.goHomeWithPro": "Go to dashboard with {days} days of Pro",
   "proTrial.title": "Three things to try in Pro",
   "proTrial.sub": "Each step is checked off when you open its screen.",
   "proTrial.step.cashflow": "Open Month-end outlook and see how your month closes",

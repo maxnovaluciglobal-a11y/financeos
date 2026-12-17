@@ -123,7 +123,36 @@ export const TAB_GOALS = 'goals'
 export const TAB_MENU = 'more'
 // Opción D (26-nov-2026, elegida por Walter): Inicio · Movimientos · [+] · Presupuestos · Más.
 // Presupuestos vuelve a ser pestaña; el "+" va al centro de la cápsula (TabBar.jsx).
+export const TAB_INVEST = 'investments'
 export const TAB_IDS = [TAB_HOME, TAB_MOVEMENTS, TAB_BUDGETS, TAB_MENU]
+
+// ── Inversiones en la barra (decisión 10 de Walter, 18-dic-2026) ───────────
+// Al encender el módulo Inversiones se pregunta una vez "¿Quieres Inversiones
+// en la barra de abajo?" (Ajustes › Funciones). Con "Sí" (settings.investTab
+// === true) Inversiones toma el lugar de Presupuestos en la barra; Presupuestos
+// sigue en "Más" (primera fila de Mi dinero) y en el atajo del Inicio. Sin
+// respuesta (undefined) o con "Ahora no" (false) la barra no cambia.
+export function investTabOn(settings) {
+  return settings?.investTab === true && moduleOn(settings, 'investments')
+}
+// Pestañas para estos ajustes (pura).
+export function tabIdsFor(settings) {
+  return investTabOn(settings)
+    ? [TAB_HOME, TAB_MOVEMENTS, TAB_INVEST, TAB_MENU]
+    : [TAB_HOME, TAB_MOVEMENTS, TAB_BUDGETS, TAB_MENU]
+}
+// TAB_IDS lo leen funciones puras de navegación (pageStack, usePageStack,
+// gateBack) en el momento de navegar. En vez de pasar los ajustes por todas,
+// Shell aplica la barra vigente a ESTE mismo arreglo en cada render; las
+// referencias de quien lo importó siguen sirviendo. Devuelve el arreglo.
+export function applyTabLayout(settings) {
+  const next = tabIdsFor(settings)
+  for (let i = 0; i < next.length; i++) TAB_IDS[i] = next[i]
+  TAB_IDS.length = next.length
+  return TAB_IDS
+}
+// ¿Presupuestos es pestaña con la barra vigente?
+export const budgetsIsTab = () => TAB_IDS.includes(TAB_BUDGETS)
 
 const MOVEMENT_PAGES = new Set(
   (NAV.find(g => g.sec === 'nav.sec.movements')?.items || []).map(it => it.id)
@@ -140,7 +169,9 @@ export function activeTabFor(page) {
   page = resolvePage(page).page
   if (!page || page === TAB_HOME) return TAB_HOME
   if (page === TAB_MOVEMENTS || MOVEMENT_PAGES.has(page)) return TAB_MOVEMENTS
-  if (page === TAB_BUDGETS) return TAB_BUDGETS
+  if (page === TAB_BUDGETS && TAB_IDS.includes(TAB_BUDGETS)) return TAB_BUDGETS
+  // Con Inversiones en la barra, su ficha de activo enciende esa pestaña.
+  if ((page === TAB_INVEST || page === 'investAsset') && TAB_IDS.includes(TAB_INVEST)) return TAB_INVEST
   return TAB_MENU
 }
 
@@ -152,9 +183,10 @@ export function activeTabFor(page) {
 // hoja "Herramientas de mi país"; Suscripciones es una pestaña de Pagos fijos
 // desde el 1-dic-2026). navConfig.test.js
 // lo verifica para cada país.
-//  · Mi dinero: Presupuestos · Metas · Deudas y cobros · Pagos fijos ·
-//    Ingresos · Importar
-//  · Panorama: el hub del análisis (Diagnóstico, Patrimonio, Proyección, Reportes…)
+//  · Mi dinero: Metas · Deudas y cobros · Pagos fijos · Importar
+//    (Presupuestos primero si Inversiones ocupa su pestaña)
+//  · Panorama (cabecera que abre el índice): Señales del mes · Patrimonio ·
+//    Cierre del mes · Reportes · Pregúntale a moyiq
 //  · Herramientas: calculadora de tasa (VE/AR) · herramientas del país ·
 //    Propiedades, Modo asesor e Inversiones si están encendidos ·
 //    "Activar más funciones". Inversiones nunca se quita (I-5): si no entra,
@@ -177,7 +209,18 @@ const item = (id) => ALL_ITEMS.find(it => it.id === id)
 // Inicio v2: 10 → 12, por las dos filas que llegaron de la barra (Presupuestos y Metas).
 // Revisión integral (17-dic-2026, P-04 y F-02): 12 → 14, por las dos filas que
 // llegaron del Inicio a "Análisis": Señales del mes y Pregúntale a moyiq.
-export const MORE_MAX_ROWS = 14
+// F-12 (18-dic-2026): Señales, Patrimonio, Cierre del mes y Reportes son filas
+// directas bajo la cabecera "Panorama" (que se toca y abre el índice), e
+// Ingresos sale de "Más" (F-13): 14 → 15, así Argentina con todo encendido no
+// pliega Propiedades ni Modo asesor. Con Inversiones en la barra, Presupuestos
+// vuelve como fila y lo de menor prioridad se pliega en "Más herramientas".
+export const MORE_MAX_ROWS = 15
+
+// Destinos del NAV que no son pestaña ni fila de "Más" pero se alcanzan desde
+// otra pantalla (navConfig.test.js los cuenta como alcanzables):
+//  · income: Ingresos es Movimientos filtrado a ingresos (F-13); se abre con el
+//    filtro "Ingresos" de Movimientos y con la tarjeta Ingresos del Inicio.
+export const REACHED_ELSEWHERE = { income: 'movements' }
 
 // Pregúntale a moyiq: vive en el Inicio (hoja) y desde el 17-dic-2026 también
 // a un toque en "Más" (sale del cuerpo del Inicio). No es una página: la fila
@@ -190,17 +233,20 @@ export function moreSections(country, settings = {}) {
   const countryItems = (NAV.find(g => g.sec === 'nav.sec.country')?.items || [])
     .filter(it => navItemVisible(it, cc, settings) && it.id !== tool)
 
-  // Presupuestos es pestaña desde la opción D (26-nov-2026): ya no se repite aquí.
+  // Presupuestos es pestaña desde la opción D (26-nov-2026): ya no se repite
+  // aquí, salvo que Inversiones haya tomado su lugar en la barra (decisión 10).
+  // Ingresos salió el 18-dic-2026 (F-13): vive en Movimientos.
   const money = [
+    ...(tabIdsFor(settings).includes(TAB_BUDGETS) ? [] : [item('budgets')]),
     item('goals'),
     { ...item('debts'), lb: 'more.debts' },
     { ...item('recurring'), lb: 'more.recurringSubs' },
-    item('income'),
     item('import'),
   ]
   // Propiedades, Modo asesor e Inversiones (módulos encendidos), en ese orden.
-  // Análisis: Panorama, Señales del mes (a un toque, P-04) y Pregúntale a moyiq.
-  const analysis = [item('panorama'), item('coach'), ASK_ROW]
+  // Panorama (F-12): la cabecera abre el índice; debajo, sus cuatro análisis
+  // a un toque y Pregúntale a moyiq.
+  const analysis = [...PANORAMA_PAGES.map(item), ASK_ROW]
   const extras = ['projects', 'advisor', 'investments'].map(item).filter(it => navItemVisible(it, cc, settings))
   const modulesRow = promptableModulesOff(settings).length > 0
     ? { id: 'modules', lb: 'more.enableModules', action: 'features' } : null
@@ -218,7 +264,7 @@ export function moreSections(country, settings = {}) {
   const FOLD_ORDER = ['advisor', 'projects', 'modules']
   const toolRows = () => (tool ? 1 : 0) + (countryItems.length > 1 ? 1 : countryItems.length)
     + (folded.length > 0 ? 1 : 0) + rest.length
-  const rows = () => money.length + toolRows() + analysis.length + 1 // Análisis + Ajustes
+  const rows = () => money.length + toolRows() + analysis.length + 1 // Panorama + Ajustes
   for (const id of FOLD_ORDER) {
     if (rows() <= MORE_MAX_ROWS) break
     const i = rest.findIndex(it => it.id === id)
@@ -238,7 +284,7 @@ export function moreSections(country, settings = {}) {
 
   return [
     { sec: 'more.sec.money', items: money },
-    { sec: 'more.sec.panorama', items: analysis },
+    { sec: 'nav.panorama', page: 'panorama', items: analysis },
     { sec: 'nav.sec.tools', items: tools },
     { sec: 'nav.sec.account', items: [item('settings')] },
   ].filter(g => g.items.length > 0)

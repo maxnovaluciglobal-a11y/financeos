@@ -137,6 +137,12 @@ function surfaceRgb(theme, name) {
 }
 
 describe('contraste de los tokens semánticos (claro y oscuro)', () => {
+  it('el texto secundario tiene margen: ≥ 5 sobre la tarjeta en los dos temas (P-17)', () => {
+    for (const theme of [LIGHT, DARK]) {
+      expect(ratio(hex(tok(theme, '--text-secondary')), surfaceRgb(theme, '--color-surface'))).toBeGreaterThanOrEqual(5)
+    }
+  })
+
   for (const [name, theme] of Object.entries(THEMES)) {
     it(`${name}: texto ≥ 4,5 y objetos ≥ 3 sobre fondo, tarjeta, elevado y relleno`, () => {
       for (const s of SURFACES) {
@@ -180,6 +186,11 @@ describe('contraste de los tokens semánticos (claro y oscuro)', () => {
       }
       // Chip elegido de marca (morado 100/22 %) con texto de marca.
       check(`${name} marca / chip elegido`, hex(tok(theme, '--color-brand-text')), surfaceRgb(theme, '--color-brand-muted'), TEXT)
+      // P-17 (17-dic-2026): ayudas y avisos grises también sobre el chip elegido
+      // y sobre el relleno pulsado (el gris 600 daba 3,92 sobre morado 100).
+      for (const s of ['--color-brand-muted', '--color-fill-pressed']) {
+        check(`${name} texto secundario / ${s}`, hex(tok(theme, '--text-secondary')), surfaceRgb(theme, s), TEXT)
+      }
       expect(fails).toEqual([])
     })
   }
