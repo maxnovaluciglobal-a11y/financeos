@@ -24,7 +24,7 @@ export default {
     'steps.income.desc': "Was diesen Monat hereinkommt. Markieren Sie ein festes Gehalt, dann wird es selbst erfasst.",
     'steps.income.cta': "Einnahme erfassen",
     'steps.expense.title': "Erste Ausgabe hinzufügen",
-    'steps.expense.desc': "Was Ihnen bleibt, ändert sich mit jeder Ausgabe. Sie können auch Ihre Bankdaten importieren.",
+    'steps.expense.desc': "Ihr verfügbares Geld des Monats ändert sich mit jeder Ausgabe. Sie können auch Ihre Bankdaten importieren.",
     'steps.expense.cta': "Ausgabe erfassen",
     'steps.fixed.title': "Feste Zahlungen erfassen",
     'steps.fixed.desc': "Miete, Nebenkosten, Abos. Was diesen Monat noch fällig ist, wird von dem abgezogen, was Ihnen bleibt.",

@@ -44,20 +44,26 @@ export function calcTrafficLight(metrics, t) {
     signals.push({ id: 'debt', label: t('adv.tl.debt'), status: 'red',    value: fmtPct(debtRatio), note: t('adv.tl.debt.red', { pct: fmtPct(debtRatio) }) })
   }
 
-  // 3. Flujo neto del mes
-  // D-06 (revisión 17-dic-2026): lo registrado no se juzga en verde si los
-  // gastos fijos que faltan este mes (los mismos que descuenta "Te queda" del
-  // Inicio, utils/monthLeft.js) lo vuelven cero o negativo.
+  // 3. Disponible del mes (revisión integral, 17-dic-2026, decisión de Walter):
+  // la MISMA cifra y el mismo nombre que el Inicio, "Disponible del mes" =
+  // ingresos − gastos − apartado − fijos por pagar (utils/monthLeft.js).
+  // `available` = monthLeft().left; `availableReal` = monthLeft().leftReal (lo
+  // registrado, sin los fijos que faltan). D-06: si lo registrado está bien y
+  // solo los fijos que faltan lo dejan en cero o negativo, es amarillo (con la
+  // nota de cuánto descuenta), no rojo.
   const pendingFixed = Number(metrics.pendingFixed) || 0
-  const flowAfter = roundCents(metrics.mBalance - pendingFixed)
-  if (pendingFixed > 0 && metrics.mBalance >= 0 && flowAfter <= 0) {
-    signals.push({ id: 'flow', label: t('adv.tl.flow'), status: 'yellow', value: fmtSignedMoney(flowAfter, metrics.sym), note: t('adv.tl.flow.pending', { real: fmtSignedMoney(metrics.mBalance, metrics.sym), pending: fmtMoney(pendingFixed, metrics.sym), after: fmtSignedMoney(flowAfter, metrics.sym) }) })
-  } else if (metrics.mBalance > 0) {
-    signals.push({ id: 'flow', label: t('adv.tl.flow'), status: 'green',  value: fmtMoney(metrics.mBalance, metrics.sym), note: t('adv.tl.flow.green') })
-  } else if (metrics.mBalance === 0) {
-    signals.push({ id: 'flow', label: t('adv.tl.flow'), status: 'yellow', value: fmtMoney(0, metrics.sym), note: t('adv.tl.flow.yellow') })
+  const availableReal = Number.isFinite(metrics.availableReal) ? metrics.availableReal : roundCents(Number(metrics.mBalance) || 0)
+  const available = Number.isFinite(metrics.available) ? metrics.available : roundCents(availableReal - pendingFixed)
+  const flow = { id: 'flow', label: t('adv.tl.flow'), value: fmtSignedMoney(available, metrics.sym) }
+  const pendingNote = () => t('adv.tl.flow.pending', { real: fmtSignedMoney(availableReal, metrics.sym), pending: fmtMoney(pendingFixed, metrics.sym) })
+  if (available > 0) {
+    signals.push({ ...flow, status: 'green', note: t('adv.tl.flow.green') })
+  } else if (pendingFixed > 0 && availableReal >= 0) {
+    signals.push({ ...flow, status: 'yellow', note: pendingNote() })
+  } else if (available === 0) {
+    signals.push({ ...flow, status: 'yellow', note: t('adv.tl.flow.yellow') })
   } else {
-    signals.push({ id: 'flow', label: t('adv.tl.flow'), status: 'red',    value: fmtMoney(metrics.mBalance, metrics.sym), note: t('adv.tl.flow.red') })
+    signals.push({ ...flow, status: 'red', note: t('adv.tl.flow.red') })
   }
 
   // 4. Metas al día: por ritmo, como la página Metas (goalStatus.js). Antes era

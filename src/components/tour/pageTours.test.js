@@ -61,10 +61,10 @@ describe('pageTours (R08)', () => {
   })
 })
 
-describe('recorrido del Inicio v2 (24-nov-2026)', () => {
-  it('muestra los botones redondos y "Pregúntale a moyiq", con textos en los 4 idiomas', async () => {
+describe('recorrido del Inicio en 5 bloques (revisión integral, 17-dic-2026)', () => {
+  it('muestra "Para hacer", los atajos y "Pregúntale a moyiq", con textos en los 4 idiomas', async () => {
     const ids = PAGE_TOURS.dashboard.map(s => s.id)
-    expect(ids).toEqual(['kpi-free', 'home-quick', 'home-ask', 'first-steps', 'home-edit'])
+    expect(ids).toEqual(['kpi-free', 'home-todo', 'home-quick', 'home-ask-btn', 'home-edit'])
     const dicts = await import('../../i18n/withSections.js').then(m => [m.es, m.en, m.pt, m.de])
     for (const d of dicts) for (const s of PAGE_TOURS.dashboard) {
       expect(d[s.title], s.title).toBeTruthy()

@@ -46,7 +46,7 @@ export function calcFinancialScore({
     ? projectEndOfMonth({ incomes: incArr, expenses: expArr, activeMonth, pending, plan, now: nowMs })
     : { projInc: 0, projExp: 0 }
   const monthlyExpense = ref.projExp
-  const monthlyIncome = ref.projInc
+  const monthlyIncome = ref.refInc ?? ref.projInc
 
   // 1. Flujo de caja (0-30) — misma señal que la vieja "tasa de ahorro"
   // (balance/ingreso del mes activo, ya calculado en Dashboard como

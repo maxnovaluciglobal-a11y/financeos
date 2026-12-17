@@ -7,14 +7,21 @@ import { askAnswer, askKeys, heroSentence, mixOf, sourceParts } from './SceneHer
 const money = (v, signed) => `${signed && v > 0 ? '+' : ''}US$${v}`
 
 describe('heroSentence (la oración de la tarjeta de Resumen)', () => {
-  it('compara contra lo que corresponde a la base de la cifra', () => {
-    const up = heroSentence({ basis: 'deposits', pct: 0.13, gain: 1562 }, money)
-    expect(up.k).toBe('invest.hero.sum.gain.put')
-    expect(up.v.v).toBe('+US$1562')
-    expect(heroSentence({ basis: 'purchases', pct: 0.1, gain: 100 }, money).k).toBe('invest.hero.sum.gain.paid')
-    expect(heroSentence({ basis: 'cost', pct: -0.05, gain: -50 }, money).k).toBe('invest.hero.sum.loss.cost')
-    expect(heroSentence({ basis: 'deposits', pct: 0, gain: 0 }, money).k).toBe('invest.hero.sum.even.put')
-    expect(heroSentence({ basis: 'deposits', pct: null, gain: 0 }, money)).toBeNull()
+  it('vocabulario único (17-dic-2026): "Ganancia total" y "Hoy", una cifra cada una', () => {
+    const fmtPctLike = /[+−-]?\d/
+    const up = heroSentence({ basis: 'deposits', pct: 0.13, gain: 1562, day: 50, dayPct: 0.004 }, money)
+    expect(up.map(x => x.k)).toEqual(['invest.hero.sum.gain', 'invest.hero.sum.today'])
+    expect(up[0].v.v).toBe('+US$1562')
+    expect(up[0].v.pct).toMatch(fmtPctLike)
+    expect(up[1].v.v).toBe('+US$50')
+    // La misma clave sea cual sea la base (depósitos, compras o costo) o el signo.
+    for (const dep of [{ basis: 'purchases', pct: 0.1, gain: 100 }, { basis: 'cost', pct: -0.05, gain: -50 }, { basis: 'deposits', pct: 0, gain: 0 }]) {
+      expect(heroSentence(dep, money)[0].k).toBe('invest.hero.sum.gain')
+    }
+    // Sin el cambio de hoy, solo la Ganancia total; sin nada, null.
+    expect(heroSentence({ basis: 'deposits', pct: 0.1, gain: 10, day: null }, money)).toHaveLength(1)
+    expect(heroSentence({ basis: 'deposits', pct: null, gain: 0 }, money)[0].v.pct).toBe('—')
+    expect(heroSentence(null, money)).toBeNull()
   })
 })
 

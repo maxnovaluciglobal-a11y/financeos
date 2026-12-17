@@ -1,8 +1,10 @@
 // src/utils/proChecklist.js
-// Checklist de los primeros días de Pro (auditoría 360, PRD-4): los mismos
-// tres pasos de los correos de la prueba (send-trial-activation-email, días
-// 1, 3 y 10): importar movimientos, abrir Modo Asesor y revisar el reporte
-// mensual. Un paso se marca solo al abrir su pantalla.
+// Checklist de los primeros días de Pro (auditoría 360, PRD-4). Un paso se
+// marca solo al abrir su pantalla.
+// C-05 (17-dic-2026): los tres pasos son funciones que solo da Pro y que se
+// abren sin encender nada (antes dos eran gratis: Importar y el reporte con el
+// IQ Score). Salen de la lista única de Pro (utils/proFeatures.js): Cierre del
+// mes ('cashflow'), Modo Profesional ('advisor') y el PDF del mes ('pdf').
 //
 // El cliente no sabe si la licencia es de prueba (validate_license no lo
 // devuelve), así que la ventana es la de la prueba contada desde el primer día
@@ -12,9 +14,9 @@
 export const PRO_CHECKLIST_KEY = 'fos_pro_checklist'
 export const PRO_CHECKLIST_DAYS = 14
 export const PRO_STEPS = [
-  { id: 'import', page: 'import', labelKey: 'proTrial.step.import' },
-  { id: 'advisor', page: 'advisor', labelKey: 'proTrial.step.advisor' },
-  { id: 'report', page: 'reports', labelKey: 'proTrial.step.report' },
+  { id: 'cashflow', feature: 'cashflow', page: 'cashflow', labelKey: 'proTrial.step.cashflow' },
+  { id: 'advisor', feature: 'advisor', page: 'advisor', labelKey: 'proTrial.step.advisor' },
+  { id: 'report', feature: 'pdf', page: 'reports', labelKey: 'proTrial.step.report' },
 ]
 const DAY_MS = 24 * 60 * 60 * 1000
 

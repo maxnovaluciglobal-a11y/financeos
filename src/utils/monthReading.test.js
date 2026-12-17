@@ -48,7 +48,7 @@ describe('monthReading · prioridad: una frase, la más útil', () => {
   it('primeros días: no habla de ritmo aunque ya esté negativo', () => {
     const r = read({ now: new Date(2026, 9, 2), incomes: [inc('2026-10-01', 100)], expenses: [exp('2026-10-01', 900, 'Vivienda')] })
     expect(r.kind).toBe('early')
-    expect(say(r.short)).toBe('Todavía hay pocos datos para leer el ritmo del mes; quedan 29 días.')
+    expect(say(r.short)).toBe('Todavía hay pocos datos para leer cómo va el mes; quedan 29 días.')
   })
   it('pocos movimientos, también más tarde en el mes', () => {
     expect(read({ incomes: [inc('2026-10-01', 100)], expenses: [exp('2026-10-05', 10)] }).kind).toBe('early')
@@ -94,8 +94,8 @@ describe('monthReading · prioridad: una frase, la más útil', () => {
   })
   it('fijos pendientes', () => {
     const r = read({ incomes: [inc('2026-10-01', 1000)], expenses: ten, pending: { count: 3, expense: 200, income: 0 } })
-    expect(say(r.short)).toBe('Faltan 3 pagos fijos por $200 este mes; ya están descontados de lo que te queda.')
-    expect(say(read({ incomes: [inc('2026-10-01', 1000)], expenses: ten, pending: { count: 1, expense: 50, income: 0 } }).short)).toBe('Falta un pago fijo por $50 este mes; ya está descontado de lo que te queda.')
+    expect(say(r.short)).toBe('Faltan 3 pagos fijos por $200 este mes; ya están descontados del disponible.')
+    expect(say(read({ incomes: [inc('2026-10-01', 1000)], expenses: ten, pending: { count: 1, expense: 50, income: 0 } }).short)).toBe('Falta un pago fijo por $50 este mes; ya está descontado del disponible.')
   })
   it('categoría que más subió, en % o en monto según el país', () => {
     const prev = [exp('2026-09-03', 30), exp('2026-09-04', 20)]
@@ -113,11 +113,11 @@ describe('monthReading · prioridad: una frase, la más útil', () => {
   })
   it('ritmo normal, sin nada más que decir', () => {
     const r = read({ incomes: [inc('2026-10-01', 1000)], expenses: ten })
-    expect(say(r.short)).toBe('El gasto va dentro del ritmo del ingreso; quedan 11 días.')
+    expect(say(r.short)).toBe('El gasto cabe en tu disponible del mes; quedan 11 días.')
   })
   it('último día del mes', () => {
     const r = read({ now: new Date(2026, 9, 31), incomes: [inc('2026-10-01', 1000)], expenses: ten })
-    expect(say(r.short)).toBe('El gasto va dentro del ritmo del ingreso; hoy termina el mes.')
+    expect(say(r.short)).toBe('El gasto cabe en tu disponible del mes; hoy termina el mes.')
   })
   it('falta 1 día: singular', () => {
     const r = read({ now: new Date(2026, 9, 30), incomes: [inc('2026-10-01', 1000)], expenses: ten })

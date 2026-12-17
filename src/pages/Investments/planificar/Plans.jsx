@@ -73,8 +73,8 @@ export default function Plans({ plans, fmt, t, demo, rates, onOpen, onRename, on
             // Sin moneda conocida, el precio va sin símbolo (nunca como US$).
             const entry = p.ccy ? fmt.native(p.entry, p.ccy) : Number(p.entry).toLocaleString(moneyLocale(), { maximumFractionDigits: 6 })
             const base = { units: fmt.units(p.units), entry: m(entry) }
-            line = risk ? t('plan.pl.trade.line', { ...base, loss: m(fmt.money(-risk.usd)), pct: fmt.pct(risk.pct, { decimals: 1 }), cap: m(fmt.money(p.cap)) }) : t('plan.pl.trade.lineNoFx', base)
-            if (risk?.estimated) line += ` · ${t('plan.pl.trade.stopEst')}`
+            line = risk?.noStop ? t('plan.pl.trade.lineNoStop', base)
+              : risk ? t('plan.pl.trade.line', { ...base, loss: m(fmt.money(-risk.usd)), pct: fmt.pct(risk.pct, { decimals: 1 }), cap: m(fmt.money(p.cap)) }) : t('plan.pl.trade.lineNoFx', base)
           } else {
             line = t('plan.pl.aporte.line', { n: p.alloc.length, y: p.yrs, r: fmt.pct(p.rate / 100, { decimals: Number.isInteger(p.rate) ? 0 : 1 }) })
           }

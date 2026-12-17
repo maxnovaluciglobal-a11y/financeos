@@ -18,7 +18,7 @@ import { useT } from '../../i18n/useT.js'
 import { useInvestPortfolio } from '../../hooks/useInvestPortfolio.js'
 import { canShowInvestments } from '../../native/storePolicy.js'
 import { moduleOn } from '../../utils/modules.js'
-import { fmtUsd } from '../../utils/investNetWorth.js'
+import { fmtUsd, snapshotTotal } from '../../utils/investNetWorth.js'
 import { queueInvestTab } from '../../utils/investNav.js'
 import { fmtPct } from '../../utils/index.js'
 import s from './investShortcut.module.css'
@@ -38,9 +38,11 @@ export function shortcutView(p) {
   if (snap && snap.status === 'nofx') return { kind: 'open' }
   // La misma cifra que la escena de Resumen (posiciones + efectivo) cuando la
   // foto la trae; si no, las posiciones, y la fila lo dice ("Tus posiciones").
-  const account = Number.isFinite(snap?.accountUsd)
-  const value = account ? snap.accountUsd : Number.isFinite(snap?.valueUsd) ? snap.valueUsd : null
-  if (value == null) return { kind: p.phase === 'error' ? 'error' : 'loading' }
+  // snapshotTotal: la misma función que Patrimonio y Panorama (investValueForUser).
+  const tot = snapshotTotal(snap)
+  if (tot == null) return { kind: p.phase === 'error' ? 'error' : 'loading' }
+  const account = tot.scope === 'account'
+  const value = tot.usd
   const day = Number.isFinite(snap.dayUsd) ? snap.dayUsd : null
   const tone = day == null || Math.abs(day) < EPS ? 'flat' : day > 0 ? 'up' : 'down'
   // Un cambio menor a medio centavo se lee como sin cambio, no como "+US$0,00".

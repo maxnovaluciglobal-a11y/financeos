@@ -50,7 +50,7 @@ import { monthContributions, resolveUserRate } from '../../../utils/investNetWor
 import { currencySymbol, currentMonth, dateLocale, fmtAmount, fmtMoney, fmtPct, moneyLocale } from '../../../utils/index.js'
 import { putAndGain } from '../../../utils/investEsencial.js'
 import { annualReturn } from '../../../utils/investAnnual.js'
-import { costResult, depositGain } from '../../../utils/investDeposit.js'
+import { investFigures } from '../../../utils/investAccount.js'
 import DepositGain, { putExplainKey } from './DepositGain.jsx'
 import { queuePortIntent } from '../portfolio/intentQueue.js'
 import { shows } from '../../../utils/investView.js'
@@ -67,6 +67,7 @@ import NoteFold from '../../../components/ui/NoteFold.jsx'
 import { queueNewAlert } from '../../../utils/investNav.js'
 import { useHoyData } from './useHoyData.js'
 import TusReglasHoy from '../reglas/TusReglasHoy.jsx'
+import { ruleActivated } from '../reglas/rulePrefs.js'
 import { queueCashSplit, queueOpp } from '../oportunidades/queue.js'
 import { uninvested } from '../oportunidades/capital.js'
 import s from './hoy.module.css'
@@ -227,10 +228,11 @@ function ValueBand({ T, local, money, priced, showResult = true, links = null })
 }
 
 // ── Tu riesgo hoy ─────────────────────────────────────────────────
-function RiskCard({ rs, limit, real, money, onTab }) {
+function RiskCard({ rs, limit, money, onTab }) {
   const { t } = useT()
   const top = rs.top
-  const lim = fmtPct(limit, { decimals: 0 })
+  // Sin límite elegido no hay "supera tu límite": se invita a elegirlo (17-dic-2026).
+  const lim = limit != null ? fmtPct(limit, { decimals: 0 }) : null
   return (
     <section className={s.card} aria-labelledby="hoy-risk-title">
       <div className={s.cardHead}>
@@ -240,15 +242,16 @@ function RiskCard({ rs, limit, real, money, onTab }) {
       <p className={s.riskValue} data-tone={rs.totalRisk > 0 ? 'down' : 'flat'}><Money>{rs.totalRisk > 0 ? money(-rs.totalRisk, true) : money(0)}</Money></p>
       <p className={s.muted}>{t(rs.base === 'capital' ? 'invest.hoy.risk.pctCapital' : 'invest.hoy.risk.pctPortfolio', { pct: fmtPct(rs.totalRiskPct, { decimals: 1 }) })}</p>
       <ul className={s.riskList}>
-        <li>{real
-          ? (rs.noStopCount ? t(rs.noStopCount === 1 ? 'invest.hoy.risk.noStopOne' : 'invest.hoy.risk.noStopMany', { n: rs.noStopCount }) : t('invest.hoy.risk.allStops'))
-          : t('invest.hoy.risk.estimated')}</li>
+        {/* Sin stop no se supone uno: la posición no suma y se cuenta. */}
+        <li>{rs.noStopCount ? t(rs.noStopCount === 1 ? 'invest.hoy.risk.noStopOne' : 'invest.hoy.risk.noStopMany', { n: rs.noStopCount }) : t('invest.hoy.risk.allStops')}</li>
         {top && (
           <li>
             {t('invest.hoy.risk.top', { t: top.t, pct: fmtPct(top.weight, { decimals: 1 }) })}{' '}
-            {top.overLimit
-              ? <span className={s.warnTag}><AlertTriangle size={12} strokeWidth={2.4} aria-hidden="true" />{t('invest.hoy.risk.over', { lim })}</span>
-              : <span className={s.muted}>{t('invest.hoy.risk.limit', { lim })}</span>}
+            {lim == null
+              ? <span className={s.muted}>{t('invest.hoy.risk.noLimit')}</span>
+              : top.overLimit
+                ? <span className={s.warnTag}><AlertTriangle size={12} strokeWidth={2.4} aria-hidden="true" />{t('invest.hoy.risk.over', { lim })}</span>
+                : <span className={s.muted}>{t('invest.hoy.risk.limit', { lim })}</span>}
           </li>
         )}
       </ul>
@@ -532,12 +535,11 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
   const T = useMemo(() => portfolioTotals(d.holdings, tk => d.quotes[tk] || null, ccyOf, d.rates), [d.holdings, d.quotes, ccyOf, d.rates])
   const rows = useMemo(() => holdingRows(d.holdings, d.quotes, d.rates), [d.holdings, d.quotes, d.rates])
   const conv = useMemo(() => convertHoldings(d.holdings.map(h => ({ ...h, cur: d.quotes[h.t]?.price > 0 ? d.quotes[h.t].price : h.cost })), ccyOf, d.rates), [d.holdings, d.quotes, ccyOf, d.rates])
-  const limitPct = d.rule?.limit ?? 25
-  const limit = limitPct / 100
-  const realStops = d.stopColumn !== false
+  const limitPct = d.rule?.limit ?? null // sin límite elegido: ninguno (17-dic-2026)
+  const limit = limitPct != null ? limitPct / 100 : null
   // Riesgo al stop y mayor peso: las MISMAS filas y el mismo cálculo que
   // Portafolio (positionRows → riskSummary), no uno propio (30-nov-2026).
-  const positions = useMemo(() => positionRows(d.holdings, d.quotes, d.rates, { limit: limitPct, estimate: !realStops }), [d.holdings, d.quotes, d.rates, limitPct, realStops])
+  const positions = useMemo(() => positionRows(d.holdings, d.quotes, d.rates, { limit: limitPct }), [d.holdings, d.quotes, d.rates, limitPct])
   const rs = useMemo(() => riskSummary(positions, d.capital > 0 ? d.capital : 0), [positions, d.capital])
   const top = useMemo(() => topPositions(rows, rs), [rows, rs])
 
@@ -550,7 +552,6 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
   // ── Moneda de la persona para el equivalente de la banda ──
   const userRate = useMemo(() => (fake ? resolveUserRate(settings, null, readKey) : resolveUserRate(settings, d.latam ? { rates: d.latam.rates, at: d.latam.updatedAt ? Date.parse(d.latam.updatedAt) : null } : null, readKey)), [fake, settings, d.latam])
   const sym = currencySymbol(settings.currency, settings.language)
-  const local = currency && currency !== 'USD' && userRate?.rate > 0 ? `≈ ${fmtMoney(T.value * userRate.rate, sym)}` : t('invest.hoy.band.inUsd')
 
   // ── Para revisar hoy (posiciones + lista, cripto incluida) ──
   // La cripto se lee con su par en dólares (BTC → BTC-USD); el chip abre la
@@ -644,8 +645,13 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
   // ── Rendimiento anual del dinero que pusiste (TIR de los aportes, 12-dic-2026) ──
   const annual = useMemo(() => (B ? annualReturn({ ops: d.ops, ledger: B, ccyOf, toUsd: (v, c) => toUsd(v, c, d.rates) }) : null), [B, d.ops, d.rates, ccyOf])
   // ── Depositado frente a ganancia: la primera lectura (Inversiones v2) ──
-  const dep = useMemo(() => depositGain({ ledger: B, totals: T, opsMissing: !!d.opsMissing }), [B, T, d.opsMissing])
-  const costRes = shows(view, 'unrealized') ? costResult(T, dep) : null
+  // Las cifras de toda la app (utils/investAccount.js): total con el efectivo en
+  // el bróker, Ganancia total, Hoy y Para invertir. dep es su depositGain.
+  const F = useMemo(() => investFigures({ ledger: B, totals: T, opsMissing: !!d.opsMissing }), [B, T, d.opsMissing])
+  const dep = F ? F.dep : null
+  // El equivalente en la moneda de la persona es el del total (con el efectivo).
+  const totalUsdNow = F ? F.totalUsd : T.value
+  const local = currency && currency !== 'USD' && userRate?.rate > 0 ? `≈ ${fmtMoney(totalUsdNow * userRate.rate, sym)}` : t('invest.hoy.band.inUsd')
   const bandSub = T.missing > 0 ? t(T.missing === 1 ? 'invest.hoy.band.loadingOne' : 'invest.hoy.band.loadingMany', { n: T.missing }) : local
   // ── Minigráfico de cada posición, en el mismo período del gráfico ──
   const topSparks = useMemo(() => {
@@ -747,6 +753,8 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
     ? <AporteBanner a={aporte} usd={aUsd} pending={pending} sym={sym} noRate={noRate} onGo={goFromBanner} onClose={() => setBannerOff(true)} />
     : null
 
+  // "Tu plan de compras hoy" solo con una regla activada por la persona (17-dic-2026).
+  const showPlan = ruleActivated()
   if (!d.holdings.length) {
     return (
       <div className={s.hoy}>
@@ -754,14 +762,16 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
         {banner}
         {B?.usesCash && <CashBlock B={B} money={money} onTab={onTab} />}
         <EmptyHoy onAdd={() => intent('add')} onImport={() => intent('import')} onSample={() => setSample(true)} />
-        <TusReglasHoy items={[]} spyRows={spy} vix={vix} demo={demo} sample={fake} />
+        {showPlan && <TusReglasHoy items={[]} spyRows={spy} vix={vix} demo={demo} sample={fake} />}
         {footer}
       </div>
     )
   }
 
   // ── Cabecera: efectivo sin invertir y de dónde viene la ganancia ──
-  const cashFree = B?.usesCash ? B.cash : dep?.cash || 0
+  // "Para invertir": el efectivo en el bróker de las cifras comunes, el mismo
+  // número que la tarjeta de Planificar (17-dic-2026).
+  const cashFree = F ? F.toInvestUsd : 0
   // El efectivo sin invertir ya es tuyo (depósitos registrados): se reparte
   // como origen 'cash', sin guardarlo como aporte del mes (I-05: si no, al
   // "Registrar como depósito" se contaba dos veces).
@@ -826,8 +836,11 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
           </div>
         )}
         <InvestHero id="hoy-hero" tour="inv-scene" label={t('invest.hero.sum.label')}
-          value={<Money>{money(dep.value)}</Money>} sub={bandSub}
-          sentence={sentence ? <Money>{t(sentence.k, sentence.v)}</Money> : null}
+          value={<Money>{money(F.totalUsd)}</Money>}
+          sub={F.cashUsd > 0.005
+            ? <><span>{bandSub}</span><br /><Money>{t('invest.total.split', { p: money(F.positionsUsd), c: money(F.cashUsd) })}</Money></>
+            : F.withCash ? bandSub : <><span>{bandSub}</span><br /><span>{t('invest.total.onlyPositions')}</span></>}
+          sentence={sentence ? <Money>{sentence.map(x => t(x.k, x.v)).join(' · ')}</Money> : null}
           chart={(
             <ValueChart points={chart.pts} index={chart.index} invested={chart.invested} range={range} cmp={cmp} cmpOptions={cmpOptions}
               onRange={pickRange} onCmp={pickCmp} state={chart.state} notes={chartNotes} calcNotes={[]} money={money} money0={money0}
@@ -843,7 +856,6 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
             {annual?.ok && <p>{t('invest.dep.annualSub', { d: fmtMonthYear(annual.since) })}</p>}
             {annual && !annual.ok && annual.reason === 'short' && <p>{t('invest.dep.annualShort', { d: fmtMonthYear(annual.since) })}</p>}
             {contribLine && <p><Money>{contribLine}</Money></p>}
-            {costRes && <p><Money>{`${t('invest.dep.costResult')}: ${money(costRes.abs, true)} · ${fmtPct(costRes.pct, { signed: true })}`}</Money></p>}
             {calcNotes.length > 0 && <p>{calcNotes.join(' ')}</p>}
           </NoteFold>
         )}
@@ -858,18 +870,18 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
         </button>
         {(shows(view, 'stop') || shows(view, 'review')) && (
           <div className={s.top}>
-            {shows(view, 'stop') && <RiskCard rs={rs} limit={limit} real={realStops} money={money} onTab={onTab} />}
+            {shows(view, 'stop') && <RiskCard rs={rs} limit={limit} money={money} onTab={onTab} />}
             {shows(view, 'review') && <ReviewCard review={review} onOpen={openReview} onRetry={d.retryHistory} labelOf={(x) => ownTicker.get(x) || x} />}
           </div>
         )}
         {fxNotes}
-        <TusReglasHoy items={oppItems} spyRows={spy} vix={vix} demo={demo} sample={fake || histSample} onSee={() => goOpp(false)} onRetry={d.retryHistory} v3={v3}
+        {showPlan && <TusReglasHoy items={oppItems} spyRows={spy} vix={vix} demo={demo} sample={fake || histSample} onSee={() => goOpp(false)} onRetry={d.retryHistory} v3={v3}
           title={t('invest.hero.plan.title')} countText={(met, total) => t(met === 1 ? 'invest.hero.plan.countOne' : 'invest.hero.plan.countMany', { n: met, m: total })}
           split={oppItems.length ? (
             <button type="button" className={s.link} onClick={() => goOpp(true)}>
               <Money>{oppFree > 0 ? t('invest.hoy.opp.split', { v: money(oppFree) }) : t('invest.hoy.opp.splitAny')}</Money><ChevronRight size={14} aria-hidden="true" />
             </button>
-          ) : null} />
+          ) : null} />}
         {/* Mercado › Noticias e índices (etapa 3, 17-dic-2026). */}
         <button type="button" className={s.rowLink} onClick={() => onTab('mercado')}>
           {t('invest.hero.sum.market')}<ChevronRight size={18} aria-hidden="true" />
@@ -892,7 +904,7 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
       {/* 1. Valor: la cabecera morada con sus dos enlaces. */}
       {dep
         ? (
-          <DepositGain dep={dep} sub={bandSub} money={money} costRes={costRes} annual={annual?.ok ? annual.rate : null} onRegister={() => intent('deposit')} compact>
+          <DepositGain dep={dep} sub={bandSub} money={money} annual={annual?.ok ? annual.rate : null} onRegister={() => intent('deposit')} compact>
             {contribLine && <p className={s.bandSub}><Money>{contribLine}</Money></p>}
             {links}
           </DepositGain>
@@ -916,7 +928,7 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
         sparks={Object.keys(topSparks).length ? topSparks : null} rangeName={t(`invest.hoy.pvh.rangeName.${range}`)} />
       {(shows(view, 'stop') || shows(view, 'review')) && (
         <div className={s.top}>
-          {shows(view, 'stop') && <RiskCard rs={rs} limit={limit} real={realStops} money={money} onTab={onTab} />}
+          {shows(view, 'stop') && <RiskCard rs={rs} limit={limit} money={money} onTab={onTab} />}
           {shows(view, 'review') && <ReviewCard review={review} onOpen={openReview} onRetry={d.retryHistory} labelOf={(x) => ownTicker.get(x) || x} />}
         </div>
       )}
@@ -933,12 +945,12 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
       {T.fxUnknown > 0 && <p className={s.note} role="note">{t(T.fxUnknown === 1 ? 'invest.hoy.fx.unknownOne' : 'invest.hoy.fx.unknownMany', { n: T.fxUnknown })}</p>}
 
       {/* 4. Tus reglas hoy, en una línea (el detalle se despliega). */}
-      <TusReglasHoy items={oppItems} spyRows={spy} vix={vix} demo={demo} sample={fake || histSample} onSee={() => goOpp(false)} onRetry={d.retryHistory} v3={v3}
+      {showPlan && <TusReglasHoy items={oppItems} spyRows={spy} vix={vix} demo={demo} sample={fake || histSample} onSee={() => goOpp(false)} onRetry={d.retryHistory} v3={v3}
         split={oppItems.length ? (
           <button type="button" className={s.link} onClick={() => goOpp(true)}>
             <Money>{oppFree > 0 ? t('invest.hoy.opp.split', { v: money(oppFree) }) : t('invest.hoy.opp.splitAny')}</Money><ChevronRight size={14} aria-hidden="true" />
           </button>
-        ) : null} />
+        ) : null} />}
 
       {/* 5. Mercado: la cinta (Vista completa) y el contexto. */}
       {shows(view, 'strip') && <Strip market={d.market} sparks={d.sparks} sample={stripSample} pageSample={pricesSample} onTab={onTab} />}

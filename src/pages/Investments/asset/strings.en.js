@@ -14,7 +14,7 @@ export default {
   'asset.act.group': 'Actions for {t}',
   'asset.act.addPos': 'Add to portfolio',
   'asset.act.editPos': 'Edit position',
-  'asset.act.trade': 'Record a trade',
+  'asset.act.trade': 'Record trade',
   'asset.act.follow': 'Follow',
   'asset.act.following': 'Following',
   'asset.act.alert': 'Create alert',
@@ -249,7 +249,7 @@ export default {
   'asset.field.sell_too_many': 'You are selling more units than you have ({n}).',
   'asset.form.errors': 'Check the marked fields.',
 
-  'asset.trade.title': 'Record a {t} trade',
+  'asset.trade.title': 'Record trade: {t}',
   'asset.trade.type': 'Trade type',
   'asset.trade.buy': 'Buy',
   'asset.trade.sell': 'Sell',

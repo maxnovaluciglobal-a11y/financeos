@@ -13,14 +13,18 @@
 // guarda en la moneda del activo y se compara en USD.
 import { currencyOf, fxCostOf, rateOf } from './investValuation.js'
 
-export const DEFAULT_LIMIT = 25
-// Referencia estándar (risk.js) cuando la base no tiene la columna stop: −8 %.
-export const DEFAULT_STOP_PCT = 0.08
+// Sin valores por defecto (decisión de Walter, 17-dic-2026): ni límite por
+// posición (antes 25 %) ni stop estimado (antes −8 %). Sin límite elegido no
+// hay "supera tu límite"; sin stop, la posición no suma al riesgo y se cuenta
+// como "sin stop". Las constantes quedan en null por compatibilidad.
+export const DEFAULT_LIMIT = null
+export const DEFAULT_STOP_PCT = null
 
 // holdings: [{ id, t, type, sh, cost, stop, fxCost, note }] · quotes: { T: quote }
-// rates: tasas reales (assetRates). limit: % de concentración (5–100).
-// estimate: sin la columna stop, el riesgo se estima con −8 % (y se marca).
-export function positionRows(holdings, quotes = {}, rates = {}, { limit = DEFAULT_LIMIT, estimate = false } = {}) {
+// rates: tasas reales (assetRates). limit: % de concentración (5–100) o null
+// si la persona no eligió uno. estimate: ya no se usa (no se supone un stop).
+export function positionRows(holdings, quotes = {}, rates = {}, { limit = null } = {}) {
+  const lim = Number(limit) > 0 ? Number(limit) : null
   const rows = (holdings || []).map((h) => {
     const q = quotes[h.t] || null
     const ccy = currencyOf(h.t, q?.currency)
@@ -41,13 +45,13 @@ export function positionRows(holdings, quotes = {}, rates = {}, { limit = DEFAUL
     const cp = px ? (q.changePct || 0) : 0
     const dayUsd = px ? conv(base.sh * (px - px / (1 + cp))) : null
     const priceNow = px || base.avgCost
-    const stopUsed = base.stop != null ? base.stop : estimate ? priceNow * (1 - DEFAULT_STOP_PCT) : null
+    const stopUsed = base.stop
     const riskUsd = stopUsed != null ? Math.max(0, conv((priceNow - stopUsed) * base.sh)) : null
     return {
       ...base,
       status: px ? 'live' : 'cost',
       valueUsd, costUsd, plUsd, plPct: costUsd > 0 ? plUsd / costUsd : null,
-      dayUsd, fxEffectUsd, riskUsd, riskEstimated: base.stop == null && estimate, priceUsd: base.sh > 0 ? valueUsd / base.sh : null,
+      dayUsd, fxEffectUsd, riskUsd, riskEstimated: false, priceUsd: base.sh > 0 ? valueUsd / base.sh : null,
     }
   })
   const counted = rows.filter(r => r.valueUsd != null)
@@ -61,7 +65,7 @@ export function positionRows(holdings, quotes = {}, rates = {}, { limit = DEFAUL
   for (const r of rows) {
     r.weight = value > 0 && r.valueUsd != null ? r.valueUsd / value : null
     r.tickerWeight = value > 0 && r.valueUsd != null ? byT.get(r.t) / value : null
-    r.overLimit = r.tickerWeight != null && r.tickerWeight * 100 > limit
+    r.overLimit = lim != null && r.tickerWeight != null && r.tickerWeight * 100 > lim
   }
   const live = counted.filter(r => r.status === 'live')
   rows.sort((a, b) => (a.valueUsd == null) - (b.valueUsd == null) || (b.valueUsd ?? 0) - (a.valueUsd ?? 0))
@@ -71,7 +75,7 @@ export function positionRows(holdings, quotes = {}, rates = {}, { limit = DEFAUL
     totals: {
       value, cost, pl: value - cost, plPct: cost > 0 ? (value - cost) / cost : null,
       day, dayPct: value - day > 0 && live.length ? day / (value - day) : null,
-      risk, noStop: estimate ? 0 : counted.filter(r => r.stop == null && r.sh > 0).length, estimated: estimate,
+      risk, noStop: counted.filter(r => r.stop == null && r.sh > 0).length, estimated: false,
       fxEffect: counted.reduce((a, r) => a + (r.fxEffectUsd || 0), 0),
       fxKnown: counted.filter(r => r.fx !== 1 && r.fxCost != null).length,
       fxUnknown: counted.filter(r => r.fx !== 1 && r.fxCost == null).length,
@@ -80,7 +84,7 @@ export function positionRows(holdings, quotes = {}, rates = {}, { limit = DEFAUL
       unpriced: counted.filter(r => r.status === 'cost').length,
       priced: live.length,
       top: top ? { t: top[0], weight: value > 0 ? top[1] / value : 0 } : null,
-      limit,
+      limit: lim,
     },
   }
 }
@@ -101,7 +105,8 @@ export function riskSummary(positions, capitalUsd = 0) {
   if (!totals) return null
   const onCapital = capitalUsd > 0
   const base = onCapital ? capitalUsd : totals.value
-  const limit = (totals.limit ?? DEFAULT_LIMIT) / 100
+  // Sin límite elegido: null y ningún "supera tu límite".
+  const limit = totals.limit > 0 ? totals.limit / 100 : null
   return {
     rows: rows.filter(r => r.valueUsd != null).map(r => ({
       id: r.id, t: r.t, value: r.valueUsd, weight: r.weight ?? 0, tickerWeight: r.tickerWeight ?? 0,
@@ -115,7 +120,7 @@ export function riskSummary(positions, capitalUsd = 0) {
     estimated: !!totals.estimated,
     limit,
     base: onCapital ? 'capital' : 'portfolio',
-    top: totals.top ? { ...totals.top, overLimit: totals.top.weight > limit } : null,
+    top: totals.top ? { ...totals.top, overLimit: limit != null && totals.top.weight > limit } : null,
   }
 }
 

@@ -56,7 +56,7 @@ export function summarizeFreshness(quotes, now = Date.now(), failed = false) {
 // ── Riesgo al stop ────────────────────────────────────────────────
 // Resumen usa riskSummary(positionRows(...)) de utils/investPositions.js, el
 // mismo cálculo que Portafolio (30-nov-2026); aquí queda solo la constante.
-export const DEFAULT_STOP_PCT = 0.08
+export const DEFAULT_STOP_PCT = null // sin stop estimado (17-dic-2026)
 
 // ── Para revisar hoy ──────────────────────────────────────────────
 export const RSI_HIGH = 70

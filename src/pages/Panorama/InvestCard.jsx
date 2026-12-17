@@ -16,7 +16,7 @@ import { useT } from '../../i18n/useT.js'
 import { INVEST_ORIGIN } from '../../core/investBridge.js'
 import { useInvestPortfolio } from '../../hooks/useInvestPortfolio.js'
 import { queueInvestTab } from '../../utils/investNav.js'
-import { fmtInvestAt, fmtUsd, monthContributions } from '../../utils/investNetWorth.js'
+import { fmtInvestAt, fmtUsd, monthContributions, snapshotGain } from '../../utils/investNetWorth.js'
 import { currencySymbol, currentMonth, fmtMoney, fmtPct } from '../../utils/index.js'
 import hs from '../Dashboard/Home.module.css'
 import s from './investCard.module.css'
@@ -139,7 +139,7 @@ export default function InvestCard({ setPage } = {}) {
         {snapshot.status === 'live' && (
           <div className={s.changes}>
             <Change label={t('invest.card.day')} usd={snapshot.dayUsd} pct={snapshot.dayPct} currency={settings.currency} />
-            <Change label={t('invest.card.total')} usd={snapshot.totalUsd} pct={snapshot.totalPct} currency={settings.currency} />
+            <Change label={t('invest.card.total')} usd={snapshotGain(snapshot)?.usd ?? null} pct={snapshotGain(snapshot)?.pct ?? 0} currency={settings.currency} />
           </div>
         )}
         <p className={s.meta}>

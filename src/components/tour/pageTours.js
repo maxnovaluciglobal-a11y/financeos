@@ -9,10 +9,12 @@ export const PAGE_TOURS = {
   dashboard: [
     { id: 'kpi-free',     title: 'tour.home.left.title',   body: 'tour.home.left.body' },
     // Poda P1: sin vista detallada; su contenido es Panorama (fila del IQ).
-    // Inicio v2: los botones redondos del bloque y "Pregúntale a moyiq".
+    // Revisión integral (17-dic-2026): el Inicio en 5 bloques. "Para hacer"
+    // (lo urgente, con los primeros pasos adentro), los atajos al pie y el
+    // botón de "Pregúntale a moyiq" de la cabecera (también está en Más).
+    { id: 'home-todo',    title: 'tour.home.todo.title',   body: 'tour.home.todo.body' },
     { id: 'home-quick',   title: 'tour.home.quick.title',  body: 'tour.home.quick.body' },
-    { id: 'home-ask',     title: 'tour.home.ask.title',    body: 'tour.home.ask.body' },
-    { id: 'first-steps',  title: 'tour.home.steps.title',  body: 'tour.home.steps.body' },
+    { id: 'home-ask-btn', title: 'tour.home.ask.title',    body: 'tour.home.ask.body' },
     // El IQ ahora está en la cabecera (abre el Diagnóstico); el paso de Panorama
     // sale para dejar el recorrido en 5 pasos.
     { id: 'home-edit',    title: 'tour.home.edit.title',   body: 'tour.home.edit.body' },

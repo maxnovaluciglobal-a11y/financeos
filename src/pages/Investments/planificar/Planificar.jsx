@@ -51,6 +51,7 @@ import { makeFmt } from '../portfolio/format.js'
 import { TradeSheet } from '../portfolio/sheets.jsx'
 import { usePT } from '../portfolio/text.js'
 import { usePortfolioBook } from '../portfolio/usePortfolioBook.js'
+import { accountFigures } from '../../../utils/investAccount.js'
 import { useTargets } from '../portfolio/targetsStore.js'
 import { validateCapital, validateRiskRule } from '../../../core/investData.js'
 import { amount, applyPlanChange, MAX_PLANS, newPlanId, normalizePlan, tradePlanFrom } from '../../../utils/investPlan.js'
@@ -110,9 +111,9 @@ export function bootPlanPill(sub, saved = null) {
 
 export const STAGGER_KEY = 'fos_invest_plan_stagger'
 export function readStagger(storage) {
-  // Encendido por defecto (16-dic-2026, Walter): el reparto por medias es lo
-  // primero que se ve, como en "Tus tramos". Solo '0' (apagado a mano) lo apaga.
-  try { return storage?.getItem(STAGGER_KEY) !== '0' } catch { return true }
+  // Apagado por defecto (17-dic-2026, Walter: sin plan por defecto, no es un
+  // consejo). Solo '1' (encendido a mano) lo enciende.
+  try { return storage?.getItem(STAGGER_KEY) === '1' } catch { return false }
 }
 const localStore = () => { try { return typeof localStorage !== 'undefined' ? localStorage : null } catch { return null } }
 
@@ -130,7 +131,7 @@ export function RuleCard({ t, fmt, rule, capital, view, demo, onSaveRule, onSave
   const [capErr, setCapErr] = useState(null)
   const pct = (v) => fmt.pct(v / 100, { decimals: ruleDecimals(v) })
 
-  function start() { setF({ risk: String(rule.risk), limit: String(rule.limit) }); setErrs({}); setMsg(null); setOpen(true) }
+  function start() { setF({ risk: String(rule.risk), limit: rule.limit != null ? String(rule.limit) : '' }); setErrs({}); setMsg(null); setOpen(true) }
   async function save(e) {
     e.preventDefault()
     const v = validateRiskRule({ risk: f.risk, limit: full ? f.limit : rule.limit })
@@ -157,7 +158,7 @@ export function RuleCard({ t, fmt, rule, capital, view, demo, onSaveRule, onSave
         <H id="plan-rule-title" className={s.title}>{t('plan.rule.title')}</H>
         {!open && <button type="button" className={s.link} onClick={start}>{t('plan.rule.edit')}</button>}
       </div>
-      {!open && <p className={s.lead}>{full ? t('plan.rule.lineFull', { pct: pct(rule.risk), limit: pct(rule.limit) }) : t('plan.rule.line', { pct: pct(rule.risk) })}</p>}
+      {!open && <p className={s.lead}>{full ? t('plan.rule.lineFull', { pct: pct(rule.risk), limit: rule.limit != null ? pct(rule.limit) : t('plan.rule.limitNone') }) : t('plan.rule.line', { pct: pct(rule.risk) })}</p>}
       {open && (
         <form className={s.wrap} onSubmit={save} noValidate>
           <div className={s.grid}>
@@ -170,7 +171,7 @@ export function RuleCard({ t, fmt, rule, capital, view, demo, onSaveRule, onSave
             {full && (
               <label className={s.field}>
                 <span className={s.fieldLabel}>{t('plan.rule.limit')}</span>
-                <input className={s.input} value={f.limit} onChange={e => { setF({ ...f, limit: e.target.value }); setErrs({}) }} inputMode="decimal" autoComplete="off" aria-invalid={!!errs.limit || undefined} aria-describedby="plan-rule-limit-help" />
+                <input className={s.input} value={f.limit} onChange={e => { setF({ ...f, limit: e.target.value }); setErrs({}) }} inputMode="decimal" autoComplete="off" placeholder={t('plan.rule.limitPh')} aria-invalid={!!errs.limit || undefined} aria-describedby="plan-rule-limit-help" />
                 <span id="plan-rule-limit-help" className={s.help}>{t('plan.rule.limitHelp')}</span>
                 {errs.limit && <span className={s.error}>{t(`plan.rule.err.${errs.limit}`)}</span>}
               </label>
@@ -212,6 +213,11 @@ export default function Planificar({ demo = false, view, onTab, onOpen }) {
   const showToast = app.showToast
   const toast = useCallback((msg, type = 'ok', action = null) => showToast?.(msg, type, action), [showToast])
   const pb = usePortfolioBook({ demo })
+  // "Para invertir": la cifra común (utils/investAccount.js), la misma de Resumen.
+  const planOpsOk = pb.opsState === 'ready'
+  const figures = useMemo(() => (pb.phase === 'ready' || pb.phase === 'refreshing'
+    ? accountFigures({ holdings: pb.holdings, quotes: pb.market.quotes, rates: pb.rates.rates, ops: planOpsOk ? pb.ops : null, opsMissing: !planOpsOk })
+    : null), [pb.phase, pb.holdings, pb.market.quotes, pb.rates.rates, pb.ops, planOpsOk])
   const fmt = useMemo(() => makeFmt({ disp: USD, currency: settings.currency, language: settings.language }), [settings.currency, settings.language])
   // Lo pedido desde Resumen: Oportunidades (queue.js) o Aportes (investNav).
   const [arrival] = useState(() => { const o = takeOppQueue(); const a = takePlanQueue(); return o || a })
@@ -446,7 +452,7 @@ export default function Planificar({ demo = false, view, onTab, onOpen }) {
     )
     return (
       <div className={s.wrap}>
-        <PlanHero pb={pb} fmt={fmt} t={t} onSetCapital={() => go('capital')} />
+        <PlanHero pb={pb} fmt={fmt} t={t} figures={figures} onSetCapital={() => go('capital')} />
         <div role="tablist" aria-label={t('plan.subLabel')} className={s.subtabs} data-plan-pills="">
           {PLAN_PILLS.map(k => (
             <button key={k} ref={el => { pillRefs.current[k] = el }} type="button" role="tab" id={`plan-tab-${k}`}

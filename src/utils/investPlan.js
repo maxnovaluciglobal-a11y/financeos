@@ -37,8 +37,13 @@ export function amount(v) {
 // ── Regla de riesgo ─────────────────────────────────────────────────────────
 // Invest: 2 % por defecto (riskRulePct, index.html:2214). Decisión de Walter
 // (20-nov-2026): un valor por defecto prudente, 1 %. La persona lo cambia.
-export const DEFAULT_STOP_PCT = 0.08
-export const DEFAULT_CONCENTRATION_LIMIT = 0.25
+// Stop y límite por posición SIN valor por defecto (decisión de Walter,
+// 17-dic-2026: un −8 % o un 25 % que la persona no eligió es un consejo
+// implícito). Sin stop no hay cálculo de unidades ('no-stop'); sin límite no
+// hay aviso de concentración. Las constantes quedan solo para compatibilidad:
+// nada las aplica.
+export const DEFAULT_STOP_PCT = null
+export const DEFAULT_CONCENTRATION_LIMIT = null
 export const RISK_MIN = 0.1
 export const RISK_MAX = 10
 export const LIMIT_MIN = 5
@@ -57,10 +62,10 @@ export const LIMIT_MAX = 100
 // base: { held, total } en USD. Sin posiciones (total 0) no hay con qué
 // comparar y no se avisa: null. limit es una fracción (0,25 = 25 %).
 // fractional (cripto): hasta 4 decimales, como las unidades de la calculadora.
-export function positionConcentration(price, units, base, limit = DEFAULT_CONCENTRATION_LIMIT, { fractional = false } = {}) {
+export function positionConcentration(price, units, base, limit = null, { fractional = false } = {}) {
   const held = Math.max(0, Number(base?.held) || 0)
   const total = Number(base?.total) || 0
-  if (!(price > 0) || !(units > 0) || !(total > 0) || !(limit > 0) || limit >= 1) return null
+  if (limit == null || !(price > 0) || !(units > 0) || !(total > 0) || !(limit > 0) || limit >= 1) return null
   const buy = price * units
   const weight = (held + buy) / (total + buy)
   if (weight <= limit) return null
@@ -84,13 +89,14 @@ export function computeSizing(opts = {}) {
   const capital = Number(opts.capital)
   const riskPct = opts.riskPct == null ? 1 : Number(opts.riskPct)
   const entry = Number(opts.entry)
-  const limit = opts.limit == null ? DEFAULT_CONCENTRATION_LIMIT : opts.limit
+  const limit = opts.limit == null || !(Number(opts.limit) > 0) ? null : Number(opts.limit)
   if (!(entry > 0)) return { error: 'no-entry' }
   if (!(capital > 0)) return { error: 'no-capital' }
   if (!(riskPct > 0)) return { error: 'no-risk' }
-  let stop = Number(opts.stop)
-  let stopIsEstimate = false
-  if (!(stop > 0)) { stop = entry * (1 - DEFAULT_STOP_PCT); stopIsEstimate = true }
+  const stop = Number(opts.stop)
+  const stopIsEstimate = false
+  // Sin stop elegido no se supone uno: la pantalla pide elegirlo.
+  if (!(stop > 0)) return { error: 'no-stop' }
   if (stop >= entry) return { error: 'stop-not-below-price' }
   const perUnit = entry - stop
   const riskBudget = capital * (riskPct / 100)
@@ -137,7 +143,7 @@ export function sizeInUsd({ entry, stop, fx = 1, capital, riskPct, limit, ticker
     ...r,
     fx: Number(fx),
     entryLocal: e,
-    stopLocal: r.stopIsEstimate ? e * (1 - DEFAULT_STOP_PCT) : s,
+    stopLocal: s,
     rTable: r.rTable.map(x => ({ ...x, priceLocal: x.price * fx })),
   }
 }
@@ -470,7 +476,9 @@ export function tradePlanFrom({ ticker, ccy = 'USD', entry, stop, capital, risk,
 // también la de hoy, no la del día del plan). fx: moneda por 1 USD.
 export function planRisk(plan, fx = 1) {
   if (!plan || plan.k !== 'trade' || !(Number(fx) > 0)) return null
-  const stop = plan.stop == null ? plan.entry * (1 - DEFAULT_STOP_PCT) : plan.stop
+  // Un plan guardado sin stop no tiene pérdida que calcular (ya no se estima con −8 %).
+  if (plan.stop == null) return { usd: null, pct: null, stop: null, estimated: false, noStop: true }
+  const stop = plan.stop
   const usd = (plan.units * (plan.entry - stop)) / fx
-  return { usd, pct: plan.cap > 0 ? usd / plan.cap : null, stop, estimated: plan.stop == null }
+  return { usd, pct: plan.cap > 0 ? usd / plan.cap : null, stop, estimated: false, noStop: false }
 }

@@ -11,6 +11,7 @@
 // La clave fos_pro_trial_v1 es de la cuenta (core/deviceOwner.js la guarda y la
 // restaura al cambiar de cuenta), nunca del dispositivo.
 import { useSyncExternalStore } from 'react'
+import { PRO_FEATURES } from '../utils/proFeatures.js'
 import { authClient } from './authClient.js'
 import { validateLicense, acknowledgeStarter, getLicenseKey, clearLicense, getServerEntitlement, hasProEntitlement, getLicenseInfo } from '../utils/licenseValidator.js'
 
@@ -19,18 +20,24 @@ export const TRIAL_DAYS = 14
 const DAY_MS = 24 * 60 * 60 * 1000
 const EVENT = 'fnos:pro-trial'
 
-// Pantallas de Pro que cuentan como "usaste" en el resumen de los días 10 y 13.
+// Qué herramientas de Pro abrió la persona durante la prueba (resumen de los
+// días 10 y 13 y del fin). Los ids son los de la lista única de Pro
+// (utils/proFeatures.js, C-04), salvo 'invest', que no se "usa" en la prueba.
+export const TRIAL_FEATURES = Object.freeze(PRO_FEATURES.filter(f => f !== 'invest'))
+// Pantallas de Pro que cuentan como "usaste".
 export const TRIAL_FEATURE_PAGES = Object.freeze({
   advisor: 'advisor',
   cashflow: 'cashflow',
-  projects: 'projects',
-  reports: 'reports',
+  projects: 'properties',
+  reports: 'pdf',
   apv: 'country', hipoteca: 'country', ppr: 'country', deducciones: 'country', ahorrofiscal: 'country',
   inflacion: 'country', resico: 'country', multidolar: 'country', irpfes: 'country', irspt: 'country',
   multimoneda: 'country', steuer: 'country',
 })
-// Orden fijo del resumen (y de la lista de la oferta).
-export const TRIAL_FEATURES = Object.freeze(['sync', 'push', 'advisor', 'reports', 'cashflow', 'debtSim', 'country', 'projects'])
+// Ids de antes del 17-dic-2026 (siguen llegando de push.js y Debts, y pueden estar
+// guardados en fos_pro_trial_v1): se leen como el ítem de la lista única.
+const LEGACY_FEATURE = Object.freeze({ push: 'priceAlerts', debtSim: 'cashflow', reports: 'pdf', projects: 'properties' })
+const featureId = (f) => (TRIAL_FEATURES.includes(f) ? f : LEGACY_FEATURE[f] || null)
 
 function storage() {
   try { return typeof localStorage !== 'undefined' ? localStorage : null } catch { return null }
@@ -46,7 +53,7 @@ export function readTrialState(store = storage()) {
     return {
       status: v.status && typeof v.status === 'object' ? v.status : null,
       seen: v.seen && typeof v.seen === 'object' ? v.seen : {},
-      used: Array.isArray(v.used) ? v.used.filter(f => TRIAL_FEATURES.includes(f)) : [],
+      used: Array.isArray(v.used) ? [...new Set(v.used.map(featureId).filter(Boolean))] : [],
     }
   } catch { return EMPTY }
 }
@@ -114,7 +121,7 @@ export function markTrialNoticeSeen(kind, store = storage()) {
 export function markTrialFeatureUsed(featureOrPage, store = storage()) {
   const cur = readTrialState(store)
   if (!cur.status?.active) return cur
-  const f = TRIAL_FEATURES.includes(featureOrPage) ? featureOrPage : TRIAL_FEATURE_PAGES[featureOrPage]
+  const f = featureId(featureOrPage) || TRIAL_FEATURE_PAGES[featureOrPage]
   if (!f || cur.used.includes(f)) return cur
   return writeTrialState({ ...cur, used: [...cur.used, f] }, store)
 }

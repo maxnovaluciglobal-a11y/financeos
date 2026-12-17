@@ -95,12 +95,12 @@ describe('glosario único', () => {
     expect(fixed).toEqual([])
   })
 
-  it('UX-N2: "Te queda" explica los fijos por pagar en los 4 idiomas, con el monto y sin voseo', () => {
+  it('UX-N2: "Disponible del mes" explica los fijos por pagar en los 4 idiomas, con el monto y sin voseo', () => {
     for (const l of LANGS) {
       expect(DICTS[l]['home.kpi.pendingFixed'], l).toContain('{v}')
       expect(DICTS[l]['home.kpi.leftSub'].toLowerCase(), l).toContain(GLOSSARY.fijosPorPagar[l].toLowerCase())
     }
-    expect(GLOSSARY.teQueda.def).toMatch(/fijos por pagar/)
+    expect(GLOSSARY.disponibleMes.def).toMatch(/fijos por pagar/)
     const esKeys = ['home.kpi.pendingFixed', 'home.kpi.leftSub', 'rec.pending.noteInc', 'rec.mov.pendingSubDeducted', 'goals.available.pendingFixed', 'reading.pendingOne', 'reading.pendingMany']
     for (const k of esKeys) {
       expect(es[k], k).toBeTypeOf('string')
@@ -122,7 +122,7 @@ describe('glosario único', () => {
   })
 
   it('term() da el canónico y cae al español', () => {
-    expect(term('teQueda', 'pt')).toBe('Sobra este mês')
+    expect(term('disponibleMes', 'pt')).toBe('Disponível do mês')
     expect(term('apartar', 'xx')).toBe('Apartar')
     expect(term('nope', 'es')).toBe('nope')
   })

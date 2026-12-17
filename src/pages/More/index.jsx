@@ -6,7 +6,8 @@
 // cerrar sesión, legales y versión.
 import { Suspense, useEffect, useState } from 'react'
 import { useApp } from '../../context/AppContext.jsx'
-import { Lock, Sun, Moon, LogOut, ChevronRight, Calculator, MessageSquare, CreditCard, ExternalLink, Wrench, Sparkles, CircleHelp, BookOpen } from 'lucide-react'
+import { Lock, Sun, Moon, LogOut, ChevronRight, Calculator, MessageSquare, CreditCard, ExternalLink, Wrench, Sparkles, CircleHelp, BookOpen, MessageCircleQuestionMark } from 'lucide-react'
+import { requestAsk } from '../Dashboard/ask/askRequest.js'
 import { requestTourReplay } from '../../components/help/helpCore.js'
 import { useT } from '../../i18n/useT.js'
 import { isNativeApp } from '../../native/platform.js'
@@ -24,6 +25,7 @@ import FeedbackSheet from '../../components/FeedbackSheet.jsx'
 import { STRIPE_PORTAL_URL } from '../legal/legalMeta.js'
 import { canShowWebCheckout, canShowProMarketing } from '../../native/storePolicy.js'
 import { useTrialUiT } from '../../components/proTrial/uiDict.js'
+import { proFeatureSummary } from '../../utils/proFeatures.js'
 import s from './more.module.css'
 import { logRejection } from '../../utils/errorLog.js'
 import { useResolvedTheme } from '../../hooks/useResolvedTheme.js'
@@ -76,7 +78,7 @@ function AccountHeader({ setPage }) {
         <button type="button" className={s.upgrade} onClick={() => { requestSettingsSub('plan'); setPage('settings') }}>
           <span>
             <span className={s.upgradeTitle}>{t('menu.upgrade.title')}</span>
-            <span className={s.upgradeSub}>{tt('settings.upgrade.sub')}</span>
+            <span className={s.upgradeSub}>{proFeatureSummary(t)}</span>
           </span>
           <ChevronRight size={18} strokeWidth={1.8} aria-hidden="true" />
         </button>
@@ -89,6 +91,7 @@ function RowIcon({ it }) {
   if (it.tool) return <Calculator size={18} strokeWidth={1.7} />
   if (it.id === 'countryTools' || it.id === 'moreTools') return <Wrench size={18} strokeWidth={1.7} />
   if (it.id === 'modules') return <Sparkles size={18} strokeWidth={1.7} />
+  if (it.id === 'ask') return <MessageCircleQuestionMark size={18} strokeWidth={1.7} />
   if (SHOW_FIRMA && it.cc) return <CountryBadge code={it.cc} />
   const Ic = ROW_ICONS[it.id]
   return Ic ? <Ic size={18} /> : (it.ic || null)
@@ -111,6 +114,8 @@ export default function More({ setPage }) {
   function open(it) {
     if (it.sheet) return setCountrySheet(it)
     if (it.action === 'features') { requestSettingsSub('features'); return setPage('settings') }
+    // Pregúntale a moyiq: la hoja vive en el Inicio (17-dic-2026).
+    if (it.action === 'ask') { requestAsk(); return setPage('dashboard') }
     setPage(it.id)
   }
 

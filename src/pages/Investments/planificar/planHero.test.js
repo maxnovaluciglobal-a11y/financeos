@@ -26,8 +26,11 @@ const READINGS = { AAPL: readingOf(down), VOO: readingOf(up) }
 vi.mock('../oportunidades/useReadings.js', () => ({ useReadings: () => ({ phase: 'ready', readings: READINGS, sample: [], reload: () => {} }) }))
 const PB = {
   phase: 'ready', demo: true, store: {}, capital: 10000, rule: { risk: 1, limit: 10 },
-  holdings: [{ t: 'AAPL', type: 'Stock' }, { t: 'VOO', type: 'ETF' }, { t: 'AAPL', type: 'Stock' }],
-  ops: [], positions: { rows: [], totals: { cost: 1000, value: 1200 } }, ledger: { usesCash: true, cash: 1062 },
+  holdings: [{ t: 'AAPL', type: 'Stock', sh: 1, cost: 100 }, { t: 'VOO', type: 'ETF', sh: 1, cost: 100 }, { t: 'AAPL', type: 'Stock', sh: 1, cost: 100 }],
+  // Un depósito de 1.062 sin compras: el efectivo en el bróker es 1.062.
+  opsState: 'ready',
+  ops: [{ id: 1, uid: '00000000-0000-4000-8000-000000000001', type: 'deposit', ticker: null, date: '2026-01-02', currency: 'USD', amount: 1062, qty: null, price: null, cash: null }],
+  positions: { rows: [], totals: { cost: 1000, value: 1200 } }, ledger: { usesCash: true, cash: 1062 },
   rates: { rates: {} }, market: { quotes: {} },
 }
 let pbNow = PB
@@ -37,13 +40,14 @@ const { default: Planificar, PLAN_PILLS, pillOf, bootPlanPill, normPlanArrival }
 const { planHeroData, planHeroSub } = await import('./PlanHero.jsx')
 
 describe('PlanHero: cifras', () => {
-  it('lo libre del capital (capital − costo invertido) + el efectivo', () => {
-    expect(planHeroData({ capital: 10000, invested: 1000, ledger: { usesCash: true, cash: 1062 } }))
-      .toEqual({ hasCapital: true, invested: 1000, free: 9000, cash: 1062, total: 10062 })
+  it('"Para invertir" = el efectivo en el bróker de las cifras comunes (17-dic-2026); lo libre del capital va aparte', () => {
+    expect(planHeroData({ capital: 10000, invested: 1000, figures: { toInvestUsd: 1062 } }))
+      .toEqual({ hasCapital: true, invested: 1000, free: 9000, cash: 1062, total: 1062 })
   })
-  it('sin capital: solo el efectivo; sin efectivo de libro, 0', () => {
-    expect(planHeroData({ capital: null, invested: 500, ledger: { usesCash: true, cash: 300 } })).toMatchObject({ hasCapital: false, free: 0, cash: 300, total: 300 })
-    expect(planHeroData({ capital: 800, invested: 1000, ledger: { usesCash: false, cash: 50 } })).toMatchObject({ hasCapital: true, free: 0, cash: 0, total: 0 })
+  it('sin capital: solo el efectivo; sin cifras o sin efectivo, 0', () => {
+    expect(planHeroData({ capital: null, invested: 500, figures: { toInvestUsd: 300 } })).toMatchObject({ hasCapital: false, free: 0, cash: 300, total: 300 })
+    expect(planHeroData({ capital: 800, invested: 1000, figures: { toInvestUsd: 0 } })).toMatchObject({ hasCapital: true, free: 0, cash: 0, total: 0 })
+    expect(planHeroData({ capital: 800, invested: 1000, figures: null })).toMatchObject({ total: 0 })
   })
   it('la línea de debajo: libre · efectivo, solo libre, solo efectivo o nada', () => {
     expect(planHeroSub({ hasCapital: true, free: 9000, cash: 1062 })).toEqual({ k: 'plan.hero.sub', v: { free: 9000, cash: 1062 } })
@@ -77,8 +81,11 @@ describe('Planificar: tarjeta compacta y sub-píldoras', () => {
     expect(html).not.toContain('data-hero-actions')
     expect(html).not.toContain('data-primary')
     expect(html).toContain(es['plan.hero.label'])
-    expect(html).toContain('US$10.062')
-    expect(html).toContain('US$9.000,00 libres de tu capital · US$1.062,00 en efectivo')
+    // "Para invertir" con la misma cifra que Resumen: el efectivo en el bróker.
+    expect(es['plan.hero.label']).toBe('Para invertir')
+    expect(html).toContain('US$1.062,00')
+    expect(html).not.toContain('US$10.062')
+    expect(html).toContain('Efectivo en el bróker. Aparte, US$9.000,00 libres de tu capital de referencia')
     // Sin las secciones plegadas de antes: cada cosa vive en su píldora.
     for (const id of ['plan-tg-h', 'plan-calc-h', 'plan-pl-h']) expect(html).not.toContain(`id="${id}"`)
   })

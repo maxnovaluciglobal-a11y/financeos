@@ -432,7 +432,7 @@ export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, sub
   // y los ya pagados entran como en el IQ Score; sin él, el día 1 el alquiler
   // se extrapolaba al mes entero y el fondo de emergencia daba "0,0 meses".
   const ref = projectEndOfMonth({ incomes, expenses, activeMonth, plan, pending: plan ? pendingTotals(plan) : null })
-  const refIncome  = ref.projInc
+  const refIncome  = ref.refInc
   const refExpense = ref.projExp
   const savingsRate    = monthSavingRate({ incomes, expenses, month: activeMonth })
 

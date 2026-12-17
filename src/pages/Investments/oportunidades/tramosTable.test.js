@@ -261,7 +261,9 @@ describe('Tus tramos: una sola tarjeta', () => {
     expect((html.match(new RegExp(es['opp.edu'].slice(0, 30), 'g')) || []).length).toBe(1)
     expect(html).toMatch(/aria-expanded="false"[^>]*aria-controls="opp-settings"/)
     expect(html).toMatch(/id="opp-settings"[^>]*hidden/)
-    expect(text(html)).toContain(es['opp.set.m.equal'])
+    // Sin objetivos, ningún reparto elegido de antemano (17-dic-2026).
+    expect(text(html)).toContain(es['opp.set.m.none'])
+    expect(text(html)).not.toContain(es['opp.set.m.equal'])
     expect(text(html)).toContain(interpolate(es['opp.set.lad'], { w: '10/15/25/50' }))
     expect(text(html)).toContain(es['opp.set.rsiOff'])
   })

@@ -23,11 +23,11 @@ const fmt = (n) => `US$${n.toFixed(2)}`
 describe('valueText (aria-valuetext del slider)', () => {
   it('hoy: lo gastado y lo que queda', () => {
     expect(valueText({ series, day: 18, activeMonth: '2026-11', t: tOf(es), fmt, locale: 'es-CL' }))
-      .toBe('Hoy, miércoles, 18 de noviembre: llevas gastado US$74.30; te queda US$1075.70')
+      .toBe('Hoy, miércoles, 18 de noviembre: llevas gastado US$74.30; disponible US$1075.70')
   })
   it('un día pasado: acumulado, lo de ese día y lo que quedaba', () => {
     expect(valueText({ series, day: 10, activeMonth: '2026-11', t: tOf(es), fmt, locale: 'es-CL' }))
-      .toBe('martes, 10 de noviembre: llevabas gastado US$54.30; ese día gastaste US$54.30; te quedaban US$-54.30')
+      .toBe('martes, 10 de noviembre: llevabas gastado US$54.30; ese día gastaste US$54.30; disponible US$-54.30')
   })
   it('alemán sin "du"', () => {
     const v = valueText({ series, day: 10, activeMonth: '2026-11', t: tOf(de), fmt, locale: 'de-DE' })
@@ -37,26 +37,26 @@ describe('valueText (aria-valuetext del slider)', () => {
 })
 
 describe('inspectLines / paceLine', () => {
-  it('"El martes 10 llevabas gastado" y "ese día gastaste · te quedaban"', () => {
+  it('"El martes 10 llevabas gastado" y "ese día gastaste · disponible" (revisión 17-dic: un solo nombre)', () => {
     const l = inspectLines({ series, day: 10, activeMonth: '2026-11', t: tOf(es), fmt, locale: 'es-CL' })
     expect(l.label).toBe('El martes 10 llevabas gastado')
-    expect(l.sub).toBe('ese día gastaste US$54.30 · te quedaban US$-54.30')
+    expect(l.sub).toBe('ese día gastaste US$54.30 · disponible US$-54.30')
     expect(inspectLines({ series, day: 3, activeMonth: '2026-11', t: tOf(es), fmt, locale: 'es-CL' }).sub)
-      .toBe('ese día no gastaste nada · te quedaban US$0.00')
+      .toBe('ese día no gastaste nada · disponible US$0.00')
   })
-  it('ritmo: delante, detrás o parejo (la misma cuenta que paceToday)', () => {
+  it('delante, detrás o parejo contra el disponible (la misma cuenta que paceToday; "ritmo" queda para Presupuestos)', () => {
     const t = tOf(es)
     expect(paceLine({ gap: 100, even: false }, { t, fmt }).kind).toBe('ahead')
-    expect(paceLine({ gap: -100, even: false }, { t, fmt }).text).toBe('Vas gastando US$100.00 más de lo previsto')
+    expect(paceLine({ gap: -100, even: false }, { t, fmt }).text).toBe('Gastaste US$100.00 más de lo que tu disponible permite a esta fecha')
     expect(paceLine({ gap: 15, even: true }, { t, fmt }).kind).toBe('even')
     expect(paceLine(null, { t, fmt })).toBeNull()
   })
   it('UX-N5: gastar de más y gastar de menos se leen sin ambigüedad, en los 4 idiomas', () => {
-    expect(paceLine({ gap: 100, even: false }, { t: tOf(es), fmt }).text).toBe('Vas gastando US$100.00 menos de lo previsto')
+    expect(paceLine({ gap: 100, even: false }, { t: tOf(es), fmt }).text).toBe('Gastaste US$100.00 menos de lo que tu disponible permite a esta fecha')
     const over = { gap: -100, even: false }
-    expect(paceLine(over, { t: tOf(en), fmt }).text).toBe('Spending US$100.00 more than planned so far')
-    expect(paceLine(over, { t: tOf(pt), fmt }).text).toBe('Gastando US$100.00 a mais que o previsto até agora')
-    expect(paceLine(over, { t: tOf(de), fmt }).text).toBe('Bisher US$100.00 mehr ausgegeben als vorgesehen')
+    expect(paceLine(over, { t: tOf(en), fmt }).text).toBe('Spent US$100.00 more than your available money allows by today')
+    expect(paceLine(over, { t: tOf(pt), fmt }).text).toBe('Você gastou US$100.00 a mais do que seu disponível permite até hoje')
+    expect(paceLine(over, { t: tOf(de), fmt }).text).toBe('US$100.00 mehr ausgegeben, als Ihr verfügbares Geld bis heute erlaubt')
   })
   it('"por debajo" ya no se usa para algo bueno (se leía como malo)', () => {
     for (const k of ['home.lupa.pace.ahead', 'home.lupa.pace.behind']) expect(es[k]).not.toMatch(/por debajo|por encima/)

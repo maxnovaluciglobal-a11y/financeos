@@ -87,7 +87,7 @@ export function usePortfolioBook({ demo = false, demoApi = demoMarketApi } = {})
 
   const rates = useMemo(() => assetRates(mkt.latam, mkt.ars, arsKind), [mkt.latam, mkt.ars, arsKind])
   const cols = store.columns ? store.columns() : { stop: true, fx: true }
-  const positions = useMemo(() => positionRows(st.holdings, mkt.quotes, rates.rates, { limit: st.rule.limit, estimate: !cols.stop }), [st.holdings, mkt.quotes, rates.rates, st.rule.limit, cols.stop])
+  const positions = useMemo(() => positionRows(st.holdings, mkt.quotes, rates.rates, { limit: st.rule.limit }), [st.holdings, mkt.quotes, rates.rates, st.rule.limit])
   const ccyOf = useCallback((t) => currencyOf(t, mkt.quotes[t]?.currency), [mkt.quotes])
   const usd = useCallback((v, c) => toUsd(v, c, rates.rates), [rates.rates])
   const ledger = useMemo(() => book(st.ops, st.holdings, {

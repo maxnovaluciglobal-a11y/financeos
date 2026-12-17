@@ -11,6 +11,8 @@ export default {
     "tour.home.pair.body": "Toca Ingresos o Gastos para ver la lista del mes. La variación de cada uno está en Panorama.",
     "tour.home.steps.title": "Tus primeros pasos",
     "tour.home.steps.body": "Tres pasos para dejar todo listo. La fila desaparece cuando los completas.",
+    'tour.home.todo.title': "Para hacer",
+    'tour.home.todo.body': "Lo urgente en una sola lista: primero los pagos vencidos, después lo que hay que revisar y los avisos de hoy. Señales del mes está a un toque desde el título.",
     "tour.home.add.title": "Registra en un toque",
     "tour.home.add.body": "El botón + abre el registro rápido desde cualquier pantalla.",
     "tour.home.detail.title": "Más detalle cuando lo quieras",
@@ -118,8 +120,8 @@ export default {
     'help.center.progress': "Recorridos vistos: {n} de {total}",
 
     // ── Guías por pantalla ──
-    'help.g.dashboard.summary': "El Inicio te dice cuánto te queda este mes y te lleva a lo que más usas.",
-    'help.g.dashboard.s1': "Mira «Te queda»: tus ingresos del mes menos tus gastos, los fijos por pagar y lo que apartaste.",
+    'help.g.dashboard.summary': "El Inicio te muestra tu disponible del mes, lo que hay para hacer y te lleva a lo que más usas.",
+    'help.g.dashboard.s1': "Mira «Disponible del mes»: tus ingresos del mes menos tus gastos, los fijos por pagar y lo que apartaste.",
     'help.g.dashboard.s2': "Toca un día del gráfico para ver los movimientos de ese día.",
     'help.g.dashboard.s3': "Usa los botones redondos para abrir Presupuestos, Metas, Importar y más.",
     'help.g.dashboard.s4': "Registra un gasto o un ingreso con el botón +.",
@@ -169,7 +171,7 @@ export default {
     'help.g.budgets.summary': "Pon un límite de gasto por categoría y mira cuánto te queda.",
     'help.g.budgets.s1': "Crea un límite desde ⋯ › Nuevo límite.",
     'help.g.budgets.s2': "O arma el presupuesto en 3 pasos: ingreso, ahorro y límites.",
-    'help.g.budgets.s3': "Mira arriba cuánto te queda y si el gasto va a buen ritmo.",
+    'help.g.budgets.s3': "Mira arriba cuánto queda en presupuestos y si el gasto va a buen ritmo.",
     'help.g.budgets.s4': "Toca una categoría para ver lo que queda o editarla.",
     'help.g.budgets.tip1': "Puedes copiar los límites del mes anterior desde ⋯.",
     'help.g.budgets.tip2': "El plan de gasto consciente es un punto de partida, no una regla: primero te pagas a ti y lo demás se reparte.",
@@ -188,7 +190,7 @@ export default {
     'help.g.goals.s2': "Crea una meta: elige un tipo y define monto y fecha.",
     'help.g.goals.s3': "Con «Apartar» sumas dinero a una meta.",
     'help.g.goals.s4': "Cada meta dice si va a tiempo.",
-    'help.g.goals.tip1': "Lo que apartas sale de lo que te queda este mes.",
+    'help.g.goals.tip1': "Lo que apartas sale de tu disponible del mes.",
     'help.g.goals.kw': "meta, ahorro, ahorrar, apartar, emergencia, objetivo",
 
     'help.g.panorama.summary': "El análisis del mes en un solo lugar: lectura, IQ Score y cifras.",

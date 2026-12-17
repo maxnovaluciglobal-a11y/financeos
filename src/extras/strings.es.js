@@ -42,7 +42,7 @@ export default {
   'la.type.fixedDue.sub': 'Un día antes de cada gasto fijo pendiente.',
   'la.type.budget': 'Presupuesto al 90 %',
   'la.type.budget.sub': 'Una vez al mes por categoría, cuando llegas al 90 % del límite.',
-  'la.type.left': 'Lo que te queda del mes',
+  'la.type.left': "Disponible del mes",
   'la.type.left.sub': 'Cada lunes y cuando baja del 20 % de lo disponible.',
   'la.type.payday': 'Día de cobro',
   'la.type.payday.sub': 'El día de cada ingreso fijo, para que lo registres.',

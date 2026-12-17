@@ -65,6 +65,12 @@ describe('estado guardado', () => {
     markTrialFeatureUsed('advisor'); markTrialFeatureUsed('advisor'); markTrialFeatureUsed('steuer'); markTrialFeatureUsed('movements')
     expect(readTrialState().used).toEqual(['advisor', 'country'])
   })
+  it('C-04: los ids viejos (push, debtSim, reports, projects) se leen como los de la lista única de Pro', () => {
+    localStorage.setItem(TRIAL_STATE_KEY, JSON.stringify({ status: { active: true }, seen: {}, used: ['push', 'reports', 'debtSim', 'cashflow'] }))
+    expect(readTrialState().used).toEqual(['priceAlerts', 'pdf', 'cashflow'])
+    markTrialFeatureUsed('push'); markTrialFeatureUsed('projects'); markTrialFeatureUsed('sync')
+    expect(readTrialState().used).toEqual(['priceAlerts', 'pdf', 'cashflow', 'properties', 'sync'])
+  })
   it('"Seguir con Starter" cierra la oferta', () => {
     declineProTrial()
     expect(readTrialState().seen.offer).toBe(true)

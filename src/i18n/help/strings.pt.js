@@ -11,6 +11,8 @@ export default {
     "tour.home.pair.body": "Toque em Receitas ou Despesas para ver a lista do mês. A variação de cada uma está no Panorama.",
     "tour.home.steps.title": "Seus primeiros passos",
     "tour.home.steps.body": "Três passos para deixar tudo pronto. A linha some quando você os conclui.",
+    'tour.home.todo.title': "Para fazer",
+    'tour.home.todo.body': "O urgente em uma só lista: primeiro os pagamentos vencidos, depois o que precisa revisar e os avisos de hoje. Sinais do mês fica a um toque a partir do título.",
     "tour.home.add.title": "Registre com um toque",
     "tour.home.add.body": "O botão + abre o registro rápido em qualquer tela.",
     "tour.home.detail.title": "Mais detalhe quando quiser",
@@ -118,8 +120,8 @@ export default {
     'help.center.progress': "Tours vistos: {n} de {total}",
 
     // ── Guías por pantalla ──
-    'help.g.dashboard.summary': "O Início mostra quanto sobra neste mês e leva você ao que mais usa.",
-    'help.g.dashboard.s1': "Veja «Sobra este mês»: suas receitas do mês menos seus gastos, os fixos a pagar e o que você reservou.",
+    'help.g.dashboard.summary': "O Início mostra seu disponível do mês, o que há para fazer e leva você ao que mais usa.",
+    'help.g.dashboard.s1': "Veja «Disponível do mês»: suas receitas do mês menos seus gastos, os fixos a pagar e o que você reservou.",
     'help.g.dashboard.s2': "Toque em um dia do gráfico para ver os movimentos desse dia.",
     'help.g.dashboard.s3': "Use os botões redondos para abrir Orçamentos, Metas, Importar e mais.",
     'help.g.dashboard.s4': "Registre um gasto ou uma receita com o botão +.",
@@ -169,7 +171,7 @@ export default {
     'help.g.budgets.summary': "Defina um limite de gasto por categoria e veja quanto sobra.",
     'help.g.budgets.s1': "Crie um limite em ⋯ › Novo limite.",
     'help.g.budgets.s2': "Ou monte o orçamento em 3 passos: receita, poupança e limites.",
-    'help.g.budgets.s3': "Veja no alto quanto sobra e se o gasto está em bom ritmo.",
+    'help.g.budgets.s3': "Veja no alto quanto resta nos orçamentos e se o gasto está em bom ritmo.",
     'help.g.budgets.s4': "Toque em uma categoria para ver o que sobra ou editá-la.",
     'help.g.budgets.tip1': "Você pode copiar os limites do mês anterior em ⋯.",
     'help.g.budgets.tip2': "O plano de gastos consciente é um ponto de partida, não uma regra: primeiro você se paga e o resto se divide.",
@@ -188,7 +190,7 @@ export default {
     'help.g.goals.s2': "Crie uma meta: escolha um tipo e defina valor e data.",
     'help.g.goals.s3': "Com «Reservar» você soma dinheiro a uma meta.",
     'help.g.goals.s4': "Cada meta diz se está no prazo.",
-    'help.g.goals.tip1': "O que você reserva sai do que sobra neste mês.",
+    'help.g.goals.tip1': "O que você reserva sai do seu disponível do mês.",
     'help.g.goals.kw': "meta, poupança, poupar, reservar, emergência, objetivo",
 
     'help.g.panorama.summary': "A análise do mês em um só lugar: leitura, IQ Score e números.",

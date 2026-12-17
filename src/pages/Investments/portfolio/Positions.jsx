@@ -161,7 +161,7 @@ function CapitalLine({ pb, fmt, disp, t }) {
   )
 }
 
-export default function Positions({ pb, fmt, disp, demo, t, actions, targets, view = 'esencial', frame = plainFrame }) {
+export default function Positions({ pb, fmt, disp, demo, t, actions, targets, view = 'esencial', frame = plainFrame, figures = null }) {
   const [menu, setMenu] = useState(null) // 'add' | 'export'
   const [allocView, setAllocViewState] = useState(readAllocView)
   const setAllocView = (v) => { setAllocViewState(v); saveAllocView(v) }
@@ -171,10 +171,6 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
   useEffect(() => { if (allocView === 'sector' && pb.phase === 'ready' && loadFundamentals) loadFundamentals() }, [allocView, pb.phase, loadFundamentals])
   const { rows, totals } = pb.positions
   const showStop = shows(view, 'stop')
-  // "Resultado (si vendieras hoy)" va una sola vez, en el total de la lista; en
-  // Vista completa suma "sobre lo que pagaste, sin dividendos" (barrido de
-  // texto 16-dic-2026: antes también iba en la banda).
-  const showResult = shows(view, 'unrealized')
   const share = riskShare(totals.risk, pb.capital, totals.value)
   const base = useMemo(() => rebalanceBase(rows), [rows])
   const drift = targets ? driftHint(base, targets) : null
@@ -250,7 +246,18 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
   }
 
   const n = rows.length
-  const over = top && top.weight * 100 > totals.limit
+  // Límite por posición: solo si la persona eligió uno (sin valor por defecto, 17-dic-2026).
+  const hasLimit = totals.limit != null && totals.limit > 0
+  const over = hasLimit && top && top.weight * 100 > totals.limit
+  // El total es el de toda la app (posiciones + efectivo en el bróker); la
+  // lista de abajo suma solo las posiciones y lo dice ("Total en posiciones").
+  const F = figures
+  const totalUsd = F ? F.totalUsd : totals.value
+  const splitLine = F && F.cashUsd > 0.005
+    ? t('pf.hero.split', { p: fmt.money(F.positionsUsd), c: fmt.money(F.cashUsd) })
+    : F && !F.withCash ? t('pf.hero.onlyPositions') : null
+  const gainUsd = F && F.gainUsd != null ? F.gainUsd : totals.pl
+  const gainPct = F ? F.gainPct : totals.plPct
   const slices = alloc.map(a => ({ key: a.type, label: t(`pf.alloc.${a.type}`), value: a.share, tone: TYPE_TONE[a.type] || 'others' }))
   const dayText = totals.dayPct != null
     ? t('pf.hero.day', { v: fmt.money(totals.day, { signed: true }), p: fmt.pct(totals.dayPct, { signed: true, decimals: 2 }) })
@@ -259,8 +266,14 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
   const hero = (
     <InvestHero id="pf-hero" label={t('pf.hero.label')}
       corner={<span>{t('pf.band.ccy', { ccy: fmt.dccy })}</span>}
-      value={<Money>{fmt.money(totals.value)}</Money>}
-      sub={fmt.dccy !== 'USD' ? <>≈ <Money>{fmt.inCcy(totals.value, 'USD')}</Money></> : null}
+      value={<Money>{fmt.money(totalUsd)}</Money>}
+      sub={(fmt.dccy !== 'USD' || splitLine) ? (
+        <>
+          {fmt.dccy !== 'USD' && <>≈ <Money>{fmt.inCcy(totalUsd, 'USD')}</Money></>}
+          {fmt.dccy !== 'USD' && splitLine && <br />}
+          {splitLine && <Money>{splitLine}</Money>}
+        </>
+      ) : null}
       sentence={<Money>{dayText ? `${dayText} · ${countText}` : countText}</Money>}
       chart={slices.length > 0 ? (
         <>
@@ -274,8 +287,8 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
         <>
           {over && <AlertTriangle size={14} strokeWidth={2.4} aria-hidden="true" />}
           <span>
-            {t(over ? 'pf.hero.topOver' : 'pf.hero.top', { t: top.t, p: fmt.pct(top.weight, { decimals: 1 }), limit: totals.limit })}
-            {showStop && <> · {t('pf.band.risk')}: <Money>{fmt.money(totals.risk > 0 ? -totals.risk : 0)}</Money>{share ? ` (${t(share.onCapital ? 'pf.band.riskOfCapital' : 'pf.band.riskOfValue', { p: fmt.pct(share.pct, { decimals: 1 }) })})` : ''}{totals.estimated ? `, ${t('pf.band.riskEstimated')}` : totals.noStop > 0 ? `, ${t(totals.noStop === 1 ? 'pf.band.noStop.one' : 'pf.band.noStop.many', { n: totals.noStop })}` : ''}</>}
+            {t(over ? 'pf.hero.topOver' : hasLimit ? 'pf.hero.top' : 'pf.hero.topNoLimit', { t: top.t, p: fmt.pct(top.weight, { decimals: 1 }), limit: totals.limit })}
+            {showStop && <> · {t('pf.band.risk')}: <Money>{fmt.money(totals.risk > 0 ? -totals.risk : 0)}</Money>{share ? ` (${t(share.onCapital ? 'pf.band.riskOfCapital' : 'pf.band.riskOfValue', { p: fmt.pct(share.pct, { decimals: 1 }) })})` : ''}{totals.noStop > 0 ? `, ${t(totals.noStop === 1 ? 'pf.band.noStop.one' : 'pf.band.noStop.many', { n: totals.noStop })}` : ''}</>}
           </span>
         </>
       ) : null} />
@@ -297,7 +310,8 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
           <strong>{t('pf.total')}</strong>
           <strong><Money>{fmt.money(totals.value)}</Money></strong>
           <span>{t('pf.band.pl')}</span>
-          <span className={s.tone} data-tone={toneOf(totals.pl)}><Dir n={totals.pl} size={12} /> <Money>{fmt.money(totals.pl, { signed: true })}</Money> ({showResult ? t('pf.band.plSub', { p: fmt.pct(totals.plPct, { signed: true }) }) : fmt.pct(totals.plPct, { signed: true })})</span>
+          {/* "Ganancia total": la misma cifra que Resumen (desde que invertiste). */}
+          <span className={s.tone} data-tone={toneOf(gainUsd)}><Dir n={gainUsd} size={12} /> <Money>{fmt.money(gainUsd, { signed: true })}</Money>{gainPct != null && <> ({fmt.pct(gainPct, { signed: true })})</>}</span>
           {/* La pérdida al stop va solo en la banda (barrido de texto 16-dic-2026). */}
         </div>
         {/* Solo con filas en otra moneda: con todo en USD no hay tipo de cambio que explicar. */}
@@ -338,9 +352,7 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
           </div>
         )}
         {foreign && <p className={s.note}>{t('pf.note.foreign', { ccy: fmt.dccy })}</p>}
-        {showStop && (totals.estimated
-          ? <p className={s.note}>{t('pf.pos.footEstimated')}</p>
-          : <NoteFold label={t('pf.pos.footLabel')}><p className={s.note}>{t('pf.pos.foot')}</p></NoteFold>)}
+        {showStop && <NoteFold label={t('pf.pos.footLabel')}><p className={s.note}>{t('pf.pos.foot')}</p></NoteFold>}
         <Sources t={t} src={src} fx={foreign || fmt.dccy !== 'USD'} ars={!!pb.rates.ars} />
       </div>
       {menus}

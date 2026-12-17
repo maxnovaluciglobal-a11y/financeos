@@ -22,11 +22,13 @@ import { canShowWebCheckout, canShowProMarketing } from '../native/storePolicy.j
 import { requestSettingsSub } from '../pages/Settings/settingsIndex.js'
 import { ProTrialStringsGate } from './proTrial/strings.js'
 import FeedbackSheet from './FeedbackSheet.jsx'
+import { proFeatureKeys, proFeatureShortKey } from '../utils/proFeatures.js'
 
 const SHOW_DELAY_MS = 1500
 
 export function featureList(ids, t, lang) {
-  const names = ids.map(id => t(`proTrial.feature.${id}`))
+  // Nombres cortos de la lista única de Pro (utils/proFeatures.js, C-04).
+  const names = ids.map(id => t(proFeatureShortKey(id)))
   try { return new Intl.ListFormat(lang, { style: 'long', type: 'conjunction' }).format(names) } catch { return names.join(', ') }
 }
 
@@ -85,7 +87,7 @@ function Notices({ setPage }) {
         <p style={p}>{t('proTrial.offer.body')}</p>
         <div style={{ fontSize: 'var(--t-subhead)', fontWeight: 600, color: 'var(--tx)', marginBottom: 6 }}>{t('proTrial.offer.includes')}</div>
         <ul style={{ margin: '0 0 16px', paddingLeft: 18, color: 'var(--tm)', fontSize: 'var(--t-subhead)', lineHeight: 1.6 }}>
-          {TRIAL_FEATURES.map(id => <li key={id}>{t(`proTrial.feature.${id}`)}</li>)}
+          {proFeatureKeys().map(key => <li key={key}>{t(key)}</li>)}
         </ul>
         {/* Mismo peso visual para las dos opciones (decisión del 26-nov). */}
         <div style={two}>

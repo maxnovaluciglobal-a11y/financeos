@@ -193,12 +193,16 @@ describe('mi posición (drawerMinePane)', () => {
     expect(m).toMatchObject({ sh: 20, avgCost: 110, value: 2600, cost: 2200, pl: 400, stop: 90, risk: -800, riskKind: 'stop', overLimit: true, lots: 2, editableStop: false })
     expect(m.plPct).toBeCloseTo(400 / 2200, 12)
   })
-  it('sin stop dice "sin stop"; sin columna stop estima −8 %', () => {
+  it('sin stop dice "sin stop", también sin columna stop (sin −8 % estimado, 17-dic-2026)', () => {
     expect(minePosition([{ sh: 1, cost: 1 }], 100).riskKind).toBe('noStop')
     const e = minePosition([{ sh: 2, cost: 1 }], 100, { stopColumn: false })
-    expect(e.riskKind).toBe('estimate')
-    expect(e.risk).toBeCloseTo(-100 * DEFAULT_STOP_PCT * 2, 12)
+    expect(e.riskKind).toBe('noStop')
+    expect(e.risk).toBeNull()
+    expect(DEFAULT_STOP_PCT).toBeNull()
     expect(e.editableStop).toBe(false)
+    // Sin límite elegido no hay "supera tu límite".
+    expect(minePosition([{ sh: 2, cost: 1 }], 100, { weight: 0.9 }).overLimit).toBe(false)
+    expect(minePosition([{ sh: 2, cost: 1 }], 100, { weight: 0.9, limit: 25 }).overLimit).toBe(true)
   })
   it('sin precio: valor al costo y sin resultado; sin unidades: null', () => {
     const m = minePosition([{ sh: 2, cost: 50 }], null)

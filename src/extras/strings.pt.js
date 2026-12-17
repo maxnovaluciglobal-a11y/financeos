@@ -37,7 +37,7 @@ export default {
   'la.type.fixedDue.sub': 'Um dia antes de cada despesa fixa pendente.',
   'la.type.budget': 'Orçamento em 90 %',
   'la.type.budget.sub': 'Uma vez por mês por categoria, quando você chega a 90 % do limite.',
-  'la.type.left': 'O que resta do mês',
+  'la.type.left': "Disponível do mês",
   'la.type.left.sub': 'Toda segunda-feira e quando cai abaixo de 20 % do disponível.',
   'la.type.payday': 'Dia de pagamento',
   'la.type.payday.sub': 'No dia de cada receita fixa, para você registrá-la.',

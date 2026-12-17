@@ -43,16 +43,24 @@ import { moreSections, PANORAMA_PAGES, navItemVisible } from './navConfig.js'
 const COUNTRIES = ['CL', 'VE', 'AR', 'MX', 'CO', 'PE', 'EC', 'ES', 'PT', 'DE', 'US']
 const flat = (secs) => secs.flatMap(g => g.items.flatMap(i => [i.id, ...(i.items || []).map(x => x.id)]))
 
-describe('"Más" (poda P1, Inicio v2): 4 grupos, ≤ 12 filas, nada inalcanzable', () => {
+describe('"Más" (poda P1, Inicio v2, revisión 17-dic): 4 grupos, ≤ 14 filas, nada inalcanzable', () => {
   it('4 grupos en orden: Mi dinero · Análisis · Herramientas · Cuenta', () => {
     expect(moreSections('CL').map(g => g.sec)).toEqual(['more.sec.money', 'more.sec.panorama', 'nav.sec.tools', 'nav.sec.account'])
     expect(moreSections('CL')[0].items.map(i => i.id)).toEqual(['goals', 'debts', 'recurring', 'income', 'import'])
   })
 
-  it('como mucho 12 filas en cualquier país, con todos los módulos encendidos', () => {
+  it('como mucho 14 filas en cualquier país, con todos los módulos encendidos', () => {
     for (const cc of COUNTRIES) {
       const rows = moreSections(cc, {}).reduce((n, g) => n + g.items.length, 0)
-      expect(rows, cc).toBeLessThanOrEqual(12)
+      expect(rows, cc).toBeLessThanOrEqual(14)
+    }
+  })
+
+  it('Señales del mes y Pregúntale a moyiq están a un toque, en Análisis (P-04, F-02)', () => {
+    for (const cc of COUNTRIES) {
+      const an = moreSections(cc, {}).find(g => g.sec === 'more.sec.panorama').items
+      expect(an.map(i => i.id), cc).toEqual(['panorama', 'coach', 'ask'])
+      expect(an.find(i => i.id === 'ask').action).toBe('ask')
     }
   })
 
@@ -131,8 +139,8 @@ describe('módulo Inversiones en "Más"', () => {
     expect(it_).toBeDefined()
     expect(showProChip(it_, 'starter')).toBe(false)
   })
-  it('≤ 12 filas en todo país y toda combinación de módulos', () => {
-    for (const cc of COUNTRIES) for (const st of STATES) expect(rowsOf(cc, st), `${cc} ${JSON.stringify(st)}`).toBeLessThanOrEqual(12)
+  it('≤ 14 filas en todo país y toda combinación de módulos', () => {
+    for (const cc of COUNTRIES) for (const st of STATES) expect(rowsOf(cc, st), `${cc} ${JSON.stringify(st)}`).toBeLessThanOrEqual(14)
   })
   // I-5 (benchmark/05-coherencia-360): un mismo destino no cambia de lugar según el país.
   it('encendido: Inversiones está en Herramientas en TODO país y toda combinación de módulos', () => {
@@ -152,7 +160,7 @@ describe('módulo Inversiones en "Más"', () => {
   it('AR con todo encendido: calculadora a un toque, Inflación, Propiedades y Modo asesor directos (opción D liberó la fila de Presupuestos)', () => {
     const tools = moreSections('AR', on).find(g => g.sec === 'nav.sec.tools').items
     expect(tools.map(i => i.id)).toEqual(['multidolar', 'inflacion', 'projects', 'advisor', 'investments'])
-    expect(rowsOf('AR', on)).toBe(12)
+    expect(rowsOf('AR', on)).toBe(14)
   })
   it('AR sin Propiedades: Modo asesor y "Activar más funciones" quedan directos; Inflación sigue directa', () => {
     const st = { modules: { properties: false, advisor: true, investments: true } }

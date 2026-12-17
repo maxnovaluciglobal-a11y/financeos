@@ -260,7 +260,7 @@ export default {
   'asset.form.errors': 'Revisa los campos marcados.',
 
   // Hoja de operación
-  'asset.trade.title': 'Registrar una operación de {t}',
+  'asset.trade.title': 'Registrar operación de {t}',
   'asset.trade.type': 'Tipo de operación',
   'asset.trade.buy': 'Compra',
   'asset.trade.sell': 'Venta',

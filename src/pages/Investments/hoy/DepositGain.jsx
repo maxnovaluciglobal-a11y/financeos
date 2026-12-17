@@ -26,12 +26,13 @@ const putKeyOf = (dep) => (dep.basis === 'deposits' ? 'deposited' : dep.basis ==
 export const putExplainKey = (dep) => `invest.dep.${putKeyOf(dep)}Sub`
 
 // dep: depositGain(); sub: equivalente en la moneda de la persona o "precios
-// cargando"; costRes: costResult() en la Vista completa (o null). annual: tasa
+// cargando". Desde el 17-dic-2026 la ganancia tiene un solo nombre y una sola
+// cifra ("Ganancia total"): el resultado sobre lo pagado ya no va aquí (cada
+// posición lo sigue mostrando en Posiciones). annual: tasa
 // anual de los aportes (utils/investAnnual.js) o null: solo con un año de historia.
-export default function DepositGain({ dep, sub, money, costRes = null, annual = null, onRegister = null, compact = false, children = null }) {
+export default function DepositGain({ dep, sub, money, annual = null, onRegister = null, compact = false, children = null }) {
   const { t } = useT()
   if (!dep) return null
-  const lost = dep.gain < -0.005
   const putKey = putKeyOf(dep)
   const pctKey = dep.basis === 'deposits' ? 'invest.dep.gainSub' : 'invest.dep.gainSubCost'
   const notes = []
@@ -49,11 +50,12 @@ export default function DepositGain({ dep, sub, money, costRes = null, annual = 
           <dt>{t(`invest.dep.${putKey}`)}</dt>
           <dd><Money>{money(dep.deposited)}</Money></dd>
         </div>
+        {/* "Ganancia total" (17-dic-2026): un solo nombre, con signo, sea ganancia o pérdida. */}
         <div>
-          <dt>{t(lost ? 'invest.dep.loss' : 'invest.dep.gain')}</dt>
+          <dt>{t('invest.gain.total')}</dt>
           <dd data-tone={dirOf(dep.gain)}>
-            <Arrow n={dep.gain} /><Money>{lost ? money(Math.abs(dep.gain)) : money(dep.gain, true)}</Money>
-            {dep.pct != null && <span>{t(pctKey, { pct: lost ? fmtPct(Math.abs(dep.pct)) : fmtPct(dep.pct, { signed: true }) })}</span>}
+            <Arrow n={dep.gain} /><Money>{money(dep.gain, true)}</Money>
+            {dep.pct != null && <span>{t(pctKey, { pct: fmtPct(dep.pct, { signed: true }) })}</span>}
           </dd>
         </div>
         {annual != null && (
@@ -68,14 +70,6 @@ export default function DepositGain({ dep, sub, money, costRes = null, annual = 
             {dep.day != null ? <><Arrow n={dep.day} /><Money>{money(dep.day, true)}</Money> <span>{fmtPct(dep.dayPct || 0, { signed: true })}</span></> : '—'}
           </dd>
         </div>
-        {costRes && (
-          <div>
-            <dt>{t('invest.dep.costResult')}</dt>
-            <dd data-tone={dirOf(costRes.abs)}>
-              <Arrow n={costRes.abs} /><Money>{money(costRes.abs, true)}</Money> <span>{fmtPct(costRes.pct, { signed: true })}</span>
-            </dd>
-          </div>
-        )}
       </dl>
       {!compact && <p className={s.bandSub}>{t(putExplainKey(dep))}</p>}
       {notes.map((n, i) => <p key={i} className={s.bandSub}><Money>{n}</Money></p>)}

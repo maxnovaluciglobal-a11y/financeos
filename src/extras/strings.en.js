@@ -37,7 +37,7 @@ export default {
   'la.type.fixedDue.sub': 'One day before each pending fixed expense.',
   'la.type.budget': 'Budget at 90%',
   'la.type.budget.sub': 'Once a month per category, when you reach 90% of the limit.',
-  'la.type.left': 'What you have left this month',
+  'la.type.left': "Available this month",
   'la.type.left.sub': 'Every Monday and when it drops below 20% of what was available.',
   'la.type.payday': 'Payday',
   'la.type.payday.sub': 'On the day of each fixed income, so you can record it.',

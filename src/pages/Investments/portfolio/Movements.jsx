@@ -42,7 +42,7 @@ function opLabel(o, t) {
   return t(`pf.op.${o.type}`)
 }
 
-export default function Movements({ pb, fmt, demo, t, actions, settings, expenses, setAsides, v3 = false, frame = plainFrame }) {
+export default function Movements({ pb, fmt, demo, t, actions, settings, expenses, setAsides, v3 = false, frame = plainFrame, figures = null }) {
   const [fTicker, setFTicker] = useState('')
   const [fType, setFType] = useState('')
   const [hideAporte, setHideAporte] = useState(false)
@@ -93,15 +93,23 @@ export default function Movements({ pb, fmt, demo, t, actions, settings, expense
     </div>
   )
 
-  const ret = L.gain == null ? '—' : L.returnPct != null ? fmt.pct(L.returnPct, { signed: true }) : fmt.money(L.gain, { signed: true })
+  // Con el libro completo, las cifras comunes (utils/investAccount.js): el
+  // efectivo en el bróker, el total en inversiones y la Ganancia total son los
+  // mismos números que Resumen y el Inicio (17-dic-2026).
+  const F = figures && figures.withCash ? figures : null
+  const cashV = F ? F.cashUsd : L.cash
+  const valueV = F ? F.totalUsd : L.value
+  const gainV = F ? F.gainUsd : L.gain
+  const gainP = F ? F.gainPct : L.returnPct
+  const ret = gainV == null ? '—' : gainP != null ? `${fmt.money(gainV, { signed: true })} (${fmt.pct(gainP, { signed: true })})` : fmt.money(gainV, { signed: true })
   const ledgerBand = (ops.length > 0 || hasHoldings) && (
     <InvestHero id="pf-cash" label={t('pf.cash.cash')}
-      value={<Money>{fmt.money(L.cash)}</Money>}
+      value={<Money>{fmt.money(cashV)}</Money>}
       sub={Object.keys(L.cashByCcy).length > 1
         ? <Money>{Object.entries(L.cashByCcy).map(([c, v]) => fmt.inCcy(v, c === '?' ? 'USD' : c)).join(' · ')}</Money>
         : t('pf.cash.cashSub')}
-      sentence={<Money>{`${t('pf.cash.contributed')} ${fmt.money(L.contributed)} · ${t('pf.cash.value')} ${fmt.money(L.value)} · ${t('pf.cash.return')} ${ret}`}</Money>}
-      note={<span>{L.gain == null ? t('pf.cash.returnNoFx') : L.returnPct == null ? t('pf.cash.returnNone') : t('pf.hero.movNote', { positions: fmt.money(L.positionsValue) })}{L.openingCount > 0 ? ` ${t(L.openingCount === 1 ? 'pf.cash.opening.one' : 'pf.cash.opening.many', { n: L.openingCount })}` : ''}</span>} />
+      sentence={<Money>{`${t('pf.cash.contributed')} ${fmt.money(L.contributed)} · ${t('pf.cash.value')} ${fmt.money(valueV)} · ${t('pf.cash.return')} ${ret}`}</Money>}
+      note={<span>{gainV == null ? t('pf.cash.returnNoFx') : gainP == null ? t('pf.cash.returnNone') : t('pf.hero.movNote', { positions: fmt.money(F ? F.positionsUsd : L.positionsValue) })}{L.openingCount > 0 ? ` ${t(L.openingCount === 1 ? 'pf.cash.opening.one' : 'pf.cash.opening.many', { n: L.openingCount })}` : ''}</span>} />
   )
 
   const notes = (

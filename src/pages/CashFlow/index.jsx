@@ -10,12 +10,13 @@ import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
 import { KPI, Card, CardHeader, Alert, Empty, ProgressBar, PageHeader } from '../../components/ui/index.jsx'
 import ProGate from '../../components/ui/ProGate.jsx'
-import { fmtMoney, fmtSignedMoney, fmtAxis, fmtPct, currentMonth, monthShortName, catName, currencySymbol, localDateStr, fmtPctPoints, monthYearLongLabel } from '../../utils/index.js'
+import { fmtMoney, fmtSignedMoney, fmtAxis, fmtPct, currentMonth, monthShortName, catName, currencySymbol, localDateStr, monthYearLongLabel } from '../../utils/index.js'
 import { projectEndOfMonth } from '../../utils/projection.js'
 import { recurringMonthlyTotals, monthPlan, pendingTotals } from '../../utils/recurring.js'
 import { freqText } from '../../components/recurring/labels.js'
 import Money, { useMoney } from '../../components/Money.jsx'
 import { eomBudgetPace } from '../../utils/budgets.js'
+import { fixedShareOfIncome } from '../../utils/monthClose.js'
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, ReferenceLine, ReferenceArea, Legend,
@@ -225,12 +226,13 @@ export default function CashFlow({ setPage }) {
             {/* Alerta de ritmo */}
             {pace !== null && pace > 0.08 && (
               <div style={{ marginTop: 12, padding: '8px 12px', background: 'rgba(255,77,106,.07)', border: 0, borderRadius: 8, fontSize: 'var(--t-footnote)', color: 'var(--red)', fontFamily: 'var(--sans)' }}>
-                <InlineIcon kind="alert" size={13} />{t('cf.alert.over', { pct: fmtPctPoints(pace * 100, 0), proj: fmtSignedMoney(projExp, sym), overBudget: totalBudget > 0 ? t('cf.alert.overBudgetPart', { v: fmtSignedMoney(projBudgeted - totalBudget, sym) }) : '' })}
+                {/* D-03: el ritmo es el % de los presupuestos usado contra el % del mes transcurrido; la diferencia son puntos, no %. */}
+                <InlineIcon kind="alert" size={13} />{t('cf.alert.over', { used: fmtPct(pctBudgetUsed, { decimals: 0 }), elapsed: fmtPct(pctMonthElapsed, { decimals: 0 }), pts: Math.round(pace * 100), proj: fmtSignedMoney(projExp, sym), overBudget: totalBudget > 0 ? t('cf.alert.overBudgetPart', { v: fmtSignedMoney(projBudgeted - totalBudget, sym) }) : '' })}
               </div>
             )}
-            {pace !== null && pace <= 0 && curExp > 0 && (
+            {pace !== null && pace <= 0 && curExp > 0 && Math.round(Math.abs(pace) * 100) >= 2 && (
               <div style={{ marginTop: 12, padding: '8px 12px', background: 'var(--pos-bg)', border: 0, borderRadius: 8, fontSize: 'var(--t-footnote)', color: 'var(--pos)', fontFamily: 'var(--sans)' }}>
-                {t('cf.alert.under', { pct: fmtPctPoints(Math.abs((pace * 100).toFixed(0))) })}
+                {t('cf.alert.under', { pts: Math.round(Math.abs(pace) * 100) })}
               </div>
             )}
           </Card>
@@ -382,11 +384,17 @@ export default function CashFlow({ setPage }) {
                 {t('cf.analysis.zero', { n: monthlyEstimate.monthsUsed })}
               </Alert>
             )}
-            {recurringExp.length > 0 && (
-              <Alert type="info">
-                {t('cf.analysis.recap', { n: recurringExp.length, v: fmtMoney(monthlyRecExp, sym), pct: fmtPct(monthlyRecInc > 0 ? monthlyRecExp / monthlyRecInc : 0) })}
-              </Alert>
-            )}
+            {/* D-02 (17-dic-2026): contra el ingreso total del mes (recibido +
+                previsto), no contra los ingresos fijos; sin ingreso, sin %. */}
+            {recurringExp.length > 0 && (() => {
+              const share = fixedShareOfIncome(monthlyRecExp, eomProjection.projInc)
+              const vars = { n: recurringExp.length, v: fmtMoney(monthlyRecExp, sym), inc: fmtMoney(eomProjection.projInc, sym), pct: share.pct == null ? '' : fmtPct(share.pct) }
+              return (
+                <Alert type={share.over ? 'warn' : 'info'}>
+                  {t(share.pct == null ? 'cf.analysis.recapNoInc' : share.over ? 'cf.analysis.recapOver' : 'cf.analysis.recap', vars)}
+                </Alert>
+              )
+            })()}
           </div>
         </Card>
       )}

@@ -17,6 +17,7 @@ import { PORT_TABS, bootPortTab, rememberPortTab, tabKeyTarget, openAsset, queue
 import { investV3Here } from '../../../utils/uiFlags.js'
 import { displayRate } from '../../../utils/investValuation.js'
 import { usePortfolioBook } from './usePortfolioBook.js'
+import { accountFigures } from '../../../utils/investAccount.js'
 import { makeFmt } from './format.js'
 import { backupFile, download, operationsFile, positionsFile } from './exports.js'
 import { DISPLAY_CCY_KEY, initialDisplayCcy } from './view.js'
@@ -164,7 +165,14 @@ export default function PortfolioTab({ setPage, demo = false, view = 'esencial',
     toast(t('pf.toast.backup'))
   }
 
-  const common = { pb, fmt, disp, demo, t, settings, view }
+  // Las cifras comunes de Inversiones (total con el efectivo en el bróker,
+  // Ganancia total, Hoy, Para invertir): la misma función que Resumen, el
+  // Inicio y Patrimonio (utils/investAccount.js, 17-dic-2026).
+  const opsOk = pb.opsState === 'ready'
+  const figures = useMemo(() => (pb.phase === 'ready' || pb.phase === 'refreshing'
+    ? accountFigures({ holdings: pb.holdings, quotes: pb.market.quotes, rates: pb.rates.rates, ops: opsOk ? pb.ops : null, opsMissing: !opsOk })
+    : null), [pb.phase, pb.holdings, pb.market.quotes, pb.rates.rates, pb.ops, opsOk])
+  const common = { pb, fmt, disp, demo, t, settings, view, figures }
   const openTrade = (prefill = {}) => setTrade({ ...prefill })
   const actions = {
     addPosition: (prefill = null) => setPos({ prev: null, prefill }),

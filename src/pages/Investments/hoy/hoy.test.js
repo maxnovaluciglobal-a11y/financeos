@@ -81,19 +81,22 @@ describe('<Hoy> en la vista esencial (por defecto)', () => {
     const out = text(render(sampleData(), { currency: 'USD', language: 'es' }, 'esencial'))
     // Primera lectura: el título (para lector de pantalla), el valor y lo depositado.
     expect(out.trim().indexOf('Depositado frente a ganancia')).toBe(0)
-    expect(out.indexOf('Valor de tu portafolio')).toBeLessThan(out.search(/Depositado (US)?\$/))
-    expect(out.indexOf('Valor de tu portafolio')).toBeLessThan(out.indexOf('Datos de ejemplo'))
-    expect(out).toMatch(/Ganancia|Pérdida/)
+    // "Total en inversiones" (17-dic-2026): posiciones + efectivo en el bróker.
+    expect(out.indexOf('Total en inversiones')).toBeLessThan(out.search(/Depositado (US)?\$/))
+    expect(out.indexOf('Total en inversiones')).toBeLessThan(out.indexOf('Datos de ejemplo'))
+    expect(out).toContain('Ganancia total')
     // La banda de valor de siempre no se repite debajo.
-    expect(out.split('Valor de tu portafolio')).toHaveLength(2)
+    expect(out.split('Total en inversiones')).toHaveLength(2)
     expect(out).not.toMatch(/Pusiste|El mercado (sumó|restó)/)
     for (const k of ['Dow 30', 'Tu riesgo hoy', 'Lecturas de hoy', 'Si toca el stop', 'Resultado sobre lo pagado']) expect(out, k).not.toContain(k)
     // Lo demás sigue: gráfico de valor y posiciones; el efectivo, en la cabecera.
-    for (const k of ['Valor en el tiempo', 'Tus posiciones', 'US$1.062,00 sin invertir']) expect(out, k).toContain(k)
+    for (const k of ['Valor en el tiempo', 'Tus posiciones', 'US$1.062,00 para invertir']) expect(out, k).toContain(k)
   })
   it('orden de Resumen (propuesta 4): valor, tus posiciones, valor en el tiempo, tus reglas, mercado y pie', () => {
     const out = text(render(sampleData(), { currency: 'USD', language: 'es' }, 'esencial'))
-    const order = ['Valor de tu portafolio', 'sin invertir', '¿De dónde viene la ganancia?', 'Tus posiciones', 'Valor en el tiempo', 'Tus reglas hoy', 'Ver mercado', 'Fuentes y licencias']
+    // "Tus reglas hoy" no sale si la persona no activó una regla propia (17-dic-2026).
+    expect(out).not.toContain('Tus reglas hoy')
+    const order = ['Total en inversiones', 'para invertir', '¿De dónde viene la ganancia?', 'Tus posiciones', 'Valor en el tiempo', 'Ver mercado', 'Fuentes y licencias']
     let at = -1
     for (const k of order) {
       const i = out.indexOf(k)
@@ -169,7 +172,7 @@ describe('<Hoy> en la vista esencial (por defecto)', () => {
 describe('<Hoy>', () => {
   it('arma la pantalla completa en el orden de la propuesta 4, rotulada como ejemplo', () => {
     const out = text(render(sampleData()))
-    const order = ['Depositado frente a ganancia', 'Valor de tu portafolio', 'Datos de ejemplo', 'Tus posiciones', 'Tu riesgo hoy', 'Lecturas de hoy', 'Valor en el tiempo', 'Tus reglas hoy', 'Dow 30', 'Ver mercado']
+    const order = ['Depositado frente a ganancia', 'Total en inversiones', 'Datos de ejemplo', 'Tus posiciones', 'Tu riesgo hoy', 'Lecturas de hoy', 'Valor en el tiempo', 'Dow 30', 'Ver mercado']
     let at = -1
     for (const k of order) {
       const i = out.indexOf(k)
@@ -181,8 +184,10 @@ describe('<Hoy>', () => {
     expect(out).not.toContain('Chile (ECH)')
     expect(text(render(sampleData(), { currency: 'CLP', language: 'es', country: 'CL' }))).toContain('Chile (ECH)')
     for (const r of ['1S', '1M', '3M', 'En el año', '1A', 'Todo']) expect(out).toContain(r)
-    // En la Vista completa, el resultado sobre el costo va aparte de la ganancia frente a lo depositado.
-    expect(out).toContain('Resultado sobre lo pagado')
+    // Una sola ganancia con un solo nombre (17-dic-2026): ya no hay un segundo
+    // "Resultado sobre lo pagado" junto a la Ganancia total.
+    expect(out).not.toContain('Resultado sobre lo pagado')
+    expect(out).toContain('Ganancia total')
     expect(out).toContain('Datos descriptivos, no instrucciones de compra o venta.')
     expect(out).not.toContain('Yahoo Finance,') // el ejemplo no se atribuye a ninguna fuente
   })
@@ -195,8 +200,25 @@ describe('<Hoy>', () => {
     expect(out).toContain('3,4 % de tu capital')
     expect(out).toContain('Posición más grande: VOO, 52,8 % de tus posiciones')
     expect(out).toContain('tu límite es 60')
+    // Sin columna stop no se supone un −8 %: las posiciones sin stop se cuentan.
     const est = text(render(sampleData({ stopColumn: false })))
-    expect(est).toContain('se estima con −8 %')
+    expect(est).not.toContain('−8 %')
+    expect(est).toContain('2 posiciones sin stop')
+    // Sin límite elegido (la regla por defecto ya no trae 25 %): se invita a elegirlo.
+    const none = text(render(sampleData()))
+    expect(none).toContain('elige tu límite')
+    expect(none).not.toMatch(/tu límite es \d/)
+  })
+  it('"Tus reglas hoy" aparece solo si la persona activó una regla propia', () => {
+    const mem = new Map()
+    vi.stubGlobal('localStorage', { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) })
+    try {
+      expect(text(render(sampleData()))).not.toContain('Tus reglas hoy')
+      mem.set('fos_invest_plan_stagger', '0') // apagado a mano: no es una regla activada
+      expect(text(render(sampleData()))).not.toContain('Tus reglas hoy')
+      mem.set('fos_invest_opp_ladder', 'even') // eligió una escalera en Planificar
+      expect(text(render(sampleData()))).toContain('Tus reglas hoy')
+    } finally { vi.unstubAllGlobals() }
   })
   it('el gráfico es un control deslizante con teclado y resumen en texto', () => {
     const html = render(sampleData())

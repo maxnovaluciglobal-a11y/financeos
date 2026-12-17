@@ -11,7 +11,7 @@ import { investApi } from '../../../core/investApi.js'
 import { demoMarketApi } from '../../../demo/demoMarketApi.js'
 import { num } from '../../../utils/investTrade.js'
 import { currencyOf, rateOf } from '../../../utils/investValuation.js'
-import { amount, DEFAULT_STOP_PCT, isFractional, PLAN_CCY_RE, RISK_MAX, RISK_MIN, sizeInUsd, stopFromDrop } from '../../../utils/investPlan.js'
+import { amount, isFractional, PLAN_CCY_RE, RISK_MAX, RISK_MIN, sizeInUsd, stopFromDrop } from '../../../utils/investPlan.js'
 import { shows } from '../../../utils/investView.js'
 import { moneyLocale } from '../../../utils/index.js'
 import s from './planificar.module.css'
@@ -29,9 +29,11 @@ export const ruleDecimals = (v) => (Number.isInteger(v) ? 0 : Number.isInteger(v
 // así un plan abierto da las mismas unidades en las dos vistas.
 export function calcInputs(form, { full, capital, rule }) {
   const entry = num(form.entry)
-  const drop = form.drop === '' || form.drop == null ? DEFAULT_STOP_PCT * 100 : num(form.drop)
-  const dropBad = !full && !(drop > 0 && drop < 100)
+  // Sin valor por defecto (17-dic-2026): sin caída escrita no hay stop y la
+  // pantalla pide elegirlo; nunca se supone −8 %.
   const dropTyped = !full && form.drop !== '' && form.drop != null
+  const drop = dropTyped ? num(form.drop) : NaN
+  const dropBad = dropTyped && !(drop > 0 && drop < 100)
   const riskTyped = form.risk !== '' && form.risk != null
   const riskNum = riskTyped ? num(form.risk) : NaN
   const riskInRange = riskNum >= RISK_MIN && riskNum <= RISK_MAX
@@ -43,13 +45,14 @@ export function calcInputs(form, { full, capital, rule }) {
   const capTyped = form.capital !== '' && form.capital != null
   const capNum = capTyped ? amount(form.capital) : NaN
   const cap = full ? (capTyped ? capNum : capital) : (capTyped && capNum > 0 ? capNum : capital)
-  // Sin caída escrita, el stop queda vacío: se estima con −8 % y se marca así.
+  // Sin caída (esencial) o stop (completa) escritos, el stop queda vacío: 'no-stop'.
   const stop = full ? (form.stop === '' ? '' : num(form.stop)) : (dropTyped && entry > 0 && !dropBad ? stopFromDrop(entry, drop) : '')
   return {
     entry, stop, dropBad, riskBad,
     capital: cap,
     riskPct,
-    limit: rule.limit / 100,
+    // Límite por posición: solo si la persona eligió uno.
+    limit: rule.limit > 0 ? rule.limit / 100 : null,
     // En la esencial la caída que escribió la persona no es una estimación.
     dropTyped,
     // Esencial con el capital o la regla del plan abierto (no los de la cuenta).
@@ -134,6 +137,7 @@ export default function Calculator({ pb, fmt, t, view, demo, rule, capital, seed
     if (inp.dropBad) return { error: 'drop' }
     if (inp.riskBad) return { error: 'risk-range' }
     if (!ccy) return { error: 'no-ccy' }
+    if (inp.stop === '' || inp.stop == null) return { error: 'no-stop' }
     return sizeInUsd({ entry: inp.entry, stop: inp.stop, fx, capital: inp.capital, riskPct: inp.riskPct, limit: inp.limit, ticker: tk, positions: posBase })
   }, [tk, inp.entry, inp.stop, inp.dropBad, inp.riskBad, ccy, fx, inp.capital, inp.riskPct, inp.limit, posBase.held, posBase.total]) // eslint-disable-line react-hooks/exhaustive-deps -- posBase se compara por sus dos cifras
 
@@ -163,7 +167,7 @@ export default function Calculator({ pb, fmt, t, view, demo, rule, capital, seed
   const nat = (n) => m(natRaw(n))
   const units = ok ? res.units : 0
   const unitsLabel = ok ? (units === 0 ? t('plan.calc.res.none') : units === 1 ? t('plan.calc.res.unit1') : t('plan.calc.res.units', { n: fmt.units(units) })) : ''
-  const errText = res.error && res.error !== 'empty'
+  const errText = res.error && res.error !== 'empty' && res.error !== 'no-stop'
     ? t(res.error === 'drop' ? 'plan.calc.err.drop' : `plan.calc.err.${res.error}`, { ccy: ccyLabel, t: tk, min: fmt.pct(RISK_MIN / 100, { decimals: 1 }), max: fmt.pct(RISK_MAX / 100, { decimals: 0 }) })
     : null
 
@@ -195,14 +199,14 @@ export default function Calculator({ pb, fmt, t, view, demo, rule, capital, seed
           <label className={s.field}>
             <span className={s.fieldLabel}>{t('plan.calc.stop', { ccy: ccyLabel })}</span>
             <input className={s.input} value={form.stop} onChange={set('stop')} inputMode="decimal" autoComplete="off"
-              placeholder={inp.entry > 0 ? t('plan.calc.stopPh', { v: natRaw(inp.entry * (1 - DEFAULT_STOP_PCT)) }) : ''}
+              placeholder={t('plan.calc.stopPh')}
               aria-invalid={res.error === 'stop-not-below-price' || undefined} aria-describedby="plan-calc-stop-help" />
             <span id="plan-calc-stop-help" className={s.help}>{t('plan.calc.stopHelp')}</span>
           </label>
         ) : (
           <label className={s.field}>
             <span className={s.fieldLabel}>{t('plan.calc.drop')}</span>
-            <input className={s.input} value={form.drop} onChange={set('drop')} inputMode="decimal" autoComplete="off" placeholder="8"
+            <input className={s.input} value={form.drop} onChange={set('drop')} inputMode="decimal" autoComplete="off" placeholder={t('plan.calc.dropPh')}
               aria-invalid={res.error === 'drop' || undefined} aria-describedby="plan-calc-drop-help" />
             <span id="plan-calc-drop-help" className={s.help}>{t('plan.calc.dropHelp')}</span>
           </label>
@@ -234,7 +238,7 @@ export default function Calculator({ pb, fmt, t, view, demo, rule, capital, seed
 
       <div aria-live="polite">
         {!ok ? (
-          <p id="plan-calc-err" className={errText ? s.error : s.note}>{errText || t('plan.calc.empty')}</p>
+          <p id="plan-calc-err" className={errText ? s.error : s.note}>{errText || t(res.error === 'no-stop' ? (full ? 'plan.calc.needStop' : 'plan.calc.needDrop') : 'plan.calc.empty')}</p>
         ) : (
           <div className={s.result}>
             <span className={s.resultLabel}>{full ? t('plan.calc.full.label', { t: tk, pct: pctFmt(inp.riskPct / 100, ruleDecimals(inp.riskPct)) }) : t('plan.calc.res.fits')}</span>
@@ -244,7 +248,6 @@ export default function Calculator({ pb, fmt, t, view, demo, rule, capital, seed
                 <p className={s.resultText}>{t('plan.calc.res.cost', { v: money(res.exposure), pct: pctFmt(res.exposurePct, 0) })}</p>
                 <p className={s.resultText}>{t('plan.calc.res.bad', { drop: pctFmt(res.dropPct, 1), price: nat(res.stopLocal), loss: money(res.lossAtStop), pct: pctFmt(res.lossPct, 1) })}</p>
                 <p className={s.resultText2}>{t('plan.calc.res.good', { gain: money(res.rTable[1].pnl) })}</p>
-                {!inp.dropTyped && <p className={s.resultText2}>{t('plan.calc.res.estimated')}</p>}
                 {res.concentration && <p className={s.resultText2}>{t('plan.calc.res.over', { w: pctFmt(res.concentration.weight, 0), limit: pctFmt(res.concentration.limit, 0) })}</p>}
               </>
             ) : <p className={s.resultText}>{t('plan.calc.res.badNone')}</p>)}
@@ -252,7 +255,7 @@ export default function Calculator({ pb, fmt, t, view, demo, rule, capital, seed
               <div className={s.stats}>
                 <div className={s.stat}><span className={s.resultLabel}>{t('plan.calc.full.exposure')}</span><span className={s.statValue}><Money>{fmt.money(res.exposure)}</Money> · {pctFmt(res.exposurePct, 0)}</span></div>
                 <div className={s.stat}><span className={s.resultLabel}>{t('plan.calc.full.atStop')}</span><span className={s.statValue}><Money>{fmt.money(-res.lossAtStop)}</Money> · {pctFmt(res.lossPct, 1)}</span></div>
-                <div className={s.stat}><span className={s.resultLabel}>{t('plan.calc.full.stop')}</span><span className={s.statValue}><Money>{natRaw(res.stopLocal)}</Money></span><span className={s.resultText2}>{t(res.stopIsEstimate ? 'plan.calc.full.stopEst' : 'plan.calc.full.stopOwn')}</span></div>
+                <div className={s.stat}><span className={s.resultLabel}>{t('plan.calc.full.stop')}</span><span className={s.statValue}><Money>{natRaw(res.stopLocal)}</Money></span><span className={s.resultText2}>{t('plan.calc.full.stopOwn')}</span></div>
               </div>
             )}
           </div>
@@ -292,10 +295,10 @@ export default function Calculator({ pb, fmt, t, view, demo, rule, capital, seed
 
       {ok && units > 0 && (
         <div className={s.row}>
-          <button type="button" className={`${s.btn} ${s.btnPrimary}`} onClick={() => onSavePlan({ ticker: tk, ccy, entry: inp.entry, stop: res.stopIsEstimate ? null : (full ? inp.stop : res.stopLocal), capital: inp.capital, risk: inp.riskPct }, res)}>
+          <button type="button" className={`${s.btn} ${s.btnPrimary}`} onClick={() => onSavePlan({ ticker: tk, ccy, entry: inp.entry, stop: full ? inp.stop : res.stopLocal, capital: inp.capital, risk: inp.riskPct }, res)}>
             {editing ? t('plan.pl.update') : t('plan.calc.savePlan')}
           </button>
-          {editing && <button type="button" className={s.btn} onClick={() => onSavePlan({ ticker: tk, ccy, entry: inp.entry, stop: res.stopIsEstimate ? null : (full ? inp.stop : res.stopLocal), capital: inp.capital, risk: inp.riskPct }, res, { asNew: true })}>{t('plan.pl.saveNew')}</button>}
+          {editing && <button type="button" className={s.btn} onClick={() => onSavePlan({ ticker: tk, ccy, entry: inp.entry, stop: full ? inp.stop : res.stopLocal, capital: inp.capital, risk: inp.riskPct }, res, { asNew: true })}>{t('plan.pl.saveNew')}</button>}
           <button type="button" className={s.btn} onClick={() => onAddToPortfolio({ type: 'buy', ticker: tk, price: String(inp.entry), qty: String(units), amount: String(r2(inp.entry * units)), assetType: isFractional(tk) ? 'Crypto' : '' })}>
             {t('plan.calc.add')}
           </button>

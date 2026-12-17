@@ -175,7 +175,14 @@ const item = (id) => ALL_ITEMS.find(it => it.id === id)
 
 // Tope de filas de "Más" (navConfig.test.js lo exige en cada país).
 // Inicio v2: 10 → 12, por las dos filas que llegaron de la barra (Presupuestos y Metas).
-export const MORE_MAX_ROWS = 12
+// Revisión integral (17-dic-2026, P-04 y F-02): 12 → 14, por las dos filas que
+// llegaron del Inicio a "Análisis": Señales del mes y Pregúntale a moyiq.
+export const MORE_MAX_ROWS = 14
+
+// Pregúntale a moyiq: vive en el Inicio (hoja) y desde el 17-dic-2026 también
+// a un toque en "Más" (sale del cuerpo del Inicio). No es una página: la fila
+// abre la hoja en el Inicio.
+export const ASK_ROW = { id: 'ask', lb: 'home.ask.title', action: 'ask' }
 
 export function moreSections(country, settings = {}) {
   const cc = (country || 'CL').toUpperCase()
@@ -192,6 +199,8 @@ export function moreSections(country, settings = {}) {
     item('import'),
   ]
   // Propiedades, Modo asesor e Inversiones (módulos encendidos), en ese orden.
+  // Análisis: Panorama, Señales del mes (a un toque, P-04) y Pregúntale a moyiq.
+  const analysis = [item('panorama'), item('coach'), ASK_ROW]
   const extras = ['projects', 'advisor', 'investments'].map(item).filter(it => navItemVisible(it, cc, settings))
   const modulesRow = promptableModulesOff(settings).length > 0
     ? { id: 'modules', lb: 'more.enableModules', action: 'features' } : null
@@ -209,7 +218,7 @@ export function moreSections(country, settings = {}) {
   const FOLD_ORDER = ['advisor', 'projects', 'modules']
   const toolRows = () => (tool ? 1 : 0) + (countryItems.length > 1 ? 1 : countryItems.length)
     + (folded.length > 0 ? 1 : 0) + rest.length
-  const rows = () => money.length + toolRows() + 2 // Panorama + Ajustes
+  const rows = () => money.length + toolRows() + analysis.length + 1 // Análisis + Ajustes
   for (const id of FOLD_ORDER) {
     if (rows() <= MORE_MAX_ROWS) break
     const i = rest.findIndex(it => it.id === id)
@@ -229,7 +238,7 @@ export function moreSections(country, settings = {}) {
 
   return [
     { sec: 'more.sec.money', items: money },
-    { sec: 'more.sec.panorama', items: [item('panorama')] },
+    { sec: 'more.sec.panorama', items: analysis },
     { sec: 'nav.sec.tools', items: tools },
     { sec: 'nav.sec.account', items: [item('settings')] },
   ].filter(g => g.items.length > 0)

@@ -6,7 +6,6 @@
 // Uso:
 //   <ProGate featureKey="nav.advisorMode"><ComponentePro /></ProGate>
 //   <ProGate feature={t('cf.proGateFeature')}>…</ProGate>   (texto ya traducido)
-//   <ProGate featureKey="…" benefits={['pro.gate.benefit.advisor', …]}>…</ProGate>
 //
 // T04 (07-oct-2026): todo el texto pasa por i18n (pro.gate.*). El título es
 // neutro ("{feature} está en Pro"), así que la vieja prop `feminine` ya no hace
@@ -39,13 +38,13 @@ import { IconIQScore } from '../icons/Icons.jsx'
 import { initialSearch, planParam } from '../../utils/deepLink.js'
 import { navigateTo } from '../quickAddBus.js'
 import { gateBackAction } from './gateBack.js'
+import { proFeatureKeys } from '../../utils/proFeatures.js'
 import styles from './ui.module.css'
 
-export const DEFAULT_PRO_BENEFITS = [
-  'pro.gate.benefit.advisor',
-  'pro.gate.benefit.planning',
-  'pro.gate.benefit.country',
-]
+// C-04 (17-dic-2026): lo que trae Pro sale de la lista única (utils/proFeatures.js);
+// la tarjeta muestra los primeros 4. Ya no se acepta una lista propia por pantalla.
+export const PRO_GATE_FEATURES = 4
+export const DEFAULT_PRO_BENEFITS = proFeatureKeys(PRO_GATE_FEATURES)
 
 // PRD-4 (20-oct-2026): el valor de Pro se ve antes de pagar.
 //  - Demo (todo abierto): una insignia "PRO" junto al título de la página
@@ -71,7 +70,7 @@ export function DemoProChip({ t, days }) {
 }
 
 // eslint-disable-next-line no-unused-vars
-export default function ProGate({ children, feature, featureKey, benefits = DEFAULT_PRO_BENEFITS, feminine, preview = true }) {
+export default function ProGate({ children, feature, featureKey, feminine, preview = true }) {
   const { isPro } = usePlan()
   const trialState = useProTrial()
   const { t: tt } = useTrialUiT()
@@ -99,7 +98,7 @@ export default function ProGate({ children, feature, featureKey, benefits = DEFA
   if (isPro) return children
 
   const featureName = featureKey ? t(featureKey) : (feature || t('pro.gate.featureDefault'))
-  const list = Array.isArray(benefits) && benefits.length ? benefits : DEFAULT_PRO_BENEFITS
+  const list = DEFAULT_PRO_BENEFITS
   const cta = checkoutFor(period)
   const trialDays = config.pricing.trialDays
   const priceVars = proPriceVars(lang)

@@ -13,6 +13,7 @@ import { installVpDiag } from './core/vpDiag.js'
 import { skewCookieStrings, clearSkewCookieStrings } from './utils/skewCookie.js'
 import { installViewportFit } from './core/viewportFit.js'
 import { isNativeApp } from './native/platform.js'
+import { installTextScale } from './native/textScale.js'
 import { captureIntake } from './utils/autoEntry.js'
 
 // Skew Protection (C-49): fija este deploy SOLO para los chunks lazy de
@@ -78,6 +79,10 @@ window.addEventListener('vite:preloadError', (event) => {
   } catch { /* sin sessionStorage: se recarga igual, una vez */ }
   window.location.reload()
 })
+
+// Tamaño de letra del sistema en iOS (A-03): antes de la primera pintura. En la
+// web y en Android no hace nada (ver native/textScale.js).
+try { installTextScale(window) } catch { /* sigue con la letra del navegador */ }
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

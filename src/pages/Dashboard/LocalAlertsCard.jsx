@@ -52,7 +52,9 @@ export default function LocalAlertsCard(props) {
   return <ExtrasStringsGate><Card {...props} /></ExtrasStringsGate>
 }
 
-function Card({ setPage, onBudgetShown, budgetCats = null }) {
+// `skip`: tipos que otro bloque ya muestra (en "Para hacer" del Inicio, el
+// fijo que vence mañana ya está en la lista de pagos; revisión 17-dic-2026).
+function Card({ setPage, onBudgetShown, budgetCats = null, skip = null }) {
   const { incomes, expenses, setAsides, budgets, recurring, settings } = useApp()
   const { t, lang } = useT()
   const [seen, setSeen] = useState(readSeen)
@@ -63,12 +65,12 @@ function Card({ setPage, onBudgetShown, budgetCats = null }) {
     const sym = currencySymbol(settings?.currency, settings?.language)
     const { current } = planLocalAlerts({ incomes, expenses, setAsides, budgets, recurring, settings })
     const fmt = { t, money: (n) => fmtMoney(n, sym), cat: (c) => catName(c, lang), amounts: prefs.amounts }
-    const { list: live, covered } = dropCoveredBudgets(current.filter(a => prefs[a.type] && !seen[a.key]), budgetCats)
+    const { list: live, covered } = dropCoveredBudgets(current.filter(a => prefs[a.type] && !seen[a.key] && !(skip && skip.includes(a.type))), budgetCats)
     const items = groupBudgets(live, fmt)
       .slice(0, MAX)
       .map(a => (a.keys ? a : { ...a, keys: [a.key], ...alertText(a, fmt) }))
     return { items, covered }
-  }, [incomes, expenses, setAsides, budgets, recurring, settings, seen, t, lang, budgetCats])
+  }, [incomes, expenses, setAsides, budgets, recurring, settings, seen, t, lang, budgetCats, skip])
 
   // Inicio (texto-ux, 30-nov-2026): si aquí se ve un aviso de presupuesto, la
   // lectura del mes no vuelve a decir que se pasaron. Al descartarlo, vuelve.

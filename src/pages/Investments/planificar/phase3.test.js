@@ -63,10 +63,10 @@ describe('Planificar: lo que pedía cada parte vieja, en la vista única', () =>
     expect(STAGGER_KEY).toBe('fos_invest_plan_stagger')
     expect(readStagger({ getItem: () => '1' })).toBe(true)
     expect(readStagger({ getItem: () => '0' })).toBe(false)
-    // Encendido por defecto: sin dato guardado (o sin almacenamiento) se ve la tabla de tramos.
-    expect(readStagger({ getItem: () => null })).toBe(true)
-    expect(readStagger(null)).toBe(true)
-    expect(readStagger({ getItem: () => { throw new Error('privado') } })).toBe(true)
+    // Apagado por defecto (17-dic-2026: sin plan por defecto): solo '1' lo enciende.
+    expect(readStagger({ getItem: () => null })).toBe(false)
+    expect(readStagger(null)).toBe(false)
+    expect(readStagger({ getItem: () => { throw new Error('privado') } })).toBe(false)
   })
   it('el interruptor va bajo el monto, la tabla de tramos antes de "Cómo lo repartes" y la frecuencia dentro de "¿Cuánto podrías tener?"', async () => {
     const { readFileSync } = await import('node:fs')
@@ -153,12 +153,11 @@ describe('Repartir un monto (Aportes con v3)', () => {
     expect(renderStagger).not.toHaveBeenCalled()
     expect(text(html)).not.toContain('TRAMOS')
   })
-  it('reparto de partida: hacia tus objetivos si hay, si no parejo; nada sin posiciones', () => {
+  it('reparto de partida: hacia tus objetivos si hay; si no, vacío (sin 25/25/25/25 por defecto); nada sin posiciones', () => {
     const b = [{ t: 'VOO', valueUsd: 6000 }, { t: 'QQQ', valueUsd: 4000 }]
     expect(startAlloc([], { VOO: 50 })).toEqual([])
-    const eq = startAlloc(b, null)
-    expect(eq.map(a => a.t).sort()).toEqual(['QQQ', 'VOO'])
-    expect(eq.reduce((s, a) => s + Number(a.p), 0)).toBeCloseTo(100, 0)
+    expect(startAlloc(b, null)).toEqual([])
+    expect(startAlloc(b, {})).toEqual([])
     const tg = startAlloc(b, { VOO: 50, QQQ: 50 })
     // QQQ está bajo su objetivo: recibe el monto.
     expect(tg.find(a => a.t === 'QQQ')?.p).toBeGreaterThan(0)

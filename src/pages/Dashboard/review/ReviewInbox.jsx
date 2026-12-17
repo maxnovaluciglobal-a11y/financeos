@@ -124,7 +124,10 @@ export default function ReviewInbox(props) {
   )
 }
 
-function ReviewInboxBody({ sym }) {
+// `compact` (revisión integral, 17-dic-2026, F-03): en el "Para hacer" del
+// Inicio es UNA fila ("3 movimientos por revisar · Revisar todo") con una sola
+// acción; la revisión fila por fila vive en la hoja.
+function ReviewInboxBody({ sym, compact = false }) {
   const { t, lang } = useT()
   const { ctx, confirm, confirmAll, save } = useReviewActions()
   const rows = useMemo(() => reviewQueue({ incomes: ctx.incomes, expenses: ctx.expenses }), [ctx.incomes, ctx.expenses])
@@ -142,7 +145,24 @@ function ReviewInboxBody({ sym }) {
 
   return (
     <>
-      {(n > 0 || topProposal) && (
+      {compact && (n > 0 || topProposal) && (
+        <section className={`${s.inbox} ${s.compact}`} aria-labelledby="review-title" data-tour="home-review">
+          {n > 0 && (
+            <div className={s.head}>
+              <h3 id="review-title" className={s.title}>
+                <span className={`num ${s.badge}`} aria-hidden="true">{n}</span>
+                {t(n === 1 ? 'review.countOne' : 'review.countMany', { n })}
+              </h3>
+              <button type="button" className={s.all} onClick={() => openAll(true)} aria-haspopup="dialog">{t('review.all')}</button>
+            </div>
+          )}
+          {topProposal && (
+            <ProposalCard group={topProposal} prefs={proposals.prefs} settings={proposals.settings} sym={sym}
+              onApply={proposals.apply} onDismiss={proposals.dismiss} />
+          )}
+        </section>
+      )}
+      {!compact && (n > 0 || topProposal) && (
         <section className={s.inbox} aria-labelledby="review-title" data-tour="home-review">
           <div className={s.head}>
             <h2 id="review-title" className={s.title}>

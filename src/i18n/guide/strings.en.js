@@ -24,7 +24,7 @@ export default {
     'steps.income.desc': "What comes in this month. Mark a regular paycheck as fixed and it logs itself.",
     'steps.income.cta': "Add income",
     'steps.expense.title': "Add your first expense",
-    'steps.expense.desc': "What you have left updates with each expense. You can also import from your bank.",
+    'steps.expense.desc': "What's available this month updates with each expense. You can also import from your bank.",
     'steps.expense.cta': "Add expense",
     'steps.fixed.title': "Add your fixed payments",
     'steps.fixed.desc': "Rent, utilities, subscriptions. What is still due this month comes off what you have left.",

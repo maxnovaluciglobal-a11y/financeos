@@ -1,5 +1,6 @@
 // src/components/ui/TrialStartButton.jsx — "Empezar 14 días de Pro" (sin tarjeta).
-// Lo usan la hoja que sigue al onboarding, ProGate y Ajustes › Suscripción y plan.
+// Lo usan la hoja que sigue al onboarding, ProGate, Ajustes › Suscripción y plan y
+// la pantalla de planes (LicenseGate, con labelKey 'proTrial.tryFree').
 // El servidor decide si la cuenta puede empezarla (core/proTrial.js); al empezar,
 // la licencia de prueba queda validada en este dispositivo y usePlan se entera
 // solo (evento del validador), así que la pantalla se abre sin recargar, y un
@@ -15,7 +16,7 @@ import { startProTrial } from '../../core/proTrial.js'
 import { trackEvent } from '../../utils/webAnalytics.js'
 import { useTrialUiT } from '../proTrial/uiDict.js'
 
-export default function TrialStartButton({ className = 'fos-btn-primary', style, onStarted, onError, errorBelow = true, source = 'gate' }) {
+export default function TrialStartButton({ className = 'fos-btn-primary', style, onStarted, onError, errorBelow = true, source = 'gate', labelKey = 'settings.upgrade.btn' }) {
   const { lang } = useT()
   const { t: tt } = useTrialUiT()
   const app = useAppOptional()
@@ -47,7 +48,7 @@ export default function TrialStartButton({ className = 'fos-btn-primary', style,
   return (
     <div>
       <button type="button" className={className} style={{ width: '100%', ...style }} onClick={start} disabled={busy} aria-busy={busy || undefined}>
-        {busy ? tt('proTrial.starting') : tt('settings.upgrade.btn', { days })}
+        {busy ? tt('proTrial.starting') : tt(labelKey, { days })}
       </button>
       {errorBelow && error && <p role="alert" style={{ fontSize: 'var(--t-footnote)', color: 'var(--red)', margin: '8px 0 0', lineHeight: 1.45 }}>{error}</p>}
     </div>

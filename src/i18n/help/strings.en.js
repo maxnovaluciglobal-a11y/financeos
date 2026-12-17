@@ -11,6 +11,8 @@ export default {
     "tour.home.pair.body": "Tap Income or Expenses to see the month's list. The change of each one is in Overview.",
     "tour.home.steps.title": "Your first steps",
     "tour.home.steps.body": "Three steps to get everything ready. The row disappears once you complete them.",
+    'tour.home.todo.title': "To do",
+    'tour.home.todo.body': "What's urgent in one list: overdue payments first, then what needs reviewing and today's alerts. This month's signals is one tap away from the title.",
     "tour.home.add.title": "Record in one tap",
     "tour.home.add.body": "The + button opens quick add from any screen.",
     "tour.home.detail.title": "More detail when you want it",
@@ -118,8 +120,8 @@ export default {
     'help.center.progress': "Tours seen: {n} of {total}",
 
     // ── Guías por pantalla ──
-    'help.g.dashboard.summary': "Home shows how much you have left this month and takes you to what you use most.",
-    'help.g.dashboard.s1': "Check “Left this month”: your income for the month minus your spending, recurring bills to pay and what you set aside.",
+    'help.g.dashboard.summary': "Home shows what's available this month, what there is to do, and takes you to what you use most.",
+    'help.g.dashboard.s1': "Check “Available this month”: your income for the month minus your spending, recurring bills to pay and what you set aside.",
     'help.g.dashboard.s2': "Tap a day on the chart to see that day's transactions.",
     'help.g.dashboard.s3': "Use the round buttons to open Budgets, Goals, Import and more.",
     'help.g.dashboard.s4': "Add an expense or income with the + button.",
@@ -169,7 +171,7 @@ export default {
     'help.g.budgets.summary': "Set a spending limit per category and see how much you have left.",
     'help.g.budgets.s1': "Create a limit from ⋯ › New limit.",
     'help.g.budgets.s2': "Or build the budget in 3 steps: income, savings and limits.",
-    'help.g.budgets.s3': "See at the top how much you have left and whether spending is on pace.",
+    'help.g.budgets.s3': "See at the top what's left in budgets and whether spending is on pace.",
     'help.g.budgets.s4': "Tap a category to see what is left or edit it.",
     'help.g.budgets.tip1': "You can copy last month's limits from ⋯.",
     'help.g.budgets.tip2': "The conscious spending plan is a starting point, not a rule: pay yourself first and split the rest.",
@@ -188,7 +190,7 @@ export default {
     'help.g.goals.s2': "Create a goal: choose a type and set an amount and a date.",
     'help.g.goals.s3': "With “Set aside” you add money to a goal.",
     'help.g.goals.s4': "Each goal says whether it is on track.",
-    'help.g.goals.tip1': "What you set aside comes out of what you have left this month.",
+    'help.g.goals.tip1': "What you set aside comes out of what's available this month.",
     'help.g.goals.kw': "goal, savings, save, set aside, emergency, target",
 
     'help.g.panorama.summary': "The month's analysis in one place: reading, IQ Score and figures.",

@@ -249,7 +249,7 @@ export default {
   'asset.field.sell_too_many': 'Você está vendendo mais unidades do que tem ({n}).',
   'asset.form.errors': 'Revise os campos marcados.',
 
-  'asset.trade.title': 'Registrar uma operação de {t}',
+  'asset.trade.title': 'Registrar operação de {t}',
   'asset.trade.type': 'Tipo de operação',
   'asset.trade.buy': 'Compra',
   'asset.trade.sell': 'Venda',

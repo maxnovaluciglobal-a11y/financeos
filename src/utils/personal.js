@@ -78,6 +78,6 @@ export function personalDebtRatio(debts, monthlyIncome) {
 // score daba 15 de 20 (auditoría 360, G2-N5; regresión parcial de FIN-11).
 // D6: un perfil independiente (`settings`) usa el ingreso promedio de 3 meses.
 export function monthDebtLoad({ debts, incomes, expenses, activeMonth, pending = null, now = null, settings = null }) {
-  const { projInc } = projectEndOfMonth({ incomes, expenses, activeMonth, pending, now })
-  return personalDebtRatio(debts, referenceIncome({ incomes, activeMonth, settings, fallback: projInc }))
+  const { refInc } = projectEndOfMonth({ incomes, expenses, activeMonth, pending, now })
+  return personalDebtRatio(debts, referenceIncome({ incomes, activeMonth, settings, fallback: refInc }))
 }

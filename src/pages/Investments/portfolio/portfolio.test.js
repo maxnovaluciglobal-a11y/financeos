@@ -261,8 +261,9 @@ describe('pantalla Posiciones', () => {
     expect(html).not.toMatch(/Depositado|Pagado por tus posiciones/)
     expect(html).not.toContain('Pérdida si se activan tus stops')
     expect(html).toContain('Supera tu límite de 25 %') // el peso sigue: no es jerga
-    // El resultado no se pierde: lo dice el total de la lista.
-    expect(html).toContain('Resultado (si vendieras hoy)')
+    // La ganancia no se pierde: la dice el total de la lista, con el nombre único (17-dic-2026).
+    expect(html).toContain('Ganancia total')
+    expect(html).not.toContain('Resultado (si vendieras hoy)')
   })
   // Plantilla común (17-dic-2026): tarjeta morada (moneda en la esquina, valor
   // sin efectivo, torta por tipo, límite en una línea) → Agregar (única acción
@@ -272,14 +273,16 @@ describe('pantalla Posiciones', () => {
     const at = (k) => html.indexOf(k)
     expect(at('data-hero="pf-hero"')).toBeGreaterThan(-1)
     expect(at('data-hero="pf-hero"')).toBeLessThan(at('Cifras en USD'))
-    expect(html).toContain('Valor de tus posiciones (sin efectivo)')
+    // El total de toda la app (posiciones + efectivo en el bróker), 17-dic-2026.
+    expect(html).toContain('Total en inversiones')
+    expect(html).not.toContain('Valor de tus posiciones (sin efectivo)')
     expect(html).toMatch(/role="img" aria-label="Por tipo de activo: Cripto 83\s%, Acciones 17\s%"/)
     expect(at('Cifras en USD')).toBeLessThan(at('data-hero-actions'))
     expect(html.match(/data-primary/g)).toHaveLength(1)
     expect(at('>Agregar<')).toBeLessThan(at('Tus posiciones'))
     expect(at('>Exportar<')).toBeLessThan(at('Tus posiciones'))
-    expect(at('Tus posiciones')).toBeLessThan(at('>Total<'))
-    expect(at('>Total<')).toBeLessThan(at('Fuentes y licencias'))
+    expect(at('Tus posiciones')).toBeLessThan(at('>Total en posiciones<'))
+    expect(at('>Total en posiciones<')).toBeLessThan(at('Fuentes y licencias'))
     expect(html).not.toContain('Moneda de las cifras')
     expect(html).not.toContain('pf-alloc')
   })
@@ -305,9 +308,8 @@ describe('pantalla Posiciones', () => {
     const html = render(false)
     const count = (k) => html.split(k).length - 1
     expect(count('Pérdida si se activan tus stops')).toBe(1)
-    expect(count('Resultado (si vendieras hoy)')).toBe(1)
-    expect(html.indexOf('Resultado (si vendieras hoy)')).toBeGreaterThan(html.indexOf('>Total<'))
-    expect(html).toContain('sobre lo que pagaste, sin dividendos')
+    expect(count('Ganancia total')).toBe(1)
+    expect(html.indexOf('Ganancia total')).toBeGreaterThan(html.indexOf('>Total en posiciones<'))
   })
   it('banda, filas con flecha y texto, fuentes con atribución de CoinGecko', () => {
     const html = render(false)

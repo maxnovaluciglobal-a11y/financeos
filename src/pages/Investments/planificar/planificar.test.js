@@ -101,8 +101,8 @@ describe('textos de Planificar', () => {
 })
 
 describe('regla de riesgo y demo', () => {
-  it('regla por defecto prudente: 1 % por operación y 25 % por posición', () => {
-    expect(RULE_DEFAULTS).toEqual({ risk: 1, limit: 25 })
+  it('regla por defecto prudente: 1 % por operación y sin límite por posición elegido (17-dic-2026)', () => {
+    expect(RULE_DEFAULTS).toEqual({ risk: 1, limit: null })
     expect(ruleDecimals(1)).toBe(0)
     expect(ruleDecimals(1.5)).toBe(1)
     expect(ruleDecimals(0.25)).toBe(2)

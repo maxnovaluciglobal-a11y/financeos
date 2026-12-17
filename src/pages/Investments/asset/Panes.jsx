@@ -243,7 +243,7 @@ export function FundamentalsPane({ ticker, ccy, price, quote, score, fund, earn,
 export function MinePane({ ticker, ccy, price, lots, weight, profile, cols, demo, priceSample = demo, onSaveStop, showStop = true, onEdit, onDelete, busy: lotsBusy = false }) {
   const { t } = useAssetT()
   const id = useId()
-  const limit = profile.data?.limit ?? 25
+  const limit = profile.data?.limit ?? null // sin límite elegido, ninguno
   const w = weight.data
   const m = minePosition(lots, price, { weight: w?.weight ?? null, limit, stopColumn: cols.stop })
   const [stop, setStop] = useState(m?.stop ?? '')
@@ -295,8 +295,7 @@ export function MinePane({ ticker, ccy, price, lots, weight, profile, cols, demo
         {showStop && <div>
           <dt>{t('asset.mine.stopRisk')}</dt>
           <dd className={s.num}>
-            {m.riskKind === 'stop' || m.riskKind === 'estimate' ? <Money>{fmtPxSigned(m.risk, ccy, { decimals: 0 })}</Money> : m.riskKind === 'noStop' ? t('asset.mine.noStop') : '—'}
-            {m.riskKind === 'estimate' && <span className={s.factSub}>{t('asset.mine.stopEst')}</span>}
+            {m.riskKind === 'stop' ? <Money>{fmtPxSigned(m.risk, ccy, { decimals: 0 })}</Money> : m.riskKind === 'noStop' ? t('asset.mine.noStop') : '—'}
           </dd>
         </div>}
         {one?.fxCost != null && Number(one.fxCost) > 0 && (

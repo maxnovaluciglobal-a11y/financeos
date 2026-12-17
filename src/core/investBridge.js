@@ -6,7 +6,7 @@
 // nada de lo que moyiq tiene en el dispositivo. El resultado se guarda como
 // totales en una clave `fos_*`, que es de la cuenta (core/deviceOwner.js).
 import { authClient } from './authClient.js'
-import { accountValueUsd } from '../utils/investAccount.js'
+import { snapshotFigures } from '../utils/investAccount.js'
 import { OPERATION_COLUMNS, rowToOp } from '../utils/investOps.js'
 import { arsRate, buildSnapshot, currencyOf, holdingFromRow, holdingRows, quoteBatches, realRates, SNAPSHOT_VERSION } from '../utils/investValuation.js'
 
@@ -116,8 +116,7 @@ async function fetchOps(client, uid) {
 // la cuenta con efectivo (solo un número; las operaciones no se guardan).
 function snapshotOf(raw, now) {
   const snap = buildSnapshot({ ...raw, now })
-  const accountUsd = accountValueUsd(raw)
-  return accountUsd == null ? snap : { ...snap, accountUsd }
+  return { ...snap, ...snapshotFigures(raw) }
 }
 
 export async function fetchSnapshot({ now = Date.now, ...deps } = {}) {

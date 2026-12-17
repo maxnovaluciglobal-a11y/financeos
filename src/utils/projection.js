@@ -4,7 +4,15 @@
 // página Proyección (CashFlow) para que ambos muestren exactamente lo mismo.
 //
 // Ingreso: el salario NO es un flujo diario → no se extrapola por ritmo.
-//   projInc = max(lo ya recibido, promedio de hasta 3 meses completos previos).
+//   projInc = lo ya recibido + los ingresos fijos que faltan (previstos en el
+//   plan). Revisión integral del 17-dic-2026 (D-04, decisión de Walter): la
+//   misma regla del Inicio, que nunca cuenta plata que no llegó ni está
+//   prevista. Antes era max(recibido + previsto, promedio de 3 meses) y en el
+//   mes difícil Cierre del mes proyectaba +$872.400 mientras el Inicio decía
+//   −$567.600.
+//   refInc = max(recibido + previsto, promedio): el ingreso de REFERENCIA del
+//   mes para el IQ Score, la carga de deuda y las señales (cuánto gana la
+//   persona en un mes normal). No es la proyección del cierre.
 // Gasto: mezcla entre el ritmo diario actual y el promedio histórico,
 //   ponderada por % del mes transcurrido (a inicio de mes pesa el histórico;
 //   a fin de mes, el gasto real). Evita extrapolar cuotas mensuales pagadas
@@ -120,7 +128,7 @@ export function projectEndOfMonth({ incomes, expenses, activeMonth, pending = nu
   if (mode !== 'current') {
     const projInc = curInc + pendInc
     const projExp = Math.round(curExp + pendExp)
-    return { mode, today, daysInMonth, daysLeft, pctElapsed, dailyExp, medianDaily: 0, paceBasis: 'none', curInc, curExp, curVar, curFixed, avgInc, avgExp, avgVarExp, avgExpMonths, pendingInc: pendInc, pendingExp: pendExp, projInc, projExp, projBal: projInc - projExp }
+    return { mode, today, daysInMonth, daysLeft, pctElapsed, dailyExp, medianDaily: 0, paceBasis: 'none', curInc, curExp, curVar, curFixed, avgInc, avgExp, avgVarExp, avgExpMonths, pendingInc: pendInc, pendingExp: pendExp, projInc, refInc: projInc, projExp, projBal: projInc - projExp }
   }
 
   // Día típico (MEDIANA de los totales diarios del mes en curso, incluyendo días
@@ -151,8 +159,10 @@ export function projectEndOfMonth({ incomes, expenses, activeMonth, pending = nu
   //  (c) lo ya gastado                                 (piso lógico)
   const paceTypical = curExp + medianDaily * daysLeft + pendExp
   const projExp = Math.round(Math.max(curExp, avgExp, paceTypical))
-  const projInc  = Math.max(curInc + pendInc, avgInc || 0)
+  // D-04: lo recibido + lo previsto, sin promedio (ver arriba).
+  const projInc  = curInc + pendInc
+  const refInc   = Math.max(projInc, avgInc || 0)
   const projBal  = projInc - projExp
 
-  return { mode, today, daysInMonth, daysLeft, pctElapsed, dailyExp, medianDaily, paceBasis, curInc, curExp, curVar, curFixed, avgInc, avgExp, avgVarExp, avgExpMonths, pendingInc: pendInc, pendingExp: pendExp, projInc, projExp, projBal }
+  return { mode, today, daysInMonth, daysLeft, pctElapsed, dailyExp, medianDaily, paceBasis, curInc, curExp, curVar, curFixed, avgInc, avgExp, avgVarExp, avgExpMonths, pendingInc: pendInc, pendingExp: pendExp, projInc, refInc, projExp, projBal }
 }

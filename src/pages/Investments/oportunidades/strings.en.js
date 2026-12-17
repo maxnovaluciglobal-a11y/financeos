@@ -81,6 +81,7 @@ export default {
   'opp.set.m.targets': 'Towards your targets',
   'opp.set.m.equal': 'Equal across assets',
   'opp.set.m.manual': 'By hand across assets',
+  'opp.set.m.none': 'Choose how to split',
   'opp.set.lad': '{w} across tranches',
   'opp.set.rsiOn': 'RSI 30–45 on',
   'opp.set.rsiOff': 'RSI off',

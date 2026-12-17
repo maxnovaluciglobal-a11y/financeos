@@ -27,15 +27,15 @@ describe('computeSizing (igual que Invest)', () => {
   it('cripto: 4 decimales hacia abajo', () => {
     expect(computeSizing({ capital: 10000, riskPct: 1, entry: 60000, stop: 57000, fractional: true }).units).toBe(0.0333)
   })
-  it('sin stop usa −8 % y lo marca como estimación', () => {
-    const r = computeSizing({ capital: 10000, riskPct: 2, entry: 100 })
-    expect(r.stop).toBeCloseTo(92)
-    expect(r.stopIsEstimate).toBe(true)
+  it('sin stop no supone uno: pide elegirlo (sin −8 % por defecto, 17-dic-2026)', () => {
+    expect(computeSizing({ capital: 10000, riskPct: 2, entry: 100 })).toEqual({ error: 'no-stop' })
+    expect(computeSizing({ capital: 10000, riskPct: 2, entry: 100, stop: '' }).error).toBe('no-stop')
+    const r = computeSizing({ capital: 10000, riskPct: 2, entry: 100, stop: 92 })
+    expect(r.stopIsEstimate).toBe(false)
     expect(r.units).toBe(25)
-    expect(r.dropPct).toBeCloseTo(0.08)
   })
   it('sin la regla explícita usa 1 % (valor por defecto prudente)', () => {
-    expect(computeSizing({ capital: 10000, entry: 100 }).riskBudget).toBeCloseTo(100)
+    expect(computeSizing({ capital: 10000, entry: 100, stop: 90 }).riskBudget).toBeCloseTo(100)
   })
   it('no alcanza para una unidad entera', () => {
     const r = computeSizing({ capital: 1000, riskPct: 1, entry: 500, stop: 480 })
@@ -44,16 +44,18 @@ describe('computeSizing (igual que Invest)', () => {
   })
   it('límite por posición: se mide sobre tus posiciones, no sobre el capital (17-dic)', () => {
     // Capital 10.000; posiciones por 20.000 (5.000 ya en este ticker); compra de 16 × 234,12 = 3.745,92.
-    const r = computeSizing({ capital: 10000, riskPct: 2, entry: 234.12, stop: 222, positions: { held: 5000, total: 20000 } })
+    // Sin límite elegido no hay aviso (sin 25 % por defecto, 17-dic-2026).
+    expect(computeSizing({ capital: 10000, riskPct: 2, entry: 234.12, stop: 222, positions: { held: 5000, total: 20000 } }).concentration).toBeNull()
+    const r = computeSizing({ capital: 10000, riskPct: 2, entry: 234.12, stop: 222, limit: 0.25, positions: { held: 5000, total: 20000 } })
     // Sobre el capital sería 37 % (> 25 %); sobre tus posiciones: (5.000 + 3.745,92) ÷ 23.745,92 = 36,8 %.
     expect(r.concentration.weight).toBeCloseTo(8745.92 / 23745.92, 10)
     // u ≤ (0,25 × 20.000 − 5.000) ÷ (234,12 × 0,75) = 0 → ni una unidad cabe.
     expect(r.concentration.maxUnits).toBe(0)
     // Misma compra en un portafolio grande sin ese ticker: 3.745,92 ÷ 103.745,92 = 3,6 % → no avisa,
     // aunque sobre el capital (37 %) habría avisado.
-    expect(computeSizing({ capital: 10000, riskPct: 2, entry: 234.12, stop: 222, positions: { held: 0, total: 100000 } }).concentration).toBeNull()
+    expect(computeSizing({ capital: 10000, riskPct: 2, entry: 234.12, stop: 222, limit: 0.25, positions: { held: 0, total: 100000 } }).concentration).toBeNull()
     // Sin datos de posiciones no hay aviso (nunca vuelve a medirse sobre el capital).
-    expect(computeSizing({ capital: 10000, riskPct: 2, entry: 234.12, stop: 222 }).concentration).toBeNull()
+    expect(computeSizing({ capital: 10000, riskPct: 2, entry: 234.12, stop: 222, limit: 0.25 }).concentration).toBeNull()
   })
   it('positionConcentration: alternativa que no pasa el límite, con la compra en las dos partes', () => {
     // 10.000 en posiciones, nada del ticker, límite 25 %: u·100 ≤ 0,25·(10.000 + u·100) → u ≤ 33,3.
@@ -103,10 +105,9 @@ describe('calculadora con la moneda del activo (pbCalc)', () => {
   it('sin tipo de cambio no calcula (nunca 1:1)', () => {
     expect(sizeInUsd({ entry: 9500, fx: null, capital: 10000, riskPct: 1 }).error).toBe('no-fx')
   })
-  it('stop estimado en moneda local = entrada × 0,92', () => {
-    const r = sizeInUsd({ entry: 1000, stop: '', fx: 20, capital: 10000, riskPct: 1, ticker: 'X.MX' })
-    expect(r.stopIsEstimate).toBe(true)
-    expect(r.stopLocal).toBeCloseTo(920)
+  it('sin stop en moneda local no se estima uno: pide elegirlo', () => {
+    expect(sizeInUsd({ entry: 1000, stop: '', fx: 20, capital: 10000, riskPct: 1, ticker: 'X.MX' }).error).toBe('no-stop')
+    expect(sizeInUsd({ entry: 1000, stop: 920, fx: 20, capital: 10000, riskPct: 1, ticker: 'X.MX' }).stopLocal).toBeCloseTo(920)
   })
   it('cripto admite fracciones; "si baja un X %" da el stop', () => {
     expect(isFractional('BTC-USD')).toBe(true)
@@ -284,17 +285,16 @@ describe('planes guardados', () => {
     expect(restorePlan(del.list, del.removed, del.index).list.map(p => p.id)).toEqual(['ptrade01', 'paporte1'])
     expect(upsertPlan(list, { id: 'mal' }).error).toBe('plan_invalid')
   })
-  it('plan desde la calculadora: stop estimado se guarda como null', () => {
-    const sized = sizeInUsd({ entry: 550, stop: '', fx: 1, capital: 20000, riskPct: 1, ticker: 'VOO' })
-    const p = tradePlanFrom({ ticker: 'VOO', entry: 550, stop: '', capital: 20000, risk: 1 }, sized, { now: ts, id: 'pcalc001' })
-    expect(p).toMatchObject({ id: 'pcalc001', k: 'trade', t: 'VOO', stop: null, units: sized.units })
+  it('plan desde la calculadora: guarda el stop que eligió la persona', () => {
+    const sized = sizeInUsd({ entry: 550, stop: 500, fx: 1, capital: 20000, riskPct: 1, ticker: 'VOO' })
+    const p = tradePlanFrom({ ticker: 'VOO', entry: 550, stop: 500, capital: 20000, risk: 1 }, sized, { now: ts, id: 'pcalc001' })
+    expect(p).toMatchObject({ id: 'pcalc001', k: 'trade', t: 'VOO', stop: 500, units: sized.units })
     expect(newPlanId(ts, () => 0.5)).toMatch(/^p[a-z0-9]{4,20}$/)
   })
   it('riesgo de un plan con la tasa de hoy', () => {
     expect(planRisk(normalizePlan(trade), 1)).toMatchObject({ usd: 200, pct: 0.01, estimated: false })
-    const est = planRisk(normalizePlan({ ...trade, stop: null }), 1)
-    expect(est.estimated).toBe(true)
-    expect(est.usd).toBeCloseTo(4 * 550 * 0.08)
+    // Un plan viejo sin stop ya no se estima con −8 %: queda "sin stop".
+    expect(planRisk(normalizePlan({ ...trade, stop: null }), 1)).toMatchObject({ usd: null, noStop: true, estimated: false })
     expect(planRisk(normalizePlan(trade), null)).toBeNull()
   })
 })

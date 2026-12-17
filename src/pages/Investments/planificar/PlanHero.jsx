@@ -5,8 +5,10 @@
 // rótulo, cifra grande y la línea de debajo (libre · efectivo). Sin torta
 // (invertido / libre / efectivo ya está en Resumen) y sin botones: la
 // sub-pestaña Repartir, justo debajo, trae el monto.
-//  · Cifra: lo libre de tu capital (capital − costo invertido, como Aportes y
-//    Resumen con oportunidades/capital.uninvested) + el efectivo del libro.
+//  · Cifra (decisión de Walter, 17-dic-2026): "Para invertir", el efectivo en
+//    el bróker de las cifras comunes (utils/investAccount.js: toInvestUsd), el
+//    mismo número que Resumen. Lo libre de tu capital de referencia ya no se
+//    suma: va aparte, en la línea de abajo.
 //  · Sin capital: solo el efectivo, una oración que invita a fijarlo y UNA
 //    acción, "Fijar tu capital" (lleva a Riesgo › Tu regla de riesgo).
 import { Wallet } from 'lucide-react'
@@ -14,13 +16,14 @@ import Money from '../../../components/Money.jsx'
 import InvestHero, { HeroActions } from '../hub/InvestHero.jsx'
 import { uninvested } from '../oportunidades/capital.js'
 
-/** Cifras de la tarjeta, puras. → { hasCapital, invested, free, cash, total } */
-export function planHeroData({ capital, invested, ledger }) {
+/** Cifras de la tarjeta, puras. → { hasCapital, invested, free, cash, total }
+ *  total = Para invertir = figures.toInvestUsd (0 sin cifras). */
+export function planHeroData({ capital, invested, figures }) {
   const inv = Number(invested) > 0 ? Number(invested) : 0
   const free = uninvested(capital, inv) // null sin capital
-  const cash = ledger?.usesCash && ledger.cash > 0 ? ledger.cash : 0
+  const cash = figures && figures.toInvestUsd > 0 ? figures.toInvestUsd : 0
   const hasCapital = free != null
-  return { hasCapital, invested: inv, free: free || 0, cash, total: (free || 0) + cash }
+  return { hasCapital, invested: inv, free: free || 0, cash, total: cash }
 }
 
 /** La línea bajo la cifra (clave + variables) o null. */
@@ -29,8 +32,8 @@ export function planHeroSub(d) {
   return d.cash > 0 ? { k: 'plan.hero.subCash', v: { cash: d.cash } } : null
 }
 
-export default function PlanHero({ pb, fmt, t, onSetCapital }) {
-  const d = planHeroData({ capital: pb.capital, invested: pb.positions?.totals?.cost, ledger: pb.ledger })
+export default function PlanHero({ pb, fmt, t, onSetCapital, figures = null }) {
+  const d = planHeroData({ capital: pb.capital, invested: pb.positions?.totals?.cost, figures })
   const sub = planHeroSub(d)
   const subTxt = sub ? t(sub.k, Object.fromEntries(Object.entries(sub.v).map(([k, v]) => [k, fmt.money(v)]))) : null
   return (

@@ -445,3 +445,21 @@ button.pairItem:hover, button.pairItem:active { background: var(--fill); }
 .asideList { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .asideRow { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: var(--t-subhead); color: var(--tx); }
 .asideName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Revisión integral (17-dic-2026, F-02): el Inicio en 5 bloques. */
+/* 2 · "Para hacer": un solo bloque con lo urgente (vencidos primero). */
+.todoBlock { display: flex; flex-direction: column; gap: var(--sp-3); }
+.todoHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.todoTitle { margin: 0; font-family: var(--display); font-size: var(--t-title-3, var(--t-headline)); font-weight: 600; letter-spacing: -0.01em; color: var(--tx); }
+.todoLink { min-height: 44px; padding: 0 2px; background: none; border: 0; color: var(--accent); font: inherit; font-size: var(--t-subhead); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+/* 3 · cuentas del mes: Ingresos, Gastos e Inversiones. */
+.accounts { display: flex; flex-direction: column; gap: 12px; }
+/* 4 · últimos movimientos */
+.recentRow { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.recentText { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.recentName { font-size: var(--t-subhead); font-weight: 600; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recentMeta { font-size: var(--t-footnote); color: var(--th); }
+.recentAmt { font-size: var(--t-subhead); font-weight: 600; color: var(--tx); white-space: nowrap; }
+.recentInc { font-size: var(--t-subhead); font-weight: 600; color: var(--pos); white-space: nowrap; }
+/* 5 · atajos */
+.shortcuts { margin-top: 4px; }

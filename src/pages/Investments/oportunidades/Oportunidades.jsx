@@ -115,7 +115,9 @@ export default function Oportunidades({ pb, fmt, demo, capital, targets, arriveU
   const cash = pb.ledger?.usesCash && pb.ledger.cash > 0 ? pb.ledger.cash : null
   const [raw, setRaw] = useState(() => (arriveUsd ? String(arriveUsd) : ''))
   const [src, setSrc] = useState(arriveUsd ? 'arrived' : null)
-  const [method, setMethod] = useState(() => (hasTargets ? 'targets' : 'equal'))
+  // Sin objetivos, ningún reparto elegido de antemano (17-dic-2026: "parejo"
+  // por defecto funcionaba como sugerencia). La persona elige uno.
+  const [method, setMethod] = useState(() => (hasTargets ? 'targets' : null))
   const [manual, setManual] = useState(null) // [{ t, p }] al editar a mano
   // La escalera y la regla de RSI se recuerdan en el dispositivo (sin tickers):
   // "Tus reglas hoy" en Resumen las lee para contar tus tramos igual que aquí.
@@ -206,7 +208,7 @@ export default function Oportunidades({ pb, fmt, demo, capital, targets, arriveU
       <div className={s.setRow}>
         <SlidersHorizontal size={18} strokeWidth={2} aria-hidden="true" className={s.setIc} />
         <p className={s.setTxt} id="opp-set-sum">
-          {!ext && <><b>{t(`opp.set.m.${method}`)}</b>{' · '}</>}
+          {!ext && <><b>{t(`opp.set.m.${method || 'none'}`)}</b>{' · '}</>}
           <span>{t('opp.set.lad', { w: wTxt(lad) })}</span>{' · '}
           <span>{t(rsiRule ? 'opp.set.rsiOn' : 'opp.set.rsiOff')}</span>
         </p>

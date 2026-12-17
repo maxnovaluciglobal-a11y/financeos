@@ -15,6 +15,14 @@
 // y debajo vienen las tarjetas de Ingresos y Gastos y "Pregúntale a moyiq"
 // (respuestas en el teléfono, con reglas; ask/). El Inicio clásico
 // (?ui=inicio-clasico) queda como estaba.
+//
+// Revisión integral (17-dic-2026, F-02/F-03/P-04, decisión de Walter): el
+// Inicio en 5 bloques — 1 · "Disponible del mes" (la escena) · 2 · "Para
+// hacer" (pagos vencidos primero, por revisar en una fila, avisos de hoy) ·
+// 3 · cuentas del mes (Ingresos, Gastos, Inversiones) · 4 · últimos
+// movimientos · 5 · atajos. Pregúntale a moyiq, Señales del mes, la lectura
+// del mes, el IQ Score y los presupuestos por categoría salieron del cuerpo
+// del Inicio y están a un toque en "Más" (filas propias o Panorama).
 
 import { lazy, Suspense, useMemo, useState, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { useT } from '../../i18n/useT.js'
@@ -25,15 +33,13 @@ import { SCORE_LEVELS } from '../../utils/financialScore.js'
 import { projectEndOfMonth } from '../../utils/projection.js'
 import { ScoreState } from '../../components/ScoreState.jsx'
 import HomeKpis from './HomeKpis.jsx'
-import MonthReading from './MonthReading.jsx'
 import FirstSteps, { useFirstSteps } from './FirstSteps.jsx'
 import ReviewInbox from './review/ReviewInbox.jsx'
 // Avisos de tus finanzas de hoy (fijo de mañana, presupuesto al 90 %, lo que queda, cobro).
 import LocalAlertsCard from './LocalAlertsCard.jsx'
 import ProChecklist from './ProChecklist.jsx'
-import BudgetByCategory from './BudgetByCategory.jsx'
 import UpcomingPayments from './UpcomingPayments.jsx'
-import ScoreCard from './ScoreCard.jsx'
+import RecentMovements from './RecentMovements.jsx'
 import NetWorthCard from './NetWorthCard.jsx'
 import { InvestShortcut } from '../../components/invest/InvestShortcut.jsx'
 import ProjectionCard from './ProjectionCard.jsx'
@@ -45,8 +51,7 @@ import ConverterSheet from '../../components/ConverterSheet.jsx'
 import { openQuickAdd } from '../../components/quickAddBus.js'
 import { logRejection } from '../../utils/errorLog.js'
 import { rateToolFor, savedRate, isStale, fresherRate, ratePatch } from '../../utils/refRate.js'
-import { prevMonthOf, monthCloseDue, MONTH_BROWSE_KEY, budgetRows } from './dashboardModel.js'
-import { effectiveBudgetLimits } from '../../utils/budgets.js'
+import { prevMonthOf, monthCloseDue, MONTH_BROWSE_KEY } from './dashboardModel.js'
 import hs from './Home.module.css'
 import { currentMonth, fmtPct } from '../../utils/index.js'
 import { monthLabel } from '../shared/constants.js'
@@ -58,7 +63,8 @@ import { Switch } from '../Settings/settingsUi.jsx'
 import MonthSheet from '../../components/recurring/MonthSheet.jsx'
 import { Plus, Minus, ArrowLeftRight, Upload, PiggyBank, SlidersHorizontal, Wallet, Target, Repeat, ChevronRight } from 'lucide-react'
 import Money from '../../components/Money.jsx'
-import { AskCard, AskSheet } from './ask/AskMoyiq.jsx'
+import { AskSheet } from './ask/AskMoyiq.jsx'
+import { takeAskRequest } from './ask/askRequest.js'
 import { requestTourReplay } from '../../components/help/helpCore.js'
 import ask from './ask/ask.module.css'
 import { inicioLupaOn } from '../../utils/uiFlags.js'
@@ -83,6 +89,8 @@ function lupaOn(isDemo) {
 }
 
 const pct = (n) => fmtPct(n)
+// En "Para hacer" el fijo que vence mañana ya está en la lista de pagos.
+const TODO_SKIP_ALERTS = ['fixedDue']
 
 // "Para hacer": muestra el primer aviso que tenga algo que decir, en el orden
 // de prioridad de los hijos (guía → respaldo → almacenamiento de Safari), y un
@@ -108,7 +116,7 @@ function TodoStrip({ children }) {
   const extra = Math.max(0, count - 1)
   return (
     // Sin avisos no ocupa lugar (ni el espacio entre bloques).
-    <div className={hs.oTodo} data-tour="first-steps" hidden={count === 0}>
+    <div className={hs.oTodo} hidden={count === 0}>
       <div ref={ref} className={`${hs.todo} ${open ? '' : hs.todoCollapsed}`}>
         {children}
       </div>
@@ -125,7 +133,7 @@ const Slot = ({ children }) => <div className={hs.todoSlot}>{children}</div>
 export default function Dashboard({ setPage }) {
   const { t, lang } = useT()
   const {
-    ctx, settings, incomes, expenses, setAsides, budgets, goals, subs, debts, sym, activeMonth,
+    ctx, settings, incomes, expenses, setAsides, goals, subs, debts, sym, activeMonth,
     refOn, refRate, bumpRate, dualOn, toUSD, money,
     kpis, rules, plan, pendingSum, overdue, todayStr, monthExpenses, healthScore,
   } = useHomeData()
@@ -146,15 +154,6 @@ export default function Dashboard({ setPage }) {
   // Solo con el cambio natural de mes; elegir un mes pasado en el selector de
   // la cabecera no lo dispara (monthCloseDue, dashboardModel.js).
   const [closeTick, setCloseTick] = useState(0)
-  // Un dato, una vez (texto-ux, 30-nov-2026): con un aviso de presupuesto a la
-  // vista, la lectura del mes no repite que se pasaron (LocalAlertsCard avisa).
-  const [budgetAlerted, setBudgetAlerted] = useState(false)
-  // B8 (barrido 2, 16-dic): las 3 categorías que muestra "Presupuesto por
-  // categoría"; si cubren los avisos de presupuesto, el aviso no se repite.
-  // Solo en el mes en curso (los avisos son de hoy).
-  const budgetWidgetCats = useMemo(() => activeMonth !== currentMonth() ? null : new Set(budgetRows({
-    budgets, monthExpenses, limits: effectiveBudgetLimits({ budgets, expenses, activeMonth, settings }),
-  }).slice(0, 3).map(r => r.category)), [budgets, monthExpenses, expenses, activeMonth, settings])
   const closeDismissed = (() => {
     void closeTick
     try { return localStorage.getItem(`fos_close_${activeMonth}`) === '1' } catch { return false }
@@ -345,9 +344,13 @@ export default function Dashboard({ setPage }) {
       : { key: 'rec', label: t('nav.recurring'), Ic: Repeat, run: go('recurring') },
     { key: 'imp', label: t('home.quick.import'), Ic: Upload, run: go('import') },
   ] : []
+  // 5 · Atajos al pie del Inicio (antes, botones redondos dentro de la escena).
+  const shortcuts = lupa ? roundActions : quick
   const [askOpen, setAskOpen] = useState(false)
   const [askQ, setAskQ] = useState(null)
   const openAsk = (id = null) => { setAskQ(id); setAskOpen(true) }
+  // La fila "Pregúntale a moyiq" de Más trae hasta acá y abre la hoja.
+  useEffect(() => { if (takeAskRequest()) openAsk() }, [])
   const openMovements = (filter) => {
     if (!setPage) return
     try { sessionStorage.setItem('fos_mov_filter', filter) } catch { /* modo privado: abre sin filtro */ }
@@ -380,7 +383,7 @@ export default function Dashboard({ setPage }) {
             pulse={(kpis.incCount > 0 || kpis.expCount > 0) && pulse.level ? pulse : null}
             daysLeft={activeMonth === currentMonth() ? pulse.daysLeft : null}
             dualOn={dualOn} toUSD={toUSD} onOpen={setPage} refc={refc}
-            healthScore={healthScore} actions={roundActions} onAsk={() => openAsk()}
+            healthScore={healthScore} onAsk={() => openAsk()}
             amountsHidden={!!settings.hideAmounts} onToggleAmounts={() => updateSettings?.({ ...settings, hideAmounts: !settings.hideAmounts })}
             onPickMonth={(mo) => {
               try { sessionStorage.setItem(MONTH_BROWSE_KEY, mo) } catch { /* modo privado */ }
@@ -394,9 +397,13 @@ export default function Dashboard({ setPage }) {
 
       <div className={`${hs.home} ${lupa ? hs.calm : ''}`}>
         <div className={hs.stack}>
-          {/* Primeros pasos: arriba del contenido, solo en una cuenta nueva. */}
-          <FirstSteps setPage={setPage} steps={steps} />
-          <Suspense fallback={null}><LocalAlertsCard setPage={setPage} onBudgetShown={setBudgetAlerted} budgetCats={budgetWidgetCats} /></Suspense>
+          {/* Revisión integral (17-dic-2026, F-02, decisión de Walter): el
+              Inicio en 5 bloques. 1 · la cifra del mes (arriba: escena o
+              HomeKpis) · 2 · Para hacer · 3 · cuentas · 4 · últimos
+              movimientos · 5 · atajos. Lo demás vive a un toque en "Más":
+              Pregúntale a moyiq y Señales del mes son filas propias; la
+              lectura del mes, el IQ Score y los presupuestos por categoría
+              están en Panorama (y Presupuestos es pestaña). Nada se borró. */}
           {!lupa && (
             <HomeKpis kpis={kpis} activeMonth={activeMonth} sym={sym} dualOn={dualOn} toUSD={toUSD}
               pending={pendingSum} overdue={overdue} onReviewPending={() => setReviewOpen(true)}
@@ -404,40 +411,68 @@ export default function Dashboard({ setPage }) {
               daysLeft={activeMonth === currentMonth() ? pulse.daysLeft : null}
               onOpen={setPage} refc={refc} />
           )}
-          {/* Por revisar: debajo de las cifras del mes; sin pendientes no ocupa lugar. */}
-          {!lupa && <ReviewInbox sym={sym} />}
-          {lupa && (
-            <div className={ask.cards}>
-              {[
-                { key: 'inc', label: t('dash.kpi.income'), raw: kpis.cur.totalInc, n: kpis.cur.incCount, filter: 'income', sign: '+', cls: ask.cardInc },
-                { key: 'exp', label: t('dash.kpi.expenses'), raw: kpis.cur.totalExp, n: kpis.cur.expCount, filter: 'expense', sign: '−', cls: ask.cardExp },
-              ].map(k => {
-                const Tag = setPage ? 'button' : 'div'
-                // Misma moneda que la cifra de arriba (lente en US$ o €).
-                const amount = fmtLensAmount(k.raw, { refc, sym, lang })
-                return (
-                  <Tag key={k.key} type={setPage ? 'button' : undefined} className={`${ask.card} ${k.cls}`} data-tour={k.key === 'inc' ? 'kpi-income' : undefined}
-                    onClick={setPage ? () => openMovements(k.filter) : undefined}>
-                    <span className={ask.cardLabel}>{k.label}{setPage && <ChevronRight size={14} strokeWidth={1.8} aria-hidden="true" />}</span>
-                    <span className={`num ${ask.cardValue}`}>{k.raw > 0 ? k.sign : ''}<Money>{amount}</Money></span>
-                    <span className={ask.cardSub}>{t(`home.count.${k.n === 1 ? 'one' : 'many'}`, { n: k.n })}</span>
-                  </Tag>
-                )
-              })}
+
+          {/* 2 · Para hacer: lo urgente en una sola lista, los vencidos primero
+              (Próximos pagos los pone arriba como "Vencido"), y una acción por
+              fila como máximo. Señales del mes, a un toque desde el título. */}
+          <section className={hs.todoBlock} aria-labelledby="home-todo-title" data-tour="home-todo">
+            <div className={hs.todoHead}>
+              <h2 id="home-todo-title" className={hs.todoTitle}>{t('home.todo.title')}</h2>
+              {setPage && (
+                <button type="button" className={hs.todoLink} onClick={() => setPage('coach')}>
+                  {t('nav.diagnosis')}<ChevronRight size={16} strokeWidth={1.8} aria-hidden="true" />
+                </button>
+              )}
             </div>
-          )}
-          {/* Inversiones a un toque, debajo de Ingresos y Gastos, solo con el
-              módulo encendido (15-dic-2026). */}
-          <InvestShortcut setPage={setPage} variant="card" />
-          {lupa && <ReviewInbox sym={sym} />}
-          {lupa && <div data-tour="home-ask"><AskCard onAsk={openAsk} t={t} activeMonth={activeMonth} /></div>}
+            {/* Primeros pasos: solo en una cuenta nueva. */}
+            <FirstSteps setPage={setPage} steps={steps} />
+            <UpcomingPayments rules={rules} incomes={ctx.incomes} expenses={ctx.expenses} debts={debts} subscriptions={subs} sym={sym} setPage={setPage}
+              days={7} limit={3} short />
+            <ReviewInbox sym={sym} compact />
+            {/* Avisos de hoy (presupuesto al 90 %, poco margen, cobro). El fijo
+                que vence mañana ya está en la lista de pagos de arriba. */}
+            <Suspense fallback={null}><LocalAlertsCard setPage={setPage} skip={TODO_SKIP_ALERTS} /></Suspense>
+            <TodoStrip>
+                <Slot><SyncErrorNotice setPage={setPage} /></Slot>
+                <Slot><ProChecklist setPage={setPage} suppressed={firstStepsShown} /></Slot>
+                <Slot><BackupReminderBanner suppress={backupStepPending} /></Slot>
+                <Slot><SafariStorageNotice /></Slot>
+            </TodoStrip>
+          </section>
 
-          <MonthReading kpis={kpis} expenses={expenses} budgets={budgets} pending={pendingSum} activeMonth={activeMonth} settings={settings} sym={sym} setPage={setPage}
-            skipBudgetOver={budgetAlerted} />
+          {/* 3 · Cuentas del mes: Ingresos y Gastos (abren Movimientos
+              filtrado) e Inversiones con el módulo encendido. */}
+          <div className={hs.accounts}>
+            {lupa && (
+              <div className={ask.cards}>
+                {[
+                  { key: 'inc', label: t('dash.kpi.income'), raw: kpis.cur.totalInc, n: kpis.cur.incCount, filter: 'income', sign: '+', cls: ask.cardInc },
+                  { key: 'exp', label: t('dash.kpi.expenses'), raw: kpis.cur.totalExp, n: kpis.cur.expCount, filter: 'expense', sign: '−', cls: ask.cardExp },
+                ].map(k => {
+                  const Tag = setPage ? 'button' : 'div'
+                  // Misma moneda que la cifra de arriba (lente en US$ o €).
+                  const amount = fmtLensAmount(k.raw, { refc, sym, lang })
+                  return (
+                    <Tag key={k.key} type={setPage ? 'button' : undefined} className={`${ask.card} ${k.cls}`} data-tour={k.key === 'inc' ? 'kpi-income' : undefined}
+                      onClick={setPage ? () => openMovements(k.filter) : undefined}>
+                      <span className={ask.cardLabel}>{k.label}{setPage && <ChevronRight size={14} strokeWidth={1.8} aria-hidden="true" />}</span>
+                      <span className={`num ${ask.cardValue}`}>{k.raw > 0 ? k.sign : ''}<Money>{amount}</Money></span>
+                      <span className={ask.cardSub}>{t(`home.count.${k.n === 1 ? 'one' : 'many'}`, { n: k.n })}</span>
+                    </Tag>
+                  )
+                })}
+              </div>
+            )}
+            <InvestShortcut setPage={setPage} variant="card" />
+          </div>
 
-          {!lupa && quick.length > 0 && (
-            <nav className={hs.quick} aria-label={t('dash.quick.title')} data-tour="home-quick">
-              {quick.map(a => (
+          {/* 4 · Últimos movimientos. */}
+          <RecentMovements incomes={incomes} expenses={expenses} sym={sym} setPage={setPage} />
+
+          {/* 5 · Atajos. */}
+          {shortcuts.length > 0 && (
+            <nav className={`${hs.quick} ${hs.shortcuts}`} aria-label={t('dash.quick.title')} data-tour="home-quick">
+              {shortcuts.map(a => (
                 <button key={a.key} type="button" className={hs.quickBtn} onClick={a.run}>
                   <span className={hs.quickIc}><a.Ic size={20} strokeWidth={1.7} aria-hidden="true" /></span>
                   <span>{a.label}</span>
@@ -446,27 +481,7 @@ export default function Dashboard({ setPage }) {
             </nav>
           )}
 
-          {/* "Para hacer": un aviso por vez, en orden de prioridad. Los pagos
-              por confirmar y la tasa más reciente ("Usar") están en el detalle
-              del héroe, a un toque. */}
-          <TodoStrip>
-              <Slot><SyncErrorNotice setPage={setPage} /></Slot>
-              <Slot><ProChecklist setPage={setPage} suppressed={firstStepsShown} /></Slot>
-              <Slot><BackupReminderBanner suppress={backupStepPending} /></Slot>
-              <Slot><SafariStorageNotice /></Slot>
-          </TodoStrip>
-
-          <div className={hs.pair}>
-            <UpcomingPayments rules={rules} incomes={ctx.incomes} expenses={ctx.expenses} debts={debts} subscriptions={subs} sym={sym} setPage={setPage}
-              days={7} limit={3} short />
-            <BudgetByCategory budgets={budgets} expenses={expenses} monthExpenses={monthExpenses}
-              activeMonth={activeMonth} settings={settings} sym={sym} setPage={setPage} maxRows={3} short />
-          </div>
-
-          {/* IQ Score en una línea; su detalle vive en Panorama. */}
-          <ScoreCard healthScore={healthScore} activeMonth={activeMonth} compact
-            isCurrentMonth={activeMonth === currentMonth()} setPage={setPage} />
-
+          {/* Tarjetas que la persona sumó en "Editar Inicio" (apagadas por defecto). */}
           <div className={hs.oExtra}>
             {cardOn('donut') && (
               <ChartCard title={t('dash.chart.cat.title')} subtitle={monthLabel(activeMonth)} minHeight={160}>
@@ -495,11 +510,9 @@ export default function Dashboard({ setPage }) {
           </button>
         </div>
       )}
-      {lupa && (
-        <AskSheet open={askOpen} q={askQ} onQ={setAskQ} onClose={() => setAskOpen(false)} sym={sym} lang={lang} setPage={setPage} t={t}
-          onTour={() => requestTourReplay('dashboard')}
-          data={{ kpis, monthExpenses, activeMonth }} />
-      )}
+      <AskSheet open={askOpen} q={askQ} onQ={setAskQ} onClose={() => setAskOpen(false)} sym={sym} lang={lang} setPage={setPage} t={t}
+        onTour={() => requestTourReplay('dashboard')}
+        data={{ kpis, monthExpenses, activeMonth }} />
       <Sheet open={editOpen} onClose={() => setEditOpen(false)} ariaLabel={t('home.edit.title')} maxWidth={420}>
         <h2 style={{ margin: '0 0 4px', fontSize: 'var(--t-headline)', fontWeight: 700, color: 'var(--tx)' }}>{t('home.edit.title')}</h2>
         <p style={{ margin: '0 0 12px', fontSize: 'var(--t-subhead)', color: 'var(--tm)', lineHeight: 1.5 }}>{t('home.edit.sub')}</p>

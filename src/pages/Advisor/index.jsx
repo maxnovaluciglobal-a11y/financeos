@@ -51,8 +51,8 @@ function calcAlerts(metrics, t) {
   if (metrics.savingRate < SAVINGS.floorRate && metrics.mIncome > 0)
     alerts.push({ type: 'danger', text: t('adv.alert.savingCritical', { pct: fmtPct(metrics.savingRate) }) })
 
-  if (metrics.mBalance < 0)
-    alerts.push({ type: 'danger', text: t('adv.alert.negativeFlow', { v: fmtMoney(metrics.mBalance, metrics.sym) }) })
+  if (metrics.available < 0)
+    alerts.push({ type: 'danger', text: t('adv.alert.negativeFlow', { v: fmtSignedMoney(metrics.available, metrics.sym) }) })
 
   const highRateDebt = metrics.debts.filter(d => isHighRateDebt(d, metrics.country))
   if (highRateDebt.length > 0)
@@ -284,7 +284,8 @@ export default function Advisor() {
       lang,
       activeMonth,
       sym,
-      mIncome, mExpense, mBalance, savingRate, savingTarget, country: settings.country,
+      // El PDF muestra "Disponible del mes", la misma cifra de la pantalla y del Inicio.
+      mIncome, mExpense, mBalance: available, savingRate, savingTarget, country: settings.country,
       totalDebt, totalMinPayments,
       signals, alerts, goals, debts,
       overBudgetCount, score, scoreLabel,
@@ -370,8 +371,14 @@ export default function Advisor() {
   const goalStatus = useMemo(() => monthGoalStatuses({ goals, incomes, expenses, setAsides: ctxSetAsides, plan, activeMonth, today: todayIso }).statuses,
     [goals, incomes, expenses, ctxSetAsides, plan, activeMonth, todayIso])
   // D-06: gastos fijos que faltan este mes, la misma cuenta del Inicio.
-  const pendingFixed = useMemo(() => monthLeft({ incomes, expenses, setAsides: ctxSetAsides, month: activeMonth, plan, today: todayIso }).pendingFixed,
+  // Revisión integral (17-dic-2026): "Disponible del mes" es la cifra del
+  // Inicio (monthLeft().left), con el mismo nombre; reemplaza a "Ingresos
+  // menos gastos" en la tarjeta, el semáforo, la alerta y el PDF.
+  const ml = useMemo(() => monthLeft({ incomes, expenses, setAsides: ctxSetAsides, month: activeMonth, plan, today: todayIso }),
     [incomes, expenses, ctxSetAsides, activeMonth, plan, todayIso])
+  const pendingFixed = ml.pendingFixed
+  const available = ml.left
+  const availableReal = ml.leftReal
   // F-04: "Próximo pago" de cada deuda con el plan del mes en curso: la cuota
   // vencida sin confirmar se muestra como pendiente, no la fecha siguiente.
   const curPlan = useMemo(() => (activeMonth === todayIso.slice(0, 7) ? plan
@@ -384,8 +391,8 @@ export default function Advisor() {
   const debtDue = useMemo(() => upcomingFromRules(rules || [], { incomes: _incAll || [], expenses: _expAll || [], today: localDateStr(), days: 10, limit: Infinity, includeOverdue: true })
     .items.filter(i => i.kind === 'debt'), [rules, _incAll, _expAll])
   const metrics = useMemo(
-    () => ({ savingRate, savingTarget, mIncome, mExpense, mBalance, pendingFixed, totalDebt, debtRatio, goals, goalStatus, emergencyMonths, emergencyTarget, budgets, overBudgetCount, monthExpenses, debts: personalDebts(debts), country: settings.country, investedThisMonth, sym, debtDue }),
-    [savingRate, savingTarget, mIncome, mExpense, mBalance, pendingFixed, totalDebt, debtRatio, goals, goalStatus, emergencyMonths, emergencyTarget, budgets, overBudgetCount, monthExpenses, debts, settings.country, investedThisMonth, sym, debtDue],
+    () => ({ savingRate, savingTarget, mIncome, mExpense, mBalance, available, availableReal, pendingFixed, totalDebt, debtRatio, goals, goalStatus, emergencyMonths, emergencyTarget, budgets, overBudgetCount, monthExpenses, debts: personalDebts(debts), country: settings.country, investedThisMonth, sym, debtDue }),
+    [savingRate, savingTarget, mIncome, mExpense, mBalance, available, availableReal, pendingFixed, totalDebt, debtRatio, goals, goalStatus, emergencyMonths, emergencyTarget, budgets, overBudgetCount, monthExpenses, debts, settings.country, investedThisMonth, sym, debtDue],
   )
   const signals = useMemo(() => calcTrafficLight(metrics, t), [metrics, t])
   const alerts  = useMemo(() => calcAlerts(metrics, t),       [metrics, t])
@@ -502,7 +509,7 @@ export default function Advisor() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
             <AdvisorKPI label={t('adv.kpi.income')} value={fmtMoney(mIncome, sym)} color="var(--pos)" />
             <AdvisorKPI label={t('adv.kpi.expense')} value={fmtMoney(mExpense, sym)} color={mExpense > mIncome ? 'var(--neg)' : 'var(--tx)'} />
-            <AdvisorKPI label={t('adv.kpi.flow')} value={fmtMoney(mBalance, sym)} color={mBalance >= 0 ? 'var(--pos)' : 'var(--neg)'} />
+            <AdvisorKPI label={t('adv.kpi.flow')} value={fmtSignedMoney(available, sym)} color={available >= 0 ? 'var(--pos)' : 'var(--neg)'} />
             <AdvisorKPI label={t('adv.kpi.savingRate')} value={fmtPct(savingRate)} color={LEVEL_COLOR[savingsRateLevel(savingRate, savingTarget)]} sub={t('adv.kpi.savingGoal', { pct: fmtPct(savingTarget) })} />
             <AdvisorKPI label={t('adv.kpi.debt')} value={fmtMoney(totalDebt, sym)} color="var(--tx)" sub={totalDebt > 0 ? t('adv.kpi.minPerMonth', { v: fmtMoney(totalMinPayments, sym) }) : t('adv.kpi.noDebts')} />
             <AdvisorKPI label={t('adv.kpi.goals')} value={goals.length} sub={t('adv.kpi.avgProgress', { pct: fmtPct(avgGoalPct) })} />

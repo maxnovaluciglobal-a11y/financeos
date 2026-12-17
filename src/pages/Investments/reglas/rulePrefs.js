@@ -26,3 +26,14 @@ export function readRsiRule() {
 export function writeRsiRule(on) { set(RSI_PREF, on ? '1' : '0') }
 
 export const readRule = () => ({ ladder: readLadder(), rsiRule: readRsiRule() })
+
+// ¿La persona activó una regla propia? (decisión de Walter, 17-dic-2026: "Tu
+// plan de compras hoy" no es un consejo por defecto; solo aparece si ella
+// eligió una escalera o la condición de RSI en Planificar › Tus tramos, o
+// encendió el reparto por medias). Las claves solo se escriben por una acción
+// de la persona, así que su presencia es la activación. STAGGER_PREF es la
+// misma clave que planificar/Planificar.jsx (STAGGER_KEY).
+export const STAGGER_PREF = 'fos_invest_plan_stagger'
+export function ruleActivated() {
+  return get(LADDER_PREF) != null || get(RSI_PREF) != null || get(STAGGER_PREF) === '1'
+}

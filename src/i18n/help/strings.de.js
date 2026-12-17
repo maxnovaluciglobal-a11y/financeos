@@ -11,6 +11,8 @@ export default {
     "tour.home.pair.body": "Tippen Sie auf Einnahmen oder Ausgaben, um die Liste des Monats zu sehen. Die Veränderung steht im Überblick.",
     "tour.home.steps.title": "Ihre ersten Schritte",
     "tour.home.steps.body": "Drei Schritte, damit alles bereit ist. Die Zeile verschwindet, sobald Sie sie abgeschlossen haben.",
+    'tour.home.todo.title': "Zu erledigen",
+    'tour.home.todo.body': "Das Dringende in einer Liste: zuerst überfällige Zahlungen, dann was zu prüfen ist und die Hinweise von heute. Signale des Monats sind einen Tipp vom Titel entfernt.",
     "tour.home.add.title": "Mit einem Tippen erfassen",
     "tour.home.add.body": "Die Schaltfläche + öffnet die Schnellerfassung auf jeder Seite.",
     "tour.home.detail.title": "Mehr Details bei Bedarf",
@@ -118,8 +120,8 @@ export default {
     'help.center.progress': "Angesehene Rundgänge: {n} von {total}",
 
     // ── Guías por pantalla ──
-    'help.g.dashboard.summary': "Der Start zeigt, wie viel Ihnen diesen Monat bleibt, und führt Sie zu dem, was Sie am häufigsten nutzen.",
-    'help.g.dashboard.s1': "Sehen Sie sich „Diesen Monat übrig“ an: Ihre Einnahmen des Monats minus Ausgaben, offene feste Zahlungen und Zurückgelegtes.",
+    'help.g.dashboard.summary': "Der Start zeigt Ihr verfügbares Geld des Monats, was zu erledigen ist, und führt Sie zu dem, was Sie am häufigsten nutzen.",
+    'help.g.dashboard.s1': "Sehen Sie sich „Verfügbar diesen Monat“ an: Ihre Einnahmen des Monats minus Ausgaben, offene feste Zahlungen und Zurückgelegtes.",
     'help.g.dashboard.s2': "Tippen Sie auf einen Tag im Diagramm, um die Buchungen dieses Tages zu sehen.",
     'help.g.dashboard.s3': "Mit den runden Schaltflächen öffnen Sie Budgets, Ziele, Importieren und mehr.",
     'help.g.dashboard.s4': "Erfassen Sie eine Ausgabe oder Einnahme mit der Schaltfläche +.",
@@ -169,7 +171,7 @@ export default {
     'help.g.budgets.summary': "Legen Sie ein Ausgabenlimit pro Kategorie fest und sehen Sie, wie viel übrig ist.",
     'help.g.budgets.s1': "Legen Sie ein Limit unter ⋯ › Neues Limit an.",
     'help.g.budgets.s2': "Oder erstellen Sie das Budget in 3 Schritten: Einnahmen, Sparen und Limits.",
-    'help.g.budgets.s3': "Oben sehen Sie, wie viel übrig ist und ob die Ausgaben im Tempo liegen.",
+    'help.g.budgets.s3': "Oben sehen Sie, was in den Budgets übrig ist und ob die Ausgaben im Tempo liegen.",
     'help.g.budgets.s4': "Tippen Sie auf eine Kategorie, um den Rest zu sehen oder sie zu bearbeiten.",
     'help.g.budgets.tip1': "Unter ⋯ können Sie die Limits des Vormonats kopieren.",
     'help.g.budgets.tip2': "Der bewusste Ausgabenplan ist ein Ausgangspunkt, keine Regel: Zuerst bezahlen Sie sich selbst, der Rest wird aufgeteilt.",
@@ -188,7 +190,7 @@ export default {
     'help.g.goals.s2': "Legen Sie ein Ziel an: Wählen Sie eine Art und legen Sie Betrag und Datum fest.",
     'help.g.goals.s3': "Mit „Zurücklegen“ fügen Sie einem Ziel Geld hinzu.",
     'help.g.goals.s4': "Jedes Ziel zeigt, ob es im Plan liegt.",
-    'help.g.goals.tip1': "Was Sie zurücklegen, geht von dem ab, was Ihnen diesen Monat bleibt.",
+    'help.g.goals.tip1': "Was Sie zurücklegen, geht vom verfügbaren Geld des Monats ab.",
     'help.g.goals.kw': "ziel, sparen, ersparnisse, zurücklegen, notgroschen, sparziel",
 
     'help.g.panorama.summary': "Die Auswertung des Monats an einem Ort: Text, IQ Score und Zahlen.",

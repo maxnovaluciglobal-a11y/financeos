@@ -16,7 +16,7 @@ import { fetchPortfolioDetail, INVEST_ORIGIN } from '../../core/investBridge.js'
 import { demoInvestRows } from '../../demo/demoInvest.js'
 import { useInvestPortfolio } from '../../hooks/useInvestPortfolio.js'
 import { allocationByType } from '../../utils/investValuation.js'
-import { fmtInvestAt, fmtUsd } from '../../utils/investNetWorth.js'
+import { fmtInvestAt, fmtUsd, snapshotGain } from '../../utils/investNetWorth.js'
 import { currencySymbol, fmtMoney, fmtPct, moneyLocale } from '../../utils/index.js'
 import s from './investments.module.css'
 import LegalNotices from './legal/LegalNotices.jsx'
@@ -122,6 +122,7 @@ export default function Portfolio({ onOpenHere } = {}) {
   // como equivalente debajo, solo si hay tasa con fecha.
   const inUserCcy = inv?.amount != null && rate?.source !== 'usd'
   const mainText = inv ? fmtUsd(inv.usd, currency) : null
+  const gain = snapshotGain(snapshot)
   const [whole, cents] = mainText ? splitCents(mainText) : ['', '']
   const tag = demo ? t('invest.state.sample')
     : phase === 'stale' ? t('invest.state.stale')
@@ -157,9 +158,9 @@ export default function Portfolio({ onOpenHere } = {}) {
                 <Arrow dir={dirOf(snapshot.dayUsd)} />{t('invest.card.day')} <Money>{sign(snapshot.dayUsd)}{fmtUsd(snapshot.dayUsd, currency)}</Money> ({fmtPct(snapshot.dayPct, { signed: true })})
               </span>
             )}
-            {snapshot.totalUsd != null && (
-              <span className={s.chip} data-tone={dirOf(snapshot.totalUsd)}>
-                <Arrow dir={dirOf(snapshot.totalUsd)} />{t('invest.card.total')} <Money>{sign(snapshot.totalUsd)}{fmtUsd(snapshot.totalUsd, currency)}</Money> ({fmtPct(snapshot.totalPct, { signed: true })})
+            {gain && (
+              <span className={s.chip} data-tone={dirOf(gain.usd)}>
+                <Arrow dir={dirOf(gain.usd)} />{t('invest.card.total')} <Money>{sign(gain.usd)}{fmtUsd(gain.usd, currency)}</Money>{gain.pct != null && <> ({fmtPct(gain.pct, { signed: true })})</>}
               </span>
             )}
           </div>

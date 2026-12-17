@@ -85,6 +85,7 @@ export default {
   'opp.set.m.targets': 'Hacia tus objetivos',
   'opp.set.m.equal': 'Parejo entre activos',
   'opp.set.m.manual': 'A mano entre activos',
+  'opp.set.m.none': 'Elige cómo repartir',
   'opp.set.lad': '{w} en los tramos',
   'opp.set.rsiOn': 'RSI 30–45 encendido',
   'opp.set.rsiOff': 'RSI apagado',

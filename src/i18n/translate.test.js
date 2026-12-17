@@ -434,7 +434,7 @@ describe('sin voseo ni exclamaciones en ningún texto en español', () => {
 // Oferta de Pro con prueba de 14 días y selector anual/mensual (auditoría 360, C-03):
 // prefijo nuevo 'billing.' y las tres claves de LicenseGate/Ajustes que cambiaron.
 describe('paridad de las claves de la oferta de Pro con prueba (es/en/pt/de)', () => {
-  const changed = ['settings.upgrade.title', 'settings.upgrade.btn', 'licenseGate.planProDesc']
+  const changed = ['settings.upgrade.title', 'settings.upgrade.btn', 'licenseGate.planProShort']
   const pick = (dict) => Object.keys(dict).filter(k => k.startsWith('billing.') || changed.includes(k)).sort()
   const vars = (s) => (String(s).match(/\{\w+\}/g) || []).sort().join(',')
 
@@ -455,7 +455,7 @@ describe('paridad de las claves de la oferta de Pro con prueba (es/en/pt/de)', (
       expect(d['settings.upgrade.title']).toContain('{days}')
       expect(d['settings.upgrade.btn']).toContain('{days}')
       expect(d['settings.upgrade.title']).not.toContain('{m}')
-      expect(d['licenseGate.planProDesc']).not.toMatch(/\{m\}|US\$/)
+      expect(d['licenseGate.planProShort']).not.toMatch(/\{m\}|US\$/)
     }
   })
 
@@ -475,7 +475,9 @@ describe('paridad de las claves de la oferta de Pro con prueba (es/en/pt/de)', (
     expect(pt['billing.then.annual']).toMatch(/Cancele quando quiser/)
     expect(de['billing.then.annual']).toMatch(/kündbar/)
     // "multimoneda" genérico fuera de la descripción de Pro (inconsistencia 1c).
-    for (const d of [es, en, pt, de]) expect(d['licenseGate.planProDesc']).not.toMatch(/multi/i)
+    // Se permite solo atada a Venezuela, que es donde existe (Walter, 17-dic-2026).
+    const sinVE = v => String(v).replace(/Multi\S+ (en|in|na) Venezuela/g, '')
+    for (const d of [es, en, pt, de]) for (const k of Object.keys(d).filter(k => k.startsWith('pro.feature.'))) expect(sinVE(d[k]), k).not.toMatch(/multi/i)
   })
 
   it('sin voseo, exclamaciones, "por favor" ni "please"; el alemán va de Sie', () => {
@@ -539,7 +541,7 @@ describe('paridad de proTrial. y pro.demo. (es/en/pt/de)', () => {
   const pick = (dict) => Object.keys(dict).filter(k => !k.endsWith('@native') && (k.startsWith('proTrial.') || k.startsWith('pro.demo.') || k.startsWith('pro.gate.preview'))).sort()
   it('las 4 lenguas tienen las mismas claves y variables', () => {
     const base = pick(es)
-    expect(base.length).toBe(49) // 13 + 33 de la prueba sin tarjeta (modelo A, 26-nov-2026; viven en components/proTrial/) + pro.demo.chipHint (insignia PRO del demo, 30-nov-2026) + ended.why/whyIntro ("¿Qué te faltó?", 12-dic-2026)
+    expect(base.length).toBe(41) // 17-dic-2026 (C-04): −8 proTrial.feature.* (lista única pro.feature.*), −gateHint, +tryFree. Antes 49: 13 + 33 de la prueba sin tarjeta (modelo A, 26-nov-2026; viven en components/proTrial/) + pro.demo.chipHint (insignia PRO del demo, 30-nov-2026) + ended.why/whyIntro ("¿Qué te faltó?", 12-dic-2026)
     for (const d of [en, pt, de]) expect(pick(d)).toEqual(base)
     const vars = (s) => (String(s).match(/\{\w+\}/g) || []).sort().join(',')
     for (const k of base) for (const d of [en, pt, de]) expect(vars(d[k]), k).toBe(vars(es[k]))

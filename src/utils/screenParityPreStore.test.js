@@ -62,9 +62,18 @@ describe('I1/I2: Inversiones del demo, una sola cifra y un solo "Depositado"', a
     const sum = rows.rows ? rows.totals.value : rows.reduce((a, r) => a + (r.valueUsd || 0), 0)
     expect(snap.valueUsd).toBeCloseTo(sum, 2)
     expect(snap.valueUsd).not.toBeCloseTo(12500, 0)
+    // Patrimonio cuenta posiciones + efectivo en el bróker (decisión de Walter,
+    // 17-dic-2026): el mismo total que Inversiones (utils/investAccount.js).
+    const { accountFigures } = await import('./investAccount.js')
+    const allQ = await live.quotes(['VOO', 'AAPL', 'MSFT']).then(async q => ({ ...q, ...(await live.crypto(['BTC-USD'])) }))
+    const F = accountFigures({ holdings: demoInvestHoldings(), quotes: allQ, rates: {}, ops: demoInvestOps(Date.parse('2026-11-23T15:00:00Z')) })
+    expect(F.positionsUsd).toBeCloseTo(sum, 2)
     // Mismo tipo de cambio que Inversiones (3.526), no el fijo de moyiq (4.100).
     const inv = investValueForUser(snap, { currency: 'COP' }, () => null)
-    expect(inv.amount).toBeCloseTo(sum * 3526, 0)
+    expect(inv.usd).toBeCloseTo(F.totalUsd, 2)
+    expect(inv.positionsUsd).toBeCloseTo(sum, 2)
+    expect(inv.cashUsd).toBeCloseTo(F.cashUsd, 2)
+    expect(inv.amount).toBeCloseTo(F.totalUsd * 3526, 0)
   })
 
   it('sin red, todo de ejemplo y rotulado (nunca mezcla)', async () => {

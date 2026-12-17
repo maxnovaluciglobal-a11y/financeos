@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { PRO_FEATURES } from './proFeatures.js'
 import { readChecklist, startChecklist, markPageVisited, dismissChecklist, isChecklistVisible, PRO_STEPS } from './proChecklist.js'
 
 function memStore() {
@@ -8,8 +9,9 @@ function memStore() {
 const DAY = 24 * 60 * 60 * 1000
 
 describe('checklist de Pro (PRD-4)', () => {
-  it('los pasos son los de los correos de la prueba: importar, Modo Asesor, reporte', () => {
-    expect(PRO_STEPS.map(s => s.page)).toEqual(['import', 'advisor', 'reports'])
+  it('C-05: los tres pasos son funciones de Pro de la lista única (Cierre del mes, Modo Profesional, PDF)', () => {
+    expect(PRO_STEPS.map(s => s.page)).toEqual(['cashflow', 'advisor', 'reports'])
+    for (const s of PRO_STEPS) expect(PRO_FEATURES).toContain(s.feature)
   })
 
   it('arranca una sola vez y se ve durante 14 días', () => {
@@ -26,6 +28,8 @@ describe('checklist de Pro (PRD-4)', () => {
     markPageVisited('dashboard', st)
     expect(readChecklist(st).done).toEqual({})
     markPageVisited('import', st)
+    expect(readChecklist(st).done).toEqual({})
+    markPageVisited('cashflow', st)
     markPageVisited('advisor', st)
     expect(isChecklistVisible(readChecklist(st), DAY)).toBe(true)
     markPageVisited('reports', st)

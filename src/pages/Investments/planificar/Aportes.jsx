@@ -86,10 +86,12 @@ export function StaggerSwitch({ t, on, onChange }) {
 
 // Reparto de partida en la vista única: hacia tus objetivos si hay, si no
 // parejo entre tus posiciones. [] sin posiciones.
+// Sin objetivos propios, el reparto empieza vacío (17-dic-2026, decisión de
+// Walter: un 25/25/25/25 que la persona no eligió funciona como sugerencia).
+// "En partes iguales" sigue a un toque, como elección de la persona.
 export function startAlloc(base, targets) {
   if (!base.length) return []
-  const byTargets = targets && Object.keys(targets).length ? allocByDrift(base, targets) : []
-  return byTargets.length ? byTargets : equalAlloc(base.map(b => b.t))
+  return targets && Object.keys(targets).length ? allocByDrift(base, targets) : []
 }
 
 // "¿Cuánto podrías tener?" proyecta un aporte que se repite cada mes. Si el

@@ -65,15 +65,20 @@ describe('Posiciones: las filas suman el total (tipo de cambio de compra)', () =
     expect(r2.find(r => r.id === 'a').overLimit).toBe(true)
     expect(t2.top).toEqual({ t: 'AAPL', weight: 0.5 })
   })
-  it('riesgo al stop: con stop propio suma, sin stop no; estimación −8 % sin la columna', () => {
+  it('riesgo al stop: con stop propio suma, sin stop no; nunca se estima −8 % (17-dic-2026)', () => {
     const h = [{ t: 'AAPL', sh: 10, cost: 100, stop: 110 }, { t: 'MSFT', sh: 1, cost: 100 }]
     const q = { AAPL: { price: 120 }, MSFT: { price: 100 } }
     const a = positionRows(h, q, {})
     expect(a.totals.risk).toBeCloseTo(100)
     expect(a.totals.noStop).toBe(1)
     const b = positionRows(h, q, {}, { estimate: true })
-    expect(b.totals.risk).toBeCloseTo(100 + 8)
-    expect(b.rows.find(r => r.t === 'MSFT').riskEstimated).toBe(true)
+    expect(b.totals.risk).toBeCloseTo(100)
+    expect(b.totals.noStop).toBe(1)
+    expect(b.rows.find(r => r.t === 'MSFT').riskEstimated).toBe(false)
+    // Sin límite elegido: ninguna fila "supera tu límite" y el límite es null.
+    expect(a.totals.limit).toBeNull()
+    expect(a.rows.some(r => r.overLimit)).toBe(false)
+    expect(positionRows(h, q, {}, { limit: 25 }).rows.find(r => r.t === 'AAPL').overLimit).toBe(true)
     // Stop sobre el precio: riesgo 0, nunca negativo.
     expect(positionRows([{ t: 'X', sh: 1, cost: 1, stop: 50 }], { X: { price: 40 } }, {}).totals.risk).toBe(0)
   })
@@ -400,10 +405,13 @@ describe('Riesgo al stop: Resumen y Portafolio, un solo cálculo (30-nov-2026)',
     expect(byId.a).toMatchObject({ noStop: false, riskAtStop: 100, stopIsDefault: false })
     expect(byId.b).toMatchObject({ noStop: true, riskAtStop: null })
     expect(byId.f).toBeUndefined()
+    // Ya no hay estimación (17-dic-2026): sin stop sigue siendo "sin stop".
     const est = riskSummary(positionRows(holdings, quotes, {}, { estimate: true }), 0)
-    expect(est.noStopCount).toBe(0)
-    expect(est.estimated).toBe(true)
-    expect(est.rows.find(r => r.id === 'b')).toMatchObject({ noStop: false, stopIsDefault: true })
+    expect(est.estimated).toBe(false)
+    expect(est.rows.find(r => r.id === 'b')).toMatchObject({ noStop: true, stopIsDefault: false })
+    // Sin límite elegido: limit null y la posición más grande nunca "supera".
+    expect(est.limit).toBeNull()
+    expect(est.top.overLimit).toBe(false)
   })
   it('sin datos: null', () => {
     expect(riskSummary(null)).toBeNull()

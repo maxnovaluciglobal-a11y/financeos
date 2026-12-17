@@ -22,13 +22,21 @@ import s from './hoy.module.css'
 
 const EPS = 0.005
 
-// La oración de la tarjeta: cuánto ganó o perdió frente a la base de la cifra
-// (lo depositado, lo pagado en compras o el costo). Descriptiva, nunca qué hacer.
+// La oración de la tarjeta (17-dic-2026, vocabulario único): "Ganancia total"
+// (desde que invertiste: precio, dividendos y ventas; frente a lo depositado
+// o, sin depósitos, a lo pagado: lo explica "¿Cómo se calcula?") y "Hoy" (el
+// cambio de hoy). Las mismas dos cifras con los mismos dos nombres en toda la
+// app (utils/investAccount.js). Descriptiva, nunca qué hacer.
+// → [{ k, v }] (una o dos partes) o null.
 export function heroSentence(dep, money) {
-  if (!dep || dep.pct == null || !Number.isFinite(dep.pct) || !Number.isFinite(dep.gain)) return null
-  const base = dep.basis === 'cost' ? 'cost' : dep.basis === 'purchases' ? 'paid' : 'put'
-  const dir = dep.gain < -EPS ? 'loss' : dep.gain > EPS ? 'gain' : 'even'
-  return { k: `invest.hero.sum.${dir}.${base}`, v: { v: money(dep.gain, true), pct: fmtPct(dep.pct, { signed: true }) } }
+  const parts = []
+  if (dep && Number.isFinite(dep.gain)) {
+    parts.push({ k: 'invest.hero.sum.gain', v: { v: money(dep.gain, true), pct: dep.pct != null && Number.isFinite(dep.pct) ? fmtPct(dep.pct, { signed: true }) : '—' } })
+  }
+  if (dep && dep.day != null && Number.isFinite(dep.day)) {
+    parts.push({ k: 'invest.hero.sum.today', v: { v: money(dep.day, true), pct: fmtPct(dep.dayPct || 0, { signed: true }) } })
+  }
+  return parts.length ? parts : null
 }
 
 // "Cómo se reparte": las posiciones más grandes, el resto en "Otros" y el

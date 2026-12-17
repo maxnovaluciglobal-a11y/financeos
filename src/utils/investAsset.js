@@ -281,12 +281,13 @@ export function earningsSummary(e) {
 }
 
 // ── Mi posición (drawerMinePane) ───────────────────────────────────
-export const DEFAULT_STOP_PCT = 0.08 // Invest: RISK_DEFAULT_STOP_PCT
+// Sin stop estimado (17-dic-2026): un −8 % que la persona no eligió no se supone.
+export const DEFAULT_STOP_PCT = null
 
 // lots: los lotes del ticker ({ sh, cost, stop }). price: precio actual (o null).
 // weight: parte del portafolio en USD (0–1, o null si no se sabe todavía).
 // limit: límite de concentración en %. stopColumn: la tabla tiene columna stop.
-export function minePosition(lots, price, { weight = null, limit = 25, stopColumn = true } = {}) {
+export function minePosition(lots, price, { weight = null, limit = null, stopColumn = true } = {}) {
   const own = (lots || []).filter(h => h && Number(h.sh) > 0)
   if (!own.length) return null
   let sh = 0, cost = 0, stop = null
@@ -297,13 +298,12 @@ export function minePosition(lots, price, { weight = null, limit = 25, stopColum
   const pl = px ? value - cost : null
   let risk = null, riskKind = 'none'
   if (px && stop) { risk = -Math.max(0, (px - stop) * sh); riskKind = 'stop' }
-  else if (px && !stopColumn) { risk = -px * DEFAULT_STOP_PCT * sh; riskKind = 'estimate' }
   else if (px && !stop) { riskKind = 'noStop' }
   return {
     sh, avgCost, value, cost, pl, plPct: pl != null && cost > 0 ? pl / cost : null,
     priced: !!px, stop, risk, riskKind,
     weight: isNum(weight) ? weight : null,
-    overLimit: isNum(weight) && weight * 100 > limit,
+    overLimit: isNum(weight) && Number(limit) > 0 && weight * 100 > limit,
     lots: own.length,
     editableStop: stopColumn && own.length === 1,
   }

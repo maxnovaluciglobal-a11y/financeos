@@ -249,7 +249,7 @@ export default {
   'asset.field.sell_too_many': 'Sie verkaufen mehr Stücke, als Sie haben ({n}).',
   'asset.form.errors': 'Prüfen Sie die markierten Felder.',
 
-  'asset.trade.title': 'Transaktion in {t} erfassen',
+  'asset.trade.title': 'Transaktion erfassen: {t}',
   'asset.trade.type': 'Art der Transaktion',
   'asset.trade.buy': 'Kauf',
   'asset.trade.sell': 'Verkauf',

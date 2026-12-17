@@ -24,7 +24,7 @@ export default {
     'steps.income.desc': "O que entra neste mês. Se for salário fixo, marque e ele é lançado sozinho.",
     'steps.income.cta': "Registrar receita",
     'steps.expense.title': "Adicione seu primeiro gasto",
-    'steps.expense.desc': "O que sobra se atualiza a cada gasto. Você também pode importar do seu banco.",
+    'steps.expense.desc': "Seu disponível do mês se atualiza a cada gasto. Você também pode importar do seu banco.",
     'steps.expense.cta': "Registrar gasto",
     'steps.fixed.title': "Registre seus pagamentos fixos",
     'steps.fixed.desc': "Aluguel, contas, assinaturas. O que falta pagar no mês é descontado do que sobra.",

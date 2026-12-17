@@ -81,6 +81,7 @@ export default {
   'opp.set.m.targets': 'Richtung Ihrer Ziele',
   'opp.set.m.equal': 'Gleichmäßig auf die Werte',
   'opp.set.m.manual': 'Von Hand auf die Werte',
+  'opp.set.m.none': 'Wählen Sie, wie aufgeteilt wird',
   'opp.set.lad': '{w} auf die Tranchen',
   'opp.set.rsiOn': 'RSI 30–45 an',
   'opp.set.rsiOff': 'RSI aus',

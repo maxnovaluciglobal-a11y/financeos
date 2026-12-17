@@ -37,7 +37,7 @@ export default {
   'la.type.fixedDue.sub': 'Einen Tag vor jeder offenen festen Ausgabe.',
   'la.type.budget': 'Budget bei 90 %',
   'la.type.budget.sub': 'Einmal im Monat pro Kategorie, wenn 90 % des Limits erreicht sind.',
-  'la.type.left': 'Was Ihnen im Monat bleibt',
+  'la.type.left': "Verfügbar diesen Monat",
   'la.type.left.sub': 'Jeden Montag und wenn es unter 20 % des Verfügbaren fällt.',
   'la.type.payday': 'Zahltag',
   'la.type.payday.sub': 'Am Tag jeder festen Einnahme, damit Sie sie erfassen.',

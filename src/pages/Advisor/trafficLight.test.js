@@ -31,7 +31,7 @@ describe('Carga de deuda (D-05)', () => {
   })
 })
 
-describe('Flujo del mes (D-06)', () => {
+describe('Disponible del mes (D-06; revisión integral 17-dic: la cifra del Inicio)', () => {
   it('positivo y sin fijos pendientes: verde', () => {
     expect(light({}, 'flow').status).toBe('green')
   })
@@ -46,5 +46,24 @@ describe('Flujo del mes (D-06)', () => {
   })
   it('negativo ya registrado: rojo como antes', () => {
     expect(light({ mBalance: -5000, pendingFixed: 1000 }, 'flow').status).toBe('red')
+  })
+})
+
+describe('Modo Profesional usa "Disponible del mes" del Inicio (misma base, mismo número)', () => {
+  it('el valor es monthLeft().left: ingresos − gastos − apartado − fijos por pagar', async () => {
+    const { monthLeft } = await import('../../utils/monthLeft.js')
+    const ml = monthLeft({
+      incomes: [{ date: '2026-12-01', amount: 1000000 }],
+      expenses: [{ date: '2026-12-03', amount: 300000 }],
+      setAsides: [{ kind: 'setAside', date: '2026-12-04', amount: 100000, dest: 'goal' }],
+      month: '2026-12',
+    })
+    const s = light({ mBalance: 700000, available: ml.left, availableReal: ml.leftReal }, 'flow')
+    expect(ml.left).toBe(600000)
+    expect(s.value).toBe('$600.000')
+    expect(s.label).toBe('adv.tl.flow')
+  })
+  it('negativo con lo registrado ya negativo: rojo', () => {
+    expect(light({ available: -50, availableReal: -10, pendingFixed: 40 }, 'flow').status).toBe('red')
   })
 })
