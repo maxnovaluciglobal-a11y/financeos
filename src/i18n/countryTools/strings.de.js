@@ -200,6 +200,8 @@ export default {
   "ahorroFiscal.taxableIncomeLabel": 'Zu versteuerndes Einkommen (brutto − Pauschbetrag)',
   "ahorroFiscal.capUsageDeductible": 'Ausschöpfung der absetzbaren Obergrenze',
   "ahorroFiscal.canContributeMore": "Sie können dieses Jahr {amt} mehr mit Steuervorteil einzahlen (Obergrenze: {cap}).",
+  "ahorroFiscal.noTaxNow": "Bei diesem Einkommen zahlen Sie keine Steuer: Einzahlungen senken sie dieses Jahr nicht.",
+  "ahorroFiscal.canContributeUpTo": "Sie können bis zu {cap} mit Steuervorteil einzahlen.",
   "ahorroFiscal.capReached": "✓ Sie haben die maximale absetzbare Obergrenze erreicht.",
   "ahorroFiscal.deductibleAmountApplied": 'Angewandter absetzbarer Betrag',
   "ahorroFiscal.limitsSuperCatchUp": 'Super-Catch-up 60–63 angewandt ({a} statt {b}).',

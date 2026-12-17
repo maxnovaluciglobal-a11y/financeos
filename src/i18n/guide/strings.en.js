@@ -7,7 +7,7 @@ export default {
     'steps.title': "First steps",
     'steps.done': "Done",
     'steps.complete.title': "First steps done",
-    'steps.complete.body': "You now have income, expenses, your fixed payments and a budget recorded. With that, This month's signals shows where your money goes and what to adjust.",
+    'steps.complete.body': "With income, expenses, fixed payments and a budget, This month's signals can now show you what to adjust.",
     'steps.complete.cta': "See this month's signals",
     'steps.complete.close': "Close",
     'steps.budget.title': "Create a budget",

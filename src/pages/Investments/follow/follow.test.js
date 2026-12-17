@@ -18,7 +18,8 @@ import { FOLLOW_TABS } from '../../../utils/investNav.js'
 import { DEMO_WATCH, demoAlerts, demoFollowHistory, demoFollowQuotes } from '../../../demo/demoInvestFollow.js'
 import { sampleQuote } from '../../../demo/demoInvestAsset.js'
 import ListPane from './ListPane.jsx'
-import { AlertPickList, PushOffer, alertLineText, bellTarget } from './AlertParts.jsx'
+import { AlertPickList, PushOffer, alertLineText, bellTarget, shortDate } from './AlertParts.jsx'
+import { setDateLocale, setMoneyLocale } from '../../../utils/index.js'
 import AlertSheet from './AlertSheet.jsx'
 import { followGroups } from './FollowSearch.jsx'
 import { compareFromList } from './Follow.jsx'
@@ -188,6 +189,23 @@ describe('piezas de Siguiendo', () => {
     expect(alertLineText(t, [a('1', 'above', 90)], q)).toMatchObject({ reached: true })
     expect(alertLineText(t, [], q)).toBeNull()
   })
+  it('la fecha del último aviso sigue el idioma de la app, no la moneda ("14 dic", nunca "Dec 14")', () => {
+    const ms = Date.UTC(2026, 11, 14, 12)
+    try {
+      setMoneyLocale('USD', 'es')
+      setDateLocale('es')
+      expect(shortDate(ms)).toMatch(/^14 dic/)
+      const q = { price: 100, currency: 'USD', changePct: 0.01 }
+      const line = alertLineText(t, [{ id: '1', symbol: 'SPY', condition: 'above', threshold: 120, active: true, lastTriggeredAt: new Date(ms).toISOString() }], q)
+      expect(line.rest).toContain(t('fl.row.notified', { date: shortDate(ms) }))
+      expect(line.rest).not.toMatch(/Dec/)
+      setDateLocale('en')
+      expect(shortDate(ms)).toBe('Dec 14')
+    } finally {
+      setMoneyLocale('CLP', 'es')
+      setDateLocale('es')
+    }
+  })
   it('alertas de activos que no sigues: siguen a la vista; sin cotización la moneda sale del sufijo y nunca se supone US$', () => {
     const al = [
       { id: 'x1', symbol: 'PETR4.SA', condition: 'above', threshold: 38, active: true, last_triggered_at: null, created_at: '2026-11-20T00:00:00Z' },
@@ -212,9 +230,10 @@ describe('piezas de Siguiendo', () => {
     expect(raw).toMatch(/aria-label="Abrir la ficha de SPY[^"]*Alerta: baja a/)
     // La explicación larga de la regla ya no va en la fila (queda en la ficha y en "Cómo funciona").
     expect(raw).not.toContain('class="_rule')
-    // Pie en una línea + "Cómo funciona" plegado.
+    // La pista de toque va una sola vez, dentro de "Cómo funciona" (plegado).
     expect(raw).toMatch(/<details[^>]*><summary[^>]*>Cómo funciona<\/summary>/)
-    expect(text(raw)).toContain(t('fl.list.foot3'))
+    expect(raw.slice(raw.indexOf('<details'))).toContain(t('fl.list.foot2'))
+    expect(raw.slice(0, raw.indexOf('<details'))).not.toMatch(/Toca un activo/)
   })
   it('la campana: sin alertas crea, con una la edita, con 2 o más las lista', () => {
     const a = (id) => ({ id, symbol: 'SPY', condition: 'above', threshold: 500, active: true })

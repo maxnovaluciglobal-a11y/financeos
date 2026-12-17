@@ -96,7 +96,7 @@ export default {
   'loyalty.noValue': 'Kein geschätzter Wert',
   'loyalty.estimated': 'Geschätzter Wert',
   'loyalty.include': 'Zum Vermögen zählen',
-  'loyalty.include.sub': 'Standardmäßig aus: Punkte können verfallen oder ihren Wert ändern.',
+  'loyalty.include.sub': 'Punkte können verfallen oder ihren Wert ändern.',
   'loyalty.withLoyalty': 'Vermögen mit Punkten und Meilen',
   'loyalty.deleted': 'Programm gelöscht',
   'loyalty.demo.miles': 'Flugmeilen',

@@ -168,29 +168,16 @@ export function SceneSources({ parts, money, onDividends = null }) {
   )
 }
 
-// "Pregúntale a moyiq sobre tu portafolio": respuestas armadas por reglas con
-// tus datos. Solo describen (qué pesa, cómo va, qué se movió); nunca dicen qué
-// comprar o vender (criterio legal: información educativa, no asesoría).
-export function askAnswer(key, { dep, rows, total, money }) {
-  const priced = (rows || []).filter(r => r.valueUsd != null && r.valueUsd > 0)
-  if (key === 'weight') {
-    const top = priced.slice().sort((a, b) => b.valueUsd - a.valueUsd)[0]
-    if (!top || !(total > 0)) return { k: 'invest.scene.ask.none' }
-    return { k: 'invest.scene.ask.weight.a', v: { t: top.t, pct: fmtPct(top.valueUsd / total), v: money(top.valueUsd) } }
-  }
+// "Pregúntale a moyiq": respuestas armadas por reglas con tus datos. Solo
+// describen cómo va; nunca dicen qué comprar o vender (criterio legal:
+// información educativa, no asesoría). Las preguntas "¿Qué pesa más?" y "¿Qué
+// se movió hoy?" se retiraron el 15-dic-2026 (y sus textos, el 16-dic).
+export function askAnswer(key, { dep, money }) {
   if (key === 'dollar') {
     if (!dep || dep.pct == null) return { k: 'invest.scene.ask.none' }
     if (dep.gain < -EPS) return { k: 'invest.scene.ask.dollar.no', v: { v: money(Math.abs(dep.gain)), pct: fmtPct(Math.abs(dep.pct)) } }
     if (dep.gain > EPS) return { k: 'invest.scene.ask.dollar.yes', v: { v: money(dep.gain), pct: fmtPct(dep.pct) } }
     return { k: 'invest.scene.ask.dollar.even' }
-  }
-  if (key === 'today') {
-    if (!dep || dep.day == null) return { k: 'invest.scene.ask.today.none' }
-    const mover = priced.filter(r => r.dayUsd != null && Math.abs(r.dayUsd) >= EPS).sort((a, b) => Math.abs(b.dayUsd) - Math.abs(a.dayUsd))[0]
-    const base = { v: money(dep.day, true), pct: dep.dayPct != null ? fmtPct(dep.dayPct, { signed: true }) : '' }
-    return mover
-      ? { k: 'invest.scene.ask.today.a', v: { ...base, t: mover.t, tv: money(mover.dayUsd, true) } }
-      : { k: 'invest.scene.ask.today.flat', v: base }
   }
   return { k: 'invest.scene.ask.none' }
 }
@@ -200,10 +187,10 @@ export function askAnswer(key, { dep, rows, total, money }) {
 // escena. "¿Le gané al dólar guardado?" pide depósitos registrados: sin ellos
 // no hay dinero puesto contra el cual comparar, y la sección no se muestra.
 export const askKeys = (dep) => (dep?.basis === 'deposits' ? ['dollar'] : [])
-export function SceneAsk({ dep, rows, total, money }) {
+export function SceneAsk({ dep, money }) {
   const { t } = useT()
   const [q, setQ] = useState(null)
-  const a = q ? askAnswer(q, { dep, rows, total, money }) : null
+  const a = q ? askAnswer(q, { dep, money }) : null
   if (!askKeys(dep).length) return null
   return (
     <section className={s.card} aria-labelledby="hoy-ask-title">

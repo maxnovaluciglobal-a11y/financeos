@@ -122,7 +122,7 @@ function Screen({ setPage, onOpenFeatures, isDemo = false }) {
 function ViewBlock({ t }) {
   const [view, setView] = useInvestView()
   return (
-    <Block id="invView" title={t('settings.inv.view')}>
+    <Block id="invView" title={t('is.view.title')}>
       <ViewToggle view={view} onChange={setView} />
     </Block>
   )
@@ -246,9 +246,10 @@ function AlertsBlock({ t, demo, go }) {
   return (
     <Block id="invAlerts" title={t('settings.inv.alerts')}>
       <p className={s.note}>{t('is.al.intro')}</p>
-      <dl className={s.facts}>
+      {/* En el demo basta la nota de abajo ("En el demo no se activan avisos"). */}
+      {view !== 'demo' && <dl className={s.facts}>
         <div className={s.fact}><dt>{t('is.al.state')}</dt><dd data-push={view}>{t(`is.al.s.${view}`)}</dd></div>
-      </dl>
+      </dl>}
       {view !== 'on' && view !== 'off' && <p className={s.note}>{t(`is.al.${view}`)}</p>}
       <div className={s.actions}>
         {view === 'off' && (

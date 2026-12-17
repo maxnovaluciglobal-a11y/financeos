@@ -49,7 +49,7 @@ export async function heldTickers(demo) {
   } catch { return [] }
 }
 
-export default function Follow({ demo = false, view = 'esencial', onOpen }) {
+export default function Follow({ demo = false, view = 'esencial', onOpen, onTab = null }) {
   const { t, ready } = useFollowT()
   const [v3] = useState(() => investV3Here())
   const app = useApp() || {}
@@ -161,7 +161,7 @@ export default function Follow({ demo = false, view = 'esencial', onOpen }) {
             onNewAlert={(sym) => setSheet({ prev: null, symbol: sym })} onCompare={(list) => setCmp(c => ({ list: compareFromList(list), n: (c?.n || 0) + 1 }))}
             onSay={say} onErr={sayErr} />
         )}
-        {sub === 'descubrir' && <DiscoverPane t={t} full={full} demo={demo} v3={v3} watch={d.watch.list} onOpen={onOpen} onFollow={onFollow} onSay={say} />}
+        {sub === 'descubrir' && <DiscoverPane t={t} full={full} demo={demo} v3={v3} watch={d.watch.list} onOpen={onOpen} onFollow={onFollow} onSay={say} onMarket={onTab ? () => onTab('mercado') : null} />}
       </div>
 
       <AlertSheet open={!!sheet} onClose={() => setSheet(null)} prev={sheet?.prev || null} symbol={sheet?.symbol || ''}

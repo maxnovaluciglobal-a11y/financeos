@@ -7,7 +7,7 @@ export default {
     'steps.title': "Erste Schritte",
     'steps.done': "Erledigt",
     'steps.complete.title': "Erste Schritte erledigt",
-    'steps.complete.body': "Sie haben jetzt Einnahmen, Ausgaben, Ihre festen Zahlungen und ein Budget erfasst. Damit zeigt Signale des Monats, wohin Ihr Geld geht und was Sie anpassen können.",
+    'steps.complete.body': "Mit Einnahmen, Ausgaben, festen Zahlungen und einem Budget zeigt Ihnen Signale des Monats jetzt, was Sie anpassen können.",
     'steps.complete.cta': "Signale des Monats ansehen",
     'steps.complete.close': "Schließen",
     'steps.budget.title': "Budget anlegen",

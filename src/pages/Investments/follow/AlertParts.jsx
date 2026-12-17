@@ -14,15 +14,16 @@ import { useCallback, useId, useRef, useState } from 'react'
 import { Bell, BellRing, ChevronRight, Plus } from 'lucide-react'
 import { alertStatus, alertsSummary, parseLegacyAlerts } from '../../../utils/investAlerts.js'
 import { currencyOf } from '../../../utils/investValuation.js'
-import { moneyLocale } from '../../../utils/index.js'
+import { dateLocale } from '../../../utils/index.js'
 import { canPushAlerts } from '../../../utils/investLimits.js'
 import { condLabel, pxOrPlain } from './AlertSheet.jsx'
 import { pctOrDash } from './shared.js'
 import s from '../portfolio/portfolio.module.css'
 import f from './follow.module.css'
 
-// "24 nov": la fecha corta del último aviso, en el idioma de la app.
-export function shortDate(ms, locale = moneyLocale()) {
+// "24 nov": la fecha corta del último aviso, en el idioma de la app (no en el
+// formato de la moneda: con cuenta en USD y la app en español seguía "Dec 14").
+export function shortDate(ms, locale = dateLocale()) {
   const n = Number(ms)
   if (!(n > 0)) return '—'
   try { return new Date(n).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) } catch { return '—' }

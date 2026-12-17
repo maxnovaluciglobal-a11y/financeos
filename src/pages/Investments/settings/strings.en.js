@@ -28,14 +28,13 @@ export default {
   'is.rule.locked': 'Complete your investor profile to set your rule and your capital.',
   'is.rule.err': 'Your values could not be loaded. Check your connection.',
 
-  'is.al.intro': 'Your alerts are stored in your account and the server checks them even when the app is closed. To get them on this device, turn on notifications.',
+  'is.al.intro': "The server checks your alerts even when the app is closed. To get them here, turn on notifications.",
   'is.al.state': 'Notifications on this device',
   'is.al.s.on': 'On',
   'is.al.s.off': 'Off',
   'is.al.s.blocked': 'Blocked',
   'is.al.s.unsupported': 'Not available',
   'is.al.s.noLicense': 'Need a license',
-  'is.al.s.demo': 'Not in the demo',
   'is.al.blocked': 'Blocked by the browser. To get them, allow notifications for moyiq in your browser or phone settings.',
   'is.al.unsupported': 'This browser cannot receive notifications. Your alerts are still saved and the app shows which ones were met.',
   'is.al.noLicense': 'Notifications on this device need an active moyiq license. Without one, your alerts are still saved and the app shows which ones were met.',
@@ -46,6 +45,7 @@ export default {
   'is.al.err.permission_denied': 'The browser did not allow notifications.',
   'is.al.err.failed': 'Notifications could not be turned on. Try again.',
   'is.al.go': 'See my alerts',
+  'is.view.title': "View",
 
   'is.data.intro': 'Download a copy of what you have in Investments. It is created on the spot: the app does not keep the file.',
   'is.data.positions': 'Holdings (CSV)',

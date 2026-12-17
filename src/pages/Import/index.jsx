@@ -97,6 +97,9 @@ function BankGroup({ group }) {
 export default function ImportMovements({ setPage } = {}) {
   const { settings, rehydrate } = useApp()
   const { t, lang } = useT()
+  // Barrido 16-dic (P15): en un teléfono (web) no se arrastra ni se hace clic.
+  // La app de tienda ya usa imp.upload.drop@native.
+  const dropKey = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)')?.matches ? 'imp.upload.dropTouch' : 'imp.upload.drop'
   const [showOtherBanks, setShowOtherBanks] = useState(false)
   const bankGroups = useMemo(() => [...new Set(BANK_TEMPLATES.map(b => b.country))].map(code => ({
     code,
@@ -338,7 +341,7 @@ export default function ImportMovements({ setPage } = {}) {
             <div
               role="button"
               tabIndex={0}
-              aria-label={t('imp.upload.drop')}
+              aria-label={t(dropKey)}
               style={s.dropzone(drag)}
               onDragOver={e => { e.preventDefault(); setDrag(true) }}
               onDragLeave={() => setDrag(false)}
@@ -350,7 +353,7 @@ export default function ImportMovements({ setPage } = {}) {
                 ? <div style={{ color: 'var(--th)', fontFamily: 'var(--sans)', fontSize: 'var(--t-subhead)' }}>{t('imp.upload.reading')}</div>
                 : <>
                     <div style={{ fontSize: 'var(--t-title)', marginBottom: 10, color: 'var(--th)' }}>↑</div>
-                    <div style={{ fontSize: 'var(--t-headline)', fontWeight: 600, color: 'var(--tx)', marginBottom: 4 }}>{t('imp.upload.drop')}</div>
+                    <div style={{ fontSize: 'var(--t-headline)', fontWeight: 600, color: 'var(--tx)', marginBottom: 4 }}>{t(dropKey)}</div>
                     <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)' }}>{t('imp.upload.formats', { max: MAX_ROWS })}</div>
                   </>
               }
@@ -366,9 +369,6 @@ export default function ImportMovements({ setPage } = {}) {
           {/* Panel bancos soportados */}
           <div style={s.card} data-tour="imp-banks">
             <div style={s.cardTitle}>{t('imp.banks.title')}</div>
-            <p style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', marginBottom: 14 }}>
-              {t('imp.banks.sub')}
-            </p>
             {/* Un grupo por país con plantilla. El país se marca con CountryBadge
                 (D5: nada de emoji de bandera, en Windows se ven como "CL").
                 Texto-UX (30-nov-2026): primero el país de la cuenta; el resto,

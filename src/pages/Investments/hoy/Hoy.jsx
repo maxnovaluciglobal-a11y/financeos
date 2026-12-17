@@ -15,7 +15,7 @@
 // "¿Le ganaste al dólar?"), tus posiciones, valor en el tiempo, "Tus reglas
 // hoy" en una línea (desplegable), el contexto de mercado y el pie. Salen las
 // tarjetas repetidas "Tus tramos" (sus accesos quedan en "Tus reglas hoy"),
-// "Efectivo y aportes" (sus cifras quedan en la cabecera y sus avisos debajo
+// "Efectivo y depósitos" (sus cifras quedan en la cabecera y sus avisos debajo
 // de ella) y "¿Cuánto puedes aportar este mes?" (el enlace "Repartir"; el
 // monto se ajusta en Planificar › Aportes).
 // Vista esencial (por defecto, utils/investView.js): sin cinta, sin "Tu riesgo
@@ -311,8 +311,9 @@ function TopPositions({ top, total, money, onOpen, onTab, showRisk = true, spark
       <div className={s.cardHead}>
         <div>
           <h2 id="hoy-top-title" className={s.cardTitle}>{t('invest.port.holdings')}</h2>
-          <p className={s.muted}>{total > top.length ? t('invest.hoy.top.sub', { n: total }) : t('invest.hoy.top.sorted')}</p>
-          {sparks && rangeName && <p className={s.muted}>{t('invest.hoy.top.sparkRange', { range: rangeName })}</p>}
+          {/* El orden (de mayor a menor) se entiende solo: un subtítulo menos (16-dic-2026). */}
+          {total > top.length && <p className={s.muted}>{t('invest.hoy.top.sub', { n: total })}</p>}
+          {sparks && rangeName && <p className={s.muted}>{t('invest.hoy.top.sparkRange', { range: rangeName.charAt(0).toLowerCase() + rangeName.slice(1) })}</p>}
         </div>
         <button type="button" className={s.link} onClick={() => { queuePortIntent('posiciones'); onTab('portafolio') }}>{t('invest.card.view')}<ChevronRight size={14} aria-hidden="true" /></button>
       </div>
@@ -326,6 +327,8 @@ function TopPositions({ top, total, money, onOpen, onTab, showRisk = true, spark
             t('invest.search.open', { t: r.t }),
             sp && sp.values.length > 1 ? t('invest.hoy.top.sparkAria', { range: rangeName, pct: fmtPct(sp.pct || 0, { signed: true }) }) : '',
             r.plUsd != null && r.plPct != null ? `${t('invest.hoy.top.result')} ${fmtPct(r.plPct, { signed: true })}` : '',
+            showRisk ? `${t('invest.hoy.top.risk')} ${riskText}` : '',
+            showRisk && rk?.overLimit ? t('invest.hoy.top.over') : '',
           ].filter(Boolean).join(', ')
           return (
             <li key={r.id ?? `${r.t}-${i}`}>
@@ -353,11 +356,14 @@ function TopPositions({ top, total, money, onOpen, onTab, showRisk = true, spark
                 <span className={s.topFoot}>
                 <span className={s.topCell}>
                   <span className={s.cellLabel}>{t('invest.hoy.top.weight')}</span>
-                  {r.weight != null ? fmtPct(r.weight, { decimals: 0 }) : '—'}
-                  {showRisk && rk?.overLimit && <span className={s.warnTag}><AlertTriangle size={12} strokeWidth={2.4} aria-hidden="true" />{t('invest.hoy.top.over')}</span>}
+                  {r.weight != null ? fmtPct(r.weight, { decimals: 1 }) : '—'}
+                  {/* El texto "Supera tu límite…" ya está en "Tu riesgo hoy": aquí solo el ícono (va en el nombre accesible de la fila). */}
+                  {showRisk && rk?.overLimit && <span className={s.warnTag} title={t('invest.hoy.top.over')}><AlertTriangle size={12} strokeWidth={2.4} aria-hidden="true" /></span>}
                 </span>
                 {showRisk && (
                   <span className={s.topCell}>
+                    {/* Rótulo en cada fila: cada fila es su propia grilla y en el teléfono
+                        un monto sin rótulo no se entiende (revisión del 16-dic). */}
                     <span className={s.cellLabel}>{t('invest.hoy.top.risk')}</span>
                     <span data-tone={rk && !rk.noStop && rk.riskAtStop > 0 ? 'down' : 'flat'} className={s.tone}><Money>{riskText}</Money></span>
                   </span>
@@ -372,7 +378,7 @@ function TopPositions({ top, total, money, onOpen, onTab, showRisk = true, spark
   )
 }
 
-// ── Efectivo y aportes ────────────────────────────────────────────
+// ── Efectivo y depósitos ────────────────────────────────────────────
 // Avisos del libro de efectivo (sin tipo de cambio, saldo negativo, unidades
 // sin posición, sin precio de hoy): debajo de la cabecera y en CashBlock.
 function CashNotes({ B }) {
@@ -628,7 +634,7 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
     if (range === 'MAX' && chart.pts?.length) chartNotes.push(t('invest.hoy.pvh.note.max', { d: new Date(chart.pts[0].ts * 1000).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) }))
   }
 
-  // ── Efectivo y aportes ──
+  // ── Efectivo y depósitos ──
   const B = useMemo(() => (d.opsMissing ? null : cashBook(d.ops, d.holdings, {
     ccyOf,
     priceOf: (tk) => (d.quotes[tk]?.price > 0 ? d.quotes[tk].price : null),
@@ -840,7 +846,7 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
         <CashNotes B={B?.usesCash ? B : null} />
         <SceneSources parts={put?.parts} money={money} onDividends={v3 ? () => intent('dividendos') : null} />
         <SceneMix items={mixOf(rows, cashFree)} money={money} />
-        <SceneAsk dep={dep} rows={rows} total={dep.value} money={money} />
+        <SceneAsk dep={dep} money={money} />
         <TopPositions top={top} total={rows.filter(r => r.valueUsd != null).length} money={money} onOpen={onOpen} onTab={onTab} showRisk={shows(view, 'stop')}
           sparks={Object.keys(topSparks).length ? topSparks : null} rangeName={t(`invest.hoy.pvh.rangeName.${range}`)} />
         {(shows(view, 'stop') || shows(view, 'review')) && (

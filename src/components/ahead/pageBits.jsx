@@ -15,8 +15,11 @@ import s from './ahead.module.css'
 // importarlo: la entrada tendría que exportarlo.
 const subRuleId = (id) => `rs-${id}`
 
+// Barrido 16-dic (P6/P7): en las listas basta el ✓; el texto queda para el
+// lector de pantalla y como tooltip ("Pagado este mes" se leía ×8 seguidas).
 function Paid({ t }) {
-  return <span className={s.paid}><Check size={14} strokeWidth={2.4} aria-hidden="true" />{t('ahead.paid')}</span>
+  const label = t('ahead.paid')
+  return <span className={s.paid} title={label}><Check size={14} strokeWidth={2.4} aria-hidden="true" /><span className="sr-only">{label}</span></span>
 }
 
 // Meta de una regla en la lista de Fijos: "Cuota 4 de 12" (de la próxima

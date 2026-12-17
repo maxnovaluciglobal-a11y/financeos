@@ -1,7 +1,7 @@
 // Lista de suscripciones (30-nov-2026): pausar/activar con "Deshacer", fecha corta y
 // paridad/voz de las claves nuevas subs.list.* en los 4 idiomas.
 import { describe, it, expect } from 'vitest'
-import { toggledSub, toggleKeys, shortDate } from './subsList.js'
+import { toggledSub, toggleKeys, shortDate, overdueSubDates } from './subsList.js'
 import { es } from '../../i18n/es.js'
 import { en } from '../../i18n/en.js'
 import { pt } from '../../i18n/pt.js'
@@ -57,5 +57,27 @@ describe('claves subs.list.* (es/en/pt/de)', () => {
     }
     for (const d of [en, pt, de]) for (const k of pick(d)) expect(d[k]).not.toMatch(/!/)
     for (const k of pick(de)) expect(de[k]).not.toMatch(/\b(du|dein|deine|dich|dir)\b/i)
+  })
+})
+
+describe('A5 (barrido 2, 16-dic): el cobro vencido de una suscripción se ve como en Pagos fijos', () => {
+  it('marca solo lo pendiente anterior a hoy y de reglas de suscripción', () => {
+    const plan = [
+      { ruleId: 'rs-s1', date: '2026-12-15', status: 'pending' },
+      { ruleId: 'rs-s2', date: '2026-12-18', status: 'pending' },
+      { ruleId: 'rs-s3', date: '2026-12-10', status: 'confirmed' },
+      { ruleId: 'r-manual', date: '2026-12-01', status: 'pending' },
+    ]
+    const m = overdueSubDates(plan, '2026-12-16')
+    expect([...m.keys()]).toEqual(['s1'])
+    expect(m.get('s1')).toBe('2026-12-15')
+  })
+  it('con dos vencidos de la misma suscripción, la fecha más antigua; sin hoy, nada', () => {
+    const plan = [
+      { ruleId: 'rs-w', date: '2026-12-09', status: 'pending' },
+      { ruleId: 'rs-w', date: '2026-12-02', status: 'pending' },
+    ]
+    expect(overdueSubDates(plan, '2026-12-16').get('w')).toBe('2026-12-02')
+    expect(overdueSubDates(plan, '').size).toBe(0)
   })
 })

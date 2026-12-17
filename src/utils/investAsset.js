@@ -197,6 +197,15 @@ export function fundTags(f) {
   return out
 }
 
+// Categoría de estilo de un fondo tal como la publica la fuente ("Large Blend",
+// "Mid-Cap Growth", "Small Value") → { size, style } para traducirla; null si
+// no es una de esas nueve.
+const CAT_SIZE = { large: 'large', 'mid-cap': 'mid', mid: 'mid', small: 'small' }
+export function fundCategory(x) {
+  const m = /^(large|mid-cap|mid|small)[\s-]+(blend|growth|value)$/i.exec(String(x ?? '').trim())
+  return m ? { size: CAT_SIZE[m[1].toLowerCase()], style: m[2].toLowerCase() } : null
+}
+
 // ¿La respuesta trae algún dato? (un objeto vacío o solo con la fuente no cuenta).
 export function hasFundamentals(f) {
   if (!f || typeof f !== 'object') return false

@@ -10,7 +10,6 @@ import { useState, useMemo, useRef, useEffect } from 'react'
 import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
 import { uid, subEmoji, subLabel, dateLocale, currentMonth, fmtPct, fmtPctPoints, localDateStr, fmtMoneyFor, currencySymbol } from '../../utils/index.js'
-import { toLocal } from '../../utils/recurring.js'
 import { nextPaymentOn } from '../../utils/subscriptionNext.js'
 import ChartCard from '../../components/charts/ChartCard.jsx'
 import HorizontalBars from '../../components/charts/HorizontalBars.jsx'
@@ -20,7 +19,8 @@ import SheetSelect from '../../components/ui/SheetSelect.jsx'
 import { useMoney } from '../../components/Money.jsx'
 import rs from '../../components/recurring/recurring.module.css'
 import SubRow from './SubRow.jsx'
-import { toggledSub, toggleKeys, shortDate, toMonthly, toAnnual } from './subsList.js'
+import { toggledSub, toggleKeys, shortDate, toMonthly, toAnnual, overdueSubDates } from './subsList.js'
+import { monthPlan } from '../../utils/recurring.js'
 import s from './subscriptions.module.css'
 
 // ── CONSTANTES ──────────────────────────────────────────────────────────────────
@@ -101,20 +101,7 @@ export function generateAlerts(subs, monthlyIncome, t = null, lang = null) {
     }
   })
 
-  // Próximo pago en los próximos 7 días
-  const today = new Date()
-  const in7   = new Date(today); in7.setDate(today.getDate() + 7)
-  const upcoming = active.filter(s => {
-    if (!s.nextPaymentDate) return false
-    const d = toLocal(nextOf(s))
-    return d >= today && d <= in7
-  })
-  upcoming.forEach(s => {
-    alerts.push({
-      type: 'upcoming',
-      msg: tr('subs.alert.upcoming', { name: s.name, date: shortDate(nextOf(s), dateLocale(), localDateStr()) }, `"${s.name}" tiene un pago próximo el ${shortDate(nextOf(s), dateLocale(), localDateStr())}.`),
-    })
-  })
+  // Barrido 16-dic (P6): sin aviso de "pago próximo": el KPI y cada fila ya muestran la fecha.
 
   return alerts
 }
@@ -161,6 +148,12 @@ export default function Subscriptions({ embedded = false, editId = null, onEditO
   const mostExpensive = activeSubs.length
     ? activeSubs.reduce((a, b) => toMonthly(a.amount, a.frequency) > toMonthly(b.amount, b.frequency) ? a : b)
     : null
+  // A5 (16-dic): lo vencido del mes se dice "Vencido", como en Pagos fijos.
+  const overdue = useMemo(() => overdueSubDates(
+    monthPlan(recurring || [], todayStr.slice(0, 7), { incomes: incomes || [], expenses: expenses || [], today: todayStr }), todayStr),
+  [recurring, incomes, expenses, todayStr])
+  const activeOverdue = activeSubs.filter(s => overdue.has(String(s.id)))
+    .sort((a, b) => overdue.get(String(a.id)).localeCompare(overdue.get(String(b.id))))
   const nextSub = activeSubs
     .filter(s => s.nextPaymentDate)
     .sort((a, b) => nextOf(a).localeCompare(nextOf(b)))[0]
@@ -270,14 +263,17 @@ export default function Subscriptions({ embedded = false, editId = null, onEditO
         <KPI label={t('subs.kpi.annual')} value={m(fmtMoneyFor(totalAnnual, currency, settings.language))} />
         <KPI label={t('subs.kpi.active')} value={activeSubs.length} />
         <KPI label={t('subs.kpi.mostExpensive')} value={mostExpensive ? mostExpensive.name : '—'} />
-        <KPI label={t('subs.kpi.nextPay')} value={nextSub ? shortDate(nextOf(nextSub), dateLocale(), localDateStr()) : '—'} />
+        {activeOverdue.length > 0
+          ? <KPI label={t('subs.kpi.nextPay')} value={shortDate(overdue.get(String(activeOverdue[0].id)), dateLocale(), todayStr)} sub={t('rec.status.overdue')} color="amber" />
+          : <KPI label={t('subs.kpi.nextPay')} value={nextSub ? shortDate(nextOf(nextSub), dateLocale(), localDateStr()) : '—'} />}
       </div>
 
       {/* VISUAL INSIGHTS */}
       {activeSubs.length > 0 && (
         <div className="grid2" style={{ gap: 16, marginBottom: 16 }}>
           <ChartCard title={t('subs.chart.top')} minHeight={160}>
-            <HorizontalBars records={topRecords} sym={currencySymbol(currency, settings.language)} maxItems={6} />
+            {/* Tope de 3 (B9, 16-dic): la lista completa y "Más costosa" están en la misma pantalla. */}
+            <HorizontalBars records={topRecords} sym={currencySymbol(currency, settings.language)} maxItems={3} />
           </ChartCard>
           <ChartCard title={t('subs.chart.byCat')} minHeight={160}>
             <CategoryDonut records={catRecords} sym={currencySymbol(currency, settings.language)} maxCategories={6} />
@@ -289,7 +285,7 @@ export default function Subscriptions({ embedded = false, editId = null, onEditO
       {alerts.length > 0 && (
         <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 6 }}>
           {alerts.map((a, i) => (
-            <Alert key={i} type={a.type === 'duplicate' || a.type === 'priceIncrease' ? 'warn' : a.type === 'upcoming' ? 'ok' : 'info'}>
+            <Alert key={i} type={a.type === 'duplicate' || a.type === 'priceIncrease' ? 'warn' : 'info'}>
               {a.msg}
             </Alert>
           ))}
@@ -362,9 +358,9 @@ export default function Subscriptions({ embedded = false, editId = null, onEditO
         ) : (
           <ul className={rs.rows}>
             {displayed.map(sub => (
-              <SubRow key={sub.id} sub={sub}
+              <SubRow key={sub.id} sub={sub} showStatus={filter !== 'active'}
                 monthly={toMonthly(sub.amount, sub.frequency)} annual={toAnnual(sub.amount, sub.frequency)}
-                nextDate={sub.nextPaymentDate ? nextOf(sub) : ''}
+                nextDate={sub.nextPaymentDate ? nextOf(sub) : ''} overdue={overdue.has(String(sub.id))}
                 currency={currency} language={settings.language} today={todayStr}
                 recurring={recurring} incomes={incomes} expenses={expenses}
                 freqLabel={FREQ_LABELS[sub.frequency] ? t('mov.freq.' + sub.frequency) : sub.frequency}

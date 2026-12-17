@@ -162,7 +162,8 @@ export default function ComparePane({ t, demo, full, initial = null }) {
                 return (
                   <li key={tk} className={s.cell}>
                     <span className={s.cellLabel}>{tk}</span>
-                    <span className={s.cellValue}>{t('fl.cmp.inPeriod', { pct: pctOrDash(st.ret, { signed: true }), period: periodLabel })}</span>
+                    {/* La cifra del período ya está en la leyenda y en el resumen: la tarjeta solo dice cómo se mueve. */}
+                    {!st.move && <span className={s.cellValue}>{t('fl.cmp.inPeriod', { pct: pctOrDash(st.ret, { signed: true }), period: periodLabel })}</span>}
                     {st.move && <span className={s.cellSub}><strong>{t(`fl.cmp.move.${st.move}`)}</strong>. {st.vol != null && t('fl.cmp.typical', { pct: pctOrDash(st.vol) })}</span>}
                   </li>
                 )

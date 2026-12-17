@@ -62,8 +62,14 @@ describe('Próximos resultados de lo que sigues (Mi lista)', () => {
     expect(text(renderToStaticMarkup(h(ListEarningsView, { t, earn: { phase: 'ready', result: { items: [], failed: 2, total: 2 } } })))).toContain('No se pudo consultar')
     expect(renderToStaticMarkup(h(ListEarningsView, { t, earn: { phase: 'idle' } }))).toBe('')
   })
+  it('Descubrir › ETF amplios enlaza a Mercado en vez de explicar la ruta', () => {
+    const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'DiscoverPane.jsx'), 'utf8')
+    expect(src).toContain("t('fl.disc.toMarket')")
+    expect(src).not.toContain('fl.disc.inMarket')
+    expect(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'Follow.jsx'), 'utf8')).toContain("onMarket={onTab ? () => onTab('mercado') : null}")
+  })
   it('textos nuevos en los 4 idiomas', () => {
-    const keys = ['fl.disc.inMarket', 'fl.earn.title', 'fl.earn.note', 'fl.earn.empty', 'fl.earn.loading', 'fl.earn.failed', 'fl.earn.open']
+    const keys = ['fl.disc.toMarket', 'fl.earn.title', 'fl.earn.note', 'fl.earn.empty', 'fl.earn.loading', 'fl.earn.failed', 'fl.earn.open']
     for (const d of [es, en, pt, de]) for (const k of keys) expect(d[k], k).toBeTruthy()
   })
 })

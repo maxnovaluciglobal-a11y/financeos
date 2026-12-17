@@ -403,9 +403,16 @@ export function evaluateCoach(metrics, t) {
       console.warn(`Coach rule ${rule.id} error:`, e)
     }
   }
-  // Ordenar: warning primero, luego attention, luego info
-  const order = { warning: 0, attention: 1, info: 2 }
-  return results.sort((a, b) => (order[a.severity] || 2) - (order[b.severity] || 2))
+  // Ordenar: warning primero, luego attention, luego info. Con `|| 2` el 0 de
+  // warning caía al final y Panorama listaba dos "Atención" bajo "2 para
+  // revisar" (barrido 2 de texto, 16-dic, A2).
+  return sortSignalsBySeverity(results)
+}
+
+const SEVERITY_ORDER = { warning: 0, attention: 1, info: 2 }
+export function sortSignalsBySeverity(signals) {
+  const rank = s => SEVERITY_ORDER[s?.severity] ?? 2
+  return [...(signals || [])].sort((a, b) => rank(a) - rank(b))
 }
 
 // ── CALCULADOR DE MÉTRICAS PARA EL COACH ─────────────────────────────────────

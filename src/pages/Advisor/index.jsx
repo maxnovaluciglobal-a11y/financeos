@@ -285,9 +285,6 @@ function AdvisorNotes({ notes, onSave }) {
           onChange={e => setNextSteps(e.target.value)}
           placeholder={t('adv.notes.nextStepsPh')}
         />
-        <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', marginTop: 4 }}>
-          {t('adv.notes.nextStepsHint')}
-        </div>
       </div>
 
       <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
@@ -686,7 +683,6 @@ export default function Advisor() {
         <div style={{padding:'14px 20px',background:'var(--grn-bg)',display:'flex',alignItems:'center',gap:14,flexWrap:'wrap'}}>
           <div style={{flex:1}}>
             <div style={{fontSize:'var(--t-subhead)',fontWeight:600,color:'var(--tx)',marginBottom:2}}>{t('adv.pdf.ctaTitle')}</div>
-            <div style={{fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)'}}>{t('adv.pdf.ctaSub')}</div>
             {pdfError && <div style={{fontSize:'var(--t-footnote)',color:'var(--neg)',fontFamily: 'var(--sans)',marginTop:4}}>{pdfError}</div>}
           </div>
           <button

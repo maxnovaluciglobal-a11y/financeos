@@ -75,7 +75,7 @@ export function isDuplicate(alerts, cand, exceptId = null) {
   return (alerts || []).some(a => a.id !== exceptId && a.symbol === normSymbol(cand.symbol) && a.condition === cand.condition && Number(a.threshold) === Number(cand.threshold))
 }
 
-// Niveles sugeridos según tus datos (Invest alSugerencias, :6747-6779): precio
+// Niveles de referencia según tus datos (Invest alSugerencias, :6747-6779): precio
 // promedio (si lo tienes), mínimo de 52 semanas, −10 % y +10 % desde hoy. Solo
 // por encima del precio para "sube a" y por debajo para "baja a"; se descartan
 // los que distan menos de 0,5 % de otro ya elegido.

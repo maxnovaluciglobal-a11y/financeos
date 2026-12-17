@@ -7,7 +7,7 @@ export default {
     'steps.title': "Primeiros passos",
     'steps.done': "Feito",
     'steps.complete.title': "Primeiros passos concluídos",
-    'steps.complete.body': "Você já tem receitas, gastos, seus pagamentos fixos e um orçamento registrados. Com isso, Sinais do mês mostra para onde vai seu dinheiro e o que ajustar.",
+    'steps.complete.body': "Com receitas, gastos, pagamentos fixos e um orçamento, Sinais do mês já mostra o que ajustar.",
     'steps.complete.cta': "Ver Sinais do mês",
     'steps.complete.close': "Fechar",
     'steps.budget.title': "Crie um orçamento",

@@ -31,14 +31,13 @@ export default {
   'is.rule.locked': 'Completa tu perfil de inversionista para definir tu regla y tu capital.',
   'is.rule.err': 'No se pudieron cargar tus valores. Revisa tu conexión.',
 
-  'is.al.intro': 'Tus alertas se guardan en tu cuenta y el servidor las revisa aunque la app esté cerrada. Para recibirlas en este dispositivo, activa los avisos.',
+  'is.al.intro': "El servidor revisa tus alertas aunque la app esté cerrada. Para recibirlas aquí, activa los avisos.",
   'is.al.state': 'Avisos en este dispositivo',
   'is.al.s.on': 'Activados',
   'is.al.s.off': 'Apagados',
   'is.al.s.blocked': 'Bloqueados',
   'is.al.s.unsupported': 'No disponibles',
   'is.al.s.noLicense': 'Necesitan licencia',
-  'is.al.s.demo': 'No en el demo',
   'is.al.blocked': 'Bloqueados por el navegador. Para recibirlos, permite las notificaciones de moyiq en los ajustes del navegador o del teléfono.',
   'is.al.unsupported': 'Este navegador no puede recibir avisos. Tus alertas igual se guardan y en la app ves cuáles se cumplen.',
   'is.al.noLicense': 'Los avisos en este dispositivo necesitan una licencia activa de moyiq. Sin ella, tus alertas igual se guardan y en la app ves cuáles se cumplen.',
@@ -49,6 +48,7 @@ export default {
   'is.al.err.permission_denied': 'El navegador no dio permiso para los avisos.',
   'is.al.err.failed': 'No se pudieron activar los avisos. Vuelve a intentarlo.',
   'is.al.go': 'Ver mis alertas',
+  'is.view.title': "Vista",
 
   'is.data.intro': 'Descarga una copia de lo que tienes en Inversiones. Se genera en el momento: la app no guarda el archivo.',
   'is.data.positions': 'Posiciones (CSV)',

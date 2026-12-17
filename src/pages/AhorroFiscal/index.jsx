@@ -19,6 +19,7 @@ import {
 import SheetSelect from '../../components/ui/SheetSelect.jsx'
 import { CountryToolsStringsGate } from '../../i18n/countryTools/index.js'
 import NoteFold from '../../components/ui/NoteFold.jsx'
+import { capMessage } from './capMessage.js'
 
 // Textos fuera del diccionario principal (i18n/countryTools): se cargan con esta pantalla.
 export default function AhorroFiscal(props) {
@@ -184,11 +185,15 @@ function AhorroFiscalScreen() {
               <span>{Math.round(result.topePct)}%</span>
             </div>
             <ProgressBar value={result.topePct} max={100} color={result.topePct >= 100 ? 'green' : 'amber'} height={6} label={t('ahorroFiscal.capUsageDeductible')} />
-            {result.faltaParaTope > 0 ? (
-              <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--tm)', marginTop: 10, lineHeight: 1.5 }}>
-                {t('ahorroFiscal.canContributeMore', { amt: fmt(result.faltaParaTope), cap: fmt(result.tope) })}
-              </div>
-            ) : (
+            {result.faltaParaTope > 0 ? (() => {
+              const msg = capMessage(result)
+              const vars = msg.vars ? Object.fromEntries(Object.entries(msg.vars).map(([k, v]) => [k, fmt(v)])) : undefined
+              return (
+                <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--tm)', marginTop: 10, lineHeight: 1.5 }}>
+                  {t(msg.key, vars)}
+                </div>
+              )
+            })() : (
               <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--accent)', marginTop: 10, fontWeight: 600 }}>
                 {t('ahorroFiscal.capReached')}
               </div>

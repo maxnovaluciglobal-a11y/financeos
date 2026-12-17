@@ -1,6 +1,6 @@
 // src/pages/Investments/portfolio/Positions.jsx — Portafolio › Posiciones (F1).
 // Orden (rediseño del 26-nov-2026, propuesta 5): una banda compacta (valor,
-// hoy, mayor peso; en Vista completa también riesgo al stop y resultado) con la
+// hoy, mayor peso; en Vista completa también riesgo al stop) con la
 // moneda de las cifras al lado, "Tus posiciones", el total, la barra Agregar /
 // Exportar / Moneda, la asignación por tipo y al pie las notas y avisos.
 // Cada fila es un botón que abre la ficha del activo en "Mi posición": ahí
@@ -11,7 +11,7 @@
 // la vista esencial (utils/investView.js) no se muestran el riesgo al stop ni el
 // capital de referencia: siguen en Vista completa.
 import { useMemo, useState } from 'react'
-import { ArrowDown, ArrowUp, ChevronRight, Equal, Download, Plus, RefreshCw, Upload, FileJson, ListPlus, PlusCircle } from 'lucide-react'
+import { AlertTriangle, ArrowDown, ArrowUp, ChevronRight, Equal, Download, Plus, RefreshCw, Upload, FileJson, ListPlus, PlusCircle } from 'lucide-react'
 import Money from '../../../components/Money.jsx'
 import SheetSelect from '../../../components/ui/SheetSelect.jsx'
 import { DISPLAY_CCY } from '../../../utils/investValuation.js'
@@ -48,8 +48,10 @@ function PositionRow({ r, fmt, t, actions, limit }) {
           <span className={`${s.rowSub} ${s.rowLine}`}>
             {t(`pf.type.${r.type}`)} · {t(unitKey('pf.pos.units', r.sh), { n: fmt.units(r.sh) })}
             {r.weight != null && <> · {t('pf.pos.weight', { p: fmt.pct(r.weight, { decimals: 1 }) })}</>}
+            {/* "Supera tu límite…" ya lo dice la banda de arriba: en la fila solo el
+                ícono, con el texto para el lector de pantalla (barrido 2, 16-dic-2026). */}
+            {r.overLimit && <> <span className={s.flag} title={t('pf.pos.overLimit', { limit })}><AlertTriangle size={12} strokeWidth={2.4} aria-hidden="true" /><span className="sr-only">{t('pf.pos.overLimit', { limit })}</span></span></>}
           </span>
-          {r.overLimit && <span className={s.flag}>{t('pf.pos.overLimit', { limit })}</span>}
         </span>
         <span className={s.rowRight} id={`${id}-r`}>
           <span className={s.rowValue}><Money>{excluded ? t('pf.noFx') : fmt.money(r.valueUsd)}</Money></span>
@@ -109,8 +111,9 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
   const [menu, setMenu] = useState(null) // 'add' | 'export'
   const { rows, totals } = pb.positions
   const showStop = shows(view, 'stop')
-  // "Resultado (si vendieras hoy)" en la banda solo en Vista completa; el total
-  // de la lista lo dice siempre ("Depositado frente a ganancia" está en Resumen).
+  // "Resultado (si vendieras hoy)" va una sola vez, en el total de la lista; en
+  // Vista completa suma "sobre lo que pagaste, sin dividendos" (barrido de
+  // texto 16-dic-2026: antes también iba en la banda).
   const showResult = shows(view, 'unrealized')
   const share = riskShare(totals.risk, pb.capital, totals.value)
   const base = useMemo(() => rebalanceBase(rows), [rows])
@@ -224,11 +227,6 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
             </span>
           </div>
         )}
-        {showResult && <div className={s.stat}>
-          <span className={s.statLabel}>{t('pf.band.pl')}</span>
-          <span className={`${s.statValue} ${s.tone}`} data-tone={toneOf(totals.pl)}><Dir n={totals.pl} /> <Money>{fmt.money(totals.pl, { signed: true })}</Money></span>
-          <span className={s.statSub}>{t('pf.band.plSub', { p: fmt.pct(totals.plPct, { signed: true }) })}</span>
-        </div>}
         {showStop && <div className={s.stat}>
           <span className={s.statLabel}>{t('pf.band.risk')}</span>
           <span className={s.statValue}><Money>{fmt.money(totals.risk > 0 ? -totals.risk : 0)}</Money></span>
@@ -254,13 +252,11 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
           <strong>{t('pf.total')}</strong>
           <strong><Money>{fmt.money(totals.value)}</Money></strong>
           <span>{t('pf.band.pl')}</span>
-          <span className={s.tone} data-tone={toneOf(totals.pl)}><Dir n={totals.pl} size={12} /> <Money>{fmt.money(totals.pl, { signed: true })}</Money> ({fmt.pct(totals.plPct, { signed: true })})</span>
-          {showStop && <>
-            <span>{t('pf.band.risk')}</span>
-            <span><Money>{totals.risk > 0 ? fmt.money(-totals.risk) : fmt.money(0)}</Money></span>
-          </>}
+          <span className={s.tone} data-tone={toneOf(totals.pl)}><Dir n={totals.pl} size={12} /> <Money>{fmt.money(totals.pl, { signed: true })}</Money> ({showResult ? t('pf.band.plSub', { p: fmt.pct(totals.plPct, { signed: true }) }) : fmt.pct(totals.plPct, { signed: true })})</span>
+          {/* La pérdida al stop va solo en la banda (barrido de texto 16-dic-2026). */}
         </div>
-        <p className={s.note}>{t('pf.pos.sumNote')}</p>
+        {/* Solo con filas en otra moneda: con todo en USD no hay tipo de cambio que explicar. */}
+        {foreign && <p className={s.note}>{t('pf.pos.sumNote')}</p>}
       </section>
 
       {toolbar}

@@ -23,6 +23,8 @@ describe('signalLinks', () => {
   it('sin acción no hay botón', () => {
     expect(signalLink({ id: 'goals_good', action: null })).toBeNull()
     expect(signalLink({ id: 'budget_exceeded', action: 'x' })).toEqual({ page: 'budgets', key: 'coach.go.budgets' })
+    // Barrido 16-dic (P11): el flujo positivo lleva a Cierre del mes, no a Metas.
+    expect(signalLink({ id: 'cashflow_positive', action: 'x' })).toEqual({ page: 'cashflow', key: 'coach.go.flow' })
   })
   it('los rótulos existen en los 4 idiomas y tienen 2 o 3 palabras', () => {
     for (const { key } of Object.values(SIGNAL_LINKS)) {

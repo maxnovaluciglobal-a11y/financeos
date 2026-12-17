@@ -20,7 +20,7 @@
 // Inversiones, y en Resumen las pestañas van DEBAJO de la escena (Hoy las
 // recibe en `tabs`), como Ingresos/Gastos debajo de la escena del Inicio.
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { ChevronLeft, CircleHelp, Hammer, Search, X } from 'lucide-react'
+import { ChevronLeft, CircleHelp, Search, X } from 'lucide-react'
 import { useT } from '../../../i18n/useT.js'
 import { INVEST_TABS, OPEN_EVENT, bootTab, isTab, normTab, openAsset, rememberTab, tabKeyTarget } from '../../../utils/investNav.js'
 import { demoInvestRows } from '../../../demo/demoInvest.js'
@@ -66,18 +66,6 @@ const InvestHelp = lazy(() => import('../help/InvestHelp.jsx'))
 const safeStorage = {
   getItem: (k) => { try { return localStorage.getItem(k) } catch { return null } },
   setItem: (k, v) => { try { localStorage.setItem(k, v) } catch { /* modo privado: la pestaña queda en el historial */ } },
-}
-
-// Aviso honesto de "en construcción" con lo que la sección va a traer.
-export function Wip({ id, text }) {
-  const { t } = useT()
-  return (
-    <section className={s.wip} aria-labelledby={`invest-wip-${id}`}>
-      <span id={`invest-wip-${id}`} className={s.wipTag}><Hammer size={14} strokeWidth={2} aria-hidden="true" />{t('invest.hub.wip')}</span>
-      <p className={s.wipBody}>{t('invest.hub.wipBody')}</p>
-      <p className={s.wipList}>{text}</p>
-    </section>
-  )
 }
 
 export default function InvestHub({ setPage, demo = false }) {
@@ -189,10 +177,8 @@ export default function InvestHub({ setPage, demo = false }) {
             : tab === 'mercado'
               ? <Suspense fallback={<p className={s.wipBody} role="status">{t('invest.mkt.fresh.loading')}</p>}><Market demo={demo} onOpen={open} onTab={go} view={view} /></Suspense>
               : tab === 'siguiendo'
-                ? <Suspense fallback={<p className={s.wipBody} role="status">{t('invest.card.loading')}</p>}><Follow demo={demo} onOpen={open} view={view} /></Suspense>
-                : tab === 'planificar'
-                  ? <Suspense fallback={<p className={s.wipBody} role="status">{t('invest.card.loading')}</p>}><Planificar demo={demo} view={view} onTab={go} onOpen={open} /></Suspense>
-                  : <Wip id={tab} text={t(`invest.hub.soon.${tab}`)} />}
+                ? <Suspense fallback={<p className={s.wipBody} role="status">{t('invest.card.loading')}</p>}><Follow demo={demo} onOpen={open} view={view} onTab={go} /></Suspense>
+                : <Suspense fallback={<p className={s.wipBody} role="status">{t('invest.card.loading')}</p>}><Planificar demo={demo} view={view} onTab={go} onOpen={open} /></Suspense>}
       </div>
 
       {/* Pie común: el aviso educativo (Resumen ya lo trae en su pie) y la ayuda de Inversiones. */}

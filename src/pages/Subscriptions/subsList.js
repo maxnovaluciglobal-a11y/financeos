@@ -60,3 +60,20 @@ export function shortDate(dateStr, lang, todayStr) {
     return dateStr
   }
 }
+
+// Cobros vencidos de cada suscripción en el plan del mes (monthPlan): la
+// ocurrencia ya pasó y no está registrada. Pagos fijos la marca "Vencido"; la
+// fila de Suscripciones decía "Próximo pago" del mes siguiente para el mismo
+// cobro (barrido 2 de texto, 16-dic, A5). Devuelve subId → fecha más antigua.
+// Id de la regla = subRuleId de recurringSources.js (`rs-<id>`).
+export function overdueSubDates(plan, today) {
+  const out = new Map()
+  for (const o of Array.isArray(plan) ? plan : []) {
+    if (!o || o.status !== 'pending' || !today || !(o.date < today)) continue
+    const id = String(o.ruleId || '')
+    if (!id.startsWith('rs-')) continue
+    const subId = id.slice(3)
+    if (!out.has(subId) || o.date < out.get(subId)) out.set(subId, o.date)
+  }
+  return out
+}

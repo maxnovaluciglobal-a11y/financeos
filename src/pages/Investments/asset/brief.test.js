@@ -122,6 +122,19 @@ describe('Mi posición en la vista esencial', () => {
     for (const k of [es['asset.mine.cost'], es['asset.mine.fxEffect'], es['asset.mine.note'], 'Compra de prueba', es['asset.act.editPos'], es['asset.mine.delete']]) expect(out, k).toContain(k)
     expect(out).toContain('US$300') // invertido: 2 × 150
   })
+  it('no repite unidades, valor ni % de la cabecera; el aviso de límite se mantiene', () => {
+    const out = text(renderToStaticMarkup(h(MinePane, { ...base, weight: { phase: 'ready', data: { weight: 0.4, valueUsd: 400 } } })))
+    expect(out).not.toContain('Unidades')
+    expect(out).not.toMatch(/de tus posiciones/)
+    expect(out).not.toContain(es['asset.mine.value'])
+    expect(out).toContain(es['asset.mine.avg'])
+    expect(out).toContain('Supera tu límite de 25 % por posición')
+  })
+  it('en otra moneda, "Valor" queda con su equivalente en US$', () => {
+    const out = text(renderToStaticMarkup(h(MinePane, { ...base, ccy: 'CLP', price: 1000, lots: [{ id: 1, t: 'SQM', sh: 2, cost: 900 }], weight: { phase: 'ready', data: { weight: 0.1, valueUsd: 2.2 } } })))
+    expect(out).toContain(es['asset.mine.value'])
+    expect(out).toMatch(/≈ US\$/)
+  })
   it('varios lotes: cada uno con Editar y Eliminar con nombre propio', () => {
     const lots = [{ id: 1, t: 'AAPL', sh: 2, cost: 150 }, { id: 2, t: 'AAPL', sh: 1, cost: 180 }]
     const html = renderToStaticMarkup(h(MinePane, { ...base, lots, onEdit: () => {}, onDelete: () => {} }))

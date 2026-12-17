@@ -75,7 +75,8 @@ export default function Panorama({ setPage }) {
             <Card style={{ padding: '16px 18px' }}>
               <CardHeader
                 title={<><InlineIcon kind="diagnosis" size={13} />{t('dash.signals.title')}</>}
-                right={setPage && (
+                // Barrido 16-dic (P13): "Ver señales del mes" ya está en la fila del IQ Score.
+                right={setPage && !healthScore && (
                   <button type="button" onClick={() => setPage('coach')}
                     style={{ minHeight: 44, fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', color: 'var(--color-brand-text)', cursor: 'pointer', background: 'none', border: 0, padding: 0 }}>
                     {t('dash.signals.viewAll')}

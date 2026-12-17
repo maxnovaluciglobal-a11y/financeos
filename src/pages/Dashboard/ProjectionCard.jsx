@@ -5,7 +5,6 @@
 import { useT } from '../../i18n/useT.js'
 import { Card, CardHeader } from '../../components/ui/index.jsx'
 import { projectEndOfMonth } from '../../utils/projection.js'
-import { fmtPctPoints } from '../../utils/index.js'
 import HowCalc from '../Coach/HowCalc.jsx'
 
 export default function ProjectionCard({ incomes, expenses, activeMonth, pending, plan, kpis, money, dualOn, toUSD, setPage }) {
@@ -46,8 +45,8 @@ export default function ProjectionCard({ incomes, expenses, activeMonth, pending
           {(pendingExp > 0 || pendingInc > 0) && <p>{t('dash.proj.pendingBasis', { exp: money(pendingExp), inc: money(pendingInc) })}</p>}
         </HowCalc>
       )}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', color: 'var(--th)' }}>
-        <span>{t('dash.proj.elapsed', { pct: fmtPctPoints(pctMonth) })}</span>
+      {/* Barrido 16-dic (P13): sin "X % del mes transcurrido"; arriba ya dice día N/M y los días que quedan. */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', color: 'var(--th)' }}>
         {setPage && <button type="button" onClick={() => setPage('cashflow')} style={{ minHeight: 44, color: 'var(--accent)', cursor: 'pointer', background: 'none', border: 0, padding: 0, font: 'inherit' }}>{t('dash.proj.viewFull')}</button>}
       </div>
       {over && setPage && (

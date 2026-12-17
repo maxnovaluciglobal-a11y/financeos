@@ -17,8 +17,8 @@ import { PageHeader, Card, CardHeader, FormGroup, FormRow, Btn, Alert, Segmented
 import Money, { useMoney } from '../../components/Money.jsx'
 import { PAGE_STATE_EVENT } from '../../components/layout/pageStack.js'
 import { tabFromState, withTab, subIdToEdit, REC_TAB_DEFAULT } from './recTabs.js'
-import { activeSubsSummary } from '../Subscriptions/subsList.js'
-import OccurrenceRow, { dateParts } from '../../components/recurring/OccurrenceRow.jsx'
+import { activeSubsSummary, shortDate } from '../Subscriptions/subsList.js'
+import OccurrenceRow from '../../components/recurring/OccurrenceRow.jsx'
 import { useOccurrenceActions } from '../../components/recurring/useOccurrenceActions.js'
 import s from '../../components/recurring/recurring.module.css'
 import { freqText } from '../../components/recurring/labels.js'
@@ -217,7 +217,8 @@ function RuleRow({ rule, sym, today, plan, onEdit, onEditSub, onTogglePause, onE
           {rule.paused && <span style={{ color: 'var(--warn)', fontWeight: 600 }}>{t('rec.rule.paused')}</span>}
           {ended && <span>{t('rec.rule.ended')}</span>}
           {rule.autoConfirm && !rule.paused && !ended && <span>{t('rec.rule.auto')}</span>}
-          {next && <span>{t('rec.rule.next', { date: dateParts(next, lang).full })}</span>}
+          {/* Fecha corta, como Suscripciones (M3, 16-dic). */}
+          {next && <span>{t('rec.rule.next', { date: shortDate(next, lang, today) })}</span>}
           <Suspense fallback={null}><RuleAheadMeta rule={rule} next={next} plan={plan} today={today} /></Suspense>
         </div>
       </div>

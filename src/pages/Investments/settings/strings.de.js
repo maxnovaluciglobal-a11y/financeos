@@ -28,14 +28,13 @@ export default {
   'is.rule.locked': 'Füllen Sie Ihr Anlegerprofil aus, um Ihre Regel und Ihr Kapital festzulegen.',
   'is.rule.err': 'Ihre Werte konnten nicht geladen werden. Prüfen Sie Ihre Verbindung.',
 
-  'is.al.intro': 'Ihre Alarme werden in Ihrem Konto gespeichert und der Server prüft sie auch bei geschlossener App. Um sie auf diesem Gerät zu erhalten, schalten Sie die Benachrichtigungen ein.',
+  'is.al.intro': "Der Server prüft Ihre Alarme auch bei geschlossener App. Um sie hier zu erhalten, schalten Sie die Benachrichtigungen ein.",
   'is.al.state': 'Benachrichtigungen auf diesem Gerät',
   'is.al.s.on': 'Eingeschaltet',
   'is.al.s.off': 'Ausgeschaltet',
   'is.al.s.blocked': 'Blockiert',
   'is.al.s.unsupported': 'Nicht verfügbar',
   'is.al.s.noLicense': 'Lizenz nötig',
-  'is.al.s.demo': 'Nicht in der Demo',
   'is.al.blocked': 'Vom Browser blockiert. Um sie zu erhalten, erlauben Sie Benachrichtigungen für moyiq in den Einstellungen des Browsers oder Telefons.',
   'is.al.unsupported': 'Dieser Browser kann keine Benachrichtigungen empfangen. Ihre Alarme werden trotzdem gespeichert und die App zeigt, welche erreicht wurden.',
   'is.al.noLicense': 'Benachrichtigungen auf diesem Gerät brauchen eine aktive moyiq-Lizenz. Ohne sie werden Ihre Alarme trotzdem gespeichert und die App zeigt, welche erreicht wurden.',
@@ -46,6 +45,7 @@ export default {
   'is.al.err.permission_denied': 'Der Browser hat Benachrichtigungen nicht erlaubt.',
   'is.al.err.failed': 'Benachrichtigungen konnten nicht eingeschaltet werden. Versuchen Sie es erneut.',
   'is.al.go': 'Meine Alarme ansehen',
+  'is.view.title': "Ansicht",
 
   'is.data.intro': 'Laden Sie eine Kopie dessen herunter, was Sie in Investments haben. Sie wird sofort erstellt: Die App speichert die Datei nicht.',
   'is.data.positions': 'Positionen (CSV)',

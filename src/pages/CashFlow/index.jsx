@@ -15,7 +15,7 @@ import { projectEndOfMonth } from '../../utils/projection.js'
 import { recurringMonthlyTotals, monthPlan, pendingTotals } from '../../utils/recurring.js'
 import { freqText } from '../../components/recurring/labels.js'
 import Money, { useMoney } from '../../components/Money.jsx'
-import { effectiveBudgetLimits } from '../../utils/budgets.js'
+import { eomBudgetPace } from '../../utils/budgets.js'
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, ReferenceLine, ReferenceArea, Legend,
@@ -80,7 +80,6 @@ export default function CashFlow({ setPage }) {
   // Presupuestos. Antes sumaba b.limit crudo: con rollover activo, el "ritmo de
   // gasto" se calculaba contra un presupuesto más chico del que el usuario
   // realmente tenía disponible ese mes.
-  const effLimits = useMemo(() => effectiveBudgetLimits({ budgets, expenses, activeMonth, settings }), [budgets, expenses, activeMonth, settings])
   const todayIso = localDateStr()
   const monthPlanCur = useMemo(
     () => monthPlan(recurring || [], activeMonth, { incomes: _incAll || [], expenses: _expAll || [], today: todayIso }),
@@ -89,11 +88,10 @@ export default function CashFlow({ setPage }) {
   const eomProjection = useMemo(() => {
     // Núcleo compartido con el Dashboard (mismos números en ambas vistas)
     const core = projectEndOfMonth({ incomes, expenses, activeMonth, pending: pendingSum, plan: monthPlanCur })
-    const totalBudget = budgets.reduce((s, b) => s + (effLimits[b.category] || 0), 0)
-    const pctBudgetUsed = totalBudget > 0 ? core.curExp / totalBudget : null
-    const pace = pctBudgetUsed !== null ? pctBudgetUsed - core.pctElapsed : null
-    return { ...core, pctMonthElapsed: core.pctElapsed, totalBudget, pctBudgetUsed, pace }
-  }, [incomes, expenses, activeMonth, budgets, effLimits, pendingSum, monthPlanCur])
+    // Solo las categorías con presupuesto, igual que Presupuestos (A1, 16-dic).
+    const bp = eomBudgetPace({ budgets, expenses, activeMonth, settings, pctElapsed: core.pctElapsed, curExp: core.curExp, projExp: core.projExp })
+    return { ...core, pctMonthElapsed: core.pctElapsed, ...bp }
+  }, [incomes, expenses, activeMonth, budgets, settings, pendingSum, monthPlanCur])
 
   // ── Proyección 6 meses hacia adelante ────────────────────────────────────
   // FIN-10 (auditoría 360): el mes activo cierra en su saldo PROYECTADO (con lo
@@ -170,7 +168,7 @@ export default function CashFlow({ setPage }) {
 
       {/* ── Proyección fin de mes ── */}
       {(curInc > 0 || curExp > 0) && (() => {
-        const { today, daysInMonth, daysLeft, dailyExp, projInc, projExp, projBal, totalBudget, pctMonthElapsed, pctBudgetUsed, pace } = eomProjection
+        const { today, daysInMonth, daysLeft, dailyExp, projInc, projExp, projBal, totalBudget, budgetSpent, projBudgeted, pctMonthElapsed, pctBudgetUsed, pace } = eomProjection
         const paceColor = pace === null ? 'var(--th)' : pace > 0.08 ? 'var(--red)' : pace > 0 ? 'var(--amb)' : 'var(--pos)'
         const paceLabel = pace === null ? '—' : pace > 0.08 ? t('cf.pace.fast') : pace > 0 ? t('cf.pace.high') : t('cf.pace.ok')
         const barPct    = Math.min(pctMonthElapsed * 100, 100)
@@ -218,7 +216,7 @@ export default function CashFlow({ setPage }) {
                     <div style={{ height: '100%', width: `${budgetBarPct}%`, background: paceColor, borderRadius: 3, transition: '.3s' }} />
                   </div>
                   <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', marginTop: 4 }}>
-                    {t('cf.eom.budgetLine', { total: fmtMoney(totalBudget, sym), spent: fmtSignedMoney(curExp, sym) })}
+                    {t('cf.eom.budgetLine', { total: fmtMoney(totalBudget, sym), spent: fmtSignedMoney(budgetSpent, sym) })}
                   </div>
                 </div>
               )}
@@ -227,7 +225,7 @@ export default function CashFlow({ setPage }) {
             {/* Alerta de ritmo */}
             {pace !== null && pace > 0.08 && (
               <div style={{ marginTop: 12, padding: '8px 12px', background: 'rgba(255,77,106,.07)', border: 0, borderRadius: 8, fontSize: 'var(--t-footnote)', color: 'var(--red)', fontFamily: 'var(--sans)' }}>
-                <InlineIcon kind="alert" size={13} />{t('cf.alert.over', { pct: fmtPctPoints(pace * 100, 0), proj: fmtSignedMoney(projExp, sym), overBudget: totalBudget > 0 ? t('cf.alert.overBudgetPart', { v: fmtSignedMoney(projExp - totalBudget, sym) }) : '' })}
+                <InlineIcon kind="alert" size={13} />{t('cf.alert.over', { pct: fmtPctPoints(pace * 100, 0), proj: fmtSignedMoney(projExp, sym), overBudget: totalBudget > 0 ? t('cf.alert.overBudgetPart', { v: fmtSignedMoney(projBudgeted - totalBudget, sym) }) : '' })}
               </div>
             )}
             {pace !== null && pace <= 0 && curExp > 0 && (
@@ -320,7 +318,8 @@ export default function CashFlow({ setPage }) {
                       </div>
                       <div style={{ textAlign: 'right' }}>
                         <div style={{ fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', fontWeight: 600, color: 'var(--pos)' }}>+<Money>{t('cf.rec.perMonth', { v: fmtMoney(mensual, sym) })}</Money></div>
-                        <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)' }}><Money>{t('cf.rec.original', { v: fmtMoney(amount, sym) })}</Money></div>
+                        {/* Solo si no es mensual: con frecuencia mensual repetía la misma cifra (M1, 16-dic). */}
+                        {Math.round(amount * 100) !== Math.round(mensual * 100) && <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)' }}><Money>{t('cf.rec.original', { v: fmtMoney(amount, sym) })}</Money></div>}
                       </div>
                     </div>
                 ))}
@@ -347,7 +346,8 @@ export default function CashFlow({ setPage }) {
                       </div>
                       <div style={{ textAlign: 'right' }}>
                         <div style={{ fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', fontWeight: 600, color: 'var(--red)' }}>−<Money>{t('cf.rec.perMonth', { v: fmtMoney(mensual, sym) })}</Money></div>
-                        <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)' }}><Money>{t('cf.rec.original', { v: fmtMoney(amount, sym) })}</Money></div>
+                        {/* Solo si no es mensual: con frecuencia mensual repetía la misma cifra (M1, 16-dic). */}
+                        {Math.round(amount * 100) !== Math.round(mensual * 100) && <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)' }}><Money>{t('cf.rec.original', { v: fmtMoney(amount, sym) })}</Money></div>}
                       </div>
                     </div>
                 ))}
@@ -369,7 +369,7 @@ export default function CashFlow({ setPage }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {monthlyNetFlow > 0 && (
               <Alert type="ok">
-                {t('cf.analysis.positive', { n: monthlyEstimate.monthsUsed, v: fmtMoney(monthlyNetFlow, sym), b90: fmtSignedMoney(bal90, sym) })}
+                {t('cf.analysis.positive', { n: monthlyEstimate.monthsUsed })}
               </Alert>
             )}
             {monthlyNetFlow < 0 && (

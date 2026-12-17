@@ -5,7 +5,6 @@ import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
 import { KPI, Card, CardHeader, TxRow, FormGroup, FormRow, Btn, Alert, PageHeader, EmptyState } from '../../components/ui/index.jsx'
 import { fmtMoney as fmtMoneyRaw, CAT_COLORS, getCategoriesIncome, RECURRENCES, today, catLabel, recurrenceLabel, currentMonth, currencySymbol, fmtPct, fmtDayMonth, catName } from '../../utils/index.js'
-import { monthLabel } from '../shared/constants.js'
 import MonthSelector from '../shared/MonthSelector.jsx'
 import { parseTransactionText } from '../../utils/smsParser.js'
 import Money, { useMoney } from '../../components/Money.jsx'
@@ -93,7 +92,7 @@ export default function Income({ setPage }) {
   return (
     <div className="stack">
       <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-        <PageHeader title={t('income.title')} sub={t('income.sub', { month: monthLabel(activeMonth), n: filtered.length })} />
+        <PageHeader title={t('income.title')} sub={t('income.sub')} />
         <MonthSelector incomes={incomes} expenses={[]} />
         {/* B3a: los ingresos también están en Movimientos, junto a los gastos (D-B). */}
         {setPage && (

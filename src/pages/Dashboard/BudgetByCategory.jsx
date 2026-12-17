@@ -15,9 +15,18 @@ import s from './Home.module.css'
 const STATE = {
   ok:   { level: 'ok',        color: 'var(--pos)',  key: 'budgets.cat.ok' },
   near: { level: 'attention', color: 'var(--warn)', key: 'budgets.cat.warn' },
+  // Barrido 16-dic (P10): al 100 % justo, "Al límite", igual que en Presupuestos.
+  full: { level: 'attention', color: 'var(--warn)', key: 'budgets.state.full' },
   over: { level: 'risk',      color: 'var(--neg)',  key: 'budgets.cat.over' },
   // H19 (ola A6): presupuesto sin gasto en el mes, sin check verde.
   idle: { level: 'idle',      color: 'var(--th)',   key: 'budgets.cat.idle' },
+}
+
+// Mismos estados que Presupuestos (CATEGORY_STATE_TONE): 'near' que llegó justo
+// al límite se muestra como 'full'.
+export function homeBudgetState(r) {
+  if (r.state === 'near' && r.limit > 0 && Math.round(r.spent * 100) >= Math.round(r.limit * 100)) return 'full'
+  return r.state
 }
 
 // Poda P1: el Inicio muestra las 3 categorías más en riesgo (budgetRows ya
@@ -53,7 +62,7 @@ export default function BudgetByCategory({ budgets, expenses, monthExpenses, act
         <>
           <ul className={s.rows}>
             {shown.map(r => {
-              const st = STATE[r.spent > 0 ? r.state : 'idle']
+              const st = STATE[r.spent > 0 ? homeBudgetState(r) : 'idle']
               const fill = r.limit > 0 ? Math.min(r.spent / r.limit, 1) : 1
               return (
                 <li key={r.id} className={s.row}>

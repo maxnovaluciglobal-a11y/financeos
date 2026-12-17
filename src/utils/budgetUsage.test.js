@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { budgetUsage, countBudgetsExceeded } from './budgets.js'
+import { budgetUsage, countBudgetsExceeded, eomBudgetPace } from './budgets.js'
 
 const MONTH = '2026-11'
 
@@ -32,5 +32,29 @@ describe('G2-N2: la tarjeta de presupuesto del Inicio no oculta los excesos', ()
     const u = budgetUsage({ budgets, expenses, activeMonth: MONTH, settings: {} })
     expect(u.used).toBe(20)
     expect(u.level).toBe('ok')
+  })
+})
+
+describe('A1 (barrido 2, 16-dic): Cierre del mes mide el presupuesto como Presupuestos', () => {
+  it('el gasto sin presupuesto no entra en el % ni en el ritmo', () => {
+    const budgets = [{ category: 'Ocio', limit: 100 }, { category: 'Salud', limit: 100 }]
+    const expenses = [
+      { date: '2026-11-03', category: 'Ocio', amount: 120 },
+      { date: '2026-11-03', category: 'Salud', amount: 70 },
+      { date: '2026-11-04', category: 'Ropa', amount: 60 },
+    ]
+    const p = eomBudgetPace({ budgets, expenses, activeMonth: MONTH, settings: {}, pctElapsed: 0.5, curExp: 250, projExp: 500 })
+    const u = budgetUsage({ budgets, expenses, activeMonth: MONTH, settings: {} })
+    expect(p.totalBudget).toBe(200)
+    expect(p.budgetSpent).toBe(190)
+    expect(p.pctBudgetUsed).toBeCloseTo(u.pct, 10)
+    expect(p.pctBudgetUsed).toBeCloseTo(0.95, 10)
+    expect(p.pace).toBeCloseTo(0.45, 10)
+    expect(p.projBudgeted).toBeCloseTo(380, 10)
+  })
+  it('sin presupuestos: sin % ni ritmo', () => {
+    const p = eomBudgetPace({ budgets: [], expenses: [], activeMonth: MONTH, settings: {}, pctElapsed: 0.5 })
+    expect(p.pctBudgetUsed).toBeNull()
+    expect(p.pace).toBeNull()
   })
 })

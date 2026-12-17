@@ -40,7 +40,7 @@ export function useDiscover(demo) {
   return { ...st, sample, load }
 }
 
-export default function DiscoverPane({ t, full, demo, watch, onOpen, onFollow, onSay, v3 = false }) {
+export default function DiscoverPane({ t, full, demo, watch, onOpen, onFollow, onSay, onMarket = null, v3 = false }) {
   const id = useId()
   const dz = useDiscover(demo)
   const [custom, setCustom] = useState('')
@@ -52,7 +52,9 @@ export default function DiscoverPane({ t, full, demo, watch, onOpen, onFollow, o
 
   const rows = useMemo(() => dz.tickers.map(tk => followRow(tk, dz.quotes[tk] || null, dz.hist[tk] || null)), [dz.tickers, dz.quotes, dz.hist])
   const shown = full ? applyFilters(rows, filters) : rows
+  // Una fila sin dato ya se ve con "—" en la tabla: el aviso va solo si no llegó ninguna.
   const failed = dz.phase === 'ready' ? rows.filter(r => r.price == null && dz.hist[r.t] == null).map(r => r.t) : []
+  const allFailed = failed.length > 0 && failed.length === rows.length
   const listMeta = DISCOVER_LISTS.find(l => l.id === dz.key)
 
   function runCustom(e) {
@@ -87,7 +89,8 @@ export default function DiscoverPane({ t, full, demo, watch, onOpen, onFollow, o
         ))}
       </div>
       {listMeta && <p className={s.note}>{t(`fl.disc.desc.${listMeta.id}`)}</p>}
-      {v3 && listMeta?.id === 'etfBroad' && <p className={s.note}>{t('fl.disc.inMarket')}</p>}
+      {/* Los índices (SPY, QQQ…) están en Mercado: un enlace en vez de explicar la ruta. */}
+      {v3 && onMarket && listMeta?.id === 'etfBroad' && <button type="button" className={s.link} onClick={onMarket}>{t('fl.disc.toMarket')}</button>}
 
       {full && (
         <form className={s.inline} onSubmit={runCustom} noValidate>
@@ -134,7 +137,7 @@ export default function DiscoverPane({ t, full, demo, watch, onOpen, onFollow, o
                     <th scope="col">{t('fl.col.asset')}</th>
                     <th scope="col">{t('fl.col.price')}</th>
                     <th scope="col">{t('fl.col.day')}</th>
-                    <th scope="col" title={t('fl.disc.yearHint')}>{t('fl.col.year')}</th>
+                    <th scope="col">{t('fl.col.year')}</th>
                     {full && <th scope="col" title={t('fl.col.trendHint')}>{t('fl.col.trend')}</th>}
                     {full && <th scope="col" title={t('fl.col.rsiHint')}>{t('fl.col.rsi')}</th>}
                     <th scope="col"><span className={s.srOnly}>{t('fl.col.actions')}</span></th>
@@ -166,9 +169,9 @@ export default function DiscoverPane({ t, full, demo, watch, onOpen, onFollow, o
               </table>
             </div>
           ) : <p className={s.note}>{t('fl.disc.none')}</p>}
-          {failed.length > 0 && <p className={s.note}>{t('fl.disc.failed', { list: failed.join(', ') })}</p>}
+          {allFailed && <p className={s.note}>{t('fl.disc.failed', { list: failed.join(', ') })}</p>}
           {dz.sample && !demo && <p className={s.note} role="note">{t('fl.sampleLive')}</p>}
-          <p className={s.note}>{t('fl.disc.yearHint')} {t('fl.source')}</p>
+          <p className={s.note}>{t('fl.source')}</p>
         </>
       )}
     </section>

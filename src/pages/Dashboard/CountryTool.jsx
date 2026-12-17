@@ -48,9 +48,6 @@ export default function CountryTool({ country, setPage }) {
         <span className="display" style={{ fontSize: 'var(--t-headline)', fontWeight: 700, color: 'var(--tx)', lineHeight: 1.15 }}>
           {t(tool.nameKey)}
         </span>
-        <span style={{ fontSize: 'var(--t-footnote)', color: 'var(--tm)', lineHeight: 1.45 }}>
-          {t('countryTool.sub')}
-        </span>
       </span>
       <span style={{
         flexShrink: 0, fontFamily: 'var(--num)', fontSize: 'var(--t-footnote)', fontWeight: 600,

@@ -143,9 +143,9 @@ export default function Budgets() {
   const conclusion = readingText(budgetsConclusion(budgetRows({ budgets, monthExpenses: mExpenses, limits: effectiveLimitByCat }), { closed: pace.closed }))
   const usedPct = fmtPct(pace.used, { decimals: 0 })
   const paceTag = budgetPaceTag(pace, overBudget.length, { overStated: !!conclusion })
-  const paceText = pace.closed
-    ? t('budgets.pace.lineClosed', { used: usedPct })
-    : t('budgets.pace.line', { used: usedPct, day: pace.day, days: pace.days })
+  // Barrido 16-dic (P10): en el mes en curso el % ya está en la barra y el
+  // estado lo dice la etiqueta; la línea "Llevas el X % … día N de M" sobraba.
+  const paceText = pace.closed ? t('budgets.pace.lineClosed', { used: usedPct }) : null
 
   // ── KPIs en una línea (poda P2); el detalle completo va en la hoja ──────
   // UX-N8: "te pasaste" una sola vez. Si la conclusión ya nombra las categorías
@@ -289,7 +289,7 @@ export default function Budgets() {
             {conclusion && <h2 className={reading.conclusion}><span className="sr-only">{t('budgets.head.aria')}: </span>{conclusion}</h2>}
             <p className={s.headline}>{headline}</p>
             <div className={s.paceRow}>
-              <span>{paceText}</span>
+              {paceText && <span>{paceText}</span>}
               {!pace.closed && !overTotal && (pace.used > 0 ? (
                 paceTag && <StateTag tone={paceTag.tone} label={t(paceTag.key, { n: paceTag.n })} />
               ) : (

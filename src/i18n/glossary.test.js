@@ -101,7 +101,7 @@ describe('glosario único', () => {
       expect(DICTS[l]['home.kpi.leftSub'].toLowerCase(), l).toContain(GLOSSARY.fijosPorPagar[l].toLowerCase())
     }
     expect(GLOSSARY.teQueda.def).toMatch(/fijos por pagar/)
-    const esKeys = ['home.kpi.pendingFixed', 'home.kpi.leftSub', 'rec.pending.noteExp', 'rec.pending.noteInc', 'rec.mov.pendingSubDeducted', 'goals.available.pendingFixed', 'reading.pendingOne', 'reading.pendingMany']
+    const esKeys = ['home.kpi.pendingFixed', 'home.kpi.leftSub', 'rec.pending.noteInc', 'rec.mov.pendingSubDeducted', 'goals.available.pendingFixed', 'reading.pendingOne', 'reading.pendingMany']
     for (const k of esKeys) {
       expect(es[k], k).toBeTypeOf('string')
       expect(es[k], k).not.toMatch(/\b(podés|tenés|querés|vos|revisá|mirá|pagá)\b/i)

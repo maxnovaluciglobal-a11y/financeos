@@ -3,7 +3,7 @@
 import { useEffect, useId, useState } from 'react'
 import { Check, Pencil, Trash2, X } from 'lucide-react'
 import Money from '../../../components/Money.jsx'
-import { capParts, earningsSummary, fundMetrics, fundTags, filterNews, hasFundamentals, minePosition, range52, safeLink } from '../../../utils/investAsset.js'
+import { capParts, earningsSummary, fundCategory, fundMetrics, fundTags, filterNews, hasFundamentals, minePosition, range52, safeLink } from '../../../utils/investAsset.js'
 import { fmtPct } from '../../../utils/index.js'
 import NewsThumb from '../news/NewsThumb.jsx'
 import { useAssetT } from './assetDict.js'
@@ -96,6 +96,31 @@ function metricText(m, t, ccy) {
   return null
 }
 
+// Etiqueta de sector/categoría/país en el idioma de la app cuando se puede:
+// "Large Blend" → "Grandes empresas, mixto"; "US" → "Estados Unidos". Lo que no
+// se reconoce queda como lo publica la fuente (en inglés, lang="en").
+export function fundTagLabel(x, t, lang = 'es') {
+  const c = fundCategory(x)
+  if (c) return { text: `${t(`asset.fund.size.${c.size}`)}, ${t(`asset.fund.style.${c.style}`)}`, src: false }
+  if (/^[A-Z]{2}$/.test(x)) {
+    try {
+      const name = new Intl.DisplayNames([lang], { type: 'region' }).of(x)
+      if (name && name !== x) return { text: name, src: false }
+    } catch { /* sin Intl.DisplayNames: queda el código */ }
+  }
+  return { text: x, src: true }
+}
+
+function MetricRow({ m, t, ccy }) {
+  const txt = metricText(m, t, ccy)
+  return (
+    <div className={s.metric}>
+      <dt>{t(`asset.fund.m.${m.key}`)}</dt>
+      <dd className={txt == null ? s.muted : s.num}>{txt == null ? <><span aria-hidden="true">—</span><span className="sr-only">{t('asset.na')}</span></> : txt}</dd>
+    </div>
+  )
+}
+
 export function Range52({ ccy, price, quote, score }) {
   const { t } = useAssetT()
   const r = range52(price, quote, score)
@@ -117,15 +142,16 @@ export function Range52({ ccy, price, quote, score }) {
 
 // demo: todo el panel es de ejemplo (sin datos de origen). En el demo con
 // datos reales, cada bloque dice lo suyo: fundSample / earnSample.
-export function FundamentalsPane({ ticker, ccy, price, quote, score, fund, earn, demo = false, fundSample = demo, earnSample = demo, type, onRetry }) {
-  const { t } = useAssetT()
+// sampleNoted: la cabecera de la ficha ya dice "Datos de ejemplo" (un solo aviso).
+export function FundamentalsPane({ ticker, ccy, price, quote, score, fund, earn, demo = false, fundSample = demo, earnSample = demo, sampleNoted = false, type, onRetry }) {
+  const { t, lang } = useAssetT()
   const id = useId()
   const crypto = isCryptoTicker(ticker, type)
   const f = fund.data
   const e = earningsSummary(earn.data)
   return (
     <div className={s.pane}>
-      {fundSample && !crypto && <p className={s.sampleTag}>{t('asset.sample')}</p>}
+      {fundSample && !crypto && !sampleNoted && <p className={s.sampleTag}>{t('asset.sample')}</p>}
       {crypto ? <p className={s.note}>{t('asset.fund.crypto')}</p>
         : fund.phase === 'loading' || fund.phase === 'idle' ? <Loading text={t('asset.fund.loading')} />
         : fund.phase === 'error' ? <Retry text={t('asset.fund.error')} onRetry={onRetry} />
@@ -134,21 +160,27 @@ export function FundamentalsPane({ ticker, ccy, price, quote, score, fund, earn,
           <>
             {fundTags(f).length > 0 && (
               <ul className={s.tags} aria-label={t('asset.fund.tags')}>
-                {fundTags(f).map(x => <li key={x} className={s.tag} lang="en">{x}</li>)}
+                {fundTags(f).map(x => { const l = fundTagLabel(x, t, lang); return <li key={x} className={s.tag} lang={l.src ? 'en' : undefined}>{l.text}</li> })}
               </ul>
             )}
             {f.description && <><p className={s.desc} lang="en">{f.description}</p><p className={s.note}>{t('asset.fund.descLang')}</p></>}
-            <dl className={s.metrics} aria-label={t('asset.fund.metrics', { t: ticker })}>
-              {fundMetrics(f, quote).map(m => {
-                const txt = metricText(m, t, ccy)
-                return (
-                  <div key={m.key} className={s.metric}>
-                    <dt>{t(`asset.fund.m.${m.key}`)}</dt>
-                    <dd className={txt == null ? s.muted : s.num}>{txt == null ? <><span aria-hidden="true">—</span><span className="sr-only">{t('asset.na')}</span></> : txt}</dd>
-                  </div>
-                )
-              })}
-            </dl>
+            {/* Las filas sin dato (típico de un ETF) van plegadas al final: no se pierden. */}
+            {(() => {
+              const all = fundMetrics(f, quote)
+              const has = all.filter(m => metricText(m, t, ccy) != null)
+              const none = all.filter(m => metricText(m, t, ccy) == null)
+              return <>
+                {has.length > 0 && <dl className={s.metrics} aria-label={t('asset.fund.metrics', { t: ticker })}>
+                  {has.map(m => <MetricRow key={m.key} m={m} t={t} ccy={ccy} />)}
+                </dl>}
+                {none.length > 0 && (
+                  <details className={s.noData}>
+                    <summary>{t(none.length === 1 ? 'asset.fund.empty.one' : 'asset.fund.empty.many', { n: none.length })}</summary>
+                    <dl className={s.metrics}>{none.map(m => <MetricRow key={m.key} m={m} t={t} ccy={ccy} />)}</dl>
+                  </details>
+                )}
+              </>
+            })()}
             {!fundSample && <p className={s.note}>
               {t('asset.fund.source', { source: f.source === 'finnhub' ? 'Finnhub' : 'Financial Modeling Prep' })}
               {fmtStamp(f.fetchedAt) ? ` ${t('asset.fund.updated', { date: fmtStamp(f.fetchedAt) })}` : ''} {t('asset.fund.differ')}
@@ -165,7 +197,7 @@ export function FundamentalsPane({ ticker, ccy, price, quote, score, fund, earn,
             : !e ? <p className={s.note}>{t('asset.earn.none', { t: ticker })}</p>
             : (
               <>
-                {earnSample && <p className={s.sampleTag}>{t('asset.sample')}</p>}
+                {earnSample && !sampleNoted && <p className={s.sampleTag}>{t('asset.sample')}</p>}
                 <p className={s.note}>
                   {e.total > 0 ? t('asset.earn.summary', { n: e.beat, total: e.total }) : ''}
                   {e.nextDate ? ` ${t('asset.earn.next', { date: fmtDay(e.nextDate) })}` : ''}
@@ -233,30 +265,25 @@ export function MinePane({ ticker, ccy, price, lots, weight, profile, cols, demo
   const own = (lots || []).filter(h => h && Number(h.sh) > 0)
   const one = own.length === 1 ? own[0] : null
   const fx = w?.fxEffectUsd
+  const valueUsd = ccy !== 'USD' && m.weight != null && w?.valueUsd != null ? w.valueUsd : null
   return (
     <div className={s.pane}>
       {/* Con el precio de ejemplo, la cabecera de la ficha ya lo dice: un solo aviso. */}
       {demo && !priceSample && <p className={s.sampleTag}>{t('asset.mine.demo')}</p>}
       <h3 className="sr-only">{t('asset.mine.title', { t: ticker })}</h3>
       <dl className={s.facts}>
-        <div><dt>{t('asset.mine.units')}</dt><dd className={s.num}><Money>{fmtUnits(m.sh)}</Money></dd></div>
+        {/* Unidades, valor y % ya están en la cabecera de la ficha (barrido de texto
+            16-dic-2026): "Valor" queda solo si suma algo (≈ US$, sin tipo de cambio o sin precio). */}
         <div><dt>{t('asset.mine.avg')}</dt><dd className={s.num}><Money>{fmtPx(m.avgCost, ccy)}</Money></dd></div>
-        <div>
+        {(valueUsd != null || w?.nofx || !m.priced) && <div>
           <dt>{t('asset.mine.value')}</dt>
           <dd>
             <span className={s.num}><Money>{fmtPx(m.value, ccy, { decimals: 0 })}</Money></span>
-            <span className={s.factSub}>
-              {weight.phase === 'loading' ? t('asset.mine.weightLoading')
-                : w?.nofx ? t('asset.mine.noFx')
-                : m.weight != null ? <>
-                  {ccy !== 'USD' && w?.valueUsd != null ? <><Money>{t('asset.mine.approxUsd', { usd: fmtPx(w.valueUsd, 'USD', { decimals: 0 }) })}</Money> · </> : null}
-                  {t('asset.mine.weight', { p: fmtPct(m.weight, { decimals: 1 }) })}
-                  {m.overLimit ? <> · <strong className={s.warn}>{t('asset.mine.overLimit', { limit })}</strong></> : null}
-                </> : null}
-            </span>
+            {w?.nofx ? <span className={s.factSub}>{t('asset.mine.noFx')}</span>
+              : valueUsd != null ? <span className={s.factSub}><Money>{t('asset.mine.approxUsd', { usd: fmtPx(valueUsd, 'USD', { decimals: 0 }) })}</Money></span> : null}
             {!m.priced && <span className={s.factSub}>{t('asset.mine.noPrice')}</span>}
           </dd>
-        </div>
+        </div>}
         <div><dt>{t('asset.mine.cost')}</dt><dd className={s.num}><Money>{fmtPx(m.cost, ccy, { decimals: 0 })}</Money></dd></div>
         <div>
           <dt>{t('asset.mine.pl')}</dt>
@@ -277,6 +304,7 @@ export function MinePane({ ticker, ccy, price, lots, weight, profile, cols, demo
         )}
         {one?.note && <div><dt>{t('asset.mine.note')}</dt><dd className={s.noteText}>{one.note}</dd></div>}
       </dl>
+      {m.overLimit && <p className={s.note}><strong className={s.warn}>{t('asset.mine.overLimit', { limit })}</strong></p>}
       {m.lots > 1 && <p className={s.note}>{t('asset.mine.lots', { n: m.lots, t: ticker })}</p>}
       {showStop && m.editableStop && (
         <form className={s.stopForm} onSubmit={save} noValidate>

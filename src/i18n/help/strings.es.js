@@ -206,7 +206,7 @@ export default {
     'help.g.networth.tip1': "Es una estimación con tus datos de la app, no una valoración oficial.",
     'help.g.networth.kw': "patrimonio, activos, pasivos, neto, riqueza",
 
-    'help.g.coach.summary': "Señales del mes según tus datos, para saber qué revisar primero.",
+    'help.g.coach.summary': "Qué revisar primero, según tus datos del mes.",
     'help.g.coach.s1': "Mira tu IQ Score, el mismo del Inicio.",
     'help.g.coach.s2': "Revisa las señales, ordenadas por prioridad.",
     'help.g.coach.s3': "Usa el checklist del mes para no olvidar nada.",

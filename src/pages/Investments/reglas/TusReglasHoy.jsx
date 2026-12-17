@@ -205,7 +205,7 @@ export default function TusReglasHoy({ items = [], spyRows, vix = null, demo = f
                 ))}
               </fieldset>
             </details>
-            <p className={s.muted}>{t('rul.al.how')} {t(`rul.al.ch.${chKey}`)} {t('rul.al.closed')}</p>
+            <p className={s.muted}>{t('rul.al.how')} {t(`rul.al.ch.${chKey}`)}</p>
           </div>
         )}
 

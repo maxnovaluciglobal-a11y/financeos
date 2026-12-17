@@ -42,9 +42,9 @@ function SignalCard({ signal }) {
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
         <SignalIcon kind={SEV_ICON[signal.severity]} size={14} color={color} />
-        <span style={{ fontSize: 'var(--t-footnote)', fontWeight: 600, color, fontFamily: 'var(--sans)'}}>
-          {t(SEV_LABEL[signal.severity])}
-        </span>
+        {/* Barrido 16-dic (P11): el grupo ya lleva la severidad como título; en la
+            tarjeta queda el ícono y la palabra solo para el lector de pantalla. */}
+        <span className="sr-only">{t(SEV_LABEL[signal.severity])}</span>
         <span style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', marginLeft: 'auto' }}>
           {signal.category}
         </span>

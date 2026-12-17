@@ -1,7 +1,7 @@
 // src/utils/investCash.js — efectivo y aportes del libro de operaciones (Hoy, F2).
 //
 // Copia en ES modules de `book` y `cashByCurrency` de invest-web/app/lib/ledger.js
-// para que "Efectivo y aportes" dé la misma cifra en las dos apps. Reglas:
+// para que "Efectivo y depósitos" dé la misma cifra en las dos apps. Reglas:
 //  · Las unidades de cada ticker salen de las operaciones; si Posiciones tiene
 //    menos, la diferencia se sigue valuando (huérfanas) y se avisa; si tiene
 //    más, esa parte cuenta como aporte a su costo.

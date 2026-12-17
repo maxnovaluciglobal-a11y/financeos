@@ -45,7 +45,8 @@ import ConverterSheet from '../../components/ConverterSheet.jsx'
 import { openQuickAdd } from '../../components/quickAddBus.js'
 import { logRejection } from '../../utils/errorLog.js'
 import { rateToolFor, savedRate, isStale, fresherRate, ratePatch } from '../../utils/refRate.js'
-import { prevMonthOf, monthCloseDue, MONTH_BROWSE_KEY } from './dashboardModel.js'
+import { prevMonthOf, monthCloseDue, MONTH_BROWSE_KEY, budgetRows } from './dashboardModel.js'
+import { effectiveBudgetLimits } from '../../utils/budgets.js'
 import hs from './Home.module.css'
 import { currentMonth, fmtPct } from '../../utils/index.js'
 import { monthLabel } from '../shared/constants.js'
@@ -148,6 +149,12 @@ export default function Dashboard({ setPage }) {
   // Un dato, una vez (texto-ux, 30-nov-2026): con un aviso de presupuesto a la
   // vista, la lectura del mes no repite que se pasaron (LocalAlertsCard avisa).
   const [budgetAlerted, setBudgetAlerted] = useState(false)
+  // B8 (barrido 2, 16-dic): las 3 categorías que muestra "Presupuesto por
+  // categoría"; si cubren los avisos de presupuesto, el aviso no se repite.
+  // Solo en el mes en curso (los avisos son de hoy).
+  const budgetWidgetCats = useMemo(() => activeMonth !== currentMonth() ? null : new Set(budgetRows({
+    budgets, monthExpenses, limits: effectiveBudgetLimits({ budgets, expenses, activeMonth, settings }),
+  }).slice(0, 3).map(r => r.category)), [budgets, monthExpenses, expenses, activeMonth, settings])
   const closeDismissed = (() => {
     void closeTick
     try { return localStorage.getItem(`fos_close_${activeMonth}`) === '1' } catch { return false }
@@ -389,7 +396,7 @@ export default function Dashboard({ setPage }) {
         <div className={hs.stack}>
           {/* Primeros pasos: arriba del contenido, solo en una cuenta nueva. */}
           <FirstSteps setPage={setPage} steps={steps} />
-          <Suspense fallback={null}><LocalAlertsCard setPage={setPage} onBudgetShown={setBudgetAlerted} /></Suspense>
+          <Suspense fallback={null}><LocalAlertsCard setPage={setPage} onBudgetShown={setBudgetAlerted} budgetCats={budgetWidgetCats} /></Suspense>
           {!lupa && (
             <HomeKpis kpis={kpis} activeMonth={activeMonth} sym={sym} dualOn={dualOn} toUSD={toUSD}
               pending={pendingSum} onReviewPending={() => setReviewOpen(true)}

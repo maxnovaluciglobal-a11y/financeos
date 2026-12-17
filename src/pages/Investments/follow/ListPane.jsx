@@ -301,8 +301,7 @@ export default function ListPane({ t, d, full, demo = false, v3 = false, push, n
       <AlertsBar t={t} d={d} push={push || { state: demo ? 'demo' : 'off', enable: () => {} }} now={now} sumId={sumId} />
       <OrphanAlerts t={t} d={d} watch={d.watch.list} now={now} onOpen={onOpen} onBell={onAlert} />
 
-      {/* Pie en una línea; el resto, plegado en "Cómo funciona". */}
-      <p className={s.note}>{t('fl.list.foot3')}</p>
+      {/* La pista de toque vive solo en "Cómo funciona" (barrido de texto 16-dic-2026). */}
       <details className={f.details}>
         <summary className={f.summary}>{t('fl.list.how')}</summary>
         <div className={f.detailsBody}>

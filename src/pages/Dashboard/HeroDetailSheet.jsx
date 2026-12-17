@@ -51,10 +51,11 @@ export default function HeroDetailSheet({ open, onClose, free, hasData, sym, sho
             {pending.income > 0 && <Money>+{fmtMoney(pending.income, sym)}</Money>}
           </span>
           {onReviewPending && <button type="button" className={r.reviewLink} onClick={() => { onClose(); onReviewPending() }}>{t('rec.pending.review')} →</button>}
-          {/* UX-N2: el gasto previsto ya salió de "Te queda"; el ingreso previsto, no. */}
-          {(pendingFixed > 0 || pending.income > 0) && (
+          {/* UX-N2: el ingreso previsto todavía no suma. Que el gasto previsto ya salió
+              de "Te queda" lo dice el subtítulo de arriba (barrido 16-dic, P12). */}
+          {pending.income > 0 && (
             <span className={s.kpiSub} style={{ flexBasis: '100%' }}>
-              {[pendingFixed > 0 && t('rec.pending.noteExp'), pending.income > 0 && t('rec.pending.noteInc')].filter(Boolean).join(' ')}
+              {t('rec.pending.noteInc')}
             </span>
           )}
         </div>

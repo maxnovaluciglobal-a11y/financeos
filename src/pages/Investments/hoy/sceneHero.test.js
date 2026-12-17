@@ -28,16 +28,6 @@ describe('mixOf', () => {
 })
 
 describe('askAnswer', () => {
-  const rows = [{ t: 'VOO', valueUsd: 6600, dayUsd: 30 }, { t: 'AAPL', valueUsd: 2400, dayUsd: -10 }]
-  it('qué pesa más, sobre el mismo total que el reparto', () => {
-    const a = askAnswer('weight', { rows, total: 13200, money })
-    expect(a.k).toBe('invest.scene.ask.weight.a')
-    expect(a.v.t).toBe('VOO')
-  })
-  it('qué se movió hoy: el mayor movimiento en valor absoluto', () => {
-    expect(askAnswer('today', { dep: { day: 20, dayPct: 0.002 }, rows, money }).v.t).toBe('VOO')
-    expect(askAnswer('today', { dep: { day: null }, rows, money }).k).toBe('invest.scene.ask.today.none')
-  })
   it('frente al dólar guardado: sí, no o igual', () => {
     expect(askAnswer('dollar', { dep: { pct: 0.1, gain: 100 }, money }).k).toBe('invest.scene.ask.dollar.yes')
     expect(askAnswer('dollar', { dep: { pct: -0.1, gain: -100 }, money }).k).toBe('invest.scene.ask.dollar.no')

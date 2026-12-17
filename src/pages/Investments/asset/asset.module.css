@@ -107,6 +107,9 @@
 .metric dt { font-size: var(--t-footnote); color: var(--th); }
 .metric dd { margin: 2px 0 0; font-size: var(--t-callout); font-weight: 600; color: var(--tx); }
 .metric dd.muted { color: var(--th); font-weight: 400; }
+/* Fundamentales sin dato, plegados al final (barrido de texto 16-dic-2026). */
+.noData > summary { display: flex; align-items: center; min-height: 44px; font-size: var(--t-footnote); font-weight: 600; color: var(--tx); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.noData > summary:focus-visible { outline: 2px solid var(--color-action, #7A21FF); outline-offset: 2px; border-radius: 6px; }
 .block { display: flex; flex-direction: column; gap: 8px; }
 .h3 { margin: 0; font-size: var(--t-headline); font-weight: 700; color: var(--tx); }
 .r52 { display: flex; align-items: center; gap: 10px; font-size: var(--t-footnote); color: var(--tx); }

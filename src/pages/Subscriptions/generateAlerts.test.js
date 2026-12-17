@@ -39,3 +39,13 @@ describe('generateAlerts — priceIncrease', () => {
     expect(alerts.find(a => a.type === 'priceIncrease')).toBeUndefined()
   })
 })
+
+// Barrido 16-dic (P6): el pago próximo ya está en el KPI y en la fila; no hay aviso aparte.
+describe('generateAlerts — sin aviso de pago próximo', () => {
+  it('una suscripción que cobra mañana no genera alerta "upcoming"', () => {
+    const d = new Date(); d.setDate(d.getDate() + 1)
+    const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    const subs = [{ id: '3', name: 'Nube', category: 'Almacenamiento', amount: 3000, frequency: 'monthly', status: 'active', nextPaymentDate: ymd }]
+    expect(generateAlerts(subs, 500000).find(a => a.type === 'upcoming')).toBeUndefined()
+  })
+})

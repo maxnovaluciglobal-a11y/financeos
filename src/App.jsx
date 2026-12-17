@@ -1,4 +1,5 @@
 // src/App.jsx
+import { claimAutoSheet } from './core/autoSheet.js'
 import { lazy, Suspense } from 'react'
 import { prefetchTabs } from './utils/prefetchTabs.js'
 import LicenseGate from './components/LicenseGate.jsx'
@@ -343,6 +344,9 @@ function Inner() {
   const showOnboarding = !loading && !settings.onboardingDone
   // Tras cambiar de cuenta: qué cuenta está activa y que la otra sigue guardada.
   const switchNotice = !!session?.user && !isDemo && readSwitchNotice() != null
+  // Toma la sesión de hojas automáticas antes de cargar el aviso (lazy): con red
+  // lenta, la prueba de Pro o la NPS podían ganarla y salir debajo.
+  if (switchNotice) claimAutoSheet('switch')
 
   if (showOnboarding) {
     // goTo: el onboarding puede pedir abrir una página al terminar (ej. 'import'

@@ -16,7 +16,7 @@ import s from './subscriptions.module.css'
 
 const SubPaidMark = lazy(() => import('../../components/ahead/pageBits.jsx').then(m => ({ default: m.SubPaidMark })))
 
-export default function SubRow({ sub, monthly, annual, nextDate, currency, language, today, recurring, incomes, expenses, freqLabel, onToggle, onEdit, onDelete }) {
+export default function SubRow({ sub, showStatus = true, monthly, annual, nextDate, overdue = false, currency, language, today, recurring, incomes, expenses, freqLabel, onToggle, onEdit, onDelete }) {
   const { t, lang } = useT()
   const [open, setOpen] = useState(false)
   const isActive = sub.status === 'active'
@@ -28,10 +28,14 @@ export default function SubRow({ sub, monthly, annual, nextDate, currency, langu
       <div className={[rs.body, s.body].join(' ')}>
         <div className={[rs.name, isActive ? '' : s.nameOff].join(' ')}>{sub.name}</div>
         <div className={rs.meta}>
-          <StateTag tone={isActive ? 'ok' : 'muted'} label={isActive ? t('subs.status.active') : t('subs.status.inactive')} size={13} />
+          {/* Barrido 16-dic (P6): con el filtro "Activas" puesto, "Activa" en cada fila sobra. */}
+          {showStatus && <StateTag tone={isActive ? 'ok' : 'muted'} label={isActive ? t('subs.status.active') : t('subs.status.inactive')} size={13} />}
           <span>{subLabel(sub.category, lang)}</span>
-          <span>{freqLabel}</span>
-          {isActive && nextDate && <span>{t('subs.list.next', { date: shortDate(nextDate, lang, today) })}</span>}
+          {/* B3 (16-dic): "Mensual" sobra al lado de "/mes"; solo otras frecuencias. */}
+          {sub.frequency !== 'monthly' && <span>{freqLabel}</span>}
+          {/* A5 (16-dic): el cobro del mes que ya pasó sin registrar es "Vencido", como en Pagos fijos. */}
+          {isActive && overdue && <span className={rs.overdue}>{t('rec.status.overdue')}</span>}
+          {isActive && !overdue && nextDate && <span>{t('subs.list.next', { date: shortDate(nextDate, lang, today) })}</span>}
         </div>
         {isActive && (
           <Suspense fallback={null}>

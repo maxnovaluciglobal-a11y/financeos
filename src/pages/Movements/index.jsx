@@ -892,7 +892,8 @@ export default function Movements({ setPage }) {
             <Empty text={t('rec.mov.empty')} />
           ) : (
             <ul className={rs.rows}>
-              {fixedExp.map(o => <OccurrenceRow key={o.key} occ={o} sym={sym} onConfirm={confirm} onSkip={skip} onUnskip={unskip} />)}
+              {/* B2 (16-dic): la sección ya se llama "Pagos fijos del mes". */}
+              {fixedExp.map(o => <OccurrenceRow key={o.key} occ={o} sym={sym} onConfirm={confirm} onSkip={skip} onUnskip={unskip} hideFixedTag />)}
             </ul>
           )}
         </div>

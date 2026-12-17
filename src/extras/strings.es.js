@@ -105,7 +105,7 @@ export default {
   'loyalty.noValue': 'Sin valor estimado',
   'loyalty.estimated': 'Valor estimado',
   'loyalty.include': 'Sumar al patrimonio',
-  'loyalty.include.sub': 'Apagado por defecto: los puntos pueden vencer o cambiar de valor.',
+  'loyalty.include.sub': 'Los puntos pueden vencer o cambiar de valor.',
   'loyalty.withLoyalty': 'Patrimonio con puntos y millas',
   'loyalty.deleted': 'Programa eliminado',
   'loyalty.demo.miles': 'Millas de aerolínea',

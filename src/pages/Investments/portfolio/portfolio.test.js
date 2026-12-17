@@ -272,8 +272,8 @@ describe('pantalla Posiciones', () => {
     expect(at('Mayor peso')).toBeLessThan(at('Tus posiciones'))
     expect(at('Tus posiciones')).toBeLessThan(at('>Total<'))
     expect(at('>Total<')).toBeLessThan(at('>Agregar<'))
-    expect(at('>Agregar<')).toBeLessThan(at('Asignación por tipo'))
-    expect(at('Asignación por tipo')).toBeLessThan(at('Datos y licencias'))
+    expect(at('>Agregar<')).toBeLessThan(at('Por tipo de activo'))
+    expect(at('Por tipo de activo')).toBeLessThan(at('Fuentes y licencias'))
   })
   it('cada fila es un botón que abre la ficha en Mi posición, sin desplegable', () => {
     const calls = []
@@ -293,12 +293,20 @@ describe('pantalla Posiciones', () => {
     const src = readFileSync(join(DIR, 'Positions.jsx'), 'utf8')
     expect(src).toContain("actions.openAsset(r.t, { tab: 'mine' })")
   })
+  it('vista completa: la pérdida al stop solo en la banda y el resultado solo en el total (una vez cada uno)', () => {
+    const html = render(false)
+    const count = (k) => html.split(k).length - 1
+    expect(count('Pérdida si se activan tus stops')).toBe(1)
+    expect(count('Resultado (si vendieras hoy)')).toBe(1)
+    expect(html.indexOf('Resultado (si vendieras hoy)')).toBeGreaterThan(html.indexOf('>Total<'))
+    expect(html).toContain('sobre lo que pagaste, sin dividendos')
+  })
   it('banda, filas con flecha y texto, fuentes con atribución de CoinGecko', () => {
     const html = render(false)
     expect(html).toContain('Pérdida si se activan tus stops')
     expect(html).toContain('Precios: Yahoo Finance, CoinGecko')
     expect(html).toContain('Powered by CoinGecko API')
-    expect(html).toContain('Datos y licencias')
+    expect(html).toContain('Fuentes y licencias')
     expect(html).toContain('no instrucciones de compra o venta')
     expect(html).toContain('Supera tu límite de 25 %') // BTC pesa 6.000 de 7.200
   })

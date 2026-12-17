@@ -34,6 +34,16 @@ export function groupBudgets(list, { t, cat, amounts }) {
   return [...list.slice(0, at), row, ...list.slice(at).filter(a => a.type !== 'budget')]
 }
 
+// B8 (barrido 2 de texto, 16-dic): si el widget "Presupuesto por categoría"
+// del Inicio ya muestra todas las categorías del aviso, el aviso sobra.
+// `coveredCats`: categorías que el widget tiene a la vista (o null).
+export function dropCoveredBudgets(list, coveredCats) {
+  const budgets = list.filter(a => a.type === 'budget')
+  if (!budgets.length || !coveredCats || !coveredCats.size) return { list, covered: false }
+  if (!budgets.every(a => coveredCats.has(a.vars?.cat))) return { list, covered: false }
+  return { list: list.filter(a => a.type !== 'budget'), covered: true }
+}
+
 function readSeen() {
   try { const v = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}'); return v && typeof v === 'object' ? v : {} } catch { return {} }
 }
@@ -42,26 +52,28 @@ export default function LocalAlertsCard(props) {
   return <ExtrasStringsGate><Card {...props} /></ExtrasStringsGate>
 }
 
-function Card({ setPage, onBudgetShown }) {
+function Card({ setPage, onBudgetShown, budgetCats = null }) {
   const { incomes, expenses, setAsides, budgets, recurring, settings } = useApp()
   const { t, lang } = useT()
   const [seen, setSeen] = useState(readSeen)
   const cardRef = useRef(null)
   const refocus = useRef(null) // posición de la fila descartada
-  const items = useMemo(() => {
+  const { items, covered } = useMemo(() => {
     const prefs = alertPrefs(settings)
     const sym = currencySymbol(settings?.currency, settings?.language)
     const { current } = planLocalAlerts({ incomes, expenses, setAsides, budgets, recurring, settings })
     const fmt = { t, money: (n) => fmtMoney(n, sym), cat: (c) => catName(c, lang), amounts: prefs.amounts }
-    const live = current.filter(a => prefs[a.type] && !seen[a.key])
-    return groupBudgets(live, fmt)
+    const { list: live, covered } = dropCoveredBudgets(current.filter(a => prefs[a.type] && !seen[a.key]), budgetCats)
+    const items = groupBudgets(live, fmt)
       .slice(0, MAX)
       .map(a => (a.keys ? a : { ...a, keys: [a.key], ...alertText(a, fmt) }))
-  }, [incomes, expenses, setAsides, budgets, recurring, settings, seen, t, lang])
+    return { items, covered }
+  }, [incomes, expenses, setAsides, budgets, recurring, settings, seen, t, lang, budgetCats])
 
   // Inicio (texto-ux, 30-nov-2026): si aquí se ve un aviso de presupuesto, la
   // lectura del mes no vuelve a decir que se pasaron. Al descartarlo, vuelve.
-  const budgetShown = items.some(a => a.type === 'budget')
+  // Con el aviso quitado porque el widget ya lo muestra, cuenta igual (B8).
+  const budgetShown = covered || items.some(a => a.type === 'budget')
   useEffect(() => {
     onBudgetShown?.(budgetShown)
     return () => onBudgetShown?.(false)

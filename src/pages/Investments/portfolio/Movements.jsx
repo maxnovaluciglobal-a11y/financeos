@@ -1,5 +1,5 @@
 // src/pages/Investments/portfolio/Movements.jsx — Portafolio › Movimientos (F1).
-// Efectivo y aportes (libro de operaciones), el puente desde los gastos de
+// Efectivo y depósitos (libro de operaciones), el puente desde los gastos de
 // moyiq marcados como inversión, el resultado realizado (UNA sola cuenta, la
 // misma de la tabla de costo promedio), estadísticas de las ventas, filtros,
 // la lista de operaciones con eliminar, dividendos cobrados y costo promedio.

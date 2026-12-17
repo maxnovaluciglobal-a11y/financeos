@@ -1,4 +1,4 @@
-// Efectivo y aportes (Hoy, F2): mismos casos que invest-web/test/ledger.test.js.
+// Efectivo y depósitos (Hoy, F2): mismos casos que invest-web/test/ledger.test.js.
 import { describe, it, expect } from 'vitest'
 import { cashBook, cashByCurrency } from './investCash.js'
 import { currencyOf, toUsd } from './investValuation.js'

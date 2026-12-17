@@ -101,7 +101,7 @@ describe('<Hoy> en la vista esencial (por defecto)', () => {
       at = i
     }
     // Salen las tarjetas repetidas: sus datos y accesos quedan en la cabecera y en "Tus reglas hoy".
-    for (const k of ['Efectivo y aportes', '¿Cuánto puedes aportar este mes?']) expect(out, k).not.toContain(k)
+    for (const k of ['Efectivo y depósitos', '¿Cuánto puedes aportar este mes?']) expect(out, k).not.toContain(k)
     expect(out).not.toMatch(/<h2[^>]*>Tus tramos</)
     // El pie no repite "Datos de ejemplo" (queda el indicador de arriba y la nota del gráfico).
     expect(out.split('Datos de ejemplo: no son precios reales.').length - 1).toBeLessThanOrEqual(1)
@@ -145,8 +145,17 @@ describe('<Hoy> en la vista esencial (por defecto)', () => {
   })
   it('cada posición trae su minigráfico en el período del gráfico de valor', () => {
     const html = render(sampleData(), { currency: 'USD', language: 'es' }, 'esencial')
-    expect(text(html)).toContain('Líneas de precio: Último año')
+    expect(text(html)).toContain('Líneas de precio: último año')
     expect(html).toMatch(/role="img" aria-label="Precio, Último año: [+−-]/)
+  })
+  it('vista completa: cada monto al stop lleva su rótulo; sin "De mayor a menor"', () => {
+    const html = render(sampleData())
+    const top = html.slice(html.indexOf('id="hoy-top-title"'), html.indexOf('</ul>', html.indexOf('id="hoy-top-title"')))
+    // Una por posición del ejemplo (4), no solo en la primera fila.
+    expect(top.split(">Si toca el stop<").length - 1).toBe(4)
+    // La cifra al stop sigue en el nombre accesible de cada fila.
+    expect(top).toMatch(/aria-label="[^"]*Si toca el stop [^"]*"/)
+    expect(text(html)).not.toContain('De mayor a menor')
   })
   it('en otra moneda pregunta si le ganó al dólar; en US$ no (no hay inflación en dólares para comparar)', () => {
     const usd = text(render(sampleData(), { currency: 'USD', language: 'es' }, 'esencial'))
@@ -184,7 +193,7 @@ describe('<Hoy>', () => {
     // + MSFT (350 − 330) × 4 = 680, y "Posición más grande" con un decimal.
     expect(out).toMatch(/Tu riesgo hoy Ver en Portafolio −US\$680,00/)
     expect(out).toContain('3,4 % de tu capital')
-    expect(out).toContain('Posición más grande: VOO, 52,8 % del portafolio')
+    expect(out).toContain('Posición más grande: VOO, 52,8 % de tus posiciones')
     expect(out).toContain('tu límite es 60')
     const est = text(render(sampleData({ stopColumn: false })))
     expect(est).toContain('se estima con −8 %')

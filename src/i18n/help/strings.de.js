@@ -206,7 +206,7 @@ export default {
     'help.g.networth.tip1': "Es ist eine Schätzung mit Ihren App-Daten, keine offizielle Bewertung.",
     'help.g.networth.kw': "nettovermögen, vermögenswerte, verbindlichkeiten, netto, vermögen",
 
-    'help.g.coach.summary': "Hinweise zum Monat auf Basis Ihrer Daten, damit Sie wissen, was Sie zuerst prüfen sollten.",
+    'help.g.coach.summary': "Was Sie zuerst prüfen sollten, auf Basis Ihrer Daten des Monats.",
     'help.g.coach.s1': "Sehen Sie Ihren IQ Score, denselben wie im Start.",
     'help.g.coach.s2': "Prüfen Sie die Hinweise, nach Priorität sortiert.",
     'help.g.coach.s3': "Nutzen Sie die Monats-Checkliste, damit nichts vergessen wird.",

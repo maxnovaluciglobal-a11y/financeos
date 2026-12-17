@@ -140,7 +140,7 @@ describe('el ritmo de Presupuestos nombra su referencia', () => {
   const WORD = { es: /presupuesto/i, en: /budget/i, pt: /orçamento/i, de: /budget/i }
   for (const [lang, d] of Object.entries({ es, en, pt, de })) {
     it(lang, () => {
-      for (const k of ['budgets.pace.ok', 'budgets.pace.fast', 'budgets.pace.perDay', 'budgets.pace.line', 'budgets.pace.lineClosed']) {
+      for (const k of ['budgets.pace.ok', 'budgets.pace.fast', 'budgets.pace.perDay', 'budgets.pace.lineClosed']) {
         expect(d[k], `${lang}:${k}`).toMatch(WORD[lang])
       }
     })

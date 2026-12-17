@@ -46,9 +46,6 @@ export default function NetWorth() {
         <>
           <Card data-tour="nw-total">
             <div style={{ textAlign: 'center', padding: '8px 0 4px' }}>
-              <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', fontWeight: 600, marginBottom: 6 }}>
-                {t('networth.headline')}
-              </div>
               <div className="num" style={{ fontSize: 'var(--t-large-title)', fontWeight: 700, color: netWorth >= 0 ? 'var(--pos)' : 'var(--neg)' }}>
                 {netWorth >= 0 ? '' : '−'}<Money><CountUp value={Math.abs(netWorth)} format={(v) => fmtMoneyRaw(v, sym)} duration={750} /></Money>
               </div>

@@ -6,7 +6,7 @@
 
 // id de regla (data/coachRules.js) → pantalla y rótulo del botón.
 export const SIGNAL_LINKS = {
-  cashflow_positive:   { page: 'goals',         key: 'coach.go.goals' },
+  cashflow_positive:   { page: 'cashflow',      key: 'coach.go.flow' },
   cashflow_negative:   { page: 'movements',     key: 'coach.go.expenses' },
   no_income:           { page: 'income',        key: 'coach.go.income' },
   savings_good:        { page: 'goals',         key: 'coach.go.goals' },

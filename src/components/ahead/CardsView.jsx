@@ -87,10 +87,13 @@ export default function CardsView({ debts, rules, incomes, expenses, sym, update
     <Card data-tour="debt-cards">
       <CardHeader title={t('ahead.cards.title')} />
       <p className={s.sub}>{t('ahead.cards.sub')}</p>
-      <dl className={s.cardsHead}>
-        <div><dt>{t('ahead.cards.totalStatement')}</dt><dd className="num"><Money>{fmtMoney(totals.statement, sym)}</Money></dd></div>
-        {totals.limit > 0 && <div><dt>{t('ahead.cards.totalAvailable')}</dt><dd className="num"><Money>{fmtMoney(totals.available, sym)}</Money></dd></div>}
-      </dl>
+      {/* M5 (16-dic): con una sola tarjeta el total repetía sus cifras. */}
+      {cards.length > 1 && (
+        <dl className={s.cardsHead}>
+          <div><dt>{t('ahead.cards.totalStatement')}</dt><dd className="num"><Money>{fmtMoney(totals.statement, sym)}</Money></dd></div>
+          {totals.limit > 0 && <div><dt>{t('ahead.cards.totalAvailable')}</dt><dd className="num"><Money>{fmtMoney(totals.available, sym)}</Money></dd></div>}
+        </dl>
+      )}
       {totals.overdue > 0 && (
         <p className={s.cardsAlert} role="status">
           <AlertCircle size={16} strokeWidth={2} aria-hidden="true" />
@@ -115,7 +118,8 @@ export default function CardsView({ debts, rules, incomes, expenses, sym, update
               <dl className={s.cardFigs}>
                 <div><dt>{t('ahead.cards.statement')}</dt>
                   <dd className="num">{c.statement != null ? <Money>{fmtMoney(c.statement, sym)}</Money> : <span className={s.muted}>{t('ahead.cards.noStatement')}</span>}</dd></div>
-                <div><dt>{t('ahead.cards.used')}</dt><dd className="num"><Money>{fmtMoney(c.used, sym)}</Money></dd></div>
+                {/* Con cupo, la barra ya dice "usado / cupo" (M5). */}
+                {!c.limit && <div><dt>{t('ahead.cards.used')}</dt><dd className="num"><Money>{fmtMoney(c.used, sym)}</Money></dd></div>}
                 {c.minPayment > 0 && <div><dt>{t('debts.form.minPay')}</dt><dd className="num"><Money>{fmtMoney(c.minPayment, sym)}</Money></dd></div>}
               </dl>
               {c.limit ? (

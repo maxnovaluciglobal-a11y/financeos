@@ -96,7 +96,7 @@ describe('classifyAsset: cumple / cerca / lejos', () => {
     const r = classifyAsset('X', rd(95, [100, 100, 100, 100], 80), OFF)
     expect(r.state).toBe('meets')
     expect(r.fact.rsi).toBeNull()
-    expect(factText(r, t)).toBe('en o bajo su media de 200 días')
+    expect(factText(r, t)).toBe('media de 200 días')
   })
   it('una media sin cierres suficientes no cuenta en M', () => {
     const r = classifyAsset('X', rd(95, [100, 100, 100, null]), ON)
@@ -364,7 +364,7 @@ describe('TusReglasHoy: estructura y accesibilidad', () => {
     expect(html.search(/Se cumple[n]? \d+ de \d+ tramos/)).toBeLessThan(detailAt)
     expect(html.indexOf('>Ver tus tramos<')).toBeLessThan(detailAt)
     // El botón dice si está desplegado y qué controla.
-    const btn = html.match(/<button[^>]*aria-expanded="false"[^>]*aria-controls="([^"]+)"[^>]*>Ver el detalle/)
+    const btn = html.match(/<button[^>]*aria-expanded="false"[^>]*aria-controls="([^"]+)"[^>]*>Detalle</)
     expect(btn).not.toBeNull()
     expect(html).toMatch(new RegExp(`id="${btn[1].replace(/[:]/g, '\\$&')}"[^>]*hidden=""`))
     // Lista, avisos de tu regla y aviso educativo siguen en el detalle (plegado).
@@ -386,6 +386,7 @@ describe('TusReglasHoy: estructura y accesibilidad', () => {
   it('sin licencia: dice por qué el aviso queda solo en la app', () => {
     const html = render({ items: [{ t: 'A', rows: rowsOf(flat(250)) }], pushState: 'noLicense' })
     expect(html).toContain(es['rul.al.ch.noLicense'])
-    expect(html).toContain(es['rul.al.closed'])
+    // "Se revisa al abrir Inversiones" va una sola vez (rul.al.how; barrido 2, 16-dic-2026).
+    expect(html).toContain(es['rul.al.how'])
   })
 })

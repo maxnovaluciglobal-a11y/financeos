@@ -61,7 +61,7 @@ const SAME_OK = {
     'plan.calc.stop', 'plan.calc.full.stop', 'plan.calc.r.stop', 'pf.f.stop', 'pf.csv.h.stop', // Stop
     'plan.calc.capital', // Capital (US$)
     'plan.ap.res.total', 'pf.total', 'pf.col.total', 'opp.tbl.total', // Total
-    'pf.f.ticker', 'pf.csv.h.ticker', // Ticker
+    'pf.csv.h.ticker', // Ticker (columna del archivo)
     'pf.freq.irregular', // Irregular
     'pf.csv.preset.fintual', 'pf.csv.preset.racional', // Fintual, Racional (nombres propios)
   ]),
@@ -72,7 +72,7 @@ const SAME_OK = {
     'fl.disc.list.chile', 'invest.hoy.pvh.cmp.ECH',
     'invest.hoy.strip.sym.ixic', 'invest.hoy.strip.sym.rut', 'invest.hoy.strip.sym.btc',
     'plan.calc.stop', 'plan.calc.full.stop', 'plan.calc.r.stop',
-    'pf.f.ticker', 'pf.csv.h.ticker', 'pf.csv.h.stop',
+    'pf.csv.h.ticker', 'pf.csv.h.stop',
     'pf.csv.preset.fintual', 'pf.csv.preset.racional', // Fintual, Racional (nombres propios)
   ]),
 }

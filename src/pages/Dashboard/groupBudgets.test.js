@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { groupBudgets } from './LocalAlertsCard.jsx'
+import { groupBudgets, dropCoveredBudgets } from './LocalAlertsCard.jsx'
 
 const t = (k, v = {}) => k + JSON.stringify(v)
 const fmt = { t, cat: c => c, amounts: true }
@@ -20,5 +20,19 @@ describe('avisos de presupuesto en Inicio', () => {
   it('con montos ocultos no lista categorías', () => {
     const out = groupBudgets([b('Ocio', 154), b('Comida', 108)], { ...fmt, amounts: false })
     expect(out[0].body).toBe('la.budget.groupBodyHidden{}')
+  })
+})
+
+describe('B8 (barrido 2, 16-dic): el aviso no repite lo que ya muestra el widget', () => {
+  it('todas las categorías del aviso a la vista: se quita y cuenta como mostrado', () => {
+    const list = [b('Ocio', 154), b('Comida', 108), { type: 'payday', key: 'p' }]
+    const out = dropCoveredBudgets(list, new Set(['Ocio', 'Comida', 'Vivienda']))
+    expect(out.covered).toBe(true)
+    expect(out.list.map(a => a.key)).toEqual(['p'])
+  })
+  it('alguna fuera del widget, o sin widget: el aviso queda', () => {
+    const list = [b('Ocio', 154), b('Ropa', 95)]
+    expect(dropCoveredBudgets(list, new Set(['Ocio'])).list).toBe(list)
+    expect(dropCoveredBudgets(list, null).covered).toBe(false)
   })
 })

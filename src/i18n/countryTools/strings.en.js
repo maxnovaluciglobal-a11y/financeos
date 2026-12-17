@@ -200,6 +200,8 @@ export default {
   "ahorroFiscal.taxableIncomeLabel": 'Taxable income (gross − standard deduction)',
   "ahorroFiscal.capUsageDeductible": 'Deductible cap usage',
   "ahorroFiscal.canContributeMore": 'You can contribute {amt} more this year with tax benefit (cap: {cap}).',
+  "ahorroFiscal.noTaxNow": "At this income you pay no tax, so contributing won't lower it this year.",
+  "ahorroFiscal.canContributeUpTo": "You can contribute up to {cap} with tax benefit.",
   "ahorroFiscal.capReached": '✓ You reached the maximum deductible cap.',
   "ahorroFiscal.deductibleAmountApplied": 'Deductible amount applied',
   "ahorroFiscal.limitsSuperCatchUp": 'Super catch-up 60–63 applied ({a} instead of {b}).',

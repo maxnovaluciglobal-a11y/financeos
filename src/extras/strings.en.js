@@ -96,7 +96,7 @@ export default {
   'loyalty.noValue': 'No estimated value',
   'loyalty.estimated': 'Estimated value',
   'loyalty.include': 'Add to net worth',
-  'loyalty.include.sub': 'Off by default: points can expire or change value.',
+  'loyalty.include.sub': 'Points can expire or change value.',
   'loyalty.withLoyalty': 'Net worth with points and miles',
   'loyalty.deleted': 'Program deleted',
   'loyalty.demo.miles': 'Airline miles',

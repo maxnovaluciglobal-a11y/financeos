@@ -109,6 +109,20 @@ export function budgetUsage({ budgets, expenses, activeMonth, settings }) {
   return { total, used, pct: st.pct, overCount, level }
 }
 
+// Ritmo del presupuesto en Cierre del mes, con la cuenta de budgetUsage (solo
+// las categorías con presupuesto). Antes Cierre dividía TODO el gasto del mes
+// (también lo que no tiene presupuesto) por la suma de presupuestos y daba
+// 105 % donde Presupuestos decía 95 % (barrido 2 de texto, 16-dic, A1).
+// `projBudgeted`: la proyección del gasto del mes (`projExp`) llevada a la
+// parte que tiene presupuesto, para el "sobre el presupuesto" de la alerta.
+export function eomBudgetPace({ budgets, expenses, activeMonth, settings, pctElapsed = 0, curExp = 0, projExp = 0 }) {
+  const u = budgetUsage({ budgets, expenses, activeMonth, settings })
+  const pctBudgetUsed = u.total > 0 ? u.used / u.total : null
+  const pace = pctBudgetUsed !== null ? pctBudgetUsed - pctElapsed : null
+  const projBudgeted = curExp > 0 ? projExp * (u.used / curExp) : u.used
+  return { totalBudget: u.total, budgetSpent: u.used, pctBudgetUsed, pace, projBudgeted }
+}
+
 // ── Presupuestos legibles de un vistazo (UI-M5) ─────────────────────────────
 // Estado por categoría en palabras: A tiempo · Cerca del límite · Excedido ·
 // Sin asignar (gasto en una categoría sin presupuesto). Misma regla de umbral

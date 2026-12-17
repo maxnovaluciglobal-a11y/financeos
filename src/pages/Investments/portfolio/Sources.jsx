@@ -1,5 +1,5 @@
 // src/pages/Investments/portfolio/Sources.jsx — fuentes y atribución (INV-1),
-// como en Invest: de dónde sale cada dato que se muestra, el enlace a "Datos y
+// como en Invest: de dónde sale cada dato que se muestra, el enlace a "Fuentes y
 // licencias", la atribución que exige CoinGecko, dónde se guardan los datos y
 // el aviso legal. El ejemplo no se atribuye a ninguna fuente.
 import { INVEST_ORIGIN } from '../../../core/investBridge.js'

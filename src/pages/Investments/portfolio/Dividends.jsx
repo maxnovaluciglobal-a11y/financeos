@@ -104,7 +104,7 @@ function Collected({ pb, fmt, t, actions }) {
                 <div className={s.divRow}>
                   <div className={s.rowMain}>
                     <span className={s.rowTitle}>{o.ticker || '—'}</span>
-                    <span className={s.rowSub}>{fmt.date(o.date)} · {t(o.reinvested ? 'pf.op.drip' : 'pf.op.dividend')}</span>
+                    <span className={s.rowSub}>{fmt.date(o.date)}{o.reinvested ? ` · ${t('pf.op.drip')}` : ''}</span>
                   </div>
                   <div className={s.rowRight}>
                     <span className={s.rowValue}><Money>{fmt.inCcy(Number(o.amount) || 0, ccy, { signed: false })}</Money></span>

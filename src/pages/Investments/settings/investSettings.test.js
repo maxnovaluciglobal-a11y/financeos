@@ -35,7 +35,7 @@ describe('Ajustes › Inversiones: textos', () => {
   })
   it('cada estado de avisos y cada paso del borrado tiene su texto', () => {
     for (const d of Object.values(L)) {
-      for (const st of ['on', 'off', 'blocked', 'unsupported', 'noLicense', 'demo']) expect(d[`is.al.s.${st}`], st).toBeTruthy()
+      for (const st of ['on', 'off', 'blocked', 'unsupported', 'noLicense']) expect(d[`is.al.s.${st}`], st).toBeTruthy()
       for (const st of ['blocked', 'unsupported', 'noLicense', 'demo']) expect(d[`is.al.${st}`], st).toBeTruthy()
       for (const st of ERASE_STEPS) expect(d[`is.del.step.${st}`], st).toBeTruthy()
       for (const e of ['session_required', 'auth_unavailable', 'network']) expect(d[`is.del.err.${e}`], e).toBeTruthy()
@@ -138,6 +138,7 @@ describe('Ajustes › Inversiones: pantalla', () => {
     expect(html).toContain(es['is.demo'])
     expect(html).toContain(es['is.prof.demo'])
     expect(html).toContain(es['is.al.demo'])
+    expect(html).not.toContain(es['is.al.state']) // un solo aviso de demo en Alertas
     for (const k of ['profile', 'rule', 'alerts', 'data', 'erase', 'help']) expect(html).toContain(mainEs[`settings.inv.${k}`])
     expect(html).toContain(es['is.del.btn'])
     expect(html).toContain(es['is.foot'])
