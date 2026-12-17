@@ -237,8 +237,10 @@ describe('Mercado en la vista esencial', () => {
 describe('Mercado ordenado y compacto (26-nov-2026)', () => {
   const html = render(live({}))
   const pos = (needle) => html.indexOf(needle)
-  it('orden: bolsa, contexto, índices, resultados, noticias, tipos de cambio; sin el párrafo de introducción', () => {
-    const order = [t('invest.mkt.refresh'), 'id="mkt-ctx-h"', 'id="mkt-idx-h"', 'id="mkt-earn-h"', 'id="mkt-news-h"', 'id="mkt-fx-h"']
+  // 17-dic-2026 (Walter): sin tarjeta morada; el contexto y los índices arriba,
+  // la hora de la bolsa y "Actualizar" debajo de los índices.
+  it('orden: contexto, índices, bolsa, resultados, noticias, tipos de cambio; sin el párrafo de introducción', () => {
+    const order = ['id="mkt-ctx-h"', 'id="mkt-idx-h"', t('invest.mkt.refresh'), 'id="mkt-earn-h"', 'id="mkt-news-h"', 'id="mkt-fx-h"']
     const at = order.map(pos)
     expect(at.every(x => x > -1)).toBe(true)
     expect([...at].sort((a, b) => a - b)).toEqual(at)

@@ -182,7 +182,7 @@ export default function Follow({ demo = false, view = 'esencial', onOpen, onTab 
         {sub === 'descubrir' && <DiscoverPane t={t} full={full} demo={demo} v3={v3} watch={d.watch.list} onOpen={onOpen} onFollow={onFollow} onSay={say} onMarket={() => { setSub('noticias'); refs.current.noticias?.focus() }} />}
         {sub === 'noticias' && (
           <Suspense fallback={<p className={s.note} role="status">{t('invest.mkt.fresh.loading')}</p>}>
-            <Market demo={demo} onOpen={onOpen} onTab={marketTab} view={view} hero />
+            <Market demo={demo} onOpen={onOpen} onTab={marketTab} view={view} />
           </Suspense>
         )}
       </div>

@@ -13,10 +13,8 @@
 // aviso y "Fuentes y licencias"; "Ver lo que sigues" abre Siguiendo › Mi lista.
 //
 // Etapa 3 (17-dic-2026): vive en Mercado › Noticias e índices (la pestaña que
-// se llamaba Siguiendo). Con `hero`, arriba va la tarjeta morada común
-// (InvestHero): "El mercado hoy", el S&P 500 en grande con su cambio del día,
-// una oración de la tendencia en palabras simples, su minigráfico del mes y el
-// VIX con su nombre simple ("nervios del mercado").
+// se llamaba Siguiendo). Sin tarjeta morada (Walter, 17-dic): arriba va el
+// contexto del mercado con el VIX ("nervios del mercado") y los índices.
 //
 // `MarketView` es solo presentación (se prueba con renderToStaticMarkup); el
 // componente por defecto le pasa los datos de useMarket.
@@ -40,7 +38,6 @@ import { rememberFollowTab } from '../../../utils/investNav.js'
 import { shows } from '../../../utils/investView.js'
 import NoteFold from '../../../components/ui/NoteFold.jsx'
 import LegalNotices from '../legal/LegalNotices.jsx'
-import InvestHero from '../hub/InvestHero.jsx'
 import s from './market.module.css'
 
 // ── Formatos (idioma de la interfaz) ──
@@ -491,35 +488,6 @@ export function Fx({ t, lang, fx, sample, kind, setKind, open = false, onToggle 
   )
 }
 
-// ── Tarjeta morada (Noticias e índices) ──
-export const HERO_SYM = '^GSPC'
-/** Las cifras de la tarjeta, ya en texto (puro: se prueba sin montar). */
-export function heroFacts(t, m) {
-  const row = marketRows(m.bar.data).find(r => r.sym === HERO_SYM) || null
-  const reg = regimeFrom((m.spy.rows || []).map(r => r.close))
-  const z = vixZone(m.vix)
-  const chg = row ? fmtChange(row.changePct) : null
-  const spark = m.sparks?.[HERO_SYM] || null
-  const sparkChg = fmtChange(periodChange(spark))
-  return {
-    value: row?.price != null ? fmtMarketValue(HERO_SYM, row.price) : '—',
-    sub: chg ? t('invest.mkt.hero.sub', { pct: chg.text }) : t('invest.mkt.hero.subNoChg'),
-    tone: chg?.dir || null,
-    sentence: m.spy.phase === 'loading' ? t('invest.mkt.ctx.loading') : t(`invest.mkt.hero.trend.${reg.regime || 'none'}`),
-    vix: z ? t('invest.mkt.hero.vix', { v: fmtDecimal(m.vix, 1), zone: t(`invest.mkt.nerves.${z}`) }) : null,
-    spark,
-    sparkLabel: sparkChg ? t('invest.mkt.hero.spark', { pct: sparkChg.text }) : null,
-  }
-}
-export function MarketHero({ t, m }) {
-  const f = heroFacts(t, m)
-  return (
-    <InvestHero id="mkt-hero" label={t('invest.mkt.hero.label')} value={f.value} sub={f.sub} sentence={f.sentence}
-      chart={f.spark && f.sparkLabel ? <Sparkline values={f.spark} width={320} height={44} strokeWidth={2} label={f.sparkLabel} className={s.heroSpark} /> : null}
-      note={f.vix} />
-  )
-}
-
 // ¿Esta pieza es de ejemplo? En el demo cada una cae sola al ejemplo si la
 // API no responde (useMarket → parts); sin `parts`, todo o nada.
 export const samplePart = (m, k) => !!m.sample && (m.parts ? !!m.parts[k] : true)
@@ -553,10 +521,12 @@ export function MarketView({ t, lang = 'es', m, now = Date.now(), onOpen, onTab,
       {/* Un solo aviso corto: en vivo en el demo, o que una parte cayó al ejemplo. */}
       {m.demo && !m.sample && m.bar.phase !== 'loading' && <p className={s.sample} role="note">{t('invest.mkt.demoLive')}</p>}
       {m.sample && !quiet && <p className={s.sample} role="note">{t('invest.mkt.sample')}</p>}
-      <Head t={t} m={m} now={now} />
-      {!essential && <Strip t={t} rows={rows} sparks={m.sparks} loading={loading} onPick={pick} />}
+      {/* Sin tarjeta morada (Walter, 17-dic): arriba el contexto con el VIX y los
+          índices; la hora de la bolsa y "Actualizar" van debajo. */}
       <Context t={t} m={m} essential={essential} />
+      {!essential && <Strip t={t} rows={rows} sparks={m.sparks} loading={loading} onPick={pick} />}
       <Indices t={t} rows={rows} sparks={m.sparks} phase={m.bar.phase} all={idxAll} onAll={setIdxAll} onOpen={onOpen} />
+      <Head t={t} m={m} now={now} />
       <Earnings t={t} earn={m.earn} onOpen={onOpen} sample={samplePart(m, 'earn')} quiet={quiet} heldOnly={v3} onList={toList} />
       <News t={t} news={m.news} filter={filter} setFilter={(f) => { setFilter(f); setNewsAll(false) }} sample={samplePart(m, 'news')} quiet={quiet} all={newsAll} onAll={setNewsAll} />
       <Fx t={t} lang={lang} fx={m.fx} sample={samplePart(m, 'fx')} kind={kind} setKind={setKind} open={fxOpen} onToggle={setFxOpen} />
@@ -577,7 +547,7 @@ export function MarketView({ t, lang = 'es', m, now = Date.now(), onOpen, onTab,
   )
 }
 
-export default function Market({ demo = false, onOpen, onTab, view = 'esencial', hero = false }) {
+export default function Market({ demo = false, onOpen, onTab, view = 'esencial' }) {
   const { t, lang } = useT()
   const [v3] = useState(() => investV3Here())
   const m = useMarket({ demo, t })
@@ -594,8 +564,6 @@ export default function Market({ demo = false, onOpen, onTab, view = 'esencial',
     const id = setInterval(() => setNow(Date.now()), 60000)
     return () => clearInterval(id)
   }, [])
-  const body = <MarketView t={t} lang={lang} m={m} now={now} onOpen={onOpen} onTab={onTab} filter={filter} setFilter={setFilter} kind={kind} setKind={setKind} view={view}
+  return <MarketView t={t} lang={lang} m={m} now={now} onOpen={onOpen} onTab={onTab} filter={filter} setFilter={setFilter} kind={kind} setKind={setKind} view={view}
     idxAll={idxAll} setIdxAll={setIdxAll} newsAll={newsAll} setNewsAll={setNewsAll} fxOpen={fxOpen} setFxOpen={setFxOpen} v3={v3} />
-  if (!hero) return body
-  return <div className={s.withHero}><MarketHero t={t} m={m} />{body}</div>
 }
