@@ -3,7 +3,6 @@ import { claimAutoSheet } from './core/autoSheet.js'
 import { lazy, Suspense } from 'react'
 import { prefetchTabs } from './utils/prefetchTabs.js'
 import LicenseGate from './components/LicenseGate.jsx'
-import AuthGate from './components/AuthGate.jsx'
 import { isLicenseActive, isStarterAcknowledged, getServerEntitlement, validateLicense, acknowledgeStarter, getLicenseKey } from './utils/licenseValidator.js'
 import { readDeviceOwner, readLegacyUid, planAccountSwitch, applyAccountSwitch, hasVault, legacyBagLicenseKey, readSwitchNotice } from './core/deviceOwner.js'
 import { disablePush, isPushEnabled, refreshPushOnOpen } from './core/push.js'
@@ -77,6 +76,9 @@ const Onboarding    = lazy(() => import('./components/Onboarding.jsx'))
 // cuenta real. LicenseGate y AppLock quedan estáticos a propósito: LicenseGate
 // es el respaldo reintentable cuando la red falla al arrancar, y AppLock tiene
 // que montarse síncrono (flushSync) antes de quitar el velo al volver de 2.º plano.
+// AuthGate (17-dic-2026): solo sin sesión, y para entrar hace falta red; fuera
+// del JS inicial de quien ya tiene cuenta (presupuesto de carga).
+const AuthGate         = lazy(() => import('./components/AuthGate.jsx'))
 const DemoShell        = lazy(() => import('./demo/DemoShell.jsx'))
 const AdminCRM         = lazy(() => import('./admin/AdminCRM.jsx'))
 const TrialUnsubscribe = lazy(() => import('./components/TrialUnsubscribe.jsx'))
@@ -280,7 +282,7 @@ function Inner() {
       if (bootTimedOut) return <main><LicenseGate onActivate={() => setLicensed(true)} /></main>
       return <BootSplash />
     }
-    if (!session) return <main><AuthGate onAuthenticated={() => {}} /></main>
+    if (!session) return <main><BootFallback><AuthGate onAuthenticated={() => {}} /></BootFallback></main>
     if (passwordRecovery) return <main><BootFallback><ResetPassword onDone={() => setPasswordRecovery(false)} /></BootFallback></main>
     const ownerStatus = owner.uid === session.user.id ? owner.status : 'checking'
     if (ownerStatus === 'failed') return <main><BootFallback><DeviceSwitch previousEmail={readDeviceOwner()?.email} /></BootFallback></main>
