@@ -6,14 +6,16 @@
 // hoja, "Guardar" queda fijo al pie (W3) y aparece "Más detalles" (B4a).
 import { useRef, useState, useEffect, useCallback, lazy, Suspense } from 'react'
 import { takeIntake } from '../utils/autoEntry.js'
-import { takeShare } from '../utils/shareIntake.js'
 import { closeDecision } from '../utils/quickAdd.js'
 import { registroAutomaticoHere } from '../utils/uiFlags.js'
 import { openQuickAdd } from './quickAddBus.js'
+import { logRejection } from '../utils/errorLog.js'
 import { useT } from '../i18n/useT.js'
 import { useApp } from '../context/AppContext.jsx'
 import Sheet from './ui/Sheet.jsx'
 import css from './QuickAddForm.module.css'
+// Igual a SHARE_KEY de utils/shareIntake.js (test: shareIntake.test.js).
+const SHARE_KEY = 'fnos_share_pending'
 // V4 (30-oct-2026): el formulario se carga al abrir la hoja (y se precarga en
 // segundo plano con las pestañas, utils/prefetchTabs.js): fuera del JS inicial.
 const QuickAddForm = lazy(() => import('./QuickAddForm.jsx'))
@@ -43,13 +45,22 @@ export default function QuickAdd({ open, defaultType = 'expense', onClose, onSav
     // "Compartir a moyiq" (P4, utils/shareIntake.js): el texto compartido va a
     // "Pegar mensaje del banco" y lo interpreta smsParser.js. Sin texto, el "+"
     // abre vacío.
-    const share = intake ? null : takeShare(store)
-    const next = intake || (share ? (share.text ? { type: 'expense', sharedText: share.text } : null) : null)
-    if (!intake && !share) return undefined
-    if (next) setPrefill(next)
-    // Shell registra su escucha en su propio efecto (después del de este hijo).
-    // Sin limpieza: en StrictMode el segundo montaje ya no encuentra el alta.
-    setTimeout(() => openQuickAdd(next?.type || 'expense'), 0)
+    const open = (next) => {
+      if (next) setPrefill(next)
+      // Shell registra su escucha en su propio efecto (después del de este hijo).
+      // Sin limpieza: en StrictMode el segundo montaje ya no encuentra el alta.
+      setTimeout(() => openQuickAdd(next?.type || 'expense'), 0)
+    }
+    if (intake) { open(intake); return undefined }
+    // El lector de lo compartido se descarga solo si hay algo guardado.
+    let pending = false
+    try { pending = !!store?.getItem(SHARE_KEY) } catch { pending = false }
+    if (!pending) return undefined
+    import('../utils/shareIntake.js').then(({ takeShare }) => {
+      const share = takeShare(store)
+      if (!share) return
+      open(share.text ? { type: 'expense', sharedText: share.text } : null)
+    }).catch(logRejection('share-take'))
     return undefined
   }, [loading])
   // Cerrada por cualquier camino (también "Más detalles" desde Shell): el

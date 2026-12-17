@@ -1,0 +1,13 @@
+// Textos de piezas que se cargan aparte (fuera del JS inicial, scripts/bundleBudget.js):
+// «Probar sin cuenta», respaldo de la cuenta y «Posponer». Ver late/strings.js.
+export default {
+  'snooze.action': "Später",
+  'snooze.aria': "Später erinnern: {title}",
+  'snooze.title': "Hinweis verschieben",
+  'snooze.tomorrow': "Bis morgen",
+  'snooze.week': "Für eine Woche",
+  'snooze.note': "Wird nur auf diesem Gerät gespeichert. Überfällige Zahlungen lassen sich nicht verschieben.",
+  'guest.backup.title': "Erstellen Sie Ihr Konto, um Ihre Daten zu sichern",
+  'guest.backup.body': "Was Sie erfasst haben, liegt nur auf diesem Gerät. Beim Erstellen des Kontos bleibt es erhalten und gehört zu Ihnen, und mit Pro können Sie die verschlüsselte Cloud-Kopie aktivieren. Bis dahin können Sie unter Einstellungen › Sicherung und Wiederherstellung eine Kopie exportieren.",
+  'guest.backup.later': "Später",
+}

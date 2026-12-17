@@ -1,6 +1,7 @@
 // src/main.jsx
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { logRejection } from './utils/errorLog.js'
 import './styles/globals.css'
 import App from './App.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
@@ -16,7 +17,6 @@ import { installViewportFit } from './core/viewportFit.js'
 import { isNativeApp } from './native/platform.js'
 import { installTextScale } from './native/textScale.js'
 import { captureIntake } from './utils/autoEntry.js'
-import { captureShare } from './utils/shareIntake.js'
 
 // Skew Protection (C-49): fija este deploy SOLO para los chunks lazy de
 // /app/assets (cookie técnica de Vercel, sin seguimiento). Vacío en local.
@@ -49,7 +49,14 @@ try { captureIntake({ location: window.location, history: window.history, storag
 // Android, o la app de Android con moyiq://share). Mismo camino: se guarda en la
 // pestaña, la URL vuelve a /app/ y el "+" se abre con el texto interpretado en
 // el dispositivo. Ver utils/shareIntake.js.
-try { captureShare({ location: window.location, history: window.history, storage: window.sessionStorage }) } catch { /* sin almacenamiento: se ignora lo compartido */ }
+// El módulo solo se descarga al llegar por /app/share (fuera del JS inicial):
+// hasta que lo guarda y limpia la URL, la app no se pinta.
+const sharing = /^\/app\/share\/?$/.test(window.location.pathname)
+const shareReady = sharing
+  ? import('./utils/shareIntake.js')
+    .then(m => m.captureShare({ location: window.location, history: window.history, storage: window.sessionStorage }))
+    .catch(logRejection('share-intake')) // sin almacenamiento: se ignora lo compartido y se pinta igual
+  : Promise.resolve()
 
 // index.html trae lang="es" fijo; hasta que AppContext/DemoContext lean los
 // ajustes, el primer pintado usa el idioma del navegador (mismo criterio que el
@@ -94,13 +101,16 @@ window.addEventListener('vite:preloadError', (event) => {
 // web y en Android no hace nada (ver native/textScale.js).
 try { installTextScale(window) } catch { /* sigue con la letra del navegador */ }
 
-createRoot(document.getElementById('root')).render(
+const renderApp = () => createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ErrorBoundary>
       <App />
     </ErrorBoundary>
   </StrictMode>
 )
+// shareReady nunca rechaza (su .catch arriba): siempre se pinta.
+if (sharing) shareReady.then(renderApp).catch(logRejection('share-render'))
+else renderApp()
 
 // App nativa (Capacitor): barras del sistema, hápticos, splash, enlaces y
 // botón atrás. Se descarga solo dentro de la app (native/bridge.js).

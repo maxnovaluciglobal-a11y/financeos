@@ -8,11 +8,16 @@
 import Sheet from './ui/Sheet.jsx'
 import { useT } from '../i18n/useT.js'
 import { leaveGuestForSignup } from '../core/guestMode.js'
+import { LateStringsGate } from '../i18n/late/strings.js'
 
 const h2 = { margin: '0 0 8px', fontFamily: 'var(--display)', fontSize: 'var(--t-title)', lineHeight: 'var(--t-title-lh)', fontWeight: 700, color: 'var(--tx)' }
 const p = { fontSize: 'var(--t-body)', color: 'var(--tm)', lineHeight: 1.55, margin: '0 0 12px' }
 
-export function GuestBackupSheet({ onClose }) {
+export function GuestBackupSheet(props) {
+  return <LateStringsGate><GuestBackupSheetInner {...props} /></LateStringsGate>
+}
+
+function GuestBackupSheetInner({ onClose }) {
   const { t } = useT()
   return (
     <Sheet open onClose={onClose} ariaLabelledby="guest-backup-title" maxWidth={460}>
@@ -26,7 +31,11 @@ export function GuestBackupSheet({ onClose }) {
   )
 }
 
-export function GuestBackupCard() {
+export function GuestBackupCard(props) {
+  return <LateStringsGate><GuestBackupCardInner {...props} /></LateStringsGate>
+}
+
+function GuestBackupCardInner() {
   const { t } = useT()
   return (
     <section aria-labelledby="guest-backup-card" data-testid="guest-backup-card"

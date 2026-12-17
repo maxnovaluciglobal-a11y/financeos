@@ -15,6 +15,14 @@ import apvEs from '../pages/APV/strings.es.js'
 import apvEn from '../pages/APV/strings.en.js'
 import apvPt from '../pages/APV/strings.pt.js'
 import apvDe from '../pages/APV/strings.de.js'
+import settingsEs from '../pages/Settings/strings.es.js'
+import settingsEn from '../pages/Settings/strings.en.js'
+import settingsPt from '../pages/Settings/strings.pt.js'
+import settingsDe from '../pages/Settings/strings.de.js'
+import lateEs from './late/strings.es.js'
+import lateEn from './late/strings.en.js'
+import latePt from './late/strings.pt.js'
+import lateDe from './late/strings.de.js'
 import guideEs from './guide/strings.es.js'
 import guideEn from './guide/strings.en.js'
 import guidePt from './guide/strings.pt.js'
@@ -55,6 +63,8 @@ import helpDe from './help/strings.de.js'
 export const SECTION_DICTS = {
   invest: { es: investEs, en: investEn, pt: investPt, de: investDe },
   apv: { es: apvEs, en: apvEn, pt: apvPt, de: apvDe },
+  settings: { es: settingsEs, en: settingsEn, pt: settingsPt, de: settingsDe },
+  late: { es: lateEs, en: lateEn, pt: latePt, de: lateDe },
   guide: { es: guideEs, en: guideEn, pt: guidePt, de: guideDe },
   extras: { es: extrasEs, en: extrasEn, pt: extrasPt, de: extrasDe },
   ahead: { es: aheadEs, en: aheadEn, pt: aheadPt, de: aheadDe },

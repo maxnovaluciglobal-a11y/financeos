@@ -3,36 +3,19 @@
 // con dos opciones: hasta mañana o por una semana. Lo pospuesto se guarda en
 // este dispositivo (utils/snooze.js) y se puede deshacer desde el aviso.
 // Los pagos vencidos no llevan este botón.
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
 import { AlarmClock } from 'lucide-react'
 import Sheet from './ui/Sheet.jsx'
-import { useApp } from '../context/AppContext.jsx'
 import { useT } from '../i18n/useT.js'
-import { loadSnoozes, saveSnoozes, snoozeUntil, withSnooze, isSnoozed } from '../utils/snooze.js'
 import s from './snoozeButton.module.css'
+import { LateStringsGate } from '../i18n/late/strings.js'
 
-/** Estado de lo pospuesto + acciones con aviso y "Deshacer". */
-export function useSnoozes() {
-  const app = useApp()
-  const { t } = useT()
-  const [map, setMap] = useState(loadSnoozes)
-  const apply = useCallback((keys, until) => {
-    setMap(prev => {
-      const next = withSnooze(prev, keys, until)
-      saveSnoozes(next)
-      return next
-    })
-  }, [])
-  const snooze = useCallback((keys, option) => {
-    apply(keys, snoozeUntil(option))
-    app?.showToast?.(t(option === 'week' ? 'snooze.done.week' : 'snooze.done.tomorrow'), 'ok',
-      { label: t('common.undo'), onAction: () => apply(keys, null) })
-  }, [apply, app, t])
-  const snoozed = useCallback((key) => isSnoozed(map, key), [map])
-  return { snoozed, snooze }
+
+export default function SnoozeButton(props) {
+  return <LateStringsGate><SnoozeButtonInner {...props} /></LateStringsGate>
 }
 
-export default function SnoozeButton({ title, onSnooze, className }) {
+function SnoozeButtonInner({ title, onSnooze, className }) {
   const { t } = useT()
   const [open, setOpen] = useState(false)
   const pick = (option) => { setOpen(false); onSnooze?.(option) }

@@ -5,7 +5,7 @@
 // aviso se descarta con la X (por clave: el mes o la fecha, así vuelve cuando
 // corresponde). Respeta los tipos apagados en Ajustes › Notificaciones y
 // "Ocultar montos".
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import { CalendarClock, ChartPie, Wallet, BadgeDollarSign, X } from 'lucide-react'
 import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
@@ -13,7 +13,8 @@ import { fmtMoney, currencySymbol, catName } from '../../utils/index.js'
 import { ExtrasStringsGate } from '../../extras/strings.js'
 import { planLocalAlerts, alertPrefs, alertText } from '../../core/localAlerts/plan.js'
 import { focusAfter } from '../../utils/focusAfter.js'
-import SnoozeButton, { useSnoozes } from '../../components/SnoozeButton.jsx'
+import { useSnoozes } from '../../components/useSnoozes.js'
+const SnoozeButton = lazy(() => import('../../components/SnoozeButton.jsx'))
 import s from './localAlertsCard.module.css'
 
 export const SEEN_KEY = 'fos_local_alerts_seen'
@@ -124,7 +125,7 @@ function Card({ setPage, onBudgetShown, budgetCats = null, skip = null }) {
                   <span className={s.body}>{a.body}</span>
                 </span>
               </Main>
-              <SnoozeButton title={a.title} className={s.snooze} onSnooze={(option) => snooze(a.keys, option)} />
+              <Suspense fallback={null}><SnoozeButton title={a.title} className={s.snooze} onSnooze={(option) => snooze(a.keys, option)} /></Suspense>
               <button type="button" className={s.close} data-dismiss="" onClick={() => dismiss(a.keys, i)} aria-label={t('la.banner.dismiss', { title: a.title })}>
                 <X size={16} strokeWidth={1.8} aria-hidden="true" />
               </button>

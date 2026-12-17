@@ -2,10 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { es } from '../../i18n/es.js'
-import { en } from '../../i18n/en.js'
-import { pt } from '../../i18n/pt.js'
-import { de } from '../../i18n/de.js'
+// Diccionario principal + secciones diferidas (Ajustes lleva las suyas: strings.js).
+import { es, en, pt, de } from '../../i18n/withSections.js'
 import { interpolate } from '../../i18n/translate.js'
 import {
   SETTINGS_SECTIONS, SETTINGS_GROUPS, GROUP_IDS, CONTROL_MAP, searchSettings,

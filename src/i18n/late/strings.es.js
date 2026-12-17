@@ -1,0 +1,13 @@
+// Textos de piezas que se cargan aparte (fuera del JS inicial, scripts/bundleBudget.js):
+// «Probar sin cuenta», respaldo de la cuenta y «Posponer». Ver late/strings.js.
+export default {
+  'snooze.action': "Posponer",
+  'snooze.aria': "Posponer: {title}",
+  'snooze.title': "Posponer aviso",
+  'snooze.tomorrow': "Hasta mañana",
+  'snooze.week': "Por una semana",
+  'snooze.note': "Se guarda solo en este dispositivo. Los pagos vencidos no se posponen.",
+  'guest.backup.title': "Crea tu cuenta para respaldar tus datos",
+  'guest.backup.body': "Lo que anotaste está solo en este dispositivo. Al crear la cuenta se conserva y queda asociado a ti, y puedes activar la copia cifrada en la nube con Pro. Mientras tanto, puedes exportar una copia en Ajustes › Respaldo y restauración.",
+  'guest.backup.later': "Más tarde",
+}

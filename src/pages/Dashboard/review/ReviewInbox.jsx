@@ -6,7 +6,7 @@
 // (tocar la fila). "Revisar todo" abre la lista completa. Sin pendientes no se
 // muestra nada: no hay un "Todo al día" que ocupe lugar.
 // Lo pesado (las hojas) vive en ReviewSheets.jsx y se carga al tocar.
-import SnoozeButton, { useSnoozes } from '../../../components/SnoozeButton.jsx'
+import { useSnoozes } from '../../../components/useSnoozes.js'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { Check, ChevronDown } from 'lucide-react'
 import { useApp } from '../../../context/AppContext.jsx'
@@ -22,6 +22,7 @@ import { prefsOf, nameFor } from '../../../utils/categoryPrefs.js'
 import { logRejection } from '../../../utils/errorLog.js'
 import { CategoryStringsGate } from '../../../i18n/categories/index.js'
 import s from './review.module.css'
+const SnoozeButton = lazy(() => import('../../../components/SnoozeButton.jsx'))
 
 const CategorySheet = lazy(() => import('./ReviewSheets.jsx').then(m => ({ default: m.CategorySheet })))
 const ReviewAllSheet = lazy(() => import('./ReviewSheets.jsx').then(m => ({ default: m.ReviewAllSheet })))
@@ -160,7 +161,7 @@ function ReviewInboxBody({ sym, compact = false }) {
               </h3>
               <span className={s.headEnd}>
                 <button type="button" className={s.all} onClick={() => openAll(true)} aria-haspopup="dialog">{t('review.all')}</button>
-                <SnoozeButton title={t(n === 1 ? 'review.countOne' : 'review.countMany', { n })} onSnooze={(option) => snooze([REVIEW_SNOOZE_KEY], option)} />
+                <Suspense fallback={null}><SnoozeButton title={t(n === 1 ? 'review.countOne' : 'review.countMany', { n })} onSnooze={(option) => snooze([REVIEW_SNOOZE_KEY], option)} /></Suspense>
               </span>
             </div>
           )}

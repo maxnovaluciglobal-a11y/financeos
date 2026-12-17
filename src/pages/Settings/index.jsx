@@ -34,6 +34,7 @@ import { Setting } from './settingsUi.jsx'
 // Mismas filas que el Menú (patrón rial ya aprobado): grupo con título, lista
 // en una superficie, fila de ≥ 52 px con ícono, texto y chevron.
 import m from '../More/more.module.css'
+import { SettingsStringsGate } from './strings.js'
 import { SETTINGS_SECTIONS, SETTINGS_GROUPS, groupById, searchSettings, subFromState, withSub, takePendingSub } from './settingsIndex.js'
 import { settingsSubFromSearch, initialSearch } from '../../utils/deepLink.js'
 import { announceSubBack } from '../../components/layout/pageStack.js'
@@ -59,7 +60,11 @@ const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.
 
 // setPage: el go de usePageStack (App.jsx); Ajustes › Inversiones lo usa para
 // llevar a Planificar, Siguiendo › Alertas, Portafolio o Privacidad.
-export default function Settings({ setPage } = {}) {
+export default function Settings(props) {
+  return <SettingsStringsGate><SettingsScreen {...props} /></SettingsStringsGate>
+}
+
+function SettingsScreen({ setPage } = {}) {
   const { t, lang } = useT()
   const { settings: appSettings } = useApp() || {}
   const isDemo = typeof window !== 'undefined' && window.location.search.includes('demo=true')
