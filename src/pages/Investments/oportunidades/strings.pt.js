@@ -137,7 +137,7 @@ export default {
   'opp.tbl.colN': "{n} d",
   'opp.tbl.colToday': "Hoje",
   'opp.tbl.colTodayFull': "Valor de hoje: tramos com o preço igual ou abaixo da média (US$)",
-  'opp.tbl.wait': "aguarda",
+  'opp.tbl.wait': "nenhuma faixa marcada hoje",
   'opp.tbl.legend': "✓ preço igual ou abaixo dessa média · % = quanto está acima · — sem média",
   'opp.tbl.legendRsi': "✓ em âmbar: o RSI está fora de 30–45",
   'opp.tbl.legendToday': "«Hoje», em US$",

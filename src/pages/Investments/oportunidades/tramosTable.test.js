@@ -103,11 +103,11 @@ describe('TramosTable: una tabla, una fila por activo', () => {
     expect(text(cellOf({ st: 'wait', dist: 0.25 }, t, fmt).sr)).toBe('25 % sobre la media')
     expect(cellOf({ st: 'wait', dist: 0.062 }, tOf(en), fmt).mark).toBe('+6%')
   })
-  it('columna "Hoy": lo de hoy de cada activo, "espera" si ningún tramo se marca, "—" fuera del reparto', () => {
+  it('columna "Hoy": lo de hoy de cada activo, "—" neutro si ningún tramo se marca, "—" fuera del reparto', () => {
     const rowA = plan.rows.find(r => r.t === 'A')
     expect(rowA.today).toBe(2250)
     expect(html).toMatch(new RegExp(`<td class="[^"]*ttToday[^"]*" data-st="hit">${shortAmount(2250).replace('.', '\\.')}</td>`))
-    const waitCells = html.match(new RegExp(`data-st="wait">${es['opp.tbl.wait']}</td>`, 'g')) || []
+    const waitCells = html.match(new RegExp(`data-st="wait"><span aria-hidden="true">—</span><span class="sr-only">${es['opp.tbl.wait']}</span></td>`, 'g')) || []
     expect(waitCells.length).toBe(2) // B (sobre todas) y C (frenado por RSI)
     const p = planCapital({ amount: 1000, alloc: [{ t: 'A', p: 100 }], readings, rsiRule: true })
     const out = render({ plan: p })

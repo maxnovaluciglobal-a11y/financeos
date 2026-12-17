@@ -13,11 +13,25 @@
 // (core/db: reconcileRecurringSources, una sola transacción), AppContext
 // después de cada cambio de suscripción/deuda, y el demo.
 
-import { addDays, amountAt, monthBounds, monthOf, parseYMD, withAmountFrom } from './recurring.js'
+import { addDays, amountAt, isOverdue, monthBounds, monthOf, parseYMD, withAmountFrom } from './recurring.js'
 import { isOwed } from './debtDirection.js'
 
 export const subRuleId = (subId) => `rs-${subId}`
 export const debtRuleId = (debtId) => `rd-${debtId}`
+
+// "Próximo pago" de una deuda (F-04, revisión 17-dic-2026): si la cuota del mes
+// quedó vencida sin confirmar, es esa ("Pendiente desde el 5 dic") y no la
+// fecha guardada del mes siguiente; sin cuota vencida, la fecha guardada.
+// `plan` = monthPlan del mes en curso. Devuelve { date, overdue } o null.
+/** @param {any} debt @param {{ plan?: any[], today: string }} opts */
+export function debtDueInfo(debt, { plan = [], today }) {
+  const id = debtRuleId(debt?.id)
+  const late = (Array.isArray(plan) ? plan : [])
+    .filter(o => o && o.ruleId === id && isOverdue(o, today))
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)))[0]
+  if (late) return { date: late.date, overdue: true }
+  return debt?.dueDate ? { date: debt.dueDate, overdue: false } : null
+}
 
 // Categoría de gasto (CATS_EXPENSE) para cada categoría de suscripción: al
 // confirmar el cobro se crea un gasto real y tiene que caer en un presupuesto.

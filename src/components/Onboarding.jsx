@@ -33,6 +33,8 @@ import { logRejection } from '../utils/errorLog.js'
 import QuickAddForm from './QuickAddForm.jsx'
 import { newAccountModules, setModule } from '../utils/modules.js'
 import SheetSelect from './ui/SheetSelect.jsx'
+import { NEXT_PAGE, PAGE_LABEL } from './onboardingNext.js'
+import { tagSample } from '../utils/sampleData.js'
 
 const TOTAL = 3
 // Autónimos: el nombre de cada idioma en su propio idioma, igual en las 4 interfaces.
@@ -42,9 +44,6 @@ const LANGUAGES = [
   { code: 'pt', name: 'Português' },
   { code: 'de', name: 'Deutsch' },
 ]
-// Página a la que lleva cada factor del IQ Score en "siguiente paso sugerido"
-const NEXT_PAGE = { cashFlow: 'income', emergencyCushion: 'goals', debtLoad: 'debts', goalsProgress: 'goals', enjoyMargin: 'budgets', dataConsistency: 'movements' }
-const PAGE_LABEL = { income: 'nav.income', goals: 'nav.goals', debts: 'nav.debts', movements: 'nav.expenses' }
 
 // ── Progreso en localStorage ────────────────────────────────────────────────
 // Mismo prefijo `fos_` y misma clave que antes. La app es single-user por
@@ -242,7 +241,9 @@ export default function Onboarding({ onComplete }) {
   async function loadDemoData() {
     setBusy(true)
     try {
-      const s = buildSeed()
+      // Marcados como ejemplo (C-13): Ajustes › Datos y respaldo › "Quitar datos
+      // de ejemplo" los borra después sin tocar lo que cargue la persona.
+      const s = tagSample(buildSeed())
       await Promise.all([
         ...s.incomes.map(r  => dbAdd('incomes',  r)),
         ...s.expenses.map(r => dbAdd('expenses', r)),

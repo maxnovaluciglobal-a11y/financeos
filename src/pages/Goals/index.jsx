@@ -16,7 +16,7 @@ import { fixedBuckets, draftFromTemplate, buildGoal, applyContribution, toFullFo
 import { FixedBuckets, TemplateGrid, GoalFlowSheet, ContributionSheet, InvestOverlapNote, GOAL_ICONS } from './GoalSheets.jsx'
 import { listedGoals } from './goalList.js'
 import Sheet from '../../components/ui/Sheet.jsx'
-import { goalStatuses, paceBudget } from './goalStatus.js'
+import { monthGoalStatuses } from './goalStatus.js'
 import { generateGoalSuggestions, totalMonthlyContribution } from '../../utils/goalSuggestions.js'
 import { projectEndOfMonth } from '../../utils/projection.js'
 import { monthLeft } from '../../utils/monthLeft.js'
@@ -90,9 +90,9 @@ export default function Goals() {
   // Estado por ritmo, no por porcentaje (UI-Q5): "A tiempo" / "Atrasada".
   // El ritmo suma de vuelta lo ya apartado a metas (paceBudget): aportar no
   // puede volver "Atrasada" una meta. La caja "Te queda" sigue en month.left.
-  const paceAvailable = paceBudget(month)
-  const statuses = useMemo(() => goalStatuses(goals, { activeMonth, available: paceAvailable }),
-    [goals, activeMonth, paceAvailable])
+  // D-07: la misma función que Modo Profesional, Diagnóstico y el IQ Score.
+  const statuses = useMemo(() => monthGoalStatuses({ goals, incomes, expenses, setAsides, plan, activeMonth, today: todayIso }).statuses,
+    [goals, incomes, expenses, setAsides, plan, activeMonth, todayIso])
 
   function openSuggestions() {
     // Gasto mensual = promedio (emergencyBase), no lo registrado a mitad de mes:

@@ -27,8 +27,7 @@ import Donut from '../../../components/charts/Donut.jsx'
 import InvestHero, { HeroActions } from '../hub/InvestHero.jsx'
 import Money from '../../../components/Money.jsx'
 import SheetSelect from '../../../components/ui/SheetSelect.jsx'
-import { allocation, concentrationAlternative } from '../../../utils/investPositions.js'
-import { isFractional } from '../../../utils/investPlan.js'
+import { allocation } from '../../../utils/investPositions.js'
 import { driftHint, rebalanceBase } from '../../../utils/investRebalance.js'
 import { capitalLine, priceSources, riskShare } from './view.js'
 import { parseInput, toneOf } from './format.js'
@@ -183,9 +182,9 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
   const src = priceSources(rows, pb.market.quotes, { demo: demo && pb.market.sample !== false })
   const foreign = rows.some(r => r.ccy && r.ccy !== 'USD')
   const top = totals.top
-  const topRow = top ? rows.find(r => r.t === top.t) : null
-  const alt = topRow && top.weight * 100 > totals.limit ? concentrationAlternative(topRow.priceUsd, rows.filter(r => r.t === top.t).reduce((a, r) => a + r.sh, 0), totals.value, totals.limit, { fractional: isFractional(top.t) || topRow.type === 'Crypto' }) : null
-  const altText = !alt ? '' : alt.none ? t('pf.band.altNone') : t(unitKey('pf.band.alt', alt.units), { units: fmt.units(alt.units), p: fmt.pct(alt.weight, { decimals: 1 }) })
+  // Sobre tu límite (I-08, 17-dic-2026): solo el dato ("VOO pesa 52,8 %, tu
+  // límite es 25 %"). Ya no se dice con cuántas unidades "quedaría" dentro:
+  // se leía como "vende N" y además usaba el total de hoy sin cambios.
   const busy = pb.phase === 'loading' || pb.market.phase === 'loading' || pb.market.phase === 'refreshing' || pb.phase === 'refreshing'
 
   if (pb.phase === 'loading') return frame({ children: <p className={s.note} role="status">{t('pf.loading')}</p> })
@@ -276,7 +275,6 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
           {over && <AlertTriangle size={14} strokeWidth={2.4} aria-hidden="true" />}
           <span>
             {t(over ? 'pf.hero.topOver' : 'pf.hero.top', { t: top.t, p: fmt.pct(top.weight, { decimals: 1 }), limit: totals.limit })}
-            {over && altText ? ` ${altText}` : ''}
             {showStop && <> · {t('pf.band.risk')}: <Money>{fmt.money(totals.risk > 0 ? -totals.risk : 0)}</Money>{share ? ` (${t(share.onCapital ? 'pf.band.riskOfCapital' : 'pf.band.riskOfValue', { p: fmt.pct(share.pct, { decimals: 1 }) })})` : ''}{totals.estimated ? `, ${t('pf.band.riskEstimated')}` : totals.noStop > 0 ? `, ${t(totals.noStop === 1 ? 'pf.band.noStop.one' : 'pf.band.noStop.many', { n: totals.noStop })}` : ''}</>}
           </span>
         </>

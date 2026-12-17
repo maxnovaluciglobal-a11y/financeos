@@ -9,6 +9,7 @@
   padding: 18px 18px 16px; border-radius: 20px;
   background: var(--gr-impulso); color: var(--on-grad-text);
   box-shadow: var(--sh-2);
+  --focus: var(--on-grad-text); /* anillo de foco blanco sobre morado (A-03b) */
 }
 .heroTop { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
 .heroLabel { font-size: var(--t-subhead); font-weight: 600; color: var(--on-grad-text-2); }
@@ -97,6 +98,7 @@
   display: flex; flex-direction: column; gap: 14px;
   padding: 22px 18px 18px; border-radius: 20px;
   background: var(--gr-impulso); color: var(--on-grad-text); box-shadow: var(--sh-2);
+  --focus: var(--on-grad-text); /* anillo de foco blanco sobre morado (A-03b) */
 }
 .gateIcon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--on-grad-chip); color: var(--on-grad-accent); }
 .gateTitle { margin: 0; font-family: var(--display); font-size: var(--t-title); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }

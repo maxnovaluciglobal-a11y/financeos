@@ -449,7 +449,7 @@
     transition: background-color var(--dur) var(--ease), transform var(--dur-press) var(--ease-out);
   }
   .backBtn:active { background: var(--sur2); transform: scale(.97); }
-  .backBtn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  .backBtn:focus-visible { outline: 2px solid var(--focus, var(--color-focus)); outline-offset: 2px; }
   .backLbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* Con el título compacto a la vista el atrás queda solo con el chevron (como
      iOS cuando no entran los dos): con letra grande el rótulo "Movimientos"
@@ -473,6 +473,8 @@
 @media (max-width: 700px) {
   :global(:root[data-scene="on"]:not([data-title-compact="1"])) .topbar .amountsBtn,
   :global(:root[data-scene="on"]:not([data-title-compact="1"])) .backBtn { color: var(--on-grad-text); }
+  /* A-01/A-03b: el anillo de foco de la cabecera sobre la escena, en lima (no morado sobre morado). */
+  :global(:root[data-scene="on"]:not([data-title-compact="1"])) .topbar { --focus: var(--on-grad-accent); }
   :global(:root[data-scene="on"]:not([data-title-compact="1"])) .navBg { background: var(--impulso-0); border-bottom-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
   /* Sobre el morado, la barra compacta va opaca: el contenido no se trasluce. */
   :global(:root[data-scene="on"][data-title-compact="1"]) .navBg { background: var(--color-surface-raised); }

@@ -65,7 +65,7 @@ import { useInvestView } from './esencial/useInvestView.js'
 import { shows } from '../../utils/investView.js'
 import AlertSheet from './follow/AlertSheet.jsx'
 import { useFollowT } from './follow/dict.js'
-import { demoAlertList, demoSaveAlert } from './follow/useFollowData.js'
+import { announceFollow, demoAlertList, demoSaveAlert, demoSetFollow } from './follow/useFollowData.js'
 import { pushResultText, usePushOffer } from './follow/shared.js'
 import hub from './hub/hub.module.css'
 import s from './asset/asset.module.css'
@@ -225,13 +225,16 @@ function InvestAssetPage({ setPage }) {
   // ── Acciones ──
   async function toggleFollow() {
     if (demo) {
-      d.setWatch(w => ({ ...w, data: followed ? (w.data || []).filter(x => x !== ticker) : [...(w.data || []), ticker] }))
+      // Misma memoria que Mercado › Mi lista (P-07): la ficha y la lista no se contradicen.
+      d.setWatch(w => ({ ...w, phase: 'ready', data: [...demoSetFollow(ticker, !followed)] }))
+      announceFollow(ticker, !followed)
       toast(t('asset.err.demo'))
       return
     }
     const r = followed ? await investData.removeWatch(ticker) : await investData.addWatch(ticker)
     if (!r.ok) { toast(t(errorKey(r.error)), 'error'); return }
     d.setWatch(w => ({ phase: 'ready', data: followed ? (w.data || []).filter(x => x !== ticker) : [...new Set([...(w.data || []), ticker])] }))
+    announceFollow(ticker, !followed)
     toast(t(followed ? 'asset.follow.removed' : 'asset.follow.added', { t: ticker }))
   }
 

@@ -16,7 +16,8 @@ import { demoMarketApi } from '../../../demo/demoMarketApi.js'
 import { investData } from '../../../core/investData.js'
 import { decimalsFor } from '../../../utils/investValuation.js'
 import { fmtAmount, fmtPct } from '../../../utils/index.js'
-import { POPULAR, SEARCH_TICKER_RE, searchMatches } from './tickerSearch.js'
+import { SEARCH_TICKER_RE, defaultPick, searchMatches } from './tickerSearch.js'
+import { SEARCH_UNIVERSE } from '../follow/assetInfo.js'
 import s from './hub.module.css'
 
 export function priceText(q) {
@@ -54,12 +55,13 @@ export default function TickerSearch({ onOpen, demo = false, demoTickers = [], f
   const groups = useMemo(() => [
     { key: 'portfolio', items: mine.portfolio },
     { key: 'watch', items: mine.watch },
-    { key: 'popular', items: POPULAR },
+    { key: 'popular', items: SEARCH_UNIVERSE },
   ], [mine])
   const results = useMemo(() => searchMatches(query, groups), [query, groups])
   const typed = query.trim().toUpperCase()
   const invalid = typed.length > 0 && !SEARCH_TICKER_RE.test(typed) && results.length === 0
-  const target = active >= 0 ? results[active]?.t : (SEARCH_TICKER_RE.test(typed) ? typed : null)
+  // Sin fila elegida: el símbolo escrito o, si se escribió un nombre, el primer resultado (I-12).
+  const target = active >= 0 ? results[active]?.t : defaultPick(query, results)
 
   // Vista previa con espera corta: no se pide nada mientras se escribe.
   useEffect(() => {
@@ -84,7 +86,7 @@ export default function TickerSearch({ onOpen, demo = false, demoTickers = [], f
     else if (e.key === 'Enter') {
       e.preventDefault()
       if (active >= 0 && results[active]) choose(results[active].t)
-      else if (SEARCH_TICKER_RE.test(typed)) choose(typed)
+      else choose(defaultPick(query, results))
     } else if (e.key === 'Escape') {
       if (query) { setQuery(''); setActive(-1) } else { setOpen(false); onClose?.() }
     }

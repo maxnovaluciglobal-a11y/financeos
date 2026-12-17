@@ -15,6 +15,7 @@ import {
   reconcileRecurringSources, confirmOccurrencesInDb,
 } from '../core/db/index.js'
 import { uid, buildSeed, setMoneyLocale, setDateLocale, localDateStr, catName, recurrenceLabel, methodLabel, currentMonth } from '../utils/index.js'
+import { tagSample, withoutSampleFlag, sampleIdsByStore } from '../utils/sampleData.js'
 import { dueAutoConfirmations, ruleFromRecord, withAmountFrom, ruleAfterLinkedRecord } from '../utils/recurring.js'
 import { monthAdvance } from '../utils/monthAdvance.js'
 import { markLocalChange, pullAndApplyIfNewer, isSyncEnabled, setSyncEnabled, initialSync, pushNow, syncRequirement, setupPassphrase, unlockWithPassphrase, syncStatus, onSyncStatus } from '../core/sync.js'
@@ -361,6 +362,8 @@ export function AppProvider({ children }) {
   }, [showToast, tr])
 
   const updateIncome = useCallback(async (item) => {
+    // Editado por la persona: si era de ejemplo, ya es suyo (utils/sampleData.js).
+    item = withoutSampleFlag(item)
     try {
       await dbAdd('incomes', item)
       dispatch({ type: 'UPDATE_INCOME', item })
@@ -396,6 +399,8 @@ export function AppProvider({ children }) {
   }, [showToast, tr])
 
   const updateExpense = useCallback(async (item) => {
+    // Editado por la persona: si era de ejemplo, ya es suyo (utils/sampleData.js).
+    item = withoutSampleFlag(item)
     try {
       await dbAdd('expenses', item)
       dispatch({ type: 'UPDATE_EXPENSE', item })
@@ -427,6 +432,8 @@ export function AppProvider({ children }) {
   }, [showToast, tr])
 
   const updateBudget = useCallback(async (item) => {
+    // Editado por la persona: si era de ejemplo, ya es suyo (utils/sampleData.js).
+    item = withoutSampleFlag(item)
     try {
       await dbAdd('budgets', item)
       dispatch({ type: 'UPDATE_BUDGET', item })
@@ -460,6 +467,8 @@ export function AppProvider({ children }) {
   }, [showToast, tr, syncSources])
 
   const updateDebt = useCallback(async (item) => {
+    // Editado por la persona: si era de ejemplo, ya es suyo (utils/sampleData.js).
+    item = withoutSampleFlag(item)
     try {
       await dbAdd('debts', item)
       dispatch({ type: 'UPDATE_DEBT', item })
@@ -492,6 +501,8 @@ export function AppProvider({ children }) {
   }, [showToast, tr])
 
   const updateGoal = useCallback(async (item) => {
+    // Editado por la persona: si era de ejemplo, ya es suyo (utils/sampleData.js).
+    item = withoutSampleFlag(item)
     try {
       await dbAdd('goals', item)
       dispatch({ type: 'UPDATE_GOAL', item })
@@ -577,7 +588,8 @@ export function AppProvider({ children }) {
     try {
       await clearAllData()
       const seeds = {
-        ...buildSeed(),
+        // Marcados como ejemplo: "Quitar datos de ejemplo" los saca después (C-14).
+        ...tagSample(buildSeed()),
         // clearAllData() ya vació subscriptions/importBatches en IndexedDB;
         // sin limpiarlos también acá quedan huérfanos en el estado en memoria
         // hasta el próximo reload.
@@ -597,6 +609,22 @@ export function AppProvider({ children }) {
       showToast(tr('toast.demoError'), 'error')
     }
   }, [showToast, tr])
+
+  // "Quitar datos de ejemplo" (C-13): borra solo los registros marcados como
+  // ejemplo (utils/sampleData.js), de la base y de la vista; lo que cargó la
+  // persona queda igual.
+  const removeSampleData = useCallback(async () => {
+    try {
+      const all = {}
+      await Promise.all(['incomes', 'expenses', 'budgets', 'debts', 'goals'].map(async (store) => { all[store] = await dbGetAll(store) }))
+      const ids = sampleIdsByStore(all)
+      await Promise.all(Object.entries(ids).flatMap(([store, list]) => list.map(id => dbDelete(store, id))))
+      await rehydrate()
+      showToast(tr('toast.sampleRemoved'), 'ok')
+    } catch (e) {
+      showToast(tr('toast.sampleRemoveError'), 'error')
+    }
+  }, [showToast, tr, rehydrate])
 
   // FIX: BOM UTF-8 (\uFEFF) para que Excel Windows muestre acentos correctamente
   const exportCSV = useCallback(async () => {
@@ -815,7 +843,7 @@ export function AppProvider({ children }) {
       addSubscription, deleteSubscription, updateSubscription,
     saveRule, confirmOccurrences, skipOccurrence, setRuleAmountFrom, addWithRule,
     updateSettings,
-    clearAll,   loadDemo,
+    clearAll,   loadDemo, removeSampleData,
     exportData, exportCSV,  importData,
     enableSync, disableSync, syncBlocked, setSyncBlocked, syncState, runSync,
     showToast, dismissToast, deleteWithUndo,
@@ -830,7 +858,7 @@ export function AppProvider({ children }) {
     addSubscription, deleteSubscription, updateSubscription,
     saveRule, confirmOccurrences, skipOccurrence, setRuleAmountFrom, addWithRule,
     updateSettings,
-    clearAll, loadDemo,
+    clearAll, loadDemo, removeSampleData,
     exportData, exportCSV, importData,
     enableSync, disableSync, syncBlocked, setSyncBlocked, syncState, runSync,
     showToast, dismissToast, deleteWithUndo,

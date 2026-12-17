@@ -75,6 +75,7 @@
 .band {
   display: flex; flex-direction: column; gap: 2px; padding: 18px; border-radius: 20px;
   background: var(--gr-impulso); color: var(--on-grad-text); box-shadow: var(--sh-2);
+  --focus: var(--on-grad-text); /* anillo de foco blanco sobre morado (A-03b) */
   /* Contenedor para la cifra: font-size fijo para que su ch sea estable. */
   container: hoyband / inline-size; font-size: var(--t-body);
 }
@@ -293,7 +294,7 @@
 .sceneAct:focus-visible { outline: 2px solid var(--on-grad-text); outline-offset: 2px; border-radius: 12px; }
 
 /* El gráfico dentro de la escena: sin tarjeta, en blanco y lima. */
-.card[data-scene] { padding: 6px 0 0; background: transparent; border: 0; box-shadow: none; color: var(--on-grad-text); }
+.card[data-scene] { padding: 6px 0 0; background: transparent; border: 0; box-shadow: none; color: var(--on-grad-text); --focus: var(--on-grad-text); /* A-02/A-03b */ }
 .card[data-scene] .cardTitle { color: var(--on-grad-text); font-size: var(--t-subhead); }
 .card[data-scene] .muted, .card[data-scene] .pvhMeta, .card[data-scene] .pvhKeys { color: var(--on-grad-text-2); }
 .card[data-scene] .pvhValue { color: var(--on-grad-text); }

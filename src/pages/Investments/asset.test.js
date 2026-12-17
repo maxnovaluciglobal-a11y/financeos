@@ -71,3 +71,42 @@ describe('qué muestra la ficha', () => {
     expect(assetGate({ full: false, demo: true, status: 'granted', picked: 'AAPL' })).toBe('missing')
   })
 })
+
+// P-07 (17-dic-2026): seguir VTI en Descubrir y abrir su ficha mostraba
+// "+ Seguir" otra vez. La ficha y Mercado leen ahora la misma Mi lista.
+describe('ficha y Mi lista: el mismo estado de "Seguir" (P-07)', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { demoSetFollow, demoWatchList, announceFollow, WATCH_EVENT } = await import('./follow/useFollowData.js')
+  it('lo seguido en el demo queda en la lista que lee la ficha, y dejar de seguir lo saca', () => {
+    expect(demoWatchList()).not.toContain('VTI')
+    demoSetFollow('vti', true)
+    expect(demoWatchList()).toContain('VTI')
+    demoSetFollow('VTI', true)
+    expect(demoWatchList().filter(x => x === 'VTI')).toHaveLength(1)
+    demoSetFollow('VTI', false)
+    expect(demoWatchList()).not.toContain('VTI')
+    // Una copia: tocarla no cambia la memoria.
+    demoWatchList().push('ZZZ')
+    expect(demoWatchList()).not.toContain('ZZZ')
+  })
+  it('la ficha del demo lee esa lista (no la fija de ejemplo) y avisa a Mercado al cambiar', () => {
+    const data = readFileSync(new URL('./asset/useAssetData.js', import.meta.url), 'utf8')
+    expect(data).toMatch(/if \(demo\) setWatch\(READY\(demoWatchList\(\)\)\)/)
+    expect(data).not.toMatch(/READY\(DEMO_WATCH\)/)
+    const asset = readFileSync(new URL('./Asset.jsx', import.meta.url), 'utf8')
+    const body = asset.slice(asset.indexOf('async function toggleFollow'), asset.indexOf('async function share'))
+    expect(body).toContain('demoSetFollow(ticker, !followed)')
+    expect((body.match(/announceFollow\(ticker, !followed\)/g) || []).length).toBe(2)
+    // El botón muestra "Siguiendo" con ✓ cuando ya lo sigues.
+    expect(asset).toMatch(/followed \? t\('asset\.act\.following'\) : t\('asset\.act\.follow'\)/)
+  })
+  it('announceFollow emite el evento con el símbolo normalizado', () => {
+    const seen = []
+    const on = (e) => seen.push(e.detail)
+    globalThis.window ??= new EventTarget()
+    window.addEventListener(WATCH_EVENT, on)
+    announceFollow(' vti ', true)
+    window.removeEventListener(WATCH_EVENT, on)
+    expect(seen).toEqual([{ ticker: 'VTI', on: true }])
+  })
+})

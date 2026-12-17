@@ -102,15 +102,18 @@ export const ONE_OFF_SOURCES = ['capital', 'cash']
 export const showsProjection = (source) => !ONE_OFF_SOURCES.includes(source)
 
 export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, onSavePlan, onDeposit, onTab, onGoOpp = null, arriveUsd = null,
-  v3 = false, stagger = false, onStagger = null, renderStagger = null, onGoTargets = null, focusAmount = false, arriveFree = false }) {
+  v3 = false, stagger = false, onStagger = null, renderStagger = null, onGoTargets = null, focusAmount = false, arriveFree = false, arriveCash = false }) {
   const { m } = useMoney()
   const amountRef = useRef(null)
   // Lo libre del capital que trae Resumen (arriveFree) ya llega fijado desde
   // el primer render (antes lo ponía el efecto de montaje, que sigue igual).
   const arrivesFree = arriveFree && arriveUsd > 0 && !seed
-  const [monthly, setMonthly] = useState(() => (arrivesFree ? String(arriveUsd) : ''))
+  // "Repartir lo sin invertir" (Resumen) trae tu efectivo: origen 'cash', no
+  // un aporte del mes ni un depósito nuevo (I-05).
+  const arrivesCash = !arrivesFree && arriveCash && arriveUsd > 0 && !seed
+  const [monthly, setMonthly] = useState(() => (arrivesFree || arrivesCash ? String(arriveUsd) : ''))
   const [amountErr, setAmountErr] = useState(null)
-  const [source, setSource] = useState(() => (arrivesFree ? 'capital' : null)) // 'month' | 'capital' | 'cash' | null
+  const [source, setSource] = useState(() => (arrivesFree ? 'capital' : arrivesCash ? 'cash' : null)) // 'month' | 'capital' | 'cash' | null
   const [cad, setCad] = useState('monthly')
   const [alloc, setAlloc] = useState([])
   const [add, setAdd] = useState({ t: '', p: '', err: null })
@@ -122,7 +125,7 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
   // ejemplo no se guarda: solo viaja así).
   // Fase 3: "Repartir US$… libres de tu capital" (Tus reglas hoy) trae lo
   // libre del capital, no el aporte del mes (arriveFree).
-  const [monthAporte, setMonthAporte] = useState(() => (arriveFree ? null : arriveUsd) || readAporte(readKey))
+  const [monthAporte, setMonthAporte] = useState(() => (arriveCash ? null : (arriveFree ? null : arriveUsd) || readAporte(readKey)))
   const [projOpen, setProjOpen] = useState(false)
   // Vista única: los controles del reparto, plegados detrás de "Cambiar".
   const [allocOpen, setAllocOpen] = useState(false)
@@ -136,6 +139,7 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
   // Al entrar, si llegó un aporte desde Resumen y no hay monto escrito, se usa.
   useEffect(() => {
     if (arriveFree && arriveUsd > 0 && !seed) { setMonthly(String(arriveUsd)); setSource('capital'); return }
+    if (arriveCash && arriveUsd > 0 && !seed) { setMonthly(String(arriveUsd)); setSource('cash'); return }
     if (monthAporte && monthly === '' && !seed) { setMonthly(String(monthAporte)); setSource('month') }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps -- solo al montar
 
@@ -331,7 +335,8 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
           <div className={s.row}>
             <button type="button" className={`${s.btn} ${s.btnPrimary}`} disabled={!!saveBlock} aria-describedby={saveBlock ? 'plan-ap-save-block' : undefined} onClick={() => onSavePlan(planInput)}>{editing ? t('plan.pl.update') : t('plan.ap.savePlan')}</button>
             {editing && <button type="button" className={s.btn} disabled={!!saveBlock} aria-describedby={saveBlock ? 'plan-ap-save-block' : undefined} onClick={() => onSavePlan(planInput, { asNew: true })}>{t('plan.pl.saveNew')}</button>}
-            <button type="button" className={s.btn} onClick={() => onDeposit({ type: 'deposit', amount: String(amount), currency: 'USD', source: source === 'month' ? 'moyiq' : null })}>{t('plan.ap.deposit')}</button>
+            {/* Tu efectivo ya está depositado: registrarlo otra vez lo contaría dos veces (I-05). */}
+            {source !== 'cash' && <button type="button" className={s.btn} onClick={() => onDeposit({ type: 'deposit', amount: String(amount), currency: 'USD', source: source === 'month' ? 'moyiq' : null })}>{t('plan.ap.deposit')}</button>}
           </div>
         )}
         {split.ok && saveBlock && <p id="plan-ap-save-block" className={s.error}>{t(`plan.ap.saveBlock.${saveBlock}`)}</p>}

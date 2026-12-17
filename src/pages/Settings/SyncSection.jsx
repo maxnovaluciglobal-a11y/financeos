@@ -16,6 +16,10 @@ import {
   unlockWithPassphrase, pullAndApplyIfNewer, lastSyncTime,
 } from '../../core/sync.js'
 import PreSyncRestore from './PreSyncRestore.jsx'
+import TrialStartButton from '../../components/ui/TrialStartButton.jsx'
+import { useProTrial } from '../../core/proTrial.js'
+import { isNativeApp } from '../../native/platform.js'
+import config from '../../config.js'
 import { syncStatusKey } from './syncStatusText.js'
 import { MIN_PASSPHRASE_LENGTH, normalizePassphrase } from '../../utils/syncCrypto.js'
 
@@ -82,6 +86,7 @@ export default function SyncSection() {
   const refresh = () => setTick((n) => n + 1)
 
   const available = syncAvailable()
+  const trial = useProTrial()
   const hasKey = !!getLicenseKey()
   const rawLicense = hasKey && !isLicenseHash(getLicenseKey())
   const mode = syncMode()
@@ -155,7 +160,19 @@ export default function SyncSection() {
 
   function toggleOff() { disableSync(); setOn(false); setMigrating(false); setNeed(null); refresh() }
 
-  if (!hasKey) return <div style={sub}>{t('settings.sync.noLicense')}</div>
+  // Sin clave = Starter (C-20, 17-dic-2026): antes decía "requiere una licencia
+  // activa. Activa tu clave", el lenguaje del pago único. Ahora: es de Pro y, en
+  // la web, si la cuenta todavía puede, la prueba sin tarjeta acá mismo. En la
+  // app de tienda queda su variante @native, sin prueba (NAT-1).
+  if (!hasKey) {
+    const canTrial = !isNativeApp() && config.pricing.noCardTrial === true && trial.status?.eligible === true
+    return (
+      <div>
+        <div style={sub}>{t('settings.sync.noLicense')}{canTrial ? ` ${t('settings.sync.trialHint', { days: config.pricing.trialDays })}` : ''}</div>
+        {canTrial && <div style={{ maxWidth: 360, marginTop: 10 }}><TrialStartButton className="fos-btn-secondary" source="sync" /></div>}
+      </div>
+    )
+  }
   if (!available) return <div style={sub}>{t('settings.sync.unavailable')}</div>
 
   return (

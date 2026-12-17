@@ -6,7 +6,7 @@
 // fl.what.* (strings.<idioma>.js): solo describe qué es el activo, nunca si
 // conviene. Activos que son la misma empresa (ITUB e ITUB4.SA) comparten clave.
 // Puro, sin red: lo prueban follow.test.js y discoverRows.test.js.
-import { POPULAR } from '../hub/tickerSearch.js'
+import { LATAM, POPULAR } from '../hub/tickerSearch.js'
 
 // [símbolo, nombre, clave de la línea]
 const ROWS = [
@@ -100,3 +100,16 @@ export function assetWhatKey(ticker) {
 
 /** Todas las claves de línea que usan las listas (para las pruebas de los 4 idiomas). */
 export const WHAT_KEYS = Object.freeze([...new Set(ROWS.map(r => `fl.what.${r[2]}`))])
+
+/** Universo del buscador por nombre (I-12): conocidos, los de Descubrir y los
+ *  de América Latina, sin repetir el símbolo. Nombres propios, no se traducen. */
+export const SEARCH_UNIVERSE = Object.freeze((() => {
+  const seen = new Set()
+  const out = []
+  for (const x of [...POPULAR, ...ROWS.map(([t, name]) => ({ t, name })), ...LATAM]) {
+    if (seen.has(x.t)) continue
+    seen.add(x.t)
+    out.push(Object.freeze({ t: x.t, name: x.name }))
+  }
+  return out
+})())

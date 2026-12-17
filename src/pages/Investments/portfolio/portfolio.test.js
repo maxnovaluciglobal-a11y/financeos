@@ -336,33 +336,39 @@ describe('Posiciones: la frase de concentración en sus casos límite (30-nov-20
     return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
   }
   const stock = (t, sh, cost) => ({ id: t, t, type: 'Stock', sh, cost, stop: null, fxCost: null, note: '' })
-  it('nunca "Con 0 unidades … 0,0 %" (cripto: fracción; si no cabe ni una: lo dice)', () => {
-    const btc = band({})
-    expect(btc).not.toMatch(/Con 0 unidades/)
-    expect(btc).toContain('Con 0,03 unidades quedaría en 25,0 %')
-    // Una acción cara: ni una unidad entera cabe dentro del límite.
+  // I-08 (17-dic-2026): solo el dato, sin cuántas unidades "quedarían" dentro
+  // (se leía como "vende N" y la cuenta usaba el total de hoy sin cambios).
+  const QTY = {
+    es: /quedar[ií]a|unidad(es)? (quedar|cabe)|no cabe ni una/i,
+    en: /would be \d|units? (fits?|would)|not even one unit/i,
+    pt: /ficaria|nem uma unidade/i,
+    de: /wären es|nicht einmal ein Stück/i,
+  }
+  it('sobre el límite: "VOO pesa X %, tu límite es 25 %", sin cantidad en los 4 idiomas', () => {
+    const over = { holdings: [stock('VOO', 12, 500), stock('AAPL', 10, 100)], quotes: { VOO: { price: 500 }, AAPL: { price: 100 } } }
+    const es = band(over)
+    expect(es).toMatch(/VOO pesa 85,7\s%, tu límite es 25\s%\./)
+    for (const lang of ['es', 'en', 'pt', 'de']) {
+      const out = band(over, lang)
+      expect(out, lang).not.toMatch(QTY[lang])
+    }
+    expect(band(over, 'en')).toMatch(/VOO weighs 85,7\s%, your limit is 25\s%\./)
+    // Una acción cara o cripto: tampoco se dice nada de unidades.
     const none = band({ holdings: [stock('BRK-A', 1, 700000), stock('AAPL', 10, 100)], quotes: { 'BRK-A': { price: 700000 }, AAPL: { price: 100 } } })
     expect(none).toContain('Supera tu límite de 25 %')
-    expect(none).toContain('A este precio no cabe ni una unidad dentro del límite.')
-    expect(none).not.toMatch(/Con 0 unidades|quedaría en 0,0/)
-  })
-  it('exactamente 1 unidad: singular', () => {
-    const one = band({ holdings: [stock('AAA', 3, 2000), stock('BBB', 40, 100)], quotes: { AAA: { price: 2000 }, BBB: { price: 100 } } })
-    expect(one).toContain('Con 1 unidad quedaría en 20,0 %')
-  })
-  it('sin precio de hoy, la posición vale su costo y la frase usa ese precio', () => {
-    const np = band({ holdings: [stock('NOPX', 3, 2000), stock('BBB', 40, 100)], quotes: { BBB: { price: 100 } } })
-    expect(np).toContain('Con 1 unidad quedaría en 20,0 %')
+    expect(none).not.toMatch(QTY.es)
+    expect(band({})).not.toMatch(QTY.es)
   })
   it('dentro del límite: ni aviso ni frase', () => {
     const ok = band({ holdings: [stock('AAA', 1, 100), stock('BBB', 1, 100), stock('CCC', 1, 100), stock('DDD', 1, 100), stock('EEE', 1, 100)], quotes: {} })
-    expect(ok).not.toMatch(/supera tu límite|quedaría en|no cabe ni una/)
+    expect(ok).not.toMatch(/supera tu límite|tu límite es \d+\s%\.|quedaría en|no cabe ni una/)
   })
-  it('los 4 idiomas tienen la frase de "no cabe ninguna"', () => {
-    const o = { holdings: [stock('BRK-A', 1, 700000), stock('AAPL', 10, 100)], quotes: { 'BRK-A': { price: 700000 }, AAPL: { price: 100 } } }
-    expect(band(o, 'en')).toContain('not even one unit fits within the limit')
-    expect(band(o, 'pt')).toContain('nem uma unidade cabe dentro do limite')
-    expect(band(o, 'de')).toContain('passt nicht einmal ein Stück in die Grenze')
+  it('las claves de la cantidad ya no existen en ningún idioma', async () => {
+    for (const lang of ['es', 'en', 'pt', 'de']) {
+      const mod = await import(`./text.${lang}.js`)
+      const d = mod.default || mod[lang]
+      expect(Object.keys(d).filter(k => k.startsWith('pf.band.alt')), lang).toEqual([])
+    }
   })
 })
 

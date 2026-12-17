@@ -23,7 +23,7 @@ import { useOccurrenceActions } from '../../components/recurring/useOccurrenceAc
 import s from '../../components/recurring/recurring.module.css'
 import { freqText } from '../../components/recurring/labels.js'
 import {
-  monthPlan, pendingTotals, amountAt, monthOf, nextOpenOccurrence, withAmountFrom, isActiveRule, FREQS, addDays,
+  monthPlan, pendingTotals, amountAt, monthOf, nextDueOccurrence, withAmountFrom, isActiveRule, FREQS, addDays,
 } from '../../utils/recurring.js'
 import {
   fmtMoney, currencySymbol, currentMonth, localDateStr, getCategoriesExpense, getCategoriesIncome, catLabel, METHODS, methodLabel, monthYearLabel,
@@ -196,7 +196,10 @@ function RuleRow({ rule, sym, today, plan, onEdit, onEditSub, onTogglePause, onE
   const { t, lang } = useT()
   const [open, setOpen] = useState(false)
   const ended = rule.endDate && rule.endDate < today
-  const next = !rule.paused && !ended ? nextOpenOccurrence(rule, today, plan) : null
+  // F-04: una cuota vencida sin confirmar sigue siendo la próxima ("Pendiente
+  // desde el 5 dic"); la fecha siguiente aparece recién al confirmarla u omitirla.
+  const due = !rule.paused && !ended ? nextDueOccurrence(rule, today, plan) : null
+  const next = due?.date || null
   const amt = amountAt(rule, currentMonth())
   const isIncome = rule.kind === 'income'
   const history = [...(rule.amounts || [])].sort((a, b) => String(b.from).localeCompare(String(a.from)))
@@ -218,7 +221,9 @@ function RuleRow({ rule, sym, today, plan, onEdit, onEditSub, onTogglePause, onE
           {ended && <span>{t('rec.rule.ended')}</span>}
           {rule.autoConfirm && !rule.paused && !ended && <span>{t('rec.rule.auto')}</span>}
           {/* Fecha corta, como Suscripciones (M3, 16-dic). */}
-          {next && <span>{t('rec.rule.next', { date: shortDate(next, lang, today) })}</span>}
+          {due && (due.overdue
+            ? <span style={{ color: 'var(--neg)', fontWeight: 600 }}>{t('rec.rule.pendingSince', { date: shortDate(next, lang, today) })}</span>
+            : <span>{t('rec.rule.next', { date: shortDate(next, lang, today) })}</span>)}
           <Suspense fallback={null}><RuleAheadMeta rule={rule} next={next} plan={plan} today={today} /></Suspense>
         </div>
       </div>

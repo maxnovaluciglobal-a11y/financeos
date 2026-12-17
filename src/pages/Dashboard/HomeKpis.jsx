@@ -22,6 +22,7 @@ import { rateOnOrBefore } from '../../utils/refHistory.js'
 import DeltaLine from './DeltaLine.jsx'
 import { fmtRef, fmtLensAmount } from './RefCurrency.jsx'
 import HeroDetailSheet from './HeroDetailSheet.jsx'
+import { overdueLine } from './lupa/lupaText.js'
 import { toRef } from '../../utils/refRate.js'
 import s from './Home.module.css'
 
@@ -96,7 +97,7 @@ function openMovements(onOpen, filter) {
   onOpen('movements')
 }
 
-export default function HomeKpis({ kpis, activeMonth, sym, dualOn, toUSD, pulse, daysLeft, pending, onReviewPending, onOpen, refc, children }) {
+export default function HomeKpis({ kpis, activeMonth, sym, dualOn, toUSD, pulse, daysLeft, pending, overdue = null, onReviewPending, onOpen, refc, children }) {
   const { t, lang } = useT()
   const { m } = useMoney()
   const [detailOpen, setDetailOpen] = useState(false)
@@ -113,6 +114,11 @@ export default function HomeKpis({ kpis, activeMonth, sym, dualOn, toUSD, pulse,
   const heroText = (free < 0 ? '−' : free > 0 ? '+' : '') + (showRef ? fmtRef(toRef(Math.abs(free), refc.rate.rate), lang) : fmtMoney(Math.abs(free), sym))
   const heroLong = heroText.length > 11
   const freeColor = !hasData ? 'var(--th)' : free > 0 ? 'var(--pos)' : free === 0 ? 'var(--warn)' : 'var(--neg)'
+
+  // P-15: con pagos fijos vencidos, el héroe lo dice primero y el ritmo no
+  // felicita (misma frase que el Inicio con escena, lupa/lupaText.js).
+  const late = hasData ? overdueLine(overdue, { t, fmt: (n) => m(showRef ? fmtRef(toRef(n, refc.rate.rate), lang) : fmtMoney(n, sym)) }) : null
+  const lateN = Number(overdue?.count) || 0
 
   const subParts = [t('home.kpi.leftSub')]
   if (daysLeft != null) subParts.push(t(`home.kpi.daysLeft.${daysLeft === 1 ? 'one' : 'many'}`, { n: daysLeft }))
@@ -142,6 +148,10 @@ export default function HomeKpis({ kpis, activeMonth, sym, dualOn, toUSD, pulse,
               ) : (
                 <div className={s.kpiSub} style={{ fontSize: 'var(--t-body)', color: 'var(--tm)' }}>{t('verdict.noData')}</div>
               )}
+              {late && (onReviewPending
+                ? <button type="button" className={`num ${s.kpiSub}`} aria-haspopup="dialog" aria-label={`${late.text}. ${t('home.overdue.review')}`} onClick={onReviewPending}
+                    style={{ color: 'var(--neg)', fontWeight: 600, background: 'none', border: 0, padding: 0, minHeight: 44, textAlign: 'start', cursor: 'pointer', font: 'inherit' }}>{late.text}</button>
+                : <div className={`num ${s.kpiSub}`} style={{ color: 'var(--neg)', fontWeight: 600 }}>{late.text}</div>)}
               {hasData && daysLeft > 0 && <div className={s.kpiSub}>{t(`home.kpi.daysLeft.${daysLeft === 1 ? 'one' : 'many'}`, { n: daysLeft })}</div>}
               {hasData && cur.pendingFixed > 0 && <div className={`num ${s.kpiSub}`}>{t('home.kpi.pendingFixed', { v: m(showRef ? fmtRef(toRef(cur.pendingFixed, refc.rate.rate), lang) : fmtMoney(cur.pendingFixed, sym)) })}</div>}
             </div>
@@ -156,7 +166,9 @@ export default function HomeKpis({ kpis, activeMonth, sym, dualOn, toUSD, pulse,
                   ariaLabel={t(pulse.ariaKey || 'pulse.aria', { spent: fmtPctPoints(Math.round(pulse.spentRatio * 100)), elapsed: fmtPctPoints(Math.round(pulse.elapsedRatio * 100)) })}
                 />
                 {/* El ritmo con ícono + palabra, no solo el color del anillo (T15) */}
-                <ScoreState level={pulse.level} label={t(pulse.labelKey || `pulse.${pulse.level}`)} size={13} style={{ fontSize: 'var(--t-footnote)' }} />
+                {lateN > 0
+                  ? <ScoreState level="risk" label={t(lateN === 1 ? 'home.overdue.short.one' : 'home.overdue.short.many', { n: lateN })} size={13} style={{ fontSize: 'var(--t-footnote)' }} />
+                  : <ScoreState level={pulse.level} label={t(pulse.labelKey || `pulse.${pulse.level}`)} size={13} style={{ fontSize: 'var(--t-footnote)' }} />}
               </div>
             )}
           </div>

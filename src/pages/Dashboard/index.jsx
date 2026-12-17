@@ -127,7 +127,7 @@ export default function Dashboard({ setPage }) {
   const {
     ctx, settings, incomes, expenses, setAsides, budgets, goals, subs, debts, sym, activeMonth,
     refOn, refRate, bumpRate, dualOn, toUSD, money,
-    kpis, rules, plan, pendingSum, todayStr, monthExpenses, healthScore,
+    kpis, rules, plan, pendingSum, overdue, todayStr, monthExpenses, healthScore,
   } = useHomeData()
   const updateSettings = ctx.updateSettings
   const [lupa] = useState(() => lupaOn(!!settings.isDemo))
@@ -376,7 +376,7 @@ export default function Dashboard({ setPage }) {
       {lupa ? (
         <Suspense fallback={<div className={hs.sceneFallback} aria-hidden="true" />}>
           <InicioScene series={lupaSeries} pace={lupaPace} kpis={kpis} activeMonth={activeMonth} sym={sym} incomes={incomes} expenses={expenses}
-            pending={pendingSum} onReviewPending={() => setReviewOpen(true)}
+            pending={pendingSum} overdue={overdue} onReviewPending={() => setReviewOpen(true)}
             pulse={(kpis.incCount > 0 || kpis.expCount > 0) && pulse.level ? pulse : null}
             daysLeft={activeMonth === currentMonth() ? pulse.daysLeft : null}
             dualOn={dualOn} toUSD={toUSD} onOpen={setPage} refc={refc}
@@ -399,7 +399,7 @@ export default function Dashboard({ setPage }) {
           <Suspense fallback={null}><LocalAlertsCard setPage={setPage} onBudgetShown={setBudgetAlerted} budgetCats={budgetWidgetCats} /></Suspense>
           {!lupa && (
             <HomeKpis kpis={kpis} activeMonth={activeMonth} sym={sym} dualOn={dualOn} toUSD={toUSD}
-              pending={pendingSum} onReviewPending={() => setReviewOpen(true)}
+              pending={pendingSum} overdue={overdue} onReviewPending={() => setReviewOpen(true)}
               pulse={(kpis.incCount > 0 || kpis.expCount > 0) && pulse.level ? pulse : null}
               daysLeft={activeMonth === currentMonth() ? pulse.daysLeft : null}
               onOpen={setPage} refc={refc} />

@@ -14,3 +14,12 @@ export function takeOppQueue() {
   queued = null
   return q
 }
+
+// "Repartir US$… sin invertir" desde Resumen (I-05, 17-dic-2026): ese efectivo
+// ya está en tu cuenta (es de depósitos registrados), así que viaja como
+// origen 'cash' a Planificar › Repartir. NO pasa por aporteStore.commitAporte
+// ni se ofrece "Registrar este monto como depósito": se contaría dos veces.
+export function queueCashSplit(usd) {
+  const v = Math.round(Number(usd) * 100) / 100
+  queued = { sub: 'aportes', usd: v > 0 ? v : null, focus: null, from: 'cash' }
+}

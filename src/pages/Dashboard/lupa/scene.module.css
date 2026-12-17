@@ -8,6 +8,7 @@
   position: relative;
   color: var(--on-grad-text);
   background: var(--gr-impulso);
+  --focus: var(--on-grad-accent); /* como sus botones (l. 162): lima sobre morado (A-03b) */
   border-radius: var(--radius-lg);
   margin-bottom: var(--space-2);
   isolation: isolate;
@@ -94,6 +95,8 @@
 }
 .paceKey { background: var(--on-grad-accent); color: var(--text-on-accent); }
 .paceChip { background: var(--on-grad-chip); color: var(--on-grad-text); box-shadow: inset 0 0 0 1px var(--on-grad-track); }
+/* P-15: la píldora de vencidos es un botón (abre la hoja del mes). */
+.paceBtn { border: 0; font: inherit; font-weight: var(--fw-semibold); cursor: pointer; min-height: 2.75rem; text-align: start; }
 .dual { margin: var(--space-1) 0 0; font-size: var(--t-footnote); color: var(--on-grad-text-2); }
 
 

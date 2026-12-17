@@ -2,6 +2,9 @@
 // Aparece una vez por cuenta, al día 14 desde el alta o a los 10 movimientos
 // (utils/npsPrompt.js). La respuesta va a send-feedback (kind 'nps'): puntaje,
 // comentario opcional y el motivo del disparo; nunca montos.
+// Reseña de la tienda (C-11, 17-dic-2026): ya NO depende del puntaje. Se pide
+// por uso (useStoreReviewByUsage, utils/storeReviewTrigger.js), por su cuenta y
+// con su propio turno de hoja automática ('review', core/autoSheet.js).
 import { useEffect, useRef, useState } from 'react'
 import Sheet from './ui/Sheet.jsx'
 import { useT } from '../i18n/useT.js'
@@ -14,12 +17,30 @@ import { npsTrigger, closeNps } from '../utils/npsPrompt.js'
 import { logClientError, logRejection } from '../utils/errorLog.js'
 import config from '../config.js'
 import { useProTrial, dueTrialNotice } from '../core/proTrial.js'
-import { claimAutoSheet } from '../core/autoSheet.js'
+import { claimAutoSheet, lowPriorityDelay } from '../core/autoSheet.js'
+import { reviewTrigger, reviewAsked } from '../utils/storeReviewTrigger.js'
 import { canShowWebCheckout, canShowProMarketing } from '../native/storePolicy.js'
 import { isNativeApp } from '../native/platform.js'
 
 const SCORES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 const SHOW_DELAY_MS = 4000
+
+// Reseña de la tienda por uso: solo en la app de tienda, al día 20 o a los 30
+// movimientos, una vez por cuenta y sin ninguna pregunta antes (C-11). Carga
+// diferida de native/storeReview.js porque trae @capacitor/core.
+function useStoreReviewByUsage({ createdAt, movements, loading, isDemo }) {
+  useEffect(() => {
+    if (loading || isDemo || !isNativeApp()) return
+    let store = null
+    try { store = localStorage } catch { /* sin almacenamiento: no se pide */ return }
+    if (!reviewTrigger({ createdAt, movements, native: true, asked: reviewAsked(store) })) return
+    const id = setTimeout(() => {
+      if (!claimAutoSheet('review')) return
+      import('../native/storeReview.js').then(m => m.maybeAskStoreReview()).catch(logRejection('NpsPrompt:storeReview'))
+    }, Math.max(SHOW_DELAY_MS, lowPriorityDelay('review')))
+    return () => clearTimeout(id)
+  }, [loading, isDemo, createdAt, movements])
+}
 
 export default function NpsPrompt({ createdAt }) {
   const { t, lang } = useT()
@@ -35,6 +56,7 @@ export default function NpsPrompt({ createdAt }) {
   // I3: una hoja a la vez. Mientras haya un aviso de la prueba de Pro pendiente
   // (ProTrialNotices), la encuesta espera.
   const trialPending = !!dueTrialNotice(useProTrial(), { web: canShowWebCheckout() && canShowProMarketing() })
+  useStoreReviewByUsage({ createdAt, movements, loading, isDemo: !!settings?.isDemo })
 
   useEffect(() => {
     if (loading || trigger || settings?.isDemo || trialPending) return
@@ -49,12 +71,6 @@ export default function NpsPrompt({ createdAt }) {
   function dismiss() {
     closeNps(state === 'sent' ? 'answered' : 'dismissed', trigger)
     setTrigger('closed')
-    // 9 o 10 en la app de tienda: el diálogo de reseña de la tienda, una vez por
-    // cuenta y ya cerrada la hoja (native/storeReview.js; carga diferida porque
-    // trae @capacitor/core, que la web no necesita).
-    if (state === 'sent' && score >= 9 && isNativeApp()) {
-      import('../native/storeReview.js').then(m => m.maybeAskStoreReview(score)).catch(logRejection('NpsPrompt:storeReview'))
-    }
   }
 
   async function submit(e) {

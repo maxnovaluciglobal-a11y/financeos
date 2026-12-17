@@ -50,6 +50,7 @@
 .band {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; padding: 14px 16px; border-radius: 20px;
   background: var(--gr-impulso); color: var(--on-grad-text); box-shadow: var(--sh-2);
+  --focus: var(--on-grad-text); /* anillo de foco blanco sobre morado (A-03b) */
 }
 @media (min-width: 720px) { .band { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .bandWide { grid-column: 1 / -1; }

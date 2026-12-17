@@ -268,12 +268,36 @@ const EVALUATIVE = {
   de: /(\bgünstig|\bungünstig|\bideal\b|\bgute[nrs]? (Preis|Kurs))/i,
 }
 const DICTS = { es, en, pt, de }
+// Instrucciones de momento ("espera", "no compres todavía") en la tabla de
+// tramos y en Tus reglas hoy (I-06, 17-dic-2026: la columna "Hoy" decía "espera").
+const TIMING = {
+  es: /\b(esperar?|espere|aguarda|aguardar)\b/i,
+  en: /\b(wait(s|ing)?|hold off)\b/i,
+  pt: /\b(aguard(a|e|ar)|esper(a|e|ar))\b/i,
+  de: /\b(warte[nt]?|abwarten)\b/i,
+}
 
 describe('guardia de palabras', () => {
   it('"Tus reglas hoy": ninguna palabra prohibida en es/en/pt/de', () => {
     for (const [lang, d] of Object.entries(DICTS)) {
       const bad = Object.entries(d).filter(([, v]) => BANNED[lang].test(String(v))).map(([k]) => k)
       expect(bad, lang).toEqual([])
+    }
+  })
+  it('tabla de tramos y Tus reglas hoy: sin compra/venta ni "espera" en es/en/pt/de (I-06)', async () => {
+    const opp = {
+      es: (await import('../oportunidades/strings.es.js')).default,
+      en: (await import('../oportunidades/strings.en.js')).default,
+      pt: (await import('../oportunidades/strings.pt.js')).default,
+      de: (await import('../oportunidades/strings.de.js')).default,
+    }
+    for (const lang of Object.keys(DICTS)) {
+      const tbl = Object.entries(opp[lang]).filter(([k]) => k.startsWith('opp.tbl.'))
+      expect(tbl.length, lang).toBeGreaterThan(5)
+      const bad = tbl.filter(([, v]) => BANNED[lang].test(String(v)) || TIMING[lang].test(String(v))).map(([k]) => k)
+      expect(bad, lang).toEqual([])
+      const rul = Object.entries(DICTS[lang]).filter(([, v]) => TIMING[lang].test(String(v))).map(([k]) => k)
+      expect(rul, lang).toEqual([])
     }
   })
   it('el aviso educativo está en los 4 idiomas', () => {

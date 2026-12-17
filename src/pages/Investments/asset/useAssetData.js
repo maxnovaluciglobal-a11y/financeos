@@ -19,7 +19,8 @@ import { investData } from '../../../core/investData.js'
 import { fetchPortfolioDetail } from '../../../core/investBridge.js'
 import { sharedDemoInvestStore } from '../../../demo/demoInvestBook.js'
 import { positionRows, quoteLists } from '../../../utils/investPositions.js'
-import { DEMO_WATCH, sampleEarnings, sampleNews } from '../../../demo/demoInvestAsset.js'
+import { sampleEarnings, sampleNews } from '../../../demo/demoInvestAsset.js'
+import { demoWatchList } from '../follow/useFollowData.js'
 import { demoMarketApi, isSample, mergePrices } from '../../../demo/demoMarketApi.js'
 import { RULE_DEFAULTS } from '../../../core/investData.js'
 import { isCryptoTicker } from './format.js'
@@ -84,7 +85,8 @@ export function useAssetData(ticker, { demo = false, demoApi = demoMarketApi } =
     })()
     api.history(ticker, '1y', '1d').then(rows => { if (ok()) setHist1y(rows ? READY(rows) : { phase: 'error', data: null }) })
     loadLots()
-    if (demo) setWatch(READY(DEMO_WATCH))
+    // Demo: la misma Mi lista que Mercado (lo seguido en Descubrir), no la fija (P-07).
+    if (demo) setWatch(READY(demoWatchList()))
     else investData.listWatchlist().then(r => { if (ok()) setWatch(r.ok ? READY(r.data) : { phase: 'error', data: [], error: r.error }) })
     const box = alive
     return () => { box.current = gen + 1 }

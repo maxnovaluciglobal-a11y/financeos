@@ -15,7 +15,7 @@ import { homeMonthTotals } from './dashboardModel.js'
 import { moneyLocale, currentMonth, catName, fmtSignedMoney, currencySymbol, fmtPctPoints, localDateStr } from '../../utils/index.js'
 import { DEFAULT_USD_RATES } from '../shared/constants.js'
 import { useMoney } from '../../components/Money.jsx'
-import { monthPlan, pendingTotals } from '../../utils/recurring.js'
+import { monthPlan, pendingTotals, overdueExpenses } from '../../utils/recurring.js'
 import { budgetUsage } from '../../utils/budgets.js'
 
 const SEV_COLOR = { info: 'var(--accent)', attention: 'var(--amb)', warning: 'var(--red)' }
@@ -65,6 +65,10 @@ export function useHomeData() {
   const plan = useMemo(() => monthPlan(rules, activeMonth, { incomes: ctx.incomes || [], expenses: ctx.expenses || [], today: todayStr }),
     [rules, activeMonth, ctx.incomes, ctx.expenses, todayStr])
   const pendingSum = useMemo(() => pendingTotals(plan), [plan])
+  // P-15: pagos fijos vencidos del mes en curso (los "Vencido" de Próximos
+  // pagos). Con alguno, el mensaje principal del Inicio lo dice primero.
+  const overdue = useMemo(() => (activeMonth === todayStr.slice(0, 7) ? overdueExpenses(plan, todayStr) : { items: [], count: 0, amount: 0 }),
+    [plan, activeMonth, todayStr])
 
   // "Te queda" descuenta los fijos de gasto que faltan (UX-N2): por eso el plan
   // va antes que los KPIs.
@@ -142,9 +146,9 @@ export function useHomeData() {
   // ── Señales del Diagnóstico ──────────────────────────────────────────────
   const coachSignals = useMemo(() => {
     if (kpis.incCount === 0 && kpis.expCount === 0) return []
-    const metrics = calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings, plan, setAsides })
+    const metrics = calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings, plan, setAsides, today: todayStr })
     return evaluateCoach(metrics, t)
-  }, [incomes, expenses, budgets, debts, goals, subs, settings, plan, setAsides, kpis.incCount, kpis.expCount, t])
+  }, [incomes, expenses, budgets, debts, goals, subs, settings, plan, setAsides, todayStr, kpis.incCount, kpis.expCount, t])
   const topSignals = useMemo(() => coachSignals.slice(0, 2), [coachSignals])
   // Panorama cuenta lo mismo que Señales del mes ("{n} para revisar" = severidad
   // warning; barrido de texto del 16-dic, P1), no la lista "Para hacer hoy".
@@ -201,7 +205,7 @@ export function useHomeData() {
   return {
     ctx, settings, incomes, expenses, setAsides, budgets, goals, subs, debts, sym, activeMonth,
     refOn, refRate, bumpRate, dualOn, usdRate, money, toUSD,
-    kpis, rules, plan, pendingSum, todayStr, monthExpenses, monthIncomes, subMonthly,
+    kpis, rules, plan, pendingSum, overdue, todayStr, monthExpenses, monthIncomes, subMonthly,
     insights, topSignals, signalCounts, healthScore, todoItems, propFlow, flujoTotal: kpis.balance + propFlow.net,
   }
 }

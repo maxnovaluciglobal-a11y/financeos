@@ -70,6 +70,7 @@ export const SETTINGS_GROUPS = [
     { id: 'voice',    label: 'auto.voice.label' },
   ] },
   { id: 'data', items: [
+    { id: 'sample',  label: 'settings.sample.label' },
     { id: 'backup',  label: 'settings.backup.title', kw: 'backup.restore.title' },
     { id: 'sync',    label: 'settings.sync.title' },
     { id: 'csv',     label: 'settings.exportCsv.label' },
@@ -88,13 +89,14 @@ export const SETTINGS_GROUPS = [
     { id: 'cancel',  label: 'settings.cancelSub.label' },
   ] },
   { id: 'advanced', items: [
-    { id: 'demo',        label: 'settings.loadDemo.label' },
     { id: 'diagnostics', label: 'settings.diagnostics.label' },
     { id: 'onboarding',  label: 'settings.resetOnboarding.label' },
     { id: 'install',     label: 'settings.install.title' },
   ] },
   { id: 'danger', items: [
     { id: 'clearAll',      label: 'settings.clearAll.label' },
+    // C-14 (17-dic-2026): antes en Avanzado; borra los datos reales.
+    { id: 'demo',          label: 'settings.loadDemo.label' },
     { id: 'deleteAccount', label: 'deleteAccount.title' },
   ] },
 ].map(g => ({
@@ -122,7 +124,8 @@ export const groupById = (id) => SETTINGS_GROUPS.find(g => g.id === id) || null
 // | Sincronización entre dispositivos              | Datos y respaldo              |
 // | Notificaciones                                 | Notificaciones                |
 // | Otras acciones: exportar CSV                   | Datos y respaldo              |
-// | Otras acciones: demo, diagnóstico, onboarding  | Avanzado                      |
+// | Otras acciones: diagnóstico, onboarding        | Avanzado                      |
+// | Otras acciones: demo (reemplaza los datos)     | Zona de riesgo (C-14)         |
 // | Otras acciones: cuenta / cerrar sesión         | Perfil y país                 |
 // | Otras acciones: licencia, cancelar, Probar Pro | Suscripción y plan            |
 // | Otras acciones: borrar todos los datos         | Zona de riesgo                |
@@ -155,8 +158,9 @@ export const CONTROL_MAP = [
   ['settings.confirmDeactivateLicense','plan',          'PlanScreen.jsx'],
   ['settings.cancelSub.label',         'plan',          'PlanScreen.jsx'],
   ['<UpgradeCard',                     'plan',          'PlanScreen.jsx'],
-  ['settings.loadDemo.label',          'advanced',      'AdvancedScreen.jsx'],
-  ['settings.confirmLoadDemo',         'advanced',      'AdvancedScreen.jsx'],
+  ['settings.loadDemo.label',          'danger',        'DangerScreen.jsx'],
+  ['settings.confirmLoadDemo',         'danger',        'DangerScreen.jsx'],
+  ['settings.sample.label',            'data',          'DataScreen.jsx'],
   ['<DiagnosticsRow',                  'advanced',      'AdvancedScreen.jsx'],
   ['settings.resetOnboarding.label',   'advanced',      'AdvancedScreen.jsx'],
   ['settings.install.title',           'advanced',      'AdvancedScreen.jsx'],

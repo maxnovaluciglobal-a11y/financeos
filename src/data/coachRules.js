@@ -6,7 +6,7 @@
 import { es } from '../i18n/es.js'
 import { effectiveBudgetLimits, budgetStatus } from '../utils/budgets.js'
 import { SAVINGS, BUDGET, DEBT, EMERGENCY, SUBSCRIPTIONS, savingsTarget, emergencyTargetMonths, debtLoadLevel, isHighRateDebt, minPaymentCoversInterest, isCardWithBalance } from '../core/finance/policy.js'
-import { goalStatuses, paceBudget } from '../pages/Goals/goalStatus.js'
+import { monthGoalStatuses } from '../pages/Goals/goalStatus.js'
 import { currentMonth, fmtSignedMoney, fmtPct, currencySymbol, fmtDecimal } from '../utils/index.js'
 import { personalDebtRatio, personalDebts } from '../utils/personal.js'
 import { findEmergencyGoal } from '../utils/emergencyGoal.js'
@@ -14,7 +14,7 @@ import { emergencyMonthlyBase, emergencyMonths as coverMonths } from '../core/fi
 import { maskMoney } from '../utils/money.js'
 import { projectEndOfMonth } from '../utils/projection.js'
 import { pendingTotals } from '../utils/recurring.js'
-import { monthSavingRate, monthLeft } from '../utils/monthLeft.js'
+import { monthSavingRate } from '../utils/monthLeft.js'
 import { referenceIncome, averageMonthlyIncome } from '../core/finance/income.js'
 import { isDebtFirstProfile, TAX_PROVISION_CATEGORIES } from '../core/finance/policy.js'
 import { activeTemplateAlerts } from '../core/finance/templateAlerts.js'
@@ -416,7 +416,7 @@ export function sortSignalsBySeverity(signals) {
 }
 
 // ── CALCULADOR DE MÉTRICAS PARA EL COACH ─────────────────────────────────────
-export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings, plan = null, setAsides = [] }) {
+export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings, plan = null, setAsides = [], today = null }) {
   const activeMonth = settings?.activeMonth || currentMonth()
   const sym = currencySymbol(settings?.currency, settings?.language)
 
@@ -481,11 +481,11 @@ export function calcCoachMetrics({ incomes, expenses, budgets, debts, goals, sub
   const emergencyFundMonths = coverMonths(emergencyGoal, emergencyBase)
 
   // Metas
-  // Por ritmo, igual que la página Metas (goalStatus.js): "atrasada" si lo
-  // disponible del mes no alcanza el aporte que pide su fecha. Una meta sin
-  // fecha no cuenta ni como atrasada ni como al día.
-  const pace = paceBudget(monthLeft({ incomes, expenses, setAsides, month: activeMonth }))
-  const statuses = goalStatuses(goals || [], { activeMonth, available: pace })
+  // Por ritmo, igual que la página Metas: "atrasada" si lo disponible del mes
+  // no alcanza el aporte que pide su fecha. Una meta sin fecha no cuenta ni
+  // como atrasada ni como al día. D-07: misma función que Metas y Modo
+  // Profesional (monthGoalStatuses), con los fijos por pagar del plan.
+  const { statuses } = monthGoalStatuses({ goals: goals || [], incomes, expenses, setAsides, plan, activeMonth, today })
   const goalsStalled  = Object.values(statuses).filter(s => s === 'behind').length
   const goalsOnTrack  = Object.values(statuses).filter(s => s === 'onTrack' || s === 'done').length
 

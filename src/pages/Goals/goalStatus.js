@@ -12,6 +12,8 @@
 // Las metas se reparten lo disponible por prioridad (Alta, Media, Baja) y,
 // dentro de la misma prioridad, por fecha más cercana. Puro, sin React.
 
+import { monthLeft } from '../../utils/monthLeft.js'
+
 const PRIO_ORDER = { Alta: 0, Media: 1, Baja: 2 }
 
 // Meses entre 'YYYY-MM' (activo) y la fecha objetivo ('YYYY-MM' o 'YYYY-MM-DD'),
@@ -55,4 +57,16 @@ export function goalStatuses(goals, { activeMonth, available }) {
     else out[it.g.id] = 'behind'
   }
   return out
+}
+
+// D-07 (revisión 17-dic-2026): EL estado de las metas del mes, una sola cuenta
+// para Metas, Modo Profesional, Diagnóstico (Coach) e IQ Score. Antes Metas
+// descontaba los fijos por pagar (`plan`) y Modo Profesional y el Coach no:
+// la misma meta salía "Atrasada" en una pantalla y "al día" en otra.
+// `plan` = monthPlan() del mes activo armado con las listas completas (como
+// el Inicio); `today` = 'AAAA-MM-DD' local. Devuelve { statuses, available }.
+export function monthGoalStatuses({ goals, incomes = [], expenses = [], setAsides = [], plan = null, activeMonth, today = null }) {
+  const month = monthLeft({ incomes, expenses, setAsides, month: activeMonth, plan, today })
+  const available = paceBudget(month)
+  return { statuses: goalStatuses(goals, { activeMonth, available }), available, month }
 }

@@ -138,7 +138,7 @@ export default function Coach() {
   const plan = useCoachPlan(recurring, _incAll, _expAll, settings)
 
   const metrics = useMemo(() =>
-    calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings, plan, setAsides }),
+    calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings, plan, setAsides, today: localDateStr() }),
     [incomes, expenses, budgets, debts, goals, subs, settings, plan, setAsides]
   )
 
@@ -334,7 +334,7 @@ export function useCoachSignals() {
   const { subs } = useSubscriptionMetrics()
   const plan = useCoachPlan(recurring, _incAll, _expAll, settings)
   const metrics = useMemo(() =>
-    calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings, plan, setAsides }),
+    calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings, plan, setAsides, today: localDateStr() }),
     [incomes, expenses, budgets, debts, goals, subs, settings, plan, setAsides]
   )
   const signals = useMemo(() => evaluateCoach(metrics, t), [metrics, t])

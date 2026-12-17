@@ -151,8 +151,15 @@ html { -webkit-tap-highlight-color: transparent; }
   ::-webkit-scrollbar-thumb { background: var(--brd2); border-radius: 2px; }
 }
 
-/* Focus */
-:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+/* Focus
+   --focus es el color del anillo y se hereda: las superficies moradas
+   (degradado Impulso/Profundidad) lo ponen en blanco para que el anillo no
+   quede morado sobre morado (A-03b, auditoría 17-dic-2026; WCAG 1.4.11 y
+   2.4.7). Solo lo leen reglas :focus-visible: con mouse o toque no cambia nada.
+   Menús, listas y diálogos abiertos dentro de una superficie morada son
+   claros: vuelven al anillo normal. */
+:focus-visible { outline: 2px solid var(--focus, var(--color-focus)); outline-offset: 2px; }
+:where([role="menu"], [role="listbox"], [role="dialog"], [aria-modal="true"], .demo-banner__menu) { --focus: initial; }
 
 /* Form elements — 16px evita el auto-zoom de iOS Safari al enfocar */
 input, select, textarea {
@@ -175,7 +182,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--color-focus); }
 /* outline:none de arriba mata el :focus-visible global — sin esto, los
    formularios (justo donde más se navega por teclado) quedaban con un
    indicador de foco más débil que el resto de la app (solo 1px de borde). */
-input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--focus, var(--color-focus)); outline-offset: 1px; }
 select option { background: var(--sur); }
 
 /* Visualmente oculto pero legible por lectores de pantalla — para tablas de
@@ -399,7 +406,7 @@ button { cursor: pointer; font-family: var(--sans); }
 .fos-select:disabled { opacity: .6; cursor: not-allowed; }
 .fos-select__value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fos-select__chev { flex-shrink: 0; color: var(--th); }
-.fos-chip:focus-within:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.fos-chip:focus-within:has(input:focus-visible) { outline: 2px solid var(--focus, var(--color-focus)); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
   .fos-btn-primary, .fos-btn-secondary, .fos-link, .fos-chip { transition: none; }
@@ -422,7 +429,7 @@ button { cursor: pointer; font-family: var(--sans); }
   view-transition-name: demo-banner;
   position: sticky; top: 0; z-index: 200;
   background: var(--gr-impulso); color: var(--on-grad-text);
-  box-shadow: var(--sh-2);
+  box-shadow: var(--sh-2); --focus: var(--on-grad-text);
 }
 :root[data-theme="dark"] .demo-banner { box-shadow: 0 1px 0 var(--color-divider-strong); }
 /* Acción primaria sobre el degradado: lima con texto grafito (no morado sobre morado). */
@@ -528,7 +535,7 @@ button { cursor: pointer; font-family: var(--sans); }
   left: 14px; right: 14px; bottom: calc(var(--tabbar-h) + var(--fab-clear) + 12px);
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   padding: 12px 12px 12px 16px; border-radius: var(--rl);
-  background: var(--gr-impulso); color: var(--on-grad-text); box-shadow: var(--sh-3);
+  background: var(--gr-impulso); color: var(--on-grad-text); box-shadow: var(--sh-3); --focus: var(--on-grad-text);
 }
 @media (min-width: 701px) {
   .demo-bottom-cta { left: auto; right: 20px; bottom: 20px; width: min(440px, calc(100vw - 40px)); }
@@ -569,7 +576,7 @@ button { cursor: pointer; font-family: var(--sans); }
 }
 .fos-cselect:hover { border-color: var(--tm); }
 .fos-cselect[aria-expanded="true"] { border-color: var(--color-focus); }
-.fos-cselect:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+.fos-cselect:focus-visible { outline: 2px solid var(--focus, var(--color-focus)); outline-offset: 1px; }
 .fos-cselect__value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fos-cselect__chev { flex-shrink: 0; color: var(--th); transition: transform var(--dur) var(--ease); }
 .fos-cselect__chev[data-open] { transform: rotate(180deg); }

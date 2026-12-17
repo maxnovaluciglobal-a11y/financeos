@@ -137,7 +137,7 @@ export default {
   'opp.tbl.colN': "{n} T",
   'opp.tbl.colToday': "Heute",
   'opp.tbl.colTodayFull': "Heutiger Betrag: Tranchen mit dem Kurs auf oder unter ihrem Durchschnitt (US$)",
-  'opp.tbl.wait': "wartet",
+  'opp.tbl.wait': "heute keine Tranche markiert",
   'opp.tbl.legend': "✓ Kurs auf oder unter diesem Durchschnitt · % = wie weit darüber · — kein Durchschnitt",
   'opp.tbl.legendRsi': "✓ in Bernstein: RSI außerhalb von 30–45",
   'opp.tbl.legendToday': "„Heute“ in US$",

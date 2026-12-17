@@ -80,9 +80,6 @@ export const de = {
   'pf.band.day': 'Heute',
   'pf.band.top': "Größte Position",
   'pf.band.overLimit': "über Ihrem Limit von {limit} % pro Position",
-  'pf.band.alt': "Mit {units} Stück wären es {p}.",
-  'pf.band.alt.one': "Mit 1 Stück wären es {p}.",
-  'pf.band.altNone': "Bei diesem Preis passt nicht einmal ein Stück in die Grenze.",
   'pf.band.limit': 'Ihr Limit ist {limit} %',
 
   'pf.note.noFx.one': '1 Position ohne Wechselkurs ({ccy}): zählt nicht zu diesen Summen.',
@@ -490,7 +487,7 @@ export const de = {
   "pf.hero.actions": "Portfolio-Aktionen",
   "pf.hero.day": "Heute {v} ({p})",
   "pf.hero.top": "Ihre größte Position ist {t} mit {p}. Ihr Limit liegt bei {limit} %.",
-  "pf.hero.topOver": "{t} hat {p}: über Ihrem Limit von {limit} % pro Position.",
+  "pf.hero.topOver": "{t} hat {p}, Ihr Limit liegt bei {limit} %.",
   "pf.hero.movNote": "Aktueller Wert = Positionen {positions} + Bargeld.",
   "pf.hero.div.label": "Erhaltene Dividenden gesamt",
   "pf.hero.div.none": "Noch keine Dividenden erfasst",

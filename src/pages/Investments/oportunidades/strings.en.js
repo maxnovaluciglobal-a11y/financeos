@@ -137,7 +137,7 @@ export default {
   'opp.tbl.colN': "{n} d",
   'opp.tbl.colToday': "Today",
   'opp.tbl.colTodayFull': "Today's amount: tranches with the price at or below their average (US$)",
-  'opp.tbl.wait': "waits",
+  'opp.tbl.wait': "no tranche marked today",
   'opp.tbl.legend': "✓ price at or below that average · % = how far above it is · — no average",
   'opp.tbl.legendRsi': "✓ in amber: the RSI is outside 30–45",
   'opp.tbl.legendToday': "“Today”, in US$",

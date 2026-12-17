@@ -80,9 +80,6 @@ export const pt = {
   'pf.band.day': 'Hoje',
   'pf.band.top': "Maior posição",
   'pf.band.overLimit': "passa do seu limite de {limit} % por posição",
-  'pf.band.alt': "Com {units} unidades ficaria em {p}.",
-  'pf.band.alt.one': "Com 1 unidade ficaria em {p}.",
-  'pf.band.altNone': "A este preço, nem uma unidade cabe dentro do limite.",
   'pf.band.limit': 'Seu limite é {limit} %',
 
   'pf.note.noFx.one': '1 posição sem câmbio ({ccy}): não entra nestes totais.',
@@ -490,7 +487,7 @@ export const pt = {
   "pf.hero.actions": "Ações do portfólio",
   "pf.hero.day": "Hoje {v} ({p})",
   "pf.hero.top": "Sua maior posição é {t}, com {p}. Seu limite é {limit} %.",
-  "pf.hero.topOver": "{t} pesa {p}: passa do seu limite de {limit} % por posição.",
+  "pf.hero.topOver": "{t} pesa {p}, seu limite é {limit} %.",
   "pf.hero.movNote": "Valor atual = posições {positions} + caixa.",
   "pf.hero.div.label": "Total recebido em dividendos",
   "pf.hero.div.none": "Ainda sem dividendos registrados",

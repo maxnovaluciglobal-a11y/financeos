@@ -15,7 +15,9 @@
 //    permiso del sistema. Pedido automático: shouldAskLocal(), evaluado recién
 //    después de guardar desde el Registro rápido (evento QUICKADD_SAVED_EVENT
 //    del Shell), igual que el pedido automático de la web; nunca al abrir la
-//    app ni encima de otra hoja (Novedades, el recorrido).
+//    app ni encima de otra hoja (Novedades, el recorrido). Además pasa por la
+//    regla de una hoja automática por sesión (core/autoSheet.js, tipo 'local',
+//    C-10): si ya salió otra en la sesión, queda para la próxima.
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
@@ -26,6 +28,7 @@ import { planLocalAlerts, alertPrefs, alertText, dueNow, withRecorded, withFireT
 import { setLocalPrimerHost, shouldAskLocal, LOCAL_ASKED_KEY } from './primer.js'
 import { readPushAsk, snoozedPushAsk } from '../pushAsk.js'
 import { logRejection } from '../../utils/errorLog.js'
+import { claimAutoSheet } from '../autoSheet.js'
 
 const PushAsk = lazy(() => import('../../components/PushAsk.jsx'))
 export const LEDGER_KEY = 'fos_local_alerts'
@@ -135,6 +138,7 @@ function Inner() {
       const available = n.localAlertsAvailable()
       const permission = available ? await n.localPermission() : 'unsupported'
       if (!alive || otherSheet() || !shouldAskLocal({ available, permission, asked: readLS(LOCAL_ASKED_KEY), isDemo, movementCount: countRef.current })) return
+      if (!claimAutoSheet('local')) return
       auto.current = true
       setAskOpen(true)
     }

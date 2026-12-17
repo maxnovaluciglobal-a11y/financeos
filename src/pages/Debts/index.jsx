@@ -3,7 +3,7 @@
 // en Receivables.jsx; aquí queda la pestaña "Debo" de siempre. V2: un solo
 // botón Latón por pantalla (el de alta, o "Registrar deuda" con el formulario
 // abierto); las acciones de cada tarjeta son secundarias.
-import { useState, useMemo, useEffect, lazy, Suspense } from 'react'
+import { useState, useMemo, useEffect, useCallback, lazy, Suspense } from 'react'
 import SignalIcon, { InlineIcon } from '../../components/icons/SignalIcon.jsx'
 import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
@@ -16,7 +16,7 @@ import ProGate from '../../components/ui/ProGate.jsx'
 import Money, { useMoney } from '../../components/Money.jsx'
 import { applyDebtPayment, monthlyRate, nextPaymentAmount } from '../../utils/debtPayment.js'
 import { monthPlan } from '../../utils/recurring.js'
-import { debtRuleId } from '../../utils/recurringSources.js'
+import { debtRuleId, debtDueInfo } from '../../utils/recurringSources.js'
 import { logRejection } from '../../utils/errorLog.js'
 import { Building2 } from 'lucide-react'
 import { personalDebts } from '../../utils/personal.js'
@@ -193,6 +193,17 @@ function DebtPayoffSimulator({ debts, sym }) {
 export default function Debts() {
   const { debts, receivables = [], addDebt, updateDebt, addExpense, addIncome, incomes, expenses, settings, deleteWithUndo, recurring, confirmOccurrences, showToast } = useApp()
   const { t } = useT()
+  // F-04: la cuota vencida del mes es el "próximo pago" hasta que se confirma
+  // (plan del mes en curso de las reglas de deudas).
+  const dueToday = localDateStr()
+  const duePlan = useMemo(() => monthPlan((recurring || []).filter(r => r?.source === 'debt'), dueToday.slice(0, 7), { incomes, expenses, today: dueToday }),
+    [recurring, incomes, expenses, dueToday])
+  const dueOf = useCallback((d) => debtDueInfo(d, { plan: duePlan, today: dueToday }), [duePlan, dueToday])
+  const dueText = (d) => {
+    const due = dueOf(d)
+    if (!due) return ''
+    return t(due.overdue ? 'debts.card.pendingSince' : 'debts.card.due', { d: fmtDayMonth(due.date).replace(/ /g, '\u00a0') })
+  }
   // "Debo" por defecto; si solo hay "Me deben", se abre en esa pestaña.
   const [dir, setDir]               = useState(() => (debts.length === 0 && receivables.length > 0 ? 'owed' : 'owe'))
   const [show, setShow]             = useState(false)
@@ -477,8 +488,8 @@ export default function Debts() {
             )}
             <div style={{fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)',marginBottom:8}}>
               {Number(d.ufBalance) > 0
-                ? <>{t('debts.uf.balance', { uf: m(d.ufBalance.toLocaleString(moneyLocale(), { maximumFractionDigits: 2 })), clp: fmtMoney(d.balance,sym) })}{d.ufMinPayment > 0 ? t('debts.uf.installment', { uf: m(d.ufMinPayment.toLocaleString(moneyLocale(), { maximumFractionDigits: 2 })), clp: fmtMoney(d.minPayment,sym) }) : ''}{d.dueDate ? t('debts.card.due', { d: fmtDayMonth(d.dueDate).replace(/ /g, '\u00a0') }) : ''}</>
-                : <>{t('debts.card.balance', { v: fmtMoney(d.balance,sym) })}{d.minPayment ? t('debts.card.installment', { v: fmtMoney(d.minPayment,sym) }) : ''}{d.dueDate ? t('debts.card.due', { d: fmtDayMonth(d.dueDate).replace(/ /g, '\u00a0') }) : ''}</>
+                ? <>{t('debts.uf.balance', { uf: m(d.ufBalance.toLocaleString(moneyLocale(), { maximumFractionDigits: 2 })), clp: fmtMoney(d.balance,sym) })}{d.ufMinPayment > 0 ? t('debts.uf.installment', { uf: m(d.ufMinPayment.toLocaleString(moneyLocale(), { maximumFractionDigits: 2 })), clp: fmtMoney(d.minPayment,sym) }) : ''}{dueText(d)}</>
+                : <>{t('debts.card.balance', { v: fmtMoney(d.balance,sym) })}{d.minPayment ? t('debts.card.installment', { v: fmtMoney(d.minPayment,sym) }) : ''}{dueText(d)}</>
               }
             </div>
             <div style={{marginBottom:8}}>
@@ -521,7 +532,7 @@ export default function Debts() {
       })}
       {debts.length > 0 && <ProGate featureKey="debts.sim.proFeature"><DebtPayoffSimulator debts={debts} sym={sym} /></ProGate>}
       {/* Barrido 30-nov: el resumen repite las cifras de las tarjetas de arriba; queda plegado. */}
-      {debts.length > 0 && <NoteFold label={t('debts.progressFold')}><DebtProgressList debts={debts} sym={sym} /></NoteFold>}
+      {debts.length > 0 && <NoteFold label={t('debts.progressFold')}><DebtProgressList debts={debts} sym={sym} dueOf={dueOf} /></NoteFold>}
       </>)}
     </div>
   )

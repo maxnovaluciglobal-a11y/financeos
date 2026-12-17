@@ -11,7 +11,7 @@ import { useApp } from '../context/AppContext.jsx'
 import { useT } from '../i18n/useT.js'
 import { calcFinancialScore } from '../utils/financialScore.js'
 import { monthLeft } from '../utils/monthLeft.js'
-import { paceBudget } from '../pages/Goals/goalStatus.js'
+import { monthGoalStatuses } from '../pages/Goals/goalStatus.js'
 import { monthPlan, pendingTotals } from '../utils/recurring.js'
 import { isSyncEnabled, syncAvailable, syncMeta, lastSyncTime } from '../core/sync.js'
 import { currentMonth, localDateStr } from '../utils/index.js'
@@ -23,7 +23,9 @@ export function iqScoreInputs({ incomes: incAll, expenses: expAll, setAsides, de
   const plan = monthPlan(rules || [], activeMonth, { incomes: incAll || [], expenses: expAll || [], today })
   const pending = pendingTotals(plan)
   const m = monthLeft({ incomes, expenses, setAsides, month: activeMonth, plan, today })
-  return { incomes, expenses, debts: debts || [], goals: goals || [], activeMonth, pending, plan, savingRate: m.savingRate, goalAvailable: paceBudget(m), hasData: m.incCount > 0 || m.expCount > 0 }
+  // D-07: lo disponible para las metas sale de la cuenta compartida (goalStatus.js).
+  const { available } = monthGoalStatuses({ goals: goals || [], incomes, expenses, setAsides, plan, activeMonth, today })
+  return { incomes, expenses, debts: debts || [], goals: goals || [], activeMonth, pending, plan, savingRate: m.savingRate, goalAvailable: available, hasData: m.incCount > 0 || m.expCount > 0 }
 }
 
 export function useIqScore() {

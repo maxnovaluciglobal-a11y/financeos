@@ -118,7 +118,7 @@ function MonthSheet({ open, onClose, activeMonth, onPick, t }) {
   )
 }
 
-export default function InicioScene({ series, pace: paceData, kpis, activeMonth, sym, incomes, expenses, pending, pulse, daysLeft, refc, dualOn, toUSD, onOpen, onReviewPending,
+export default function InicioScene({ series, pace: paceData, kpis, activeMonth, sym, incomes, expenses, pending, overdue = null, pulse, daysLeft, refc, dualOn, toUSD, onOpen, onReviewPending,
   healthScore, actions = [], onAsk, amountsHidden = false, onToggleAmounts, onPickMonth }) {
   const { t, lang } = useT()
   const helpUnread = useHelpUnread()
@@ -167,7 +167,7 @@ export default function InicioScene({ series, pace: paceData, kpis, activeMonth,
   // Mirando un día, la cifra grande es lo gastado hasta ese día.
   const value = looking ? series.spentCum[inspect] : free
   const label = looking ? inspectLines({ series, day: inspect, activeMonth, t, fmt, locale }).label : (free < 0 ? t('home.kpi.short') : t('home.kpi.left'))
-  const pace = !looking && isCurrent ? paceLine(paceData, { t, fmt }) : null
+  const pace = !looking && isCurrent ? paceLine(paceData, { t, fmt, overdue }) : null
   // el exceso o el margen también rotulado sobre el gráfico
   // (sus textos llegan con este trozo; hasta entonces el gráfico va sin rótulo).
   const ahead = useAheadStrings()
@@ -229,7 +229,11 @@ export default function InicioScene({ series, pace: paceData, kpis, activeMonth,
               : <p className={s.noData}>{t('verdict.noData')}</p>}
             {hasData && (
               <p className={`num ${s.sub}`} data-lupa="sub">
-                {pace && <span className={pace.kind === 'behind' || pace.kind === 'fixed' ? s.paceChip : s.paceKey}>{pace.text}</span>}
+                {/* P-15: los vencidos van primero y abren la hoja del mes para marcarlos como pagados. */}
+                {pace && pace.kind === 'overdue' && onReviewPending
+                  ? <button type="button" className={`${s.paceChip} ${s.paceBtn}`} aria-haspopup="dialog"
+                      aria-label={`${pace.text}. ${t('home.overdue.review')}`} onClick={onReviewPending}>{pace.text}</button>
+                  : pace && <span className={pace.kind === 'behind' || pace.kind === 'fixed' || pace.kind === 'overdue' ? s.paceChip : s.paceKey}>{pace.text}</span>}
                 <span>{sub}</span>
               </p>
             )}

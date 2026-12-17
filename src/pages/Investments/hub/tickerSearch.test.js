@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
-import { searchMatches, POPULAR } from './tickerSearch.js'
+import { searchMatches, defaultPick, POPULAR, LATAM } from './tickerSearch.js'
+import { SEARCH_UNIVERSE } from '../follow/assetInfo.js'
 
 const groups = [
   { key: 'portfolio', items: [{ t: 'AAPL' }, { t: 'SQM-B.SN' }] },
@@ -30,6 +31,60 @@ describe('searchMatches (gsMatches de Invest)', () => {
   })
   it('ignora tildes y mayúsculas en el nombre', () => {
     expect(searchMatches('BÍTCOIN', groups)[0].t).toBe('BTC-USD')
+  })
+})
+
+// I-12 (17-dic-2026): "apple" encontraba AAPL pero además decía "No
+// encontramos una cotización para APPLE" y ofrecía "Abrir la ficha de APPLE".
+describe('buscar por nombre (I-12)', () => {
+  const uni = [{ key: 'portfolio', items: [] }, { key: 'watch', items: [] }, { key: 'popular', items: SEARCH_UNIVERSE }]
+  const first = (q) => searchMatches(q, uni)[0]?.t
+  it('por nombre, sin importar tildes, mayúsculas ni espacios', () => {
+    expect(first('apple')).toBe('AAPL')
+    expect(first('APPLE')).toBe('AAPL')
+    expect(first('microsoft')).toBe('MSFT')
+    expect(first('mercado libre')).toBe('MELI')
+    expect(first('america movil')).toBe('AMX')
+    expect(first('América Móvil')).toBe('AMX')
+    expect(first('bitcoin')).toBe('BTC-USD')
+  })
+  it('nombres de América Latina', () => {
+    expect(first('ecopetrol')).toBe('EC')
+    expect(first('Bancolombia')).toBe('CIB')
+    expect(first('credicorp')).toBe('BAP')
+    expect(first('southern copper')).toBe('SCCO')
+    expect(first('pampa energia')).toBe('PAM')
+    expect(searchMatches('vale', uni).map(x => x.t)).toEqual(expect.arrayContaining(['VALE', 'VALE3.SA']))
+    expect(searchMatches('falabella', uni).map(x => x.t)).toContain('FALABELLA.SN')
+    expect(searchMatches('bimbo', uni).map(x => x.t)).toContain('BIMBOA.MX')
+  })
+  it('con un nombre que coincide no ofrece abrir lo escrito como símbolo ni busca su cotización', () => {
+    for (const q of ['apple', 'ecopetrol', 'bancolombia', 'tesla']) {
+      const r = searchMatches(q, uni)
+      expect(r.some(x => x.open), q).toBe(false)
+      expect(r.some(x => x.t === q.toUpperCase()), q).toBe(false)
+      expect(defaultPick(q, r), q).toBe(r[0].t)
+    }
+  })
+  it('un símbolo escrito sigue abriéndose como antes', () => {
+    expect(searchMatches('ggal.ba', uni).at(-1)).toMatchObject({ t: 'GGAL.BA', open: true })
+    expect(searchMatches('V', uni).some(x => x.t === 'V' && x.open)).toBe(true)
+    expect(defaultPick('ggal.ba', searchMatches('ggal.ba', uni))).toBe('GGAL.BA')
+    expect(defaultPick('AAPL', searchMatches('AAPL', uni))).toBe('AAPL')
+    expect(defaultPick('', [])).toBeNull()
+  })
+  it('sin símbolos repetidos en el universo y la lista latina con nombre', () => {
+    const ts = SEARCH_UNIVERSE.map(x => x.t)
+    expect(new Set(ts).size).toBe(ts.length)
+    expect(LATAM.every(x => x.t && x.name)).toBe(true)
+    expect(ts.length).toBeGreaterThan(90)
+  })
+  it('los dos buscadores usan el universo por nombre y defaultPick', () => {
+    for (const f of ['./TickerSearch.jsx', '../follow/FollowSearch.jsx']) {
+      const src = fs.readFileSync(new URL(f, import.meta.url), 'utf8')
+      expect(src, f).toContain('SEARCH_UNIVERSE')
+      expect(src, f).toContain('defaultPick(query, results)')
+    }
   })
 })
 

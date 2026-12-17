@@ -4,7 +4,7 @@ vi.mock('@capacitor/core', () => ({
   SystemBars: { setStyle: () => Promise.resolve() },
   SystemBarsStyle: { Dark: 'DARK', Light: 'LIGHT', Default: 'DEFAULT' },
 }))
-const { barStyleFor, luminance, rgbToHex, parseRgba, compositeOver, colorUnderStatusBar, colorUnderNavBar } = await import('./bridge.js')
+const { barStyleFor, luminance, rgbToHex, parseRgba, compositeOver, colorUnderStatusBar, colorUnderNavBar, browserPlugin } = await import('./bridge.js')
 
 describe('barras del sistema según el fondo', () => {
   it('fondo morado o grafito → texto claro; blanco o lima → texto oscuro', () => {
@@ -73,5 +73,15 @@ describe('color de las barras del sistema (revisión Android, 30-nov-2026)', () 
   it('sin hoja, la escena de Inicio sigue mandando el theme-color', () => {
     const { doc, win } = fakePage({ scene: true, theme: '#2D1D59' })
     expect(colorUnderStatusBar(doc, win)).toBe('#2D1D59')
+  })
+})
+
+describe('browserPlugin (A-04)', () => {
+  it('usa window.Capacitor.Plugins.Browser y no hace nada si el binario no lo trae', () => {
+    const Browser = { open() {} }
+    expect(browserPlugin({ Capacitor: { isPluginAvailable: () => true, Plugins: { Browser } } })).toBe(Browser)
+    expect(browserPlugin({ Capacitor: { isPluginAvailable: () => false, Plugins: { Browser } } })).toBeNull()
+    expect(browserPlugin({})).toBeNull()
+    expect(typeof browserPlugin({ Capacitor: { isPluginAvailable: () => true } }).open).toBe('function')
   })
 })

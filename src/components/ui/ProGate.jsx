@@ -37,6 +37,8 @@ import { canShowWebCheckout } from '../../native/storePolicy.js'
 import { trackEvent } from '../../utils/webAnalytics.js'
 import { IconIQScore } from '../icons/Icons.jsx'
 import { initialSearch, planParam } from '../../utils/deepLink.js'
+import { navigateTo } from '../quickAddBus.js'
+import { gateBackAction } from './gateBack.js'
 import styles from './ui.module.css'
 
 export const DEFAULT_PRO_BENEFITS = [
@@ -107,6 +109,12 @@ export default function ProGate({ children, feature, featureKey, benefits = DEFA
   // App de tienda: sin precio ni enlace al checkout web (native/storePolicy.js).
   const webPay = canShowWebCheckout()
 
+  const goBack = () => {
+    const a = gateBackAction(typeof history !== 'undefined' ? history.state : null)
+    if (a.type === 'history') history.back()
+    else navigateTo(a.page)
+  }
+
   const gate = (
     <div style={{
       maxWidth: 520, margin: '48px auto', padding: '32px 24px',
@@ -141,6 +149,13 @@ export default function ProGate({ children, feature, featureKey, benefits = DEFA
         <p style={{ fontSize: 'var(--t-subhead)', color: 'var(--tm)', lineHeight: 1.5 }}>
           {t('billing.native.unavailable')}
         </p>
+      )}
+      {/* App de tienda (C-07): sin compra ni prueba, la única acción es volver. */}
+      {!webPay && (
+        <button type="button" className={`${styles.btn} ${styles.btn_ghost}`} onClick={goBack} data-gate-back=""
+          style={{ marginTop: 16, minHeight: 44, padding: '10px 24px' }}>
+          {t('nav.goBack')}
+        </button>
       )}
 
       {webPay && <>

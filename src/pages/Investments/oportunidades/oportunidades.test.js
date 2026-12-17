@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { createElement } from 'react'
 import { readSignal, signalKey, rsiRuleOk, summarize, joinList, SMAS, MIN_CLOSES } from './signals.js'
 import { planCapital, driftMath, uninvested, LADDER_KEYS, DEFAULT_LADDER, DEFAULT_RSI_RULE } from './capital.js'
-import { queueOpp, takeOppQueue } from './queue.js'
+import { queueCashSplit, queueOpp, takeOppQueue } from './queue.js'
 import { allocByDrift } from '../../../utils/investPlan.js'
 import es from './strings.es.js'
 import { interpolate } from '../../../i18n/translate.js'
@@ -202,6 +202,11 @@ describe('queue y textos', () => {
     expect(takeOppQueue()).toBeNull()
     queueOpp({ usd: -4, focus: 'x' })
     expect(takeOppQueue()).toEqual({ sub: 'oportunidades', usd: null, focus: null })
+  })
+  it('I-05: "Repartir lo sin invertir" viaja como efectivo (origen cash), sin aporte del mes', () => {
+    queueCashSplit(1062.004)
+    expect(takeOppQueue()).toEqual({ sub: 'aportes', usd: 1062, focus: null, from: 'cash' })
+    expect(takeOppQueue()).toBeNull()
   })
   it('joinList', () => {
     expect(joinList([2], t)).toBe('2')

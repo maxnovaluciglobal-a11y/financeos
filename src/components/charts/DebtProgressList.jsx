@@ -29,7 +29,9 @@ function getStatus(prog) {
   return STATUS[2]
 }
 
-export default function DebtProgressList({ debts, sym = '$' }) {
+// `dueOf(debt)` (opcional, F-04): { date, overdue } de la cuota a mostrar; sin
+// él, la fecha guardada en la deuda.
+export default function DebtProgressList({ debts, sym = '$', dueOf = null }) {
   const { m } = useMoney()  // ocultar montos (T13)
   const { t } = useT()
   const fmtV = (v, s) => m(fmtRaw(v, s))
@@ -42,8 +44,9 @@ export default function DebtProgressList({ debts, sym = '$' }) {
     const prog    = initial > 0 ? Math.min(paid / initial, 1) : 0
     const pct     = (prog * 100).toFixed(0)
     const status  = getStatus(prog)
-    return { ...d, initial, balance, paid, prog, pct, status }
-  }).sort((a, b) => b.balance - a.balance), [safeDebts])
+    const due = dueOf ? dueOf(d) : (d.dueDate ? { date: d.dueDate, overdue: false } : null)
+    return { ...d, initial, balance, paid, prog, pct, status, due }
+  }).sort((a, b) => b.balance - a.balance), [safeDebts, dueOf])
 
   if (!rows.length) {
     return <ChartEmpty msg={t('chart.debt.empty')} />
@@ -121,9 +124,9 @@ export default function DebtProgressList({ debts, sym = '$' }) {
               <div style={{ fontSize:'var(--t-title-2)', fontWeight:700, color:d.status.color, fontFamily: 'var(--num)' }}>{d.pct}%</div>
             </div>
 
-            {d.dueDate && (
-              <div style={{ marginTop:6, fontSize:'var(--t-footnote)', color:'var(--th)', fontFamily: 'var(--sans)' }}>
-                {t('chart.debt.due', { date: fmtDay(d.dueDate) })} {d.minPayment > 0 ? `· ${t('chart.debt.minPayment', { amount: fmtV(d.minPayment, sym) })}` : ''}
+            {d.due && (
+              <div style={{ marginTop:6, fontSize:'var(--t-footnote)', color: d.due.overdue ? 'var(--neg)' : 'var(--th)', fontFamily: 'var(--sans)' }}>
+                {t(d.due.overdue ? 'chart.debt.pendingSince' : 'chart.debt.due', { date: fmtDay(d.due.date) })} {d.minPayment > 0 ? `· ${t('chart.debt.minPayment', { amount: fmtV(d.minPayment, sym) })}` : ''}
               </div>
             )}
           </div>

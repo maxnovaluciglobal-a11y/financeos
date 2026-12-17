@@ -10,6 +10,7 @@
   flex: 1 1 100%;
   color: var(--on-grad-text);
   background: var(--gr-impulso);
+  --focus: var(--on-grad-text); /* anillo de foco blanco sobre morado (A-03b) */
   border-radius: var(--radius-lg);
   margin-bottom: var(--space-3);
   isolation: isolate;

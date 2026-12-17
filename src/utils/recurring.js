@@ -427,6 +427,31 @@ export function isOverdue(occ, today) {
   return !!occ && occ.status === 'pending' && !!today && String(occ.date || '') < today
 }
 
+// Gastos fijos vencidos del mes de `today` (P-15/F-04, revisión 17-dic-2026):
+// las mismas ocurrencias que "Próximos pagos" marca "Vencido"
+// (upcomingFromRules con includeOverdue). `plan` = monthPlan del mes en curso.
+/** @param {any[]} plan @param {string} today */
+export function overdueExpenses(plan, today) {
+  const ym = String(today || '').slice(0, 7)
+  const items = (Array.isArray(plan) ? plan : [])
+    .filter(o => o && o.kind === 'expense' && isOverdue(o, today) && String(o.date).startsWith(ym))
+  return { items, count: items.length, amount: round2(items.reduce((s, o) => s + (Number(o.amount) || 0), 0)) }
+}
+
+// Próxima cuota de una regla a mostrar (F-04): si la del mes quedó vencida y
+// sin confirmar, ESA es la próxima ("Pendiente desde el 5 dic"), no la del mes
+// siguiente; la fecha que sigue aparece recién cuando se confirma u omite.
+// `plan` = monthPlan del mes en curso. Devuelve { date, overdue } o null.
+/** @param {any} rule @param {string} today @param {any[] | null} [plan] */
+export function nextDueOccurrence(rule, today, plan = null) {
+  const late = (Array.isArray(plan) ? plan : [])
+    .filter(o => o && o.ruleId === rule?.id && isOverdue(o, today))
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)))[0]
+  if (late) return { date: late.date, overdue: true }
+  const date = nextOpenOccurrence(rule, today, plan)
+  return date ? { date, overdue: false } : null
+}
+
 // Ocurrencias de reglas con autoConfirm que ya pasaron y siguen pendientes,
 // desde el inicio de la regla (máximo `monthsBack` meses atrás) hasta hoy.
 /** @param {any[]} rules @param {{ incomes?: any[], expenses?: any[], today?: string, monthsBack?: number }} [opts] */

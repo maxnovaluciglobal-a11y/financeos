@@ -463,7 +463,7 @@ export default function Planificar({ demo = false, view, onTab, onOpen }) {
           <div ref={el => { refs.current.v3 = el }} tabIndex={-1} className={s.wrap} role="group" aria-labelledby="plan-ap-title">
             {stopEditing('aporte')}
             <Aportes {...common} capital={pb.capital} targets={targets} seed={apSeed} editing={editing?.k === 'aporte' ? editing : null}
-              onSavePlan={saveAportePlan} onDeposit={(prefill) => setTrade(prefill)} onTab={onTab} arriveUsd={arriveUsd} arriveFree={arrival?.sub === 'oportunidades'}
+              onSavePlan={saveAportePlan} onDeposit={(prefill) => setTrade(prefill)} onTab={onTab} arriveUsd={arriveUsd} arriveFree={arrival?.sub === 'oportunidades'} arriveCash={arrival?.from === 'cash'}
               v3 stagger={stagger} onStagger={setStagger} focusAmount={arr.focus} onGoTargets={() => go('objetivos')}
               renderStagger={({ amount, alloc }) => (
                 <Suspense fallback={<p className={s.note} role="status">{t('plan.loading')}</p>}>
@@ -529,7 +529,7 @@ export default function Planificar({ demo = false, view, onTab, onOpen }) {
           <>
             {stopEditing('aporte')}
             <Aportes {...common} capital={pb.capital} targets={targets} seed={apSeed} editing={editing?.k === 'aporte' ? editing : null}
-              onSavePlan={saveAportePlan} onDeposit={(prefill) => setTrade(prefill)} onTab={onTab} onGoOpp={() => go('oportunidades')} arriveUsd={arrival?.sub === 'aportes' ? arrival.usd || null : null} />
+              onSavePlan={saveAportePlan} onDeposit={(prefill) => setTrade(prefill)} onTab={onTab} onGoOpp={() => go('oportunidades')} arriveUsd={arrival?.sub === 'aportes' ? arrival.usd || null : null} arriveCash={arrival?.from === 'cash'} />
             <Fold id="plan-pl" title={t('plan.pl.title')} count={plans.phase === 'ready' ? plans.list.length : null} open={plansOpen} onToggle={() => setPlansOpen(o => !o)} headRef={plansHead}>
               <Plans plans={plans} fmt={fmt} t={t} demo={demo} rates={pb.rates.rates} embedded
                 onOpen={openPlan} onRename={renamePlan} onDelete={deletePlan} onGoCalc={() => go('calc')} onRetry={loadPlans} />

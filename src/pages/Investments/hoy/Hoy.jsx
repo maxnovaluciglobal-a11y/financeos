@@ -67,7 +67,7 @@ import NoteFold from '../../../components/ui/NoteFold.jsx'
 import { queueNewAlert } from '../../../utils/investNav.js'
 import { useHoyData } from './useHoyData.js'
 import TusReglasHoy from '../reglas/TusReglasHoy.jsx'
-import { queueOpp } from '../oportunidades/queue.js'
+import { queueCashSplit, queueOpp } from '../oportunidades/queue.js'
 import { uninvested } from '../oportunidades/capital.js'
 import s from './hoy.module.css'
 import { unitKey } from '../units.js'
@@ -762,8 +762,11 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
 
   // ── Cabecera: efectivo sin invertir y de dónde viene la ganancia ──
   const cashFree = B?.usesCash ? B.cash : dep?.cash || 0
+  // El efectivo sin invertir ya es tuyo (depósitos registrados): se reparte
+  // como origen 'cash', sin guardarlo como aporte del mes (I-05: si no, al
+  // "Registrar como depósito" se contaba dos veces).
   const splitCash = () => {
-    if (cashFree > 0.5) goAporte(Math.round(cashFree * 100) / 100)
+    if (cashFree > 0.5) { queueCashSplit(cashFree); onTab('planificar') }
     else if (initialAporte) goAporte(initialAporte)
     else onTab('planificar')
   }

@@ -141,7 +141,7 @@ export default {
   'opp.tbl.colN': "{n} d",
   'opp.tbl.colToday': "Hoy",
   'opp.tbl.colTodayFull': "Monto de hoy: tramos con el precio en o bajo su media (US$)",
-  'opp.tbl.wait': "espera",
+  'opp.tbl.wait': "sin tramo marcado hoy",
   'opp.tbl.legend': "✓ precio en o bajo esa media · % = cuánto está por encima · — sin media",
   'opp.tbl.legendRsi': "✓ en ámbar: el RSI está fuera de 30–45",
   'opp.tbl.legendToday': "«Hoy», en US$",

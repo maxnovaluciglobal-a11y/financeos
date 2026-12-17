@@ -181,6 +181,26 @@ describe('Repartir un monto (Aportes con v3)', () => {
     // El monto del aporte del mes (arriveUsd sin arriveFree) sigue con proyección.
     expect(text(render({ v3: true, stagger: false, onStagger: () => {}, arriveUsd: 750 }))).toContain('¿Cuánto podrías tener?')
   })
+  it('I-05: el efectivo sin invertir llega como origen cash: sin "Aporte del mes" ni "Registrar como depósito"', () => {
+    for (const v3 of [true, false]) {
+      const html = render({ v3, stagger: false, onStagger: () => {}, arriveCash: true, arriveUsd: 1062 })
+      expect(html).toMatch(/value="1062"/)
+      expect(text(html)).not.toContain('Aporte del mes')
+      expect(text(html)).not.toContain('Registrar este monto como depósito')
+      expect(text(html)).not.toContain('¿Cuánto podrías tener?')
+    }
+    // Con el chip "Efectivo" marcado.
+    expect(render({ v3: true, stagger: false, onStagger: () => {}, arriveCash: true, arriveUsd: 1062 })).toMatch(/aria-pressed="true"[^>]*aria-label="Usar tu efectivo/)
+    // El botón del depósito (solo con reparto listo) se esconde únicamente con origen cash.
+    const src = readFileSync(new URL('./Aportes.jsx', import.meta.url), 'utf8')
+    expect(src).toMatch(/source !== 'cash' && <button[^\n]*plan\.ap\.deposit/)
+  })
+  it('I-05: Resumen › Repartir el efectivo no lo guarda como aporte del mes (commitAporte)', () => {
+    const src = readFileSync(new URL('../hoy/Hoy.jsx', import.meta.url), 'utf8')
+    const body = src.slice(src.indexOf('const splitCash = () =>'), src.indexOf('const whyText'))
+    expect(body).toContain('queueCashSplit(cashFree)')
+    expect(body).not.toMatch(/goAporte\([^)]*cashFree/)
+  })
   it('planes vacíos: el texto ya no habla de Tus tramos ni de Aportes', () => {
     const p = { fmt, t, demo: false, rates: {}, embedded: true, plans: { phase: 'ready', list: [] }, onOpen() {}, onRename: async () => true, onDelete() {}, onGoCalc() {} }
     expect(text(renderToStaticMarkup(h(Plans, { ...p, v3: true })))).toContain('«Repartir un monto»')

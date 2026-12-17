@@ -17,6 +17,7 @@ import Logo from './Logo.jsx'
 import Turnstile from './Turnstile.jsx'
 import { isCaptchaError } from '../core/turnstile.js'
 import { trackEvent, onceEvent } from '../utils/webAnalytics.js'
+import { isFreshDevice } from '../core/deviceOwner.js'
 import { authTabFromSearch, stashOpenForOAuth, stashOpenForSignup, clearSignupStash, authLinkErrorFrom, bootAuthLinkError, urlWithoutAuthError } from '../utils/deepLink.js'
 
 const LEGAL_URLS = {
@@ -111,7 +112,9 @@ export default function AuthGate({ onAuthenticated }) {
   const { t, lang } = useT()
   // App Store 4.8: en iOS, Google solo junto con Sign in with Apple (native/storePolicy.js).
   const providers = oauthProviders(nativePlatform())
-  const [tab, setTab] = useState(() => authTabFromSearch(window.location.search, window.location.hash)) // 'login' | 'signup' (?open=signup de un correo, ?signup de la landing)
+  // 'login' | 'signup' (?open=signup de un correo, ?signup de la landing; en la
+  // app de tienda recién instalada, sin cuenta previa en el dispositivo, C-15).
+  const [tab, setTab] = useState(() => authTabFromSearch(window.location.search, window.location.hash, { newInstall: isNativeApp() && isFreshDevice() }))
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)

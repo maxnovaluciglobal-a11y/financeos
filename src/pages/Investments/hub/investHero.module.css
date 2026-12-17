@@ -4,6 +4,7 @@
 .hero {
   display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 16px 16px 18px; border-radius: 20px;
   background: var(--gr-impulso); color: var(--on-grad-text); box-shadow: var(--sh-2);
+  --focus: var(--on-grad-text); /* anillo de foco blanco sobre morado (A-03b) */
   /* Contenedor para la cifra: su ch dice qué tamaño entra (como .bandValue). */
   container: invhero / inline-size; font-size: var(--t-body);
 }

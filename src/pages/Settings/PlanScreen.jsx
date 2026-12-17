@@ -2,6 +2,10 @@
 // Plan actual con "Desactivar licencia" (con confirmación), "Probar Pro" (el
 // único primario Latón de la subpantalla, solo para quien no es Pro) y el
 // enlace al formulario de cancelación.
+// C-12 (17-dic-2026): Starter (gratis) no tiene clave ni suscripción. Antes veía
+// "Licencia · plan Starter", "Desactivar licencia" ("vas a tener que volver a
+// ingresar tu clave") y "Cancelar suscripción". Ahora ve solo su plan y la
+// tarjeta de Pro; desactivar y cancelar quedan para Pro pagado (planScreen.test.js).
 import { useState } from 'react'
 import { Btn } from '../../components/ui/index.jsx'
 import { useT } from '../../i18n/useT.js'
@@ -73,9 +77,19 @@ export default function PlanScreen({ isDemo, accountUserId }) {
     )
   }
 
+  if (!isPro) {
+    return (
+      <div>
+        <Setting id="upgrade"><UpgradeCard subStyle={ssub} /></Setting>
+        <Setting id="license" style={{ ...srow, borderBottom: 'none' }}>
+          <div><div style={slbl}>{t('settings.plan.starter.label')}</div><div style={ssub}>{t('settings.plan.starter.sub')}</div></div>
+        </Setting>
+      </div>
+    )
+  }
+
   return (
     <div>
-      {!isPro && <Setting id="upgrade"><UpgradeCard subStyle={ssub} /></Setting>}
       <Setting id="license">
         {confirming ? (
           <div role="group" aria-label={t('settings.license.btn')} style={{display:'flex',alignItems:'center',gap:10,padding:'8px 12px',margin:'11px 0',background: 'var(--fill)',borderRadius:8,border: 0,flexWrap:'wrap'}}>

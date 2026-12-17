@@ -39,10 +39,13 @@ export function pageFromSearch(search) {
 
 // Pestaña inicial de la pantalla de acceso: "signup" si el enlace pidió crear
 // cuenta (?open=signup de los correos, ?signup de los CTA de la landing o
-// #signup), "login" en cualquier otro caso.
-export function authTabFromSearch(search, hash = '') {
+// #signup), "login" en cualquier otro caso. newInstall (C-15, 17-dic-2026): la
+// app de tienda recién instalada, sin ninguna cuenta antes en el dispositivo,
+// abre en "Crear cuenta"; "Iniciar sesión" sigue a un toque.
+export function authTabFromSearch(search, hash = '', { newInstall = false } = {}) {
   if (openParam(search) === 'signup' || String(hash || '').toLowerCase() === '#signup') return 'signup'
-  try { return new URLSearchParams(search || '').has('signup') ? 'signup' : 'login' } catch { return 'login' }
+  try { if (new URLSearchParams(search || '').has('signup')) return 'signup' } catch { /* query ilegible: se sigue */ }
+  return newInstall ? 'signup' : 'login'
 }
 
 // ?plan=annual|monthly (landing, "Probar 14 días"): período que ProGate

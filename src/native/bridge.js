@@ -14,7 +14,8 @@
 //   MoyiqNative        solo Android, plugin local del repo nativo: fondo detrás de
 //                      las barras, cambio de tema del sistema y "Guardar como"
 //                      (saveFile.js). En iOS no existe y todo sigue igual.
-//   Browser            vuelta del inicio con Google/Apple (nativeAuth.js)
+//   Browser            vuelta del inicio con Google/Apple (nativeAuth.js) y
+//                      enlaces externos dentro de la app (externalLinks.js, A-04)
 //   Network            ¿hay red antes de abrir Google/Apple? (connectivity.js)
 //   Keyboard           se configura en capacitor.config (resize nativo)
 import { registerPlugin, SystemBars, SystemBarsStyle } from '@capacitor/core'
@@ -24,6 +25,7 @@ import { logRejection } from '../utils/errorLog.js'
 import { handleBack } from './backStack.js'
 import { setNativePrefersDark } from '../utils/theme.js'
 import { nativePlatform } from './platform.js'
+import { installExternalLinks } from './externalLinks.js'
 
 // Un plugin nativo que falla no tiene que romper la app: queda en el registro de errores.
 const soft = (p, where) => p.catch(logRejection(`native:${where}`))
@@ -35,6 +37,14 @@ const MoyiqNative = registerPlugin('MoyiqNative')
 
 function hasPlugin(win, name) {
   try { return win.Capacitor?.isPluginAvailable?.(name) === true } catch { return false }
+}
+
+// Browser para los enlaces externos: el que expone el puente nativo
+// (window.Capacitor.Plugins.Browser) o, si no, el proxy de registerPlugin.
+// Si el binario no trae el plugin, null: los enlaces quedan como siempre.
+export function browserPlugin(win) {
+  if (!hasPlugin(win, 'Browser')) return null
+  try { return win.Capacitor?.Plugins?.Browser || registerPlugin('Browser') } catch { return null }
 }
 
 const LAUNCH_KEY = 'fnos_native_launch_url'
@@ -292,5 +302,6 @@ export function installNative(win = window) {
   try { installHaptics() } catch { /* sigue sin hápticos nativos */ }
   try { installSystemBars(win) } catch { /* sigue con las barras del sistema */ }
   try { installLinksAndBack(win) } catch { /* sin enlaces profundos */ }
+  try { installExternalLinks(win, () => browserPlugin(win)) } catch { /* los enlaces salen al navegador */ }
   win.requestAnimationFrame(() => { soft(SplashScreen.hide({ fadeOutDuration: 200 }), 'splash') })
 }

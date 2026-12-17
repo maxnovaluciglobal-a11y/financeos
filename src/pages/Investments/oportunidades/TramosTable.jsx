@@ -146,7 +146,9 @@ function TodayCell({ kind, plan, t }) {
   if (kind === 'rest') return <td className={s.ttToday} data-st="none"><span aria-hidden="true">—</span><span className="sr-only">{t('opp.tbl.noAmount')}</span></td>
   if (!plan?.tramos) return <td className={s.ttToday} data-st="none"><span aria-hidden="true">—</span><span className="sr-only">{t('opp.tbl.noHistory')}</span></td>
   if (plan.today > 0) return <td className={s.ttToday} data-st="hit"><Money>{shortAmount(plan.today)}</Money></td>
-  return <td className={s.ttToday} data-st="wait">{t('opp.tbl.wait')}</td>
+  // Neutro (I-06): "—" a la vista y "sin tramo marcado hoy" para el lector de
+  // pantalla; nunca "espera" (se leía como "no compres todavía").
+  return <td className={s.ttToday} data-st="wait"><span aria-hidden="true">—</span><span className="sr-only">{t('opp.tbl.wait')}</span></td>
 }
 
 function AssetRows({ it, kind, reading, loading, plan = null, hasAmount, open, onToggle, detailId, onOpen, t, fmt, w }) {

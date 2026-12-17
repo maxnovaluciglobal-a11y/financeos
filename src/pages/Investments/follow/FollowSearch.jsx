@@ -8,7 +8,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Search } from 'lucide-react'
 import { investApi } from '../../../core/investApi.js'
 import { demoMarketApi } from '../../../demo/demoMarketApi.js'
-import { POPULAR, SEARCH_TICKER_RE, searchMatches } from '../hub/tickerSearch.js'
+import { SEARCH_TICKER_RE, defaultPick, searchMatches } from '../hub/tickerSearch.js'
+import { SEARCH_UNIVERSE } from './assetInfo.js'
 import h from '../hub/hub.module.css'
 
 // Grupos del buscador sin lo que ya se sigue (portafolio primero).
@@ -17,7 +18,7 @@ export function followGroups(held = [], watch = []) {
   const keep = (items) => items.filter(x => !skip.has(String(x.t).toUpperCase()))
   return [
     { key: 'portfolio', items: keep([...new Set(held || [])].map(x => ({ t: x }))) },
-    { key: 'popular', items: keep(POPULAR) },
+    { key: 'popular', items: keep(SEARCH_UNIVERSE) },
   ]
 }
 
@@ -65,7 +66,7 @@ export default function FollowSearch({ t, inputId, held = [], watch = [], demo =
       e.preventDefault()
       if (active >= 0 && results[active]) choose(results[active])
       else if (results.length === 1) choose(results[0])
-      else if (SEARCH_TICKER_RE.test(typed)) choose(results.find(r => r.t === typed) || { t: typed, group: 'typed' })
+      else if (defaultPick(query, results)) { const p = defaultPick(query, results); choose(results.find(r => r.t === p) || { t: p, group: 'typed' }) }
       else if (!typed) setNote({ tone: 'error', text: t('fl.cmp.err.empty') })
     } else if (e.key === 'Escape') {
       if (query) { setQuery(''); setActive(-1); setNote(null) } else { setOpen(false); onClose?.() }

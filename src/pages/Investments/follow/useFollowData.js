@@ -44,6 +44,23 @@ export function anchorDemoAlerts(alerts, quotes) {
 }
 // Las alertas del demo, también para la ficha del activo (misma memoria).
 export const demoAlertList = () => demoStore().alerts
+// Mi lista del demo, también para la ficha del activo (P-07, 17-dic-2026):
+// seguir en Descubrir y abrir la ficha mostraba "+ Seguir" otra vez porque la
+// ficha leía la lista fija de ejemplo y no esta memoria.
+export const demoWatchList = () => [...demoStore().watch]
+export function demoSetFollow(ticker, on) {
+  const st = demoStore()
+  const t = String(ticker || '').toUpperCase().trim()
+  if (!t) return st.watch
+  st.watch = on ? (st.watch.includes(t) ? st.watch : [...st.watch, t]) : st.watch.filter(x => x !== t)
+  return st.watch
+}
+// Seguir o dejar de seguir desde la ficha avisa a Mercado (si está montada)
+// para que Mi lista y el ✓ de Descubrir queden iguales a la ficha.
+export const WATCH_EVENT = 'fos:invest-watch'
+export function announceFollow(ticker, on) {
+  try { window.dispatchEvent(new CustomEvent(WATCH_EVENT, { detail: { ticker: String(ticker || '').toUpperCase().trim(), on: !!on } })) } catch { /* sin ventana (pruebas) */ }
+}
 export function demoSaveAlert(prev, input) {
   const v = validateAlert(input)
   if (!v.ok) return v
@@ -74,6 +91,18 @@ export function useFollowData({ demo = false, full = false, demoApi = demoMarket
     const r = await investData.listWatchlist()
     if (!alive.current) return
     setWatch(r.ok ? { phase: 'ready', list: r.data, error: null } : { phase: 'error', list: [], error: r.error })
+  }, [demo])
+
+  // La ficha del activo siguió o dejó de seguir (announceFollow): misma lista.
+  useEffect(() => {
+    const on = (e) => {
+      const tk = e?.detail?.ticker
+      if (!tk) return
+      if (demo) { setWatch(w => ({ ...w, phase: 'ready', list: [...demoStore().watch] })); return }
+      setWatch(w => ({ ...w, list: e.detail.on ? (w.list.includes(tk) ? w.list : [...w.list, tk]) : w.list.filter(x => x !== tk) }))
+    }
+    window.addEventListener(WATCH_EVENT, on)
+    return () => window.removeEventListener(WATCH_EVENT, on)
   }, [demo])
 
   const loadAlerts = useCallback(async (force = false) => {

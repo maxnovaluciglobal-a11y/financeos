@@ -54,6 +54,10 @@ function lsJSON(k) { try { return JSON.parse(localStorage.getItem(k) || 'null') 
 export function readDeviceOwner() { return lsJSON(OWNER_KEY) }
 export function readLegacyUid() { return lsGet(LEGACY_KEY) }
 
+// ¿Nunca entró ninguna cuenta en este dispositivo? (sin dueña ni base asignada).
+// AuthGate lo usa para abrir en "Crear cuenta" en la app recién instalada (C-15).
+export function isFreshDevice() { return !readDeviceOwner() && readLegacyUid() == null }
+
 export function writeDeviceOwner(user) {
   if (!user?.id) return
   localStorage.setItem(OWNER_KEY, JSON.stringify({ uid: user.id, email: user.email || null, at: Date.now() }))

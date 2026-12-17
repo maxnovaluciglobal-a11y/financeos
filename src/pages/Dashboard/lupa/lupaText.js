@@ -49,8 +49,19 @@ export function repeatsLeft(pace) {
   return Number.isFinite(pace.left) && Number.isFinite(pace.gap) && Math.abs(pace.gap - pace.left) < 1
 }
 
+// P-15 (revisión 17-dic-2026): con pagos fijos vencidos, el mensaje principal
+// lo dice primero ("Tienes 3 pagos vencidos por $568.000"), nunca una
+// felicitación por el ritmo. `overdue` = overdueExpenses() (utils/recurring.js).
+export function overdueLine(overdue, { t, fmt }) {
+  const n = Number(overdue?.count) || 0
+  if (n <= 0) return null
+  return { kind: 'overdue', text: t(n === 1 ? 'home.overdue.line.one' : 'home.overdue.line.many', { n, amount: fmt(Number(overdue.amount) || 0) }) }
+}
+
 // `pace` = paceToday(): ideal(hoy) − gastado(hoy), la misma cuenta que el anillo.
-export function paceLine(pace, { t, fmt }) {
+export function paceLine(pace, { t, fmt, overdue = null }) {
+  const late = overdueLine(overdue, { t, fmt })
+  if (late) return late
   if (!pace) return null
   // I-22: fijos + apartado se llevan todo el ingreso; no hay ritmo que medir.
   if (pace.cause === 'fixed') return { kind: 'fixed', text: t('pulse.fixed') }

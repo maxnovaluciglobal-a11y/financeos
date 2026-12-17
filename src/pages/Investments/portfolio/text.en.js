@@ -80,9 +80,6 @@ export const en = {
   'pf.band.day': 'Today',
   'pf.band.top': "Largest position",
   'pf.band.overLimit': "above your {limit} % per-position limit",
-  'pf.band.alt': "With {units} units it would be {p}.",
-  'pf.band.alt.one': "With 1 unit it would be {p}.",
-  'pf.band.altNone': "At this price, not even one unit fits within the limit.",
   'pf.band.limit': 'Your limit is {limit} %',
 
   'pf.note.noFx.one': '1 holding without an exchange rate ({ccy}): not counted in these totals.',
@@ -490,7 +487,7 @@ export const en = {
   "pf.hero.actions": "Portfolio actions",
   "pf.hero.day": "Today {v} ({p})",
   "pf.hero.top": "Your largest position is {t}, at {p}. Your limit is {limit} %.",
-  "pf.hero.topOver": "{t} weighs {p}: above your {limit} % per-position limit.",
+  "pf.hero.topOver": "{t} weighs {p}, your limit is {limit} %.",
   "pf.hero.movNote": "Current value = positions {positions} + cash.",
   "pf.hero.div.label": "Total dividends received",
   "pf.hero.div.none": "No dividends recorded yet",

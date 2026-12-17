@@ -4,7 +4,9 @@
 // monta HelpHost.jsx (diferido) solo entonces.
 //  - Primera visita a una pantalla con recorrido: pregunta "¿Primera vez en X?"
 //    en vez de arrancar solo (antes solo el Inicio arrancaba). Nunca en el demo
-//    ni con otra hoja o diálogo abierto (helpCore.isUiBusy).
+//    ni con otra hoja o diálogo abierto (helpCore.isUiBusy). Pasa por la regla
+//    de una hoja automática por sesión (core/autoSheet.js, tipo 'tour', C-10):
+//    si ya salió otra, no se marca y se pregunta en la próxima sesión.
 //  - requestTourReplay(page) (Más, "Pregúntale a moyiq") sigue funcionando.
 //  - openHelp(page) abre el panel desde otra parte de la app.
 //  - Novedades sin leer: el contador del "?" se calcula en reposo (news.js).
@@ -16,6 +18,7 @@ import {
   helpSyncReady, markHelpSyncReady, initHelpDevice, setHelpUnread,
 } from './helpCore.js'
 import { logRejection } from '../../utils/errorLog.js'
+import { claimAutoSheet, lowPriorityDelay } from '../../core/autoSheet.js'
 
 const idle = (fn) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 1200))
 
@@ -79,8 +82,9 @@ export function useHelp(page, { isDemo = false, newsFilter } = {}) {
       const ready = await helpSyncReady()
       if (!ready || cancelled || busyRef.current) return
       if (!shouldOfferTour({ page, seen: readSeen(), isDemo, busy: isUiBusy() })) return
+      if (!claimAutoSheet('tour')) return
       setPrompt(p => p || page)
-    }, 900)
+    }, Math.max(900, lowPriorityDelay('tour')))
     return () => { cancelled = true; clearTimeout(id) }
   }, [page, isDemo])
 
