@@ -43,17 +43,18 @@ describe('el interruptor de la fase 3', () => {
 })
 
 describe('Planificar: lo que pedía cada parte vieja, en la vista única', () => {
-  it('oportunidades enciende "Escalonar"; aportes no lo toca; calc, planes y objetivos abren su sección', () => {
-    expect(normPlanArrival('oportunidades')).toEqual({ stagger: true, calc: false, plans: false, targets: false, focus: false })
+  it('oportunidades enciende "Escalonar"; aportes no lo toca; calc, planes y objetivos abren su píldora', () => {
+    const none = { pill: null, stagger: null, calc: false, capital: false, plans: false, targets: false, focus: false }
+    expect(normPlanArrival('oportunidades')).toEqual({ ...none, pill: 'repartir', stagger: true })
     expect(normPlanArrival('oportunidades', { usd: 500 }).focus).toBe(true)
     expect(normPlanArrival('oportunidades', { focus: 'split' }).focus).toBe(true)
-    expect(normPlanArrival('aportes', { usd: 750 })).toEqual({ stagger: null, calc: false, plans: false, targets: false, focus: true })
+    expect(normPlanArrival('aportes', { usd: 750 })).toEqual({ ...none, pill: 'repartir', focus: true })
     expect(normPlanArrival('aportes')).toMatchObject({ stagger: null, focus: false })
-    expect(normPlanArrival('calc')).toMatchObject({ stagger: null, calc: true })
-    expect(normPlanArrival('planes')).toMatchObject({ stagger: null, plans: true })
-    expect(normPlanArrival('objetivos')).toMatchObject({ stagger: null, targets: true })
-    expect(normPlanArrival(undefined)).toEqual({ stagger: null, calc: false, plans: false, targets: false, focus: false })
-    expect(normPlanArrival('cualquiera')).toEqual({ stagger: null, calc: false, plans: false, targets: false, focus: false })
+    expect(normPlanArrival('calc')).toMatchObject({ pill: 'riesgo', stagger: null, calc: true })
+    expect(normPlanArrival('planes')).toMatchObject({ pill: 'planes', stagger: null, plans: true })
+    expect(normPlanArrival('objetivos')).toMatchObject({ pill: 'objetivos', stagger: null, targets: true })
+    expect(normPlanArrival(undefined)).toEqual(none)
+    expect(normPlanArrival('cualquiera')).toEqual(none)
     // Con la fase apagada, el mapeo de antes no cambia.
     expect(normPlanSub('calc')).toEqual({ sub: 'oportunidades', calc: true, plans: false })
     expect(normPlanSub('planes')).toEqual({ sub: 'aportes', calc: false, plans: true })
@@ -67,16 +68,17 @@ describe('Planificar: lo que pedía cada parte vieja, en la vista única', () =>
     expect(readStagger(null)).toBe(true)
     expect(readStagger({ getItem: () => { throw new Error('privado') } })).toBe(true)
   })
-  it('el interruptor va bajo el monto y la tabla de tramos antes de "Cómo lo repartes"', async () => {
+  it('el interruptor va bajo el monto, la tabla de tramos antes de "Cómo lo repartes" y la frecuencia dentro de "¿Cuánto podrías tener?"', async () => {
     const { readFileSync } = await import('node:fs')
     const src = readFileSync(new URL('./Aportes.jsx', import.meta.url), 'utf8')
     const iSwitch = src.indexOf('<StaggerSwitch')
-    const iCad = src.indexOf("label={t('plan.ap.cad.label')}")
     const iTable = src.indexOf('renderStagger({')
     const iAlloc = src.indexOf('aria-labelledby="plan-alloc-title"')
     expect(iSwitch).toBeGreaterThan(0)
-    expect(iSwitch).toBeLessThan(iCad)
+    expect(iSwitch).toBeLessThan(iTable)
     expect(iTable).toBeLessThan(iAlloc)
+    const iProj = src.indexOf('plan-proj-h')
+    expect(src.indexOf("{v3 && cadence}", iProj)).toBeGreaterThan(iProj)
   })
   it('Resumen y Portafolio piden una sección una sola vez', () => {
     __resetInvestNav()
@@ -89,14 +91,16 @@ describe('Planificar: lo que pedía cada parte vieja, en la vista única', () =>
     queuePlanAporte(120.456)
     expect(takePlanQueue()).toEqual({ sub: 'aportes', usd: 120.46 })
   })
-  it('Planificar ya no arma sub-pestañas con la fase encendida (sin tablist en la vista única)', () => {
+  it('vista única con sub-píldoras (17-dic-2026): Repartir · Objetivos · Riesgo · Planes, sin secciones plegadas', () => {
     const src = readFileSync(join(DIR, 'Planificar.jsx'), 'utf8')
     const v3 = src.slice(src.indexOf('if (v3) {'), src.indexOf('return (\n    <div className={s.wrap}>\n      {demo'))
     expect(v3).toContain('<Aportes')
-    expect(v3).not.toContain('role="tablist"')
+    expect(v3).toContain('role="tablist"')
+    expect(v3).toContain('role="tabpanel"')
     expect(v3).toContain('<Targets')
-    expect(v3).toContain('{calcFold}')
-    expect(v3).toContain('{plansFold}')
+    expect(v3).toContain('<Calculator')
+    expect(v3).toContain('<Plans')
+    expect(v3).not.toContain('<Fold')
   })
 })
 

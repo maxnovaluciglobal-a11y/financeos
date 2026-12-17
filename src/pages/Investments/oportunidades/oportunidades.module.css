@@ -33,48 +33,59 @@
 .sum { gap: 8px; padding: 14px 16px; }
 .sum > p { margin: 0; }
 .sumKv { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 4px 14px; }
-.statBig { font-family: var(--display); font-size: clamp(20px, 5.5vw, 24px); }
+.statBig { font-family: var(--display); font-size: clamp(18px, 5vw, 24px); white-space: nowrap; overflow-wrap: normal; }
 .bar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: rgb(255 255 255 / .22); }
 .bar i { display: block; height: 100%; }
 /* Neutro a propósito: es un estado del cálculo, no una señal positiva. */
 .bar i[data-k="today"] { background: rgb(255 255 255 / .9); }
 .bar i[data-k="wait"] { background: rgb(255 255 255 / .45); }
 
-/* Filas por activo (17-dic-2026; antes, la matriz del 24-nov-2026). Cada
-   fila es un botón de 44 px o más que abre su detalle; cuatro puntos de
-   20·50·100·200 días con su número debajo y texto para lector de pantalla. */
-.tramos { display: flex; flex-direction: column; gap: 8px; }
-.trCap { margin: 0; font-size: var(--t-footnote); line-height: 1.45; color: var(--th); }
-.trList { margin: 0; padding: 0; list-style: none; border-radius: 14px; border: 0.5px solid var(--brd); background: var(--sur); }
-.trItem + .trItem { border-top: 0.5px solid var(--brd); }
-.trGrp { margin: 6px 0 0; font-size: var(--t-caption, 12px); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--th); }
-.trRow {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px;
-  width: 100%; min-height: 56px; padding: 10px 12px; border: 0; border-radius: 14px; background: none; color: var(--tx);
-  font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+/* Tabla de tramos (17-dic-2026, de vuelta a tabla; antes, filas con
+   puntos). Una fila por activo: símbolo (y el nombre chico debajo), cuatro
+   celdas de media y, con monto, "Hoy". Ancho fijo de columnas para que quepa
+   en 320–390 px sin barra horizontal; cifras tabulares. El botón del símbolo
+   se estira sobre toda la fila (::after), así cualquier toque la abre. */
+.tramos { display: flex; flex-direction: column; gap: 8px; container: tt / inline-size; }
+.tt { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--t-footnote); font-variant-numeric: tabular-nums; }
+.tt th, .tt td { padding: 0 2px; text-align: center; vertical-align: middle; white-space: nowrap; }
+.tt thead th { padding: 6px 2px; border-bottom: 0.5px solid var(--brd); font-size: var(--t-caption, 12px); font-weight: 600; color: var(--th); }
+.tt .ttAsset { width: 30%; text-align: left; padding-left: 0; }
+.tt[data-amt] .ttAsset { width: 25%; }
+.tt .ttToday { width: 19%; text-align: right; padding-right: 0; }
+.tt[data-amt] { font-size: var(--t-caption, 12px); }
+.tt[data-amt] .ttToday { width: 18%; }
+@container tt (max-width: 300px) { .tt { font-size: var(--t-caption, 12px); } .tt[data-amt] { font-size: 11px; } .tt th, .tt td { padding-inline: 1px; } }
+.ttRow { position: relative; }
+.ttRow > th, .ttRow > td { height: 48px; border-top: 0.5px solid var(--brd); }
+thead + tbody > .ttRow:first-child > th, thead + tbody > .ttRow:first-child > td { border-top: 0; }
+.ttRow[data-open] > th, .ttRow[data-open] > td { background: var(--fill); }
+.ttBtn {
+  display: flex; flex-direction: column; justify-content: center; gap: 1px; width: 100%; min-height: 44px; padding: 2px 0;
+  border: 0; background: none; color: var(--tx); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-.trRow:active { background: var(--fill); }
-.trRow:focus-visible { outline: 2px solid var(--focus, var(--tx)); outline-offset: -2px; }
-.trMain { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.trHead { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-.trName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-footnote); color: var(--th); }
-.trSent { font-size: var(--t-footnote); line-height: 1.4; color: var(--tm); }
+.ttBtn::after { content: ''; position: absolute; inset: 0; }
+.ttBtn:focus-visible { outline: none; }
+.ttBtn:focus-visible::after { outline: 2px solid var(--focus, var(--tx)); outline-offset: -2px; border-radius: 8px; }
+.ttTk { display: inline-flex; align-items: center; gap: 2px; min-width: 0; }
+.ttName { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-caption, 11px); line-height: 1.2; color: var(--th); }
+.ttChev { width: 14px; height: 14px; }
+[aria-expanded="true"] .ttChev { transform: rotate(180deg); }
+@container tt (max-width: 300px) { .ttChev { display: none; } .tk[data-long] { font-size: var(--t-caption, 12px); } }
+.tt td[data-st="hit"] { color: var(--pos); font-weight: 700; }
+.tt td[data-st="rsi"] { color: var(--warn); font-weight: 700; }
+.tt td[data-st="wait"] { color: var(--tm); }
+.tt td[data-st="none"] { color: var(--th); }
+.ttMsg { white-space: normal !important; text-align: left !important; font-size: var(--t-caption, 12px); color: var(--th); }
+.ttGrp { padding: 12px 0 4px !important; text-align: left !important; border-top: 0.5px solid var(--brd); font-size: var(--t-caption, 12px); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--th); white-space: normal !important; }
+.ttDetailRow[hidden] { display: none; }
+.ttDetailRow > td { padding: 0; text-align: left; white-space: normal; background: var(--fill); }
+.ttDetailRow .trDetail { padding: 4px 8px 10px; }
+.trSent { margin: 0; font-size: var(--t-footnote); line-height: 1.4; color: var(--tm); }
 .trSent[data-k="opp.row.hit"] { color: var(--pos); font-weight: 600; }
 .trSent[data-k="opp.row.rsi"], .trSent[data-k="opp.row.rsiNone"] { color: var(--warn); }
-.trSide { display: flex; align-items: center; gap: 6px; }
-.trSub { font-size: var(--t-caption, 12px); color: var(--th); }
 .chev { flex-shrink: 0; color: var(--th); transition: transform .2s ease; }
-[aria-expanded="true"] > .trSide .chev, [aria-expanded="true"] > .chev { transform: rotate(180deg); }
+[aria-expanded="true"] > .chev { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
-
-.dots { display: inline-flex; align-items: flex-end; gap: 10px; margin-top: 2px; }
-.dotCol { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 24px; }
-.dotN, .dotDays { font-size: var(--t-caption, 11px); line-height: 1.2; color: var(--th); font-variant-numeric: tabular-nums; }
-.dotDays { padding-bottom: 0; }
-.dot { display: inline-block; flex-shrink: 0; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--th); background: transparent; box-sizing: border-box; }
-.dot[data-st="hit"] { background: var(--pos); border-color: var(--pos); }
-.dot[data-st="rsi"] { background: var(--warn); border-color: var(--warn); }
-.dot[data-st="none"] { border-style: dashed; border-color: var(--brd2, var(--th)); opacity: .8; }
 
 .trDetail { display: flex; flex-direction: column; gap: 6px; padding: 0 12px 12px; }
 .trDetail[hidden] { display: none; }
@@ -83,7 +94,6 @@
 .trAvg { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; padding: 6px 0; border-bottom: 0.5px solid var(--brd); font-size: var(--t-footnote); line-height: 1.4; }
 .trAvg dt { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--tx); }
 .trAvg dt small { font-weight: 400; color: var(--th); font-size: var(--t-caption, 12px); }
-.trAvg dt .dot { width: 10px; height: 10px; border-width: 1.5px; }
 .trAvg dd { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 10px; margin: 0; color: var(--tm); font-variant-numeric: tabular-nums; text-align: right; }
 .trAvg[data-st="hit"] dd { color: var(--pos); }
 .trAvg[data-st="rsi"] dd { color: var(--warn); }
@@ -105,8 +115,8 @@
 .tblNote { margin: -4px 0 0; font-size: var(--t-footnote); line-height: 1.5; color: var(--th); }
 .amt { font-weight: 600; font-variant-numeric: tabular-nums; }
 
-.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; font-size: var(--t-footnote); line-height: 1.5; color: var(--th); }
-.legend > span { display: inline-flex; align-items: center; gap: 5px; }
+.legend { margin: 0; font-size: var(--t-caption, 12px); line-height: 1.45; color: var(--th); }
+.legend [data-st="rsi"] { color: var(--warn); }
 
 
 .math { display: flex; flex-direction: column; gap: 6px; }
@@ -126,4 +136,4 @@
 .how[open] > summary { margin-bottom: 4px; }
 
 /* Fase 3: dentro de "Repartir un monto" (Escalonar por medias), sin tarjeta propia. */
-.ext { container: tramos / inline-size; display: flex; flex-direction: column; gap: 14px; padding-top: 14px; border-top: 1px solid var(--brd); }
+.ext { gap: 12px; }

@@ -16,6 +16,11 @@
 // "Escalonar por medias": encendido, debajo van los tramos (renderStagger, que
 // arma Oportunidades con este monto y este reparto). Sin reparto escrito,
 // arranca según tus objetivos o parejo entre tus posiciones (como Tus tramos).
+// Tarde del 17-dic-2026 (Planificar › Repartir, más corta): el título queda
+// solo para lector de pantalla (la píldora ya dice "Repartir"), los atajos del
+// monto van en píldoras cortas ("Libre: US$…"), "Cada cuánto aportas" pasa a
+// "¿Cuánto podrías tener?" (es del aporte que se repite) y "Cómo lo repartes"
+// muestra una línea con el reparto y "Cambiar", que abre los controles.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import Money, { useMoney } from '../../../components/Money.jsx'
@@ -119,6 +124,8 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
   // libre del capital, no el aporte del mes (arriveFree).
   const [monthAporte, setMonthAporte] = useState(() => (arriveFree ? null : arriveUsd) || readAporte(readKey))
   const [projOpen, setProjOpen] = useState(false)
+  // Vista única: los controles del reparto, plegados detrás de "Cambiar".
+  const [allocOpen, setAllocOpen] = useState(false)
 
   // El aporte del mes que Resumen pasa a Planificar (hoy/aporteStore.js).
   useEffect(() => {
@@ -161,6 +168,8 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
   const cash = pb.ledger?.usesCash && pb.ledger.cash > 0 ? pb.ledger.cash : null
   const portValue = pb.positions.totals?.value || 0
 
+  // Atajos cortos: sin ",00" cuando el monto es entero.
+  const short = (v) => fmt.money(v).replace(/[.,]00$/, '')
   function pickAmount(v, src) { setMonthly(String(Math.round(v * 100) / 100)); setSource(src); setAmountErr(null) }
   function onAmount(e) {
     setMonthly(e.target.value); setSource(null)
@@ -198,12 +207,22 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
   const projBad = projShown && !pr.ok && (pr.fields.years || pr.fields.rate)
   const saveBlock = projBad ? 'proj' : !allocSaveable(cleanAlloc) ? 'alloc' : null
   const planInput = { m: amount, cad, lad: v3 && stagger ? readLadder() : lad, alloc: cleanAlloc, yrs: num(proj.years), rate: num(proj.rate) }
+  const cadence = (
+    <>
+      <Segs label={t('plan.ap.cad.label')} id="plan-ap-cad" value={cad} onChange={setCad}
+        options={CADENCES.map(c => ({ value: c, label: t(`plan.ap.cad.${c}`) }))} />
+      {perOne > 0 && <p className={s.note}>{t('plan.ap.cad.note', { v: m(fmt.money(perOne)) })}</p>}
+    </>
+  )
+  // Vista única: sin símbolos, los controles quedan abiertos (hay que escribirlos).
+  const editorOpen = !v3 || allocOpen || alloc.length === 0
+  const allocLine = cleanAlloc.map(a => `${a.t}\u00A0${pctTxt(a.p).replace(' ', '\u00A0')}`).join(' · ')
   const goTargets = v3 && onGoTargets ? onGoTargets : onTab ? () => { rememberPortTab('objetivos', safeStore); onTab('portafolio') } : null
 
   return (
     <>
       <section className={s.card} aria-labelledby="plan-ap-title">
-        <h2 id="plan-ap-title" className={s.title}>{t(v3 ? 'plan.v3.title' : 'plan.ap.title')}</h2>
+        <h2 id="plan-ap-title" className={v3 ? s.srOnly : s.title}>{t(v3 ? 'plan.v3.title' : 'plan.ap.title')}</h2>
         {editing && <p className={s.editing}>{t('plan.pl.editing', { name: editing.label })}</p>}
 
         <label className={s.field}>
@@ -211,11 +230,21 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
           <input ref={amountRef} className={s.input} value={monthly} onChange={onAmount} inputMode="decimal" autoComplete="off" aria-invalid={!!amountErr || undefined} aria-describedby={amountErr ? 'plan-ap-amount-err' : undefined} />
         </label>
         {amountErr && <p id="plan-ap-amount-err" className={s.error}>{t(`plan.ap.err.${amountErr}`)}</p>}
-        <div className={s.row}>
-          {monthAporte > 0 && <button type="button" className={s.link} onClick={() => pickAmount(monthAporte, 'month')}>{t('plan.ap.fromMonth', { v: m(fmt.money(monthAporte)) })}</button>}
-          {free > 0 && <button type="button" className={s.link} onClick={() => pickAmount(free, 'capital')}>{t('plan.ap.fromCapital', { v: m(fmt.money(free)) })}</button>}
-          {cash > 0 && <button type="button" className={s.link} onClick={() => pickAmount(cash, 'cash')}>{t('plan.ap.fromCash', { v: m(fmt.money(cash)) })}</button>}
-        </div>
+        {v3 ? (
+          (monthAporte > 0 || free > 0 || cash > 0) && (
+            <div className={s.chips}>
+              {monthAporte > 0 && <button type="button" className={s.pick} aria-pressed={source === 'month'} aria-label={t('plan.ap.fromMonth', { v: m(fmt.money(monthAporte)) })} onClick={() => pickAmount(monthAporte, 'month')}>{t('plan.ap.fromMonthShort', { v: m(short(monthAporte)) })}</button>}
+              {free > 0 && <button type="button" className={s.pick} aria-pressed={source === 'capital'} aria-label={t('plan.ap.fromCapital', { v: m(fmt.money(free)) })} onClick={() => pickAmount(free, 'capital')}>{t('plan.ap.fromCapitalShort', { v: m(short(free)) })}</button>}
+              {cash > 0 && <button type="button" className={s.pick} aria-pressed={source === 'cash'} aria-label={t('plan.ap.fromCash', { v: m(fmt.money(cash)) })} onClick={() => pickAmount(cash, 'cash')}>{t('plan.ap.fromCashShort', { v: m(short(cash)) })}</button>}
+            </div>
+          )
+        ) : (
+          <div className={s.row}>
+            {monthAporte > 0 && <button type="button" className={s.link} onClick={() => pickAmount(monthAporte, 'month')}>{t('plan.ap.fromMonth', { v: m(fmt.money(monthAporte)) })}</button>}
+            {free > 0 && <button type="button" className={s.link} onClick={() => pickAmount(free, 'capital')}>{t('plan.ap.fromCapital', { v: m(fmt.money(free)) })}</button>}
+            {cash > 0 && <button type="button" className={s.link} onClick={() => pickAmount(cash, 'cash')}>{t('plan.ap.fromCash', { v: m(fmt.money(cash)) })}</button>}
+          </div>
+        )}
         {source === 'capital' && <p className={s.note}>{t('plan.ap.fromCapitalNote', { v: m(fmt.money(amount)) })}</p>}
         {v3 && onStagger && (
           <>
@@ -224,9 +253,7 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
           </>
         )}
 
-        <Segs label={t('plan.ap.cad.label')} id="plan-ap-cad" value={cad} onChange={setCad}
-          options={CADENCES.map(c => ({ value: c, label: t(`plan.ap.cad.${c}`) }))} />
-        {perOne > 0 && <p className={s.note}>{t('plan.ap.cad.note', { v: m(fmt.money(perOne)) })}</p>}
+        {!v3 && cadence}
       </section>
 
       {/* Con "Escalonar" encendido, la tabla de tramos va justo debajo del
@@ -238,6 +265,14 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
           <h2 id="plan-alloc-title" className={s.title}>{t('plan.ap.alloc.title')}</h2>
           {cleanAlloc.length > 0 && <span className={allocReady(cleanAlloc) ? s.ok : s.error} aria-live="polite">{allocReady(cleanAlloc) ? t('plan.ap.alloc.sumOk') : t('plan.ap.alloc.sumBad', { sum: pctTxt(sum) })}</span>}
         </div>
+        {v3 && alloc.length > 0 && (
+          <div className={s.setRow}>
+            <p className={s.setTxt} id="plan-alloc-sum">{allocLine || t('plan.ap.alloc.none')}</p>
+            <button type="button" className={s.link} aria-expanded={allocOpen} aria-controls="plan-alloc-edit" aria-describedby="plan-alloc-sum"
+              onClick={() => setAllocOpen(o => !o)}>{t(allocOpen ? 'plan.ap.alloc.close' : 'plan.ap.alloc.change')}</button>
+          </div>
+        )}
+        <div id="plan-alloc-edit" className={s.wrap} hidden={!editorOpen}>
         {base.length > 0 && (
           <div className={s.row}>
             <span className={s.note}>{t('plan.ap.alloc.from')}</span>
@@ -274,6 +309,7 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
           <button type="submit" className={s.btn}>{t('plan.ap.alloc.add')}</button>
         </form>
         {add.err && <p className={s.error} role="alert">{t(`plan.ap.alloc.err.${add.err}`)}</p>}
+        </div>
 
         {v3 && stagger && renderStagger ? null : <div className={s.wrap} aria-live="polite">
           {!split.ok ? (
@@ -306,6 +342,7 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
       </section>
 
       {projShown && <Fold id="plan-proj" title={t('plan.proj.title')} open={projOpen} onToggle={() => setProjOpen(o => !o)}>
+        {v3 && cadence}
         <div className={s.grid}>
           <label className={s.field}>
             <span className={s.fieldLabel}>{t('plan.proj.years')}</span>

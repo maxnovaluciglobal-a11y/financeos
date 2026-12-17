@@ -1,18 +1,21 @@
 // src/pages/Investments/oportunidades/TramosTable.jsx — Planificar › Tus tramos:
-// una fila por activo (etapa 2 de Inversiones, 17-dic-2026; antes, la matriz
-// activos × tramos del 24-nov-2026, que costaba leer sin saber de bolsa).
+// de nuevo una tabla (17-dic-2026, pedido de Walter: las filas con cuatro
+// puntos de la mañana costaban más de leer que la tabla de antes).
 //
-// Cada fila: símbolo (y nombre chico), una frase simple ("En buen precio en 3
-// de 4 medias, según tu regla" o "Lejos de tus medias…") y cuatro puntos
-// rotulados 20 · 50 · 100 · 200 días: lleno cuando el precio está en o bajo
-// esa media (el mismo criterio de signals.js), vacío si está sobre ella,
-// ámbar si la regla de RSI lo frena y punteado sin media. Los puntos llevan su
-// texto para lector de pantalla (nunca solo color). Con un toque la fila se
-// abre: el % exacto contra cada media, el monto de cada tramo si hay reparto,
-// el RSI con una línea que lo explica, el precio y la caída desde el máximo,
-// y "Abrir la ficha". Lo que sigues va aparte, solo con la distancia; con
-// monto, los totales por media se abren al pie. Todo lo que mostraba la
-// matriz sigue a un toque.
+// Una fila por activo y cinco columnas: 20 d · 50 d · 100 d · 200 d y, con un
+// monto, "Hoy". Cada celda de media dice ✓ cuando el precio está en o bajo
+// esa media (el mismo criterio de signals.js), el % por encima cuando no
+// ("+6 %") y "—" sin media; ámbar si la regla de RSI lo frena. Cada celda
+// lleva su texto para lector de pantalla (nunca solo color ni solo un signo).
+// "Hoy" es la parte del monto de ese activo con el precio en o bajo su media
+// (planCapital: today), o "espera" si ningún tramo se marca.
+// Toda la fila abre su detalle (el botón del símbolo se estira sobre la
+// fila): la frase de la fila, el % exacto contra cada media y el monto de
+// cada tramo, el RSI con una línea que lo explica, el precio y la caída
+// desde el máximo, y "Abrir la ficha". Lo que sigues va como segundo grupo de
+// la misma tabla, solo con la distancia. Debajo, una línea de leyenda y, con
+// monto, "Totales por media". Cabe en 320–390 px sin barra horizontal:
+// encabezados cortos, cifras tabulares y el nombre chico bajo el símbolo.
 //
 // Componente sin pedidos: los números salen de planCapital (capital.js) y
 // las distancias de readSignal (signals.js), sin cuentas nuevas. Encuadre
@@ -44,7 +47,7 @@ export function columnTotals(plan) {
   return { total: total.map(c => c / 100), today: today.map(c => c / 100) }
 }
 
-// Monto corto: sin "US$" (lo dice el texto de arriba) y sin ",00".
+// Monto corto: sin "US$" (lo dice la leyenda) y sin ",00".
 export function shortAmount(v) {
   const n = Number(v)
   const whole = cents(n) % 100 === 0
@@ -56,7 +59,7 @@ export function shortAmount(v) {
 export const pctIn = (t, str) => t('opp.pct', { p: String(str).replace(/[\u202F\u00A0 ]?%$/, '') })
 
 /**
- * Estado de cada media para los puntos y el detalle:
+ * Estado de cada media para las celdas y el detalle:
  *  'hit'  — precio en o bajo la media (con monto: el tramo cumple hoy)
  *  'rsi'  — en o bajo la media, pero la regla de RSI no lo marca
  *  'wait' — precio sobre la media
@@ -76,6 +79,22 @@ export function avgStates(reading, tramos = null) {
   })
 }
 
+/**
+ * Lo que dice una celda de media. → { mark, sr }: mark es lo que se ve
+ * ("✓", "+6 %", "—") y sr, el texto para lector de pantalla.
+ * El % por encima va sin decimales desde 1 % y con uno bajo 1 % ("+0,4 %").
+ */
+export function cellOf(it, t, fmt) {
+  if (it.st === 'hit' || it.st === 'rsi') return { mark: '✓', sr: t(`opp.dot.${it.st}`) }
+  if (it.st === 'none' || it.dist == null) return { mark: '—', sr: t('opp.dot.none') }
+  const abs = Math.abs(it.dist)
+  const decimals = abs < 0.0095 ? 1 : 0
+  return {
+    mark: pctIn(t, fmt.pct(abs, { signed: true, decimals })),
+    sr: t('opp.tbl.sr.above', { p: pctIn(t, fmt.pct(abs, { decimals })) }),
+  }
+}
+
 /** La frase de la fila (clave + variables), sin lectura → cargando o sin historia. */
 export function rowSentence(reading, items, loading) {
   if (!reading) return { key: loading ? 'opp.tbl.loading' : 'opp.tbl.noHistory' }
@@ -92,20 +111,6 @@ export function rowSentence(reading, items, loading) {
   const near = withAvg.filter(x => x.near).sort((a, b) => Math.abs(a.dist) - Math.abs(b.dist))[0]
   if (near) return { key: 'opp.row.near', v: { m: near.n } }
   return { key: 'opp.row.far', v: { n } }
-}
-
-function Dots({ items, t }) {
-  return (
-    <>
-      <span className={s.dots} aria-hidden="true">
-        {items.map(it => (
-          <span key={it.n} className={s.dotCol}><i className={s.dot} data-st={it.st} /><span className={s.dotN}>{it.n}</span></span>
-        ))}
-        <span className={s.dotDays}>{t('opp.row.days')}</span>
-      </span>
-      <span className="sr-only">{items.map(it => t('opp.row.dot', { n: it.n, st: t(`opp.dot.${it.st}`) })).join('; ')}.</span>
-    </>
-  )
 }
 
 // Texto del estado de una media en el detalle (con monto, el del tramo).
@@ -135,53 +140,70 @@ function Facts({ it, r, t, fmt }) {
   )
 }
 
-function AssetRow({ it, reading, loading, plan = null, noAmount = false, open, onToggle, detailId, onOpen, t, fmt, w }) {
+// Celda "Hoy": la parte de este activo con el precio en o bajo su media.
+function TodayCell({ kind, plan, t }) {
+  if (kind === 'watch') return <td className={s.ttToday}><span className="sr-only">{t('opp.tbl.noAmount')}</span></td>
+  if (kind === 'rest') return <td className={s.ttToday} data-st="none"><span aria-hidden="true">—</span><span className="sr-only">{t('opp.tbl.noAmount')}</span></td>
+  if (!plan?.tramos) return <td className={s.ttToday} data-st="none"><span aria-hidden="true">—</span><span className="sr-only">{t('opp.tbl.noHistory')}</span></td>
+  if (plan.today > 0) return <td className={s.ttToday} data-st="hit"><Money>{shortAmount(plan.today)}</Money></td>
+  return <td className={s.ttToday} data-st="wait">{t('opp.tbl.wait')}</td>
+}
+
+function AssetRows({ it, kind, reading, loading, plan = null, hasAmount, open, onToggle, detailId, onOpen, t, fmt, w }) {
   const { m } = useMoney()
   const items = avgStates(reading, plan?.tramos || null)
   const sent = rowSentence(reading, items, loading)
   const pctW = (x) => pctIn(t, Math.round(x * 100))
   const zone = reading ? rsiZone(reading.rsi) : 'na'
+  const span = SMAS.length + 1 + (hasAmount ? 1 : 0)
   return (
-    <li className={s.trItem}>
-      <button type="button" className={s.trRow} aria-expanded={open} aria-controls={detailId} onClick={onToggle}>
-        <span className={s.trMain}>
-          <span className={s.trHead}>
-            <span className={s.tk} data-long={it.t.length > 6 || undefined}>{it.t}</span>
-            {it.name && it.name !== it.t && <span className={s.trName}>{it.name}</span>}
-          </span>
-          <span className={s.trSent} data-k={sent.key}>{t(sent.key, sent.v)}</span>
-          {reading && <Dots items={items} t={t} />}
-        </span>
-        <span className={s.trSide}>
-          {plan && <span className={s.amt}><Money>{fmt.money(plan.amount)}</Money></span>}
-          {noAmount && <span className={s.trSub}>{t('opp.tbl.noAmount')}</span>}
-          <ChevronDown size={18} strokeWidth={2} aria-hidden="true" className={s.chev} />
-        </span>
-      </button>
-      <div id={detailId} className={s.trDetail} hidden={!open}>
-        {reading ? (
-          <dl className={s.trAvgs}>
-            {items.map((x, i) => (
-              <div key={x.n} className={s.trAvg} data-st={x.st}>
-                <dt>
-                  <i className={s.dot} data-st={x.st} aria-hidden="true" />
-                  {t('opp.tbl.col', { n: x.n })}
-                  {x.tr && <small> · {t('opp.tbl.wWide', { p: pctW(w[i]) })}</small>}
-                </dt>
-                <dd>
-                  {x.tr && x.tr.amount != null && <span className={s.amt}><Money>{fmt.money(x.tr.amount)}</Money></span>}
-                  <span>{avgText(x, reading, t, fmt)}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        ) : <p className={s.trLine}>{t(loading ? 'opp.tbl.loading' : 'opp.tbl.noHistory')}</p>}
-        {plan?.tramos && <p className={s.trLine}>{t('opp.tbl.sr.row', { a: m(fmt.money(plan.today)), b: m(fmt.money(plan.wait)) })}</p>}
-        {reading && <p className={s.trLine}>{t(`opp.row.rsiZone.${zone}`, { v: reading.rsi == null ? '' : Math.round(reading.rsi) })}</p>}
-        <Facts it={it} r={reading} t={t} fmt={fmt} />
-        {onOpen && <button type="button" className={s.trOpen} onClick={() => onOpen(it.t)}>{t('opp.open', { t: it.t })}</button>}
-      </div>
-    </li>
+    <>
+      <tr className={s.ttRow} data-open={open || undefined}>
+        <th scope="row" className={s.ttAsset}>
+          <button type="button" className={s.ttBtn} aria-expanded={open} aria-controls={detailId} onClick={onToggle}>
+            <span className={s.ttTk}>
+              <span className={s.tk} data-long={it.t.length > 5 || undefined}>{it.t}</span>
+              <ChevronDown size={14} strokeWidth={2} aria-hidden="true" className={`${s.chev} ${s.ttChev}`} />
+            </span>
+            {it.name && it.name !== it.t && <span className={s.ttName}>{it.name}</span>}
+          </button>
+        </th>
+        {reading ? items.map(x => {
+          const c = cellOf(x, t, fmt)
+          return <td key={x.n} data-st={x.st}><span aria-hidden="true">{c.mark}</span><span className="sr-only">{t('opp.tbl.col', { n: x.n })}: {c.sr}</span></td>
+        }) : (
+          <td colSpan={SMAS.length} className={s.ttMsg}>{t(loading ? 'opp.tbl.loading' : 'opp.tbl.noHistory')}</td>
+        )}
+        {hasAmount && <TodayCell kind={kind} plan={plan} t={t} />}
+      </tr>
+      <tr id={detailId} className={s.ttDetailRow} hidden={!open}>
+        <td colSpan={span}>
+          <div className={s.trDetail}>
+            <p className={s.trSent} data-k={sent.key}>{t(sent.key, sent.v)}</p>
+            {reading && (
+              <dl className={s.trAvgs}>
+                {items.map((x, i) => (
+                  <div key={x.n} className={s.trAvg} data-st={x.st}>
+                    <dt>
+                      {t('opp.tbl.col', { n: x.n })}
+                      {x.tr && <small> · {t('opp.tbl.wWide', { p: pctW(w[i]) })}</small>}
+                    </dt>
+                    <dd>
+                      {x.tr && x.tr.amount != null && <span className={s.amt}><Money>{fmt.money(x.tr.amount)}</Money></span>}
+                      <span>{avgText(x, reading, t, fmt)}</span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {plan?.tramos && <p className={s.trLine}>{t('opp.tbl.sr.row', { a: m(fmt.money(plan.today)), b: m(fmt.money(plan.wait)) })}</p>}
+            {reading && <p className={s.trLine}>{t(`opp.row.rsiZone.${zone}`, { v: reading.rsi == null ? '' : Math.round(reading.rsi) })}</p>}
+            <Facts it={it} r={reading} t={t} fmt={fmt} />
+            {onOpen && <button type="button" className={s.trOpen} onClick={() => onOpen(it.t)}>{t('opp.open', { t: it.t })}</button>}
+          </div>
+        </td>
+      </tr>
+    </>
   )
 }
 
@@ -207,27 +229,44 @@ export default function TramosTable({ plan, mine, watch, readings, t, fmt, lad =
   const info = Object.fromEntries([...mine, ...watch].map(i => [i.t, i]))
   const mineRest = mine.filter(i => !inPlan.has(i.t))
   const watchRest = watch.filter(i => !inPlan.has(i.t))
+  const hasAmount = !!plan
   const cols = plan ? columnTotals(plan) : null
   const pctW = (x) => pctIn(t, Math.round(x * 100))
+  const anyRsi = rows.some(r => (r.tramos || []).some(tr => tr.rsiBlocked && tr.state !== 'today'))
   const row = (it, extra) => (
-    <AssetRow key={it.t} it={it} open={open.has(it.t)} onToggle={() => toggle(it.t)} detailId={`${uid}-${it.t}`}
-      onOpen={onOpen} t={t} fmt={fmt} w={w} {...extra} />
+    <AssetRows key={it.t} it={it} open={open.has(it.t)} onToggle={() => toggle(it.t)} detailId={`${uid}-${it.t}`}
+      onOpen={onOpen} t={t} fmt={fmt} w={w} hasAmount={hasAmount} {...extra} />
   )
+  const span = SMAS.length + 1 + (hasAmount ? 1 : 0)
   return (
     <div className={s.tramos} data-tramos="">
-      <p id={`${uid}-cap`} className={s.trCap}>{t(plan ? 'opp.tbl.caption' : 'opp.tbl.captionDist')}</p>
-      <ul className={s.trList} aria-labelledby={`${uid}-cap`}>
-        {rows.map(r => row({ ...(info[r.t] || {}), t: r.t }, { reading: r.reading, loading: loading(r.t), plan: r }))}
-        {mineRest.map(it => row(it, { reading: readings[it.t] || null, loading: loading(it.t), noAmount: !!plan }))}
-      </ul>
-      {watchRest.length > 0 && (
-        <>
-          <p id={`${uid}-watch`} className={s.trGrp}>{t('opp.tbl.watch')}</p>
-          <ul className={s.trList} aria-labelledby={`${uid}-watch`}>
-            {watchRest.map(it => row(it, { reading: readings[it.t] || null, loading: loading(it.t) }))}
-          </ul>
-        </>
-      )}
+      <table className={s.tt} data-amt={hasAmount || undefined}>
+        <caption className="sr-only">{t(plan ? 'opp.tbl.caption' : 'opp.tbl.captionDist')}</caption>
+        <thead>
+          <tr>
+            <th scope="col" className={s.ttAsset}>{t('opp.tbl.colAsset')}</th>
+            {SMAS.map(n => (
+              <th key={n} scope="col"><span aria-hidden="true">{t('opp.tbl.colN', { n })}</span><span className="sr-only">{t('opp.tbl.col', { n })}</span></th>
+            ))}
+            {hasAmount && <th scope="col" className={s.ttToday}><span aria-hidden="true">{t('opp.tbl.colToday')}</span><span className="sr-only">{t('opp.tbl.colTodayFull')}</span></th>}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(r => row({ ...(info[r.t] || {}), t: r.t }, { kind: 'plan', reading: r.reading, loading: loading(r.t), plan: r }))}
+          {mineRest.map(it => row(it, { kind: 'rest', reading: readings[it.t] || null, loading: loading(it.t) }))}
+        </tbody>
+        {watchRest.length > 0 && (
+          <tbody data-watch="">
+            <tr><th scope="colgroup" colSpan={span} className={s.ttGrp}>{t('opp.tbl.watch')}</th></tr>
+            {watchRest.map(it => row(it, { kind: 'watch', reading: readings[it.t] || null, loading: loading(it.t) }))}
+          </tbody>
+        )}
+      </table>
+      <p className={s.legend}>
+        {t('opp.tbl.legend')}
+        {anyRsi && <> · <span data-st="rsi">{t('opp.tbl.legendRsi')}</span></>}
+        {hasAmount && <> · {t('opp.tbl.legendToday')}</>}
+      </p>
       {plan && (
         <div className={s.trTot}>
           <button type="button" className={s.trTotBtn} aria-expanded={totOpen} aria-controls={`${uid}-tot`} onClick={() => setTotOpen(o => !o)}>

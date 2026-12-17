@@ -1,10 +1,11 @@
-// Tus tramos, una fila por activo (17-dic-2026; antes la matriz del
-// 24-nov-2026): frase simple, cuatro puntos con texto, detalle que se abre con
-// el % de cada media y el RSI, totales = planCapital y lo que sigues aparte.
+// Tus tramos de nuevo en tabla (tarde del 17-dic-2026; a la mañana, filas con
+// cuatro puntos): una fila por activo, celdas ✓ / "+6 %" / "—" con texto para
+// lector, columna "Hoy" con monto, detalle que se abre con el % de cada media
+// y el RSI, totales = planCapital y lo que sigues como segundo grupo.
 import { describe, it, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createElement as h } from 'react'
-import TramosTable, { avgStates, columnTotals, rowSentence, shortAmount } from './TramosTable.jsx'
+import TramosTable, { avgStates, cellOf, columnTotals, rowSentence, shortAmount } from './TramosTable.jsx'
 import Oportunidades from './Oportunidades.jsx'
 import { readSignal } from './signals.js'
 import { planCapital } from './capital.js'
@@ -39,17 +40,37 @@ const alloc = [{ t: 'A', p: 25 }, { t: 'B', p: 25 }, { t: 'C', p: 25 }, { t: 'D'
 const plan = planCapital({ amount: 9000, alloc, readings, ladder: 'half200', rsiRule: true })
 const render = (props = {}) => renderToStaticMarkup(h(TramosTable, { plan, mine, watch, readings, t, fmt, lad: 'half200', onOpen: () => {}, ...props }))
 
-describe('TramosTable: filas por activo', () => {
+describe('TramosTable: una tabla, una fila por activo', () => {
   const html = render()
-  it('sin tabla: listas reales, texto de arriba que las nombra y una fila-botón por activo', () => {
-    expect(html).not.toContain('<table')
+  it('tabla real: caption, encabezados cortos con su texto completo, una fila-botón por activo', () => {
+    expect(html).toContain('<table')
     expect(html).toContain('data-tramos')
-    expect((html.match(/<ul /g) || []).length).toBe(2) // lo tuyo + lo que sigues
-    expect(html).toMatch(/aria-labelledby="[^"]+-cap"/)
+    expect(html).toMatch(/<caption class="sr-only">/)
     expect(html).toContain(es['opp.tbl.caption'])
+    expect((html.match(/<th scope="col"/g) || []).length).toBe(1 + 4 + 1) // activo, 4 medias, Hoy
+    for (const n of [20, 50, 100, 200]) {
+      expect(html).toContain(`>${interpolate(es['opp.tbl.colN'], { n })}<`)
+      expect(html).toContain(`>${interpolate(es['opp.tbl.col'], { n })}<`)
+    }
+    expect(html).toContain(`>${es['opp.tbl.colToday']}<`)
+    expect(html).toContain(es['opp.tbl.colTodayFull'])
+    expect((html.match(/<th scope="row"/g) || []).length).toBe(5)
     expect((html.match(/aria-expanded="false" aria-controls=/g) || []).length).toBe(5 + 1) // 5 activos + totales
+    // El nombre va chico bajo el símbolo.
+    expect(text(html)).toContain('A Alfa')
   })
-  it('la frase de la fila: precio en o bajo sus medias (neutro), RSI fuera, lejos o sin la de 200', () => {
+  it('una sola línea de leyenda; ámbar del RSI solo si algún tramo lo frena; "Hoy" en US$ con monto', () => {
+    expect(text(html)).toContain(es['opp.tbl.legend'])
+    expect(text(html)).toContain(es['opp.tbl.legendRsi'])
+    expect(text(html)).toContain(es['opp.tbl.legendToday'])
+    const noRsi = text(render({ plan: planCapital({ amount: 100, alloc: [{ t: 'A', p: 100 }], readings, rsiRule: false }) }))
+    expect(noRsi).not.toContain(es['opp.tbl.legendRsi'])
+    const dist = text(render({ plan: null }))
+    expect(dist).toContain(es['opp.tbl.legend'])
+    expect(dist).not.toContain(es['opp.tbl.legendToday'])
+    expect(es['opp.tbl.legend']).toBe('✓ precio en o bajo esa media · % = cuánto está por encima · — sin media')
+  })
+  it('la frase de la fila (en el detalle): precio en o bajo sus medias (neutro), RSI fuera, lejos o sin la de 200', () => {
     const out = text(html)
     expect(out).toContain(interpolate(es['opp.row.hit'], { k: 4, n: 4 }))
     expect(out).toContain(interpolate(es['opp.row.rsi'], { k: 4, n: 4, v: 60 }))
@@ -61,18 +82,50 @@ describe('TramosTable: filas por activo', () => {
     expect(pt['opp.row.hit']).toBe('Preço igual ou abaixo de {k} das suas {n} médias')
     expect(de['opp.row.hit']).toBe('Kurs auf oder unter {k} Ihrer {n} Durchschnitte')
   })
-  it('cuatro puntos rotulados 20 · 50 · 100 · 200 días, con texto para lector (nunca solo color)', () => {
-    expect(html).toContain('data-st="hit"')
-    expect(html).toContain('data-st="wait"')
-    expect(html).toContain('data-st="rsi"')
-    expect(html).toContain('data-st="none"')
-    expect(html).toMatch(/class="[^"]*dots[^"]*" aria-hidden="true"/)
-    expect(text(html)).toContain(interpolate(es['opp.row.dot'], { n: 20, st: es['opp.dot.hit'] }))
-    expect(text(html)).toContain(interpolate(es['opp.row.dot'], { n: 200, st: es['opp.dot.none'] }))
-    expect(text(html)).toContain(es['opp.row.days'])
+  it('celdas: ✓ en o bajo la media, "+N %" por encima, "—" sin media; cada una con su texto (nunca solo color ni signo)', () => {
+    expect(html).toContain('<td data-st="hit"><span aria-hidden="true">✓</span>')
+    expect(html).toContain('<td data-st="rsi"><span aria-hidden="true">✓</span>')
+    expect(html).toContain('<td data-st="none"><span aria-hidden="true">—</span>')
+    expect(html).toMatch(/<td data-st="wait"><span aria-hidden="true">\+\d+[\s\u00A0\u202F]%<\/span>/)
+    const out = text(html)
+    expect(out).toContain(`${interpolate(es['opp.tbl.col'], { n: 20 })}: ${es['opp.dot.hit']}`)
+    expect(out).toContain(`${interpolate(es['opp.tbl.col'], { n: 200 })}: ${es['opp.dot.none']}`)
+    expect(out).toContain(`${interpolate(es['opp.tbl.col'], { n: 20 })}: ${es['opp.dot.rsi']}`)
+    const dB = readings.B.smas[0].dist
+    expect(out).toContain(`${interpolate(es['opp.tbl.col'], { n: 20 })}: ${text(interpolate(es['opp.tbl.sr.above'], { p: fmt.pct(dB, { decimals: 0 }) }))}`)
+  })
+  it('cellOf: ✓ / +6 % / +0,4 % / —, en la convención de cada idioma', () => {
+    expect(cellOf({ st: 'hit', dist: -0.02 }, t, fmt)).toEqual({ mark: '✓', sr: es['opp.dot.hit'] })
+    expect(cellOf({ st: 'rsi', dist: -0.02 }, t, fmt)).toEqual({ mark: '✓', sr: es['opp.dot.rsi'] })
+    expect(cellOf({ st: 'none', dist: null }, t, fmt)).toEqual({ mark: '—', sr: es['opp.dot.none'] })
+    expect(text(cellOf({ st: 'wait', dist: 0.062 }, t, fmt).mark)).toBe('+6 %')
+    expect(text(cellOf({ st: 'wait', dist: 0.004 }, t, fmt).mark)).toBe('+0,4 %')
+    expect(text(cellOf({ st: 'wait', dist: 0.25 }, t, fmt).sr)).toBe('25 % sobre la media')
+    expect(cellOf({ st: 'wait', dist: 0.062 }, tOf(en), fmt).mark).toBe('+6%')
+  })
+  it('columna "Hoy": lo de hoy de cada activo, "espera" si ningún tramo se marca, "—" fuera del reparto', () => {
+    const rowA = plan.rows.find(r => r.t === 'A')
+    expect(rowA.today).toBe(2250)
+    expect(html).toMatch(new RegExp(`<td class="[^"]*ttToday[^"]*" data-st="hit">${shortAmount(2250).replace('.', '\\.')}</td>`))
+    const waitCells = html.match(new RegExp(`data-st="wait">${es['opp.tbl.wait']}</td>`, 'g')) || []
+    expect(waitCells.length).toBe(2) // B (sobre todas) y C (frenado por RSI)
+    const p = planCapital({ amount: 1000, alloc: [{ t: 'A', p: 100 }], readings, rsiRule: true })
+    const out = render({ plan: p })
+    expect(text(out)).toContain(es['opp.tbl.noAmount'])
+    // Sin monto, la columna no existe.
+    expect(render({ plan: null })).not.toContain(es['opp.tbl.colTodayFull'])
+  })
+  it('cabe en 320 px: ancho fijo de columnas y sin barra horizontal', async () => {
+    const { readFileSync } = await import('node:fs')
+    const css = readFileSync(new URL('./oportunidades.module.css', import.meta.url), 'utf8')
+    expect(css).toMatch(/\.tt \{[^}]*table-layout: fixed/)
+    expect(css).toMatch(/\.tt \{[^}]*width: 100%/)
+    expect(css).toMatch(/\.tt \{[^}]*tabular-nums/)
+    expect(css).not.toMatch(/\.tt[^{]*\{[^}]*overflow-x: (auto|scroll)/)
+    expect(css).toMatch(/@container tt \(max-width: 300px\)/)
   })
   it('el detalle (plegado) trae el % de cada media, el monto del tramo, el RSI explicado, precio y abrir la ficha', () => {
-    expect(html).toMatch(/<div id="[^"]+-A"[^>]*hidden/)
+    expect(html).toMatch(/<tr id="[^"]+-A"[^>]*hidden/)
     const out = text(html)
     expect(out).toContain(es['opp.res.st.today'])
     expect(out).toContain(interpolate(es['opp.res.st.rsi'], { v: 60 }))
@@ -144,15 +197,17 @@ describe('TramosTable: totales = planCapital', () => {
 })
 
 describe('TramosTable: lo que sigues y sin monto', () => {
-  it('lo que sigues: sección aparte, solo distancia (sin monto) y ✓ en o bajo la media', () => {
+  it('lo que sigues: segundo grupo de la misma tabla, solo distancia (sin monto) y ✓ en o bajo la media', () => {
     const html = render()
-    const watchPart = html.split(es['opp.tbl.watch'])[1].split('</ul>')[0]
-    expect(watchPart).toBeTruthy()
+    expect((html.match(/<table/g) || []).length).toBe(1)
+    expect(html).toMatch(/<tbody data-watch=""><tr><th scope="colgroup" colSpan="6"|<tbody data-watch=""><tr><th scope="colgroup" colspan="6"/)
+    const watchPart = html.split('data-watch=""')[1].split('</tbody>')[0]
     expect(text(html)).toContain(es['opp.tbl.watch'])
-    expect(watchPart).toContain('data-st="hit"')
+    expect(watchPart).toContain('<td data-st="hit">')
     expect(watchPart).toContain(interpolate(es['opp.tbl.sr.below'], { p: fmt.pct(0.02, { decimals: 1 }) }))
     expect(watchPart).not.toContain(es['opp.res.st.today'])
     expect(watchPart).not.toMatch(/class="[^"]*amt/)
+    expect(watchPart).not.toContain(es['opp.tbl.wait'])
   })
   it('sin monto: la tabla muestra solo distancias y no lleva pie', () => {
     const html = render({ plan: null })
@@ -171,7 +226,8 @@ describe('TramosTable: lo que sigues y sin monto', () => {
     const p = planCapital({ amount: 1000, alloc: [{ t: 'Z', p: 100 }], readings: {} })
     const html = renderToStaticMarkup(h(TramosTable, { plan: p, mine: [{ t: 'Z' }], watch: [{ t: 'Q' }], readings: {}, t, fmt }))
     expect(text(html)).toContain(es['opp.tbl.loading'])
-    expect(text(html)).not.toContain(es['opp.tbl.noHistory'])
+    // Cargando: ni "sin historia" en la fila ni en su celda "Hoy".
+    expect(text(html.split('data-watch')[0]).replace(es['opp.tbl.noHistory'], '§')).toContain(es['opp.tbl.loading'])
   })
   it('el total con activos sin historia lleva una nota (las columnas no lo suman)', () => {
     const p = planCapital({ amount: 1000, alloc: [{ t: 'A', p: 60 }, { t: 'Z', p: 40 }], readings: { A: readings.A, Z: null } })
@@ -189,7 +245,7 @@ describe('TramosTable: lo que sigues y sin monto', () => {
     const p = planCapital({ amount: 1000, alloc: [{ t: 'Z', p: 100 }], readings: { Z: null } })
     const html = renderToStaticMarkup(h(TramosTable, { plan: p, mine: [{ t: 'Z' }], watch: [], readings: { Z: null }, t, fmt }))
     expect(text(html)).toContain(es['opp.tbl.noHistory'])
-    expect(html).not.toContain('class="_dots')
+    expect(html).not.toContain('<td data-st=')
   })
 })
 

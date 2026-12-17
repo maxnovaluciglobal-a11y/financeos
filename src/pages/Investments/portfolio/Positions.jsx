@@ -16,7 +16,12 @@
 // el aviso del límite en una línea chica; debajo "Agregar" (principal) y
 // "Exportar"; luego las píldoras (PortfolioTab › frame) y la lista. La moneda
 // de las cifras pasó a Ajustes › Inversiones.
-import { useMemo, useState } from 'react'
+// Mismo día, más tarde: dos chips sobre la torta, "Por tipo" y "Por sector"
+// (recordado en el dispositivo). "Por sector" mira dentro de los fondos
+// (utils/investSectors.js): torta con los 4 grupos más grandes y "Otros", una
+// oración sobre la mayor exposición y la fecha del reparto de los fondos con
+// "¿Cómo se calcula?". El aviso del límite queda en los dos modos.
+import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, ArrowDown, ArrowUp, ChevronRight, Equal, Download, Plus, RefreshCw, Upload, FileJson, ListPlus, PlusCircle } from 'lucide-react'
 import Donut from '../../../components/charts/Donut.jsx'
 import InvestHero, { HeroActions } from '../hub/InvestHero.jsx'
@@ -33,9 +38,49 @@ import { shows } from '../../../utils/investView.js'
 import s from './portfolio.module.css'
 import { unitKey } from '../units.js'
 import NoteFold from '../../../components/ui/NoteFold.jsx'
+import { readAllocView, saveAllocView, sectorExposure, sectorSlices, topExposure } from '../../../utils/investSectors.js'
 
 // Torta por tipo de activo sobre la tarjeta morada (Donut, variant="hero").
 const TYPE_TONE = { ETF: '0', Stock: '1', Crypto: '2', Otro: 'others' }
+const SLICE_TONE = ['0', '1', '2', '3']
+
+// Fondos que aportan a la mayor exposición: "VOO", "VOO y QQQ", "VOO, QQQ y otros fondos".
+function fundList(funds, t) {
+  if (funds.length === 1) return funds[0]
+  if (funds.length === 2) return t('pf.sector.two', { a: funds[0], b: funds[1] })
+  return t('pf.sector.more', { a: funds[0], b: funds[1] })
+}
+
+// Chips Por tipo / Por sector: botones con aria-pressed dentro de un grupo.
+export function ViewChips({ view, onChange, t }) {
+  return (
+    <div className={s.viewChips} role="group" aria-label={t('pf.alloc.view')}>
+      {[['type', 'pf.alloc.byType'], ['sector', 'pf.alloc.bySector']].map(([k, key]) => (
+        <button key={k} type="button" className={s.viewChip} aria-pressed={view === k} onClick={() => onChange(k)}>{t(key)}</button>
+      ))}
+    </div>
+  )
+}
+
+// Torta por sector + oración + fecha del reparto de los fondos.
+export function SectorChart({ rows, fundamentals, fmt, t }) {
+  const exp = useMemo(() => sectorExposure(rows, { fundamentals }), [rows, fundamentals])
+  const top = topExposure(exp)
+  if (!top) return null
+  const slices = sectorSlices(exp.groups).map((g, i) => ({ key: g.key, label: t(`pf.sector.${g.key}`), value: g.share, tone: g.key === 'rest' ? 'others' : SLICE_TONE[i] || 'others' }))
+  const pct = (f) => fmt.pct(f, { decimals: 0 })
+  const vars = { sector: t(`pf.sector.${top.key}`), p: pct(top.share) }
+  const sentence = top.funds.length ? t('pf.sector.topVia', { ...vars, funds: fundList(top.funds, t) }) : t('pf.sector.top', vars)
+  return (
+    <>
+      <Donut slices={slices} pct={pct} label={t('pf.sector.title')} variant="hero" size={104} thickness={16} />
+      <p className={s.sectorSentence}>{sentence}</p>
+      {exp.asOf && <p className={s.sectorAsOf}>{t('pf.sector.asOf', { date: fmt.date(exp.asOf) })}</p>}
+      <NoteFold label={t('pf.sector.howLabel')} className={s.heroFold}><p>{t('pf.sector.how')}</p></NoteFold>
+    </>
+  )
+}
+
 // Sin plantilla (pruebas que pintan la sub-pestaña sola): todo seguido.
 export const plainFrame = ({ hero = null, buttons = null, children = null }) => <>{hero}{buttons}{children}</>
 
@@ -119,6 +164,12 @@ function CapitalLine({ pb, fmt, disp, t }) {
 
 export default function Positions({ pb, fmt, disp, demo, t, actions, targets, view = 'esencial', frame = plainFrame }) {
   const [menu, setMenu] = useState(null) // 'add' | 'export'
+  const [allocView, setAllocViewState] = useState(readAllocView)
+  const setAllocView = (v) => { setAllocViewState(v); saveAllocView(v) }
+  // "Por sector" usa el sector de los fundamentales (los mismos de Dividendos):
+  // se piden solo al elegir esa vista; mientras tanto, el mapa fijo.
+  const loadFundamentals = pb.loadFundamentals
+  useEffect(() => { if (allocView === 'sector' && pb.phase === 'ready' && loadFundamentals) loadFundamentals() }, [allocView, pb.phase, loadFundamentals])
   const { rows, totals } = pb.positions
   const showStop = shows(view, 'stop')
   // "Resultado (si vendieras hoy)" va una sola vez, en el total de la lista; en
@@ -212,7 +263,14 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
       value={<Money>{fmt.money(totals.value)}</Money>}
       sub={fmt.dccy !== 'USD' ? <>≈ <Money>{fmt.inCcy(totals.value, 'USD')}</Money></> : null}
       sentence={<Money>{dayText ? `${dayText} · ${countText}` : countText}</Money>}
-      chart={slices.length > 0 ? <Donut slices={slices} pct={(f) => fmt.pct(f, { decimals: 0 })} label={t('pf.alloc.title')} variant="hero" size={104} thickness={16} /> : null}
+      chart={slices.length > 0 ? (
+        <>
+          <ViewChips view={allocView} onChange={setAllocView} t={t} />
+          {allocView === 'sector'
+            ? <SectorChart rows={rows} fundamentals={pb.funds?.data} fmt={fmt} t={t} />
+            : <Donut slices={slices} pct={(f) => fmt.pct(f, { decimals: 0 })} label={t('pf.alloc.title')} variant="hero" size={104} thickness={16} />}
+        </>
+      ) : null}
       note={top ? (
         <>
           {over && <AlertTriangle size={14} strokeWidth={2.4} aria-hidden="true" />}

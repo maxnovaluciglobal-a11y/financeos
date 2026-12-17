@@ -5,11 +5,10 @@
 // renderCapital, CAP_LADDERS, repartoPorDesvio) llevado a algo que se lee sin
 // saber de bolsa y sin repetir cada activo. Orden del 26-nov-2026 (propuesta 9
 // de la auditoría del flujo de Inversiones): lo principal primero.
-//  1. Las filas por activo de Tus tramos (TramosTable.jsx; matriz hasta el
-//     17-dic-2026), justo bajo el título: su
-//     leyenda corta hace de bajada (sin un párrafo que diga lo mismo). Con
-//     monto, el reparto y el estado de cada tramo; sin monto, la distancia del
-//     precio a cada media. Aparte, lo que sigues (signals.js). Y la leyenda.
+//  1. La tabla de Tus tramos (TramosTable.jsx: de nuevo tabla desde la tarde
+//     del 17-dic-2026), justo bajo el título, con su leyenda de una línea
+//     debajo. Con monto, la columna "Hoy"; sin monto, la distancia del precio
+//     a cada media. Lo que sigues va como segundo grupo de la misma tabla.
 //  2. El monto (o el capital sin invertir, o el efectivo) y una fila que
 //     resume cómo se reparte (entre activos · escalera · regla de RSI), con
 //     "Cambiar" que abre los controles en el lugar.
@@ -21,7 +20,8 @@
 // Fase 3 (uiFlags.investV3, 16-dic-2026): dentro de "Repartir un monto" con
 // "Escalonar por medias" encendido, `ext` trae el monto y el reparto entre
 // activos de esa tarjeta (planificar/Aportes.jsx). Aquí no se repiten: quedan
-// la tabla, la escalera, la regla de RSI y el resumen.
+// la tabla, la escalera, la regla de RSI y el resumen, en su propia tarjeta
+// bajo "Repartir un monto" (Planificar › Repartir).
 // Encuadre (Chile, CMF): información educativa; un cálculo con las reglas de la
 // persona, nunca "compra" ni un orden de conveniencia (la lista sigue el orden
 // del portafolio, por valor).
@@ -163,8 +163,8 @@ export default function Oportunidades({ pb, fmt, demo, capital, targets, arriveU
   const showTable = !loadingNow && rd.phase !== 'error' && items.length > 0
   const bar = (v) => (plan.ok && plan.total > 0 ? `${(v / plan.total) * 100}%` : '0%')
   return (
-    <section className={ext ? s.ext : `${p.card} ${s.card}`} aria-labelledby="opp-title">
-      {ext ? <h3 id="opp-title" className={p.subTitle}>{t('opp.title')}</h3> : <h2 id="opp-title" className={p.title}>{t('opp.title')}</h2>}
+    <section className={ext ? `${p.card} ${s.ext}` : `${p.card} ${s.card}`} aria-labelledby="opp-title">
+      <h2 id="opp-title" className={p.title}>{t('opp.title')}</h2>
 
       {/* 1 · Filas por activo y leyenda */}
       <div aria-live="polite">
@@ -180,14 +180,6 @@ export default function Oportunidades({ pb, fmt, demo, capital, targets, arriveU
           <p className={p.note}>{t('invest.limit.lockedRow', { n: lockedN })}</p>
           <button type="button" className={p.btn} onClick={() => announceInvestLimit('tramos')}>{t('invest.limit.cta')}</button>
         </div>
-      )}
-      {showTable && (
-        <p className={s.legend}>
-          <span><i className={s.dot} data-st="hit" aria-hidden="true" />{t('opp.leg.today')}</span>
-          <span><i className={s.dot} data-st="wait" aria-hidden="true" />{t('opp.leg.wait')}</span>
-          {rsiRule && <span><i className={s.dot} data-st="rsi" aria-hidden="true" />{t('opp.leg.rsi')}</span>}
-          <span><i className={s.dot} data-st="none" aria-hidden="true" />{t('opp.leg.none')}</span>
-        </p>
       )}
       {/* Un solo aviso de ejemplo por pantalla: en el demo ya lo dice Planificar arriba. */}
       {!demo && sampleList.length > 0 && <p className={p.note}>{t('opp.sample', { list: sampleList.join(', ') })}</p>}

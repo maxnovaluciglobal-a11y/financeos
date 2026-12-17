@@ -215,3 +215,20 @@
 .barsHero .barFill[data-empty="true"] { background: var(--on-grad-chip); }
 .barsHero .barLabel { color: var(--on-grad-text-2); }
 .barsHero .barAmt { color: var(--on-grad-text); }
+
+/* Tarjeta morada de Posiciones: chips Por tipo / Por sector y la vista por
+   sector (17-dic-2026). Texto blanco sobre el degradado (≥ 4,5:1); el chip
+   elegido en lima con tinta, como el botón principal. Objetivos de 44 px. */
+.viewChips { display: flex; gap: 8px; margin: 0 0 10px; }
+.viewChip {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px;
+  border-radius: 999px; border: 1px solid var(--on-grad-track); background: transparent; color: var(--on-grad-text);
+  font: inherit; font-size: var(--t-footnote); font-weight: 600; cursor: pointer;
+}
+.viewChip[aria-pressed="true"] { background: var(--on-grad-accent); border-color: var(--on-grad-accent); color: var(--text-on-accent); }
+.viewChip:focus-visible { outline: 2px solid var(--on-grad-text); outline-offset: 2px; }
+.sectorSentence { margin: 10px 0 0; font-size: var(--t-subhead); line-height: 1.4; font-weight: 500; color: var(--on-grad-text); font-variant-numeric: tabular-nums; }
+.sectorAsOf { margin: 6px 0 0; font-size: var(--t-caption, 12px); line-height: 1.4; color: var(--on-grad-text-2); }
+.heroFold button { color: var(--on-grad-text); padding-left: 0; }
+.heroFold button:focus-visible { outline: 2px solid var(--on-grad-text); outline-offset: 2px; }
+.heroFold > div { color: var(--on-grad-text); padding-left: 0; }

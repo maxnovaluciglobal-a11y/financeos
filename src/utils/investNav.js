@@ -230,6 +230,25 @@ export const PLAN_SECTIONS = ['objetivos', 'calc', 'planes', 'aportes', 'oportun
 export function queuePlanSection(sub) {
   planQueued = PLAN_SECTIONS.includes(sub) ? { sub, usd: null } : null
 }
+// Sub-píldora de Planificar (vista única, 17-dic-2026): Repartir, Objetivos,
+// Riesgo o Planes. La de esta entrada del historial → la de esta sesión del
+// navegador (sessionStorage, solo el nombre de la píldora) → Repartir. La
+// pedida desde otra pantalla manda (Planificar la resuelve con pillOf).
+export const PLAN_PILLS = ['repartir', 'objetivos', 'riesgo', 'planes']
+export const PLAN_PILL_KEY = 'fos_invest_plan_pill'
+const sessionStore = () => { try { return typeof sessionStorage !== 'undefined' ? sessionStorage : null } catch { return null } }
+export function savedPlanPill({ storage = sessionStore() } = {}) {
+  const st = readHistoryState()?.invPlanPill
+  if (PLAN_PILLS.includes(st)) return st
+  let saved = null
+  try { saved = storage?.getItem(PLAN_PILL_KEY) ?? null } catch { saved = null }
+  return PLAN_PILLS.includes(saved) ? saved : null
+}
+export function rememberPlanPill(pill, { storage = sessionStore() } = {}) {
+  if (!PLAN_PILLS.includes(pill)) return
+  mergeHistoryState({ invPlanPill: pill })
+  try { storage?.setItem(PLAN_PILL_KEY, pill) } catch { /* modo privado: queda en el historial */ }
+}
 export function takePlanQueue() {
   const q = planQueued
   planQueued = null
