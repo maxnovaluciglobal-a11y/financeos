@@ -129,7 +129,7 @@ export default {
   'plan.ap.alloc.pctOf': 'Porcentaje de {t}',
   'plan.ap.alloc.from': 'Partir de:',
   'plan.ap.alloc.fromTargets': 'Mis objetivos',
-  'plan.ap.alloc.fromEqual': 'Mis posiciones, pesos parejos',
+  'plan.ap.alloc.fromEqual': "Mis posiciones, partes iguales",
   'plan.ap.alloc.noTargets': 'Todavía no defines objetivos. Puedes definirlos en Portafolio › Objetivos.',
   'plan.ap.alloc.zeroTargets': 'Tus objetivos no tienen pesos mayores que 0.',
   'plan.ap.alloc.targetsOk': 'Reparto según tus objetivos: primero lo que está bajo su objetivo.',

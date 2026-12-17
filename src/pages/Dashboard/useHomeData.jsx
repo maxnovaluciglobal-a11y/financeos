@@ -140,11 +140,18 @@ export function useHomeData() {
   }, [subMonthly, monthExpenses, budgets, expenses, activeMonth, settings, goals, money, t, lang])
 
   // ── Señales del Diagnóstico ──────────────────────────────────────────────
-  const topSignals = useMemo(() => {
+  const coachSignals = useMemo(() => {
     if (kpis.incCount === 0 && kpis.expCount === 0) return []
     const metrics = calcCoachMetrics({ incomes, expenses, budgets, debts, goals, subs, settings, plan, setAsides })
-    return evaluateCoach(metrics, t).slice(0, 2)
+    return evaluateCoach(metrics, t)
   }, [incomes, expenses, budgets, debts, goals, subs, settings, plan, setAsides, kpis.incCount, kpis.expCount, t])
+  const topSignals = useMemo(() => coachSignals.slice(0, 2), [coachSignals])
+  // Panorama cuenta lo mismo que Señales del mes ("{n} para revisar" = severidad
+  // warning; barrido de texto del 16-dic, P1), no la lista "Para hacer hoy".
+  const signalCounts = useMemo(() => ({
+    review: coachSignals.filter(s => s.severity === 'warning').length,
+    attention: coachSignals.filter(s => s.severity === 'attention').length,
+  }), [coachSignals])
 
   // ── IQ Score — una sola cuenta para Inicio, Panorama, Diagnóstico y Modo
   // Asesor (hooks/useIqScore.js; QA pre-tiendas I4).
@@ -195,6 +202,6 @@ export function useHomeData() {
     ctx, settings, incomes, expenses, setAsides, budgets, goals, subs, debts, sym, activeMonth,
     refOn, refRate, bumpRate, dualOn, usdRate, money, toUSD,
     kpis, rules, plan, pendingSum, todayStr, monthExpenses, monthIncomes, subMonthly,
-    insights, topSignals, healthScore, todoItems, propFlow, flujoTotal: kpis.balance + propFlow.net,
+    insights, topSignals, signalCounts, healthScore, todoItems, propFlow, flujoTotal: kpis.balance + propFlow.net,
   }
 }

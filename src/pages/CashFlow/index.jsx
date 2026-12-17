@@ -182,9 +182,9 @@ export default function CashFlow({ setPage }) {
               {[
                 { label: t('cf.eom.day'), value: t('cf.eom.dayValue', { d: today, n: daysInMonth }), sub: t('cf.eom.daysLeft', { n: daysLeft }), color: 'var(--tx)' },
                 { label: t('cf.eom.dailyExp'), value: fmtSignedMoney(dailyExp, sym), sub: t('cf.eom.avgToDate'), color: 'var(--red)' },
-                { label: t('cf.eom.projInc'), value: fmtSignedMoney(projInc, sym), sub: t('cf.eom.atPace'), color: 'var(--pos)' },
-                { label: t('cf.eom.projExp'), value: fmtSignedMoney(projExp, sym), sub: t('cf.eom.atPace'), color: 'var(--red)' },
-                { label: t('cf.eom.projBal'), value: fmtSignedMoney(projBal, sym), sub: projBal >= 0 ? t('cf.eom.positive') : t('cf.eom.deficit'), color: projBal >= 0 ? 'var(--pos)' : 'var(--neg)' },
+                { label: t('cf.eom.projInc'), value: fmtSignedMoney(projInc, sym), sub: '', color: 'var(--pos)' },
+                { label: t('cf.eom.projExp'), value: fmtSignedMoney(projExp, sym), sub: '', color: 'var(--red)' },
+                { label: t('cf.eom.projBal'), value: fmtSignedMoney(projBal, sym), sub: projBal >= 0 ? '' : t('cf.eom.deficit'), color: projBal >= 0 ? 'var(--pos)' : 'var(--neg)' },
               ].map(k => (
                 <div key={k.label} style={{ background: 'var(--fill)', borderRadius: 8, padding: '10px 12px', border: 0 }}>
                   <div style={{ fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', fontWeight: 600, color: 'var(--th)', marginBottom: 4 }}>{k.label}</div>
@@ -194,6 +194,8 @@ export default function CashFlow({ setPage }) {
                 </div>
               ))}
             </div>
+            {/* Una sola vez para las dos proyecciones (antes, bajo cada cifra). */}
+            <p style={{ margin: '-6px 0 14px', fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)' }}>{t('cf.eom.projNote')}</p>
 
             {/* Barras de progreso */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

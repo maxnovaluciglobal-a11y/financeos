@@ -250,7 +250,7 @@ export function MinePane({ ticker, ccy, price, lots, weight, profile, cols, demo
                 : w?.nofx ? t('asset.mine.noFx')
                 : m.weight != null ? <>
                   {ccy !== 'USD' && w?.valueUsd != null ? <><Money>{t('asset.mine.approxUsd', { usd: fmtPx(w.valueUsd, 'USD', { decimals: 0 }) })}</Money> · </> : null}
-                  {t('asset.mine.weight', { p: fmtPct(m.weight, { decimals: 0 }) })}
+                  {t('asset.mine.weight', { p: fmtPct(m.weight, { decimals: 1 }) })}
                   {m.overLimit ? <> · <strong className={s.warn}>{t('asset.mine.overLimit', { limit })}</strong></> : null}
                 </> : null}
             </span>

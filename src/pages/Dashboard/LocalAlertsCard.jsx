@@ -20,6 +20,20 @@ const MAX = 3
 const ICONS = { fixedDue: CalendarClock, budget: ChartPie, left: Wallet, payday: BadgeDollarSign }
 const TARGET = { fixedDue: 'recurring', budget: 'budgets', payday: 'recurring' }
 
+// Dos o más presupuestos pasados: una sola fila, en el lugar del primero
+// (barrido de texto del 16-dic, P5). La X los descarta a todos.
+export function groupBudgets(list, { t, cat, amounts }) {
+  const budgets = list.filter(a => a.type === 'budget')
+  if (budgets.length < 2) return list
+  const row = {
+    type: 'budget', key: `budgetGroup:${budgets.map(a => a.key).join('|')}`, keys: budgets.map(a => a.key),
+    title: t('la.budget.group', { n: budgets.length }),
+    body: amounts ? budgets.map(a => t('la.budget.groupItem', { cat: cat(a.vars?.cat), pct: a.vars?.pct })).join(' · ') : t('la.budget.groupBodyHidden'),
+  }
+  const at = list.indexOf(budgets[0])
+  return [...list.slice(0, at), row, ...list.slice(at).filter(a => a.type !== 'budget')]
+}
+
 function readSeen() {
   try { const v = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}'); return v && typeof v === 'object' ? v : {} } catch { return {} }
 }
@@ -38,10 +52,11 @@ function Card({ setPage, onBudgetShown }) {
     const prefs = alertPrefs(settings)
     const sym = currencySymbol(settings?.currency, settings?.language)
     const { current } = planLocalAlerts({ incomes, expenses, setAsides, budgets, recurring, settings })
-    return current
-      .filter(a => prefs[a.type] && !seen[a.key])
+    const fmt = { t, money: (n) => fmtMoney(n, sym), cat: (c) => catName(c, lang), amounts: prefs.amounts }
+    const live = current.filter(a => prefs[a.type] && !seen[a.key])
+    return groupBudgets(live, fmt)
       .slice(0, MAX)
-      .map(a => ({ ...a, ...alertText(a, { t, money: (n) => fmtMoney(n, sym), cat: (c) => catName(c, lang), amounts: prefs.amounts }) }))
+      .map(a => (a.keys ? a : { ...a, keys: [a.key], ...alertText(a, fmt) }))
   }, [incomes, expenses, setAsides, budgets, recurring, settings, seen, t, lang])
 
   // Inicio (texto-ux, 30-nov-2026): si aquí se ve un aviso de presupuesto, la
@@ -64,10 +79,11 @@ function Card({ setPage, onBudgetShown }) {
 
   if (!items.length) return null
 
-  function dismiss(key, index) {
+  function dismiss(keys, index) {
     refocus.current = index
     if (items.length === 1) focusAfter(cardRef.current)
-    const next = { ...seen, [key]: Date.now() }
+    const next = { ...seen }
+    for (const k of keys) next[k] = Date.now()
     // Lo descartado hace más de 45 días ya no hace falta recordarlo.
     const cutoff = Date.now() - 45 * 864e5
     for (const k of Object.keys(next)) if (next[k] < cutoff) delete next[k]
@@ -91,7 +107,7 @@ function Card({ setPage, onBudgetShown }) {
                   <span className={s.body}>{a.body}</span>
                 </span>
               </Main>
-              <button type="button" className={s.close} data-dismiss="" onClick={() => dismiss(a.key, i)} aria-label={t('la.banner.dismiss', { title: a.title })}>
+              <button type="button" className={s.close} data-dismiss="" onClick={() => dismiss(a.keys, i)} aria-label={t('la.banner.dismiss', { title: a.title })}>
                 <X size={16} strokeWidth={1.8} aria-hidden="true" />
               </button>
             </li>

@@ -14,6 +14,7 @@ import { npsTrigger, closeNps } from '../utils/npsPrompt.js'
 import { logClientError, logRejection } from '../utils/errorLog.js'
 import config from '../config.js'
 import { useProTrial, dueTrialNotice } from '../core/proTrial.js'
+import { claimAutoSheet } from '../core/autoSheet.js'
 import { canShowWebCheckout, canShowProMarketing } from '../native/storePolicy.js'
 import { isNativeApp } from '../native/platform.js'
 
@@ -36,12 +37,14 @@ export default function NpsPrompt({ createdAt }) {
   const trialPending = !!dueTrialNotice(useProTrial(), { web: canShowWebCheckout() && canShowProMarketing() })
 
   useEffect(() => {
-    if (loading || trigger || settings?.isDemo) return
+    if (loading || trigger || settings?.isDemo || trialPending) return
     const why = npsTrigger({ createdAt, movements })
     if (!why) return
-    const id = setTimeout(() => setTrigger(why), SHOW_DELAY_MS)
+    // Una hoja automática por sesión (core/autoSheet.js): si ya salió otra, la
+    // encuesta espera a la próxima sesión.
+    const id = setTimeout(() => { if (claimAutoSheet('nps')) setTrigger(why) }, SHOW_DELAY_MS)
     return () => clearTimeout(id)
-  }, [loading, createdAt, movements, trigger, settings?.isDemo])
+  }, [loading, createdAt, movements, trigger, settings?.isDemo, trialPending])
 
   function dismiss() {
     closeNps(state === 'sent' ? 'answered' : 'dismissed', trigger)

@@ -22,6 +22,9 @@ export const HELP_GROUPS = [
   { id: 'account', qs: ['where', 'ai', 'free'] },
 ]
 // Respuestas con variante de la fase 3 (uiFlags.investV3): hlp.a.<id>V3.
-export const HELP_V3 = new Set(['sections', 'views', 'asset', 'calc', 'tramos'])
+export const HELP_V3 = new Set(['sections', 'views', 'asset', 'calc', 'tramos', 'alertsHow', 'alertsOld'])
+// Preguntas con variante de la fase 3: hlp.q.<id>V3.
+export const HELP_Q_V3 = new Set(['tramos'])
+export const helpQuestionKey = (q, v3 = false) => `hlp.q.${q}${v3 && HELP_Q_V3.has(q) ? 'V3' : ''}`
 export const helpAnswerKey = (q, v3 = false) => `hlp.a.${q}${v3 && HELP_V3.has(q) ? 'V3' : ''}`
 export const HELP_EMAIL = 'support@moyiq.app'

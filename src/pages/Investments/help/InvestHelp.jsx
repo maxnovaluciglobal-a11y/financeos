@@ -6,7 +6,7 @@
 import { useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import Sheet from '../../../components/ui/Sheet.jsx'
-import { HELP_EMAIL, HELP_GROUPS, helpAnswerKey, useHelpT } from './dict.js'
+import { HELP_EMAIL, HELP_GROUPS, helpAnswerKey, helpQuestionKey, useHelpT } from './dict.js'
 import { investV3Here } from '../../../utils/uiFlags.js'
 import s from './help.module.css'
 
@@ -33,7 +33,7 @@ export function HelpBody({ t, titleRef = null, onClose = null, v3 = false }) {
           <div className={s.list}>
             {g.qs.map(q => (
               <details key={q} className={s.item} data-help={q}>
-                <summary>{t(`hlp.q.${q}`)}</summary>
+                <summary>{t(helpQuestionKey(q, v3))}</summary>
                 <div className={s.answer}>
                   {String(t(helpAnswerKey(q, v3))).split('\n\n').map((p, i) => <p key={i}>{p}</p>)}
                 </div>

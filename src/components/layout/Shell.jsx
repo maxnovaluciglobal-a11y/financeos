@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react'
 import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
 import { isNativeApp } from '../../native/platform.js'
+import { claimAutoSheet } from '../../core/autoSheet.js'
 import { INVEST_IN_BUNDLE } from '../../native/storePolicy.js'
 import { appHelpHref } from '../../utils/landingUrls.js'
 import s from './shell.module.css'
@@ -89,7 +90,7 @@ export default function Shell({ page, setPage, onBack, backTo, children }) {
     setPushCheck(false)
     if (settings.isDemo) return
     import('../../core/pushAutoAsk.js').then(({ autoPushAsk }) => {
-      if (autoPushAsk({ movementCount })) setTimeout(() => setPushAsk(v => v || 'auto'), 400)
+      if (autoPushAsk({ movementCount }) && claimAutoSheet('push')) setTimeout(() => setPushAsk(v => v || 'auto'), 400)
     // Sin el chunk (sin red) se vuelve a intentar en el próximo guardado.
     }).catch(logRejection('Shell:pushAutoAsk'))
   }, [pushCheck, movementCount, settings.isDemo])

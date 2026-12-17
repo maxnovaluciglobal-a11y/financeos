@@ -22,7 +22,7 @@ const signed = (n, sym) => `${n < 0 ? '−' : n > 0 ? '+' : ''}${whole(n, sym)}`
 
 export default function AnalysisGrid({ d, setPage }) {
   const { t } = useT()
-  const { settings, sym, activeMonth, kpis, todoItems } = d
+  const { settings, sym, activeMonth, kpis, signalCounts } = d
   const plan = getLicensePlan()
   const investOn = moduleOn(settings, 'investments')
   // Misma cifra que Patrimonio, Reportes y Modo Asesor (hooks/useNetWorth.js).
@@ -34,9 +34,11 @@ export default function AnalysisGrid({ d, setPage }) {
 
   // Cifra clave y tono de cada análisis. tone: 'pos' | 'neg' | 'muted'.
   const figure = {
-    coach: todoItems.length > 0
-      ? { text: t(todoItems.length === 1 ? 'panorama.grid.signals.one' : 'panorama.grid.signals.many', { n: todoItems.length }), tone: 'warn' }
-      : { text: t('panorama.grid.signals.none'), tone: 'pos' },
+    coach: signalCounts.review > 0
+      ? { text: t(signalCounts.review === 1 ? 'panorama.grid.signals.one' : 'panorama.grid.signals.many', { n: signalCounts.review }), tone: 'warn' }
+      : signalCounts.attention > 0
+        ? { text: t('coach.badge.attention', { n: signalCounts.attention }), tone: 'warn' }
+        : { text: t('panorama.grid.signals.none'), tone: 'pos' },
     cashflow: proj
       ? { text: signed(Math.round(proj.projBal), sym), tone: proj.projBal < 0 ? 'neg' : 'pos', hint: t('panorama.grid.proj.hint') }
       : { text: t('panorama.grid.noData'), tone: 'muted' },

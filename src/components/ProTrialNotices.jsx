@@ -15,6 +15,7 @@ import Sheet from './ui/Sheet.jsx'
 import TrialStartButton from './ui/TrialStartButton.jsx'
 import { useT } from '../i18n/useT.js'
 import config from '../config.js'
+import { claimAutoSheet } from '../core/autoSheet.js'
 import { useProTrial, dueTrialNotice, markTrialNoticeSeen, declineProTrial, trialDaysLeft, TRIAL_FEATURES, refreshProTrial, markTrialFeatureUsed } from '../core/proTrial.js'
 import { logRejection } from '../utils/errorLog.js'
 import { canShowWebCheckout, canShowProMarketing } from '../native/storePolicy.js'
@@ -62,7 +63,7 @@ function Notices({ setPage }) {
 
   useEffect(() => {
     if (!due) { setShown(null); return undefined }
-    const id = setTimeout(() => setShown(due), SHOW_DELAY_MS)
+    const id = setTimeout(() => { if (claimAutoSheet('trial')) setShown(due) }, SHOW_DELAY_MS)
     return () => clearTimeout(id)
   }, [due])
 

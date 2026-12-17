@@ -454,7 +454,8 @@ export default function Advisor() {
   const score = iq?.score ?? 0
   const scoreLevelKey = scoreLevel(score)
   const scoreColor = SCORE_LEVELS[scoreLevelKey].color
-  const scoreLabel = t(scoreLevelKey === 'ok' ? 'adv.score.healthy' : scoreLevelKey === 'attention' ? 'adv.score.attention' : 'adv.score.risk')
+  // Mismo nombre que Inicio, Panorama y Señales (score.*), no uno propio.
+  const scoreLabel = t(scoreLevelKey === 'ok' ? 'score.ok' : scoreLevelKey === 'attention' ? 'score.attention' : 'score.risk')
 
   // Patrimonio neto (stock a hoy) — opcional: solo si hay datos que lo alimenten.
   // Usa movimientos SIN filtrar inversión (el flujo de propiedades vive en registros 💼).
@@ -528,10 +529,11 @@ export default function Advisor() {
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 'var(--t-footnote)', fontWeight: 600, color: 'var(--th)', fontFamily: 'var(--sans)' }}>{t('dash.health.title')}</div>
                 <div style={{ fontSize: 'var(--t-headline)', fontWeight: 700, color: scoreColor, marginBottom: 3 }}>{scoreLabel}</div>
-                <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--tm)', lineHeight: 1.5 }}>
-                  {advisorNotes.clientName ? t('adv.score.client', { name: advisorNotes.clientName }) : ''}
-                  {t('adv.score.summary', { g: signals.filter(s => s.status === 'green').length, y: signals.filter(s => s.status === 'yellow').length, r: signals.filter(s => s.status === 'red').length })}
-                </div>
+                {advisorNotes.clientName && (
+                  <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--tm)', lineHeight: 1.5 }}>
+                    {t('adv.score.client', { name: advisorNotes.clientName }).replace(/\s*·\s*$/, '')}
+                  </div>
+                )}
                 {advisorNotes.meetingDate && (
                   <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', marginTop: 4 }}>
                     {t('adv.score.nextMeeting', { d: new Date(advisorNotes.meetingDate + 'T12:00').toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long', year: 'numeric' }) })}
@@ -540,13 +542,13 @@ export default function Advisor() {
               </div>
               <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
                 {[
-                  { c: 'var(--pos)', l: t('adv.status.green') },
-                  { c: 'var(--warn)', l: t('adv.status.yellow') },
-                  { c: 'var(--neg)', l: t('adv.status.red') },
+                  { c: 'var(--pos)', l: t('adv.status.green'), n: signals.filter(s => s.status === 'green').length },
+                  { c: 'var(--warn)', l: t('adv.status.yellow'), n: signals.filter(s => s.status === 'yellow').length },
+                  { c: 'var(--neg)', l: t('adv.status.red'), n: signals.filter(s => s.status === 'red').length },
                 ].map(i => (
                   <div key={i.l} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)' }}>
                     <div style={{ width: 7, height: 7, borderRadius: '50%', background: i.c }} />
-                    {i.l}
+                    <span className="num">{i.n}</span> {i.l}
                   </div>
                 ))}
               </div>

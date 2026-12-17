@@ -315,7 +315,8 @@ export function Earnings({ t, earn, onOpen, sample, quiet = false, heldOnly = fa
   const { universe: u } = earn
   const split = heldOnly && !u?.defaults && u?.watch?.size > 0
   const r = split ? { ...earn.result, items: earn.result.items.filter(x => u.portfolio?.has(x.ticker)) } : earn.result
-  const note = u?.defaults ? t('invest.mkt.earn.defaults') : split ? t('invest.mkt.earn.held') : t('invest.mkt.earn.mine')
+  // v3: la lista es solo de lo que tienes, aunque no sigas nada ("o sigues" no aplica).
+  const note = u?.defaults ? t('invest.mkt.earn.defaults') : (split || heldOnly) ? t('invest.mkt.earn.held') : t('invest.mkt.earn.mine')
   let body
   if (r.total && r.failed === r.total) body = <p className={s.body}>{t('invest.mkt.earn.failed')}</p>
   else if (!r.items.length) body = <p className={s.body}>{t('invest.mkt.earn.empty')}</p>

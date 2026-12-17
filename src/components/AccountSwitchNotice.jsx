@@ -3,6 +3,7 @@
 // (31-oct-2026: al entrar con otra cuenta parecía que se había perdido todo).
 // Dice qué cuenta está activa y que los datos de la anterior siguen guardados.
 // core/deviceOwner.js deja el aviso al cambiar; acá se muestra y se borra.
+import { claimAutoSheet } from '../core/autoSheet.js'
 import { useState } from 'react'
 import Sheet from './ui/Sheet.jsx'
 import { useT } from '../i18n/useT.js'
@@ -13,7 +14,8 @@ const p = { fontSize: 'var(--t-body)', color: 'var(--tm)', lineHeight: 1.55, mar
 
 export default function AccountSwitchNotice() {
   const { t } = useT()
-  const [notice, setNotice] = useState(() => readSwitchNotice())
+  // Primera en la cola de hojas automáticas (core/autoSheet.js).
+  const [notice, setNotice] = useState(() => { const n = readSwitchNotice(); if (n) claimAutoSheet('switch'); return n })
   if (!notice) return null
   const email = readDeviceOwner()?.email || ''
   const prev = notice.prev || t('accountSwitch.prevUnknown')
