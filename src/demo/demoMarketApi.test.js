@@ -103,8 +103,11 @@ describe('datos reales del demo con respaldo de ejemplo', () => {
 
   it('la fuente de ejemplo no sale a la red y solo conoce los símbolos del demo', () => {
     const s = createSampleMarketApi()
-    expect([...sampleTickers()].sort()).toEqual(['AAPL', 'BTC-USD', 'MSFT', 'NVDA', 'QQQ', 'SPY', 'VOO'])
-    expect(s.history('TSLA')).toBeNull()
+    // Los del demo y (17-dic-2026) los de las listas fijas de Descubrir.
+    const known = sampleTickers()
+    for (const tk of ['AAPL', 'BTC-USD', 'MSFT', 'NVDA', 'QQQ', 'SPY', 'VOO', 'VTI', 'SCHD', 'ITUB4.SA']) expect(known.has(tk)).toBe(true)
+    expect(known.has('XYZ')).toBe(false)
+    expect(s.history('ZZZZ')).toBeNull()
     expect(isSample(s.history('VOO', '1y'))).toBe(true)
   })
 })

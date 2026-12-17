@@ -6,7 +6,12 @@
 // 17-dic-2026: la tabla pasó a filas (símbolo y nombre a la izquierda, precio
 // y Hoy a la derecha, Último año debajo, "Seguir" visible): la tabla se
 // cortaba a 375 px y el botón de seguir quedaba fuera de la pantalla.
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+// 17-dic-2026, segunda pasada (aprobada por Walter): filas compactas de una
+// sola altura (≈ 64–72 px): símbolo y nombre con una línea que dice qué es
+// (assetInfo.js), precio con "hoy" y "1 año" en una línea chica, y un "+" de
+// 44 px que pasa a check al seguir. Las listas, en una fila con scroll de
+// costado (la elegida queda a la vista).
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Check, Download, Plus } from 'lucide-react'
 import Money from '../../../components/Money.jsx'
 import { investApi } from '../../../core/investApi.js'
@@ -17,7 +22,9 @@ import {
 import { demoMarketApi, isSample } from '../../../demo/demoMarketApi.js'
 import { fmtPx } from '../asset/format.js'
 import { downloadText } from '../portfolio/format.js'
-import { Day, rsiText } from './ListPane.jsx'
+import { rsiText } from './ListPane.jsx'
+import { assetName, assetWhatKey } from './assetInfo.js'
+import { dirOf, pctOrDash } from './shared.js'
 import s from '../portfolio/portfolio.module.css'
 import f from './follow.module.css'
 
@@ -43,48 +50,103 @@ export function useDiscover(demo) {
   return { ...st, sample, load }
 }
 
-// Lista de filas (17-dic-2026): cabe de 320 a 390 px sin scroll de costado.
-// La fila abre la ficha; "Seguir" es un botón aparte de 44 px. `hist` dice qué
-// historias ya llegaron (sin ella, "calculando…" en Último año, tendencia y RSI).
+// Cambio con signo y color (el signo lo dice también sin color).
+function Chg({ v, decimals = 1 }) {
+  if (v == null || !Number.isFinite(Number(v))) return null
+  return <span className={`${s.tone} ${f.chgNum}`} data-tone={dirOf(v)}>{pctOrDash(v, { signed: true, decimals })}</span>
+}
+
+// Filas compactas (17-dic-2026): cabe de 320 a 390 px sin scroll de costado.
+// La fila abre la ficha; el "+" es un botón aparte de 44 px. `hist` dice qué
+// historias ya llegaron (sin ella, el cambio del año todavía no se muestra).
 export function DiscoverList({ t, rows, hist, watch, full, onOpen, onFollow }) {
   return (
     <ul className={s.list} aria-label={t('fl.disc.title')}>
       {rows.map(r => {
         const on = watch.includes(r.t)
         const pending = !(r.t in hist)
+        const name = assetName(r.t, r.name)
+        const what = assetWhatKey(r.t)
         const calc = <span className={s.rowSub}>{t('fl.cell.calc')}</span>
+        const hasDay = r.changePct != null
+        const hasYear = !pending && r.yearPct != null
         return (
           <li key={r.t} className={`${s.item} ${f.discItem}`}>
-            {/* Sin aria-label: el lector dice símbolo, nombre, precio y Hoy (lo que se ve). */}
-            {/* eslint-disable-next-line jsx-a11y/control-has-associated-label -- the name is the visible text inside (ticker, name, price, day change) */}
+            {/* Sin aria-label: el lector dice símbolo, nombre, qué es, precio y cambios (lo que se ve). */}
             <button type="button" className={f.discOpen} onClick={() => onOpen(r.t)}>
               <span className={f.rowMain}>
                 <span className={f.line}>
                   <span className={f.tk}>{r.t}</span>
-                  {r.name && r.name !== r.t && <span className={f.name}>{r.name}</span>}
+                  {name && <span className={f.name}>{name}</span>}
                 </span>
+                {what && <span className={f.what}>{t(what)}</span>}
+                {full && (
+                  <span className={f.discMeta}>
+                    <span className={f.discStat}><span className={f.discLbl}>{t('fl.col.trend')}</span>{pending ? calc : r.trend ? t(`fl.trend.${r.trend}`) : t('fl.cell.na')}</span>
+                    <span className={f.discStat}><span className={f.discLbl}>{t('fl.col.rsi')}</span>{pending ? calc : rsiText(t, r)}</span>
+                  </span>
+                )}
               </span>
               <span className={f.rowRight}>
                 <span className={s.rowValue}>{r.price != null ? <Money>{fmtPx(r.price, r.ccy || 'USD')}</Money> : '—'}</span>
-                <span className={f.discDay}><span className={f.discLbl}>{t('fl.col.day')}</span><Day v={r.changePct} /></span>
+                {(hasDay || hasYear) && (
+                  <span className={f.chg}>
+                    {hasDay && <span className={f.chgPart}><Chg v={r.changePct} /> <span className={f.discLbl}>{t('fl.disc.dayShort')}</span></span>}
+                    {hasDay && hasYear && <><span className={f.chgSep} aria-hidden="true">·</span><span className={s.srOnly}>, </span></>}
+                    {hasYear && <span className={f.chgPart}><Chg v={r.yearPct} decimals={0} /> <span className={f.discLbl}>{t('fl.disc.yearShort')}</span></span>}
+                  </span>
+                )}
               </span>
             </button>
-            <div className={f.discFoot}>
-              <p className={f.discMeta}>
-                <span className={f.discStat}><span className={f.discLbl}>{t('fl.col.year')}</span>{pending ? calc : <Day v={r.yearPct} />}</span>
-                {full && <span className={f.discStat}><span className={f.discLbl}>{t('fl.col.trend')}</span>{pending ? calc : r.trend ? t(`fl.trend.${r.trend}`) : t('fl.cell.na')}</span>}
-                {full && <span className={f.discStat}><span className={f.discLbl}>{t('fl.col.rsi')}</span>{pending ? calc : rsiText(t, r)}</span>}
-              </p>
-              <button type="button" className={`${f.chip} ${f.discFollow}`} aria-pressed={on} disabled={on} onClick={() => onFollow(r.t)}
-                aria-label={on ? t('fl.disc.followingT', { t: r.t }) : t('fl.disc.followT', { t: r.t })}>
-                {on ? <Check size={14} strokeWidth={2.2} aria-hidden="true" /> : <Plus size={14} strokeWidth={2.2} aria-hidden="true" />}
-                {on ? t('fl.disc.following') : t('fl.disc.follow')}
-              </button>
-            </div>
+            <button type="button" className={f.discFollow} aria-pressed={on} disabled={on} onClick={() => onFollow(r.t)}
+              aria-label={on ? t('fl.disc.followingT', { t: r.t }) : t('fl.disc.followT', { t: r.t })}>
+              {on ? <Check size={18} strokeWidth={2.4} aria-hidden="true" /> : <Plus size={18} strokeWidth={2.4} aria-hidden="true" />}
+            </button>
           </li>
         )
       })}
     </ul>
+  )
+}
+
+// Las listas en una fila con scroll de costado: difuminado en el borde que
+// tiene más chips, y la lista elegida siempre a la vista.
+export function ListChips({ t, lists, value, onPick }) {
+  const box = useRef(null)
+  const [edge, setEdge] = useState({ start: true, end: false })
+  const measure = useCallback(() => {
+    const el = box.current
+    if (!el) return
+    const max = el.scrollWidth - el.clientWidth
+    setEdge({ start: el.scrollLeft <= 2, end: el.scrollLeft >= max - 2 })
+  }, [])
+  useLayoutEffect(() => {
+    const el = box.current
+    const btn = el?.querySelector('[aria-pressed="true"]')
+    if (el && btn) {
+      const l = btn.offsetLeft - el.offsetLeft
+      if (l < el.scrollLeft || l + btn.offsetWidth > el.scrollLeft + el.clientWidth) {
+        const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        el.scrollTo?.({ left: Math.max(0, l - 24), behavior: reduce ? 'auto' : 'smooth' })
+      }
+    }
+    measure()
+  }, [value, measure])
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [measure])
+  return (
+    <div ref={box} className={f.chipRow} role="group" aria-label={t('fl.disc.lists')} onScroll={measure}
+      data-fade-start={edge.start ? undefined : 'true'} data-fade-end={edge.end ? undefined : 'true'}>
+      {lists.map(l => (
+        <button key={l.id} type="button" className={f.chip} aria-pressed={value === l.id}
+          onClick={() => onPick(l.id)} onFocus={(e) => e.currentTarget.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })}>
+          {t(`fl.disc.list.${l.id}`)}
+        </button>
+      ))}
+    </div>
   )
 }
 
@@ -131,11 +193,7 @@ export default function DiscoverPane({ t, full, demo, watch, onOpen, onFollow, o
       <div className={s.sectionHead}><h2 id={`${id}-h`} className={s.sectionTitle}>{t('fl.disc.title')}</h2></div>
       <p className={s.note}>{t('fl.disc.intro')}</p>
 
-      <div className={s.actionsRow} role="group" aria-label={t('fl.disc.lists')}>
-        {DISCOVER_LISTS.map(l => (
-          <button key={l.id} type="button" className={f.chip} aria-pressed={dz.key === l.id} onClick={() => load(l.id, discoverTickers(l.id, { v3 }))}>{t(`fl.disc.list.${l.id}`)}</button>
-        ))}
-      </div>
+      <ListChips t={t} lists={DISCOVER_LISTS} value={dz.key} onPick={(lid) => load(lid, discoverTickers(lid, { v3 }))} />
       {listMeta && <p className={s.note}>{t(`fl.disc.desc.${listMeta.id}`)}</p>}
       {/* Los índices (SPY, QQQ…) están en Mercado: un enlace en vez de explicar la ruta. */}
       {v3 && onMarket && listMeta?.id === 'etfBroad' && <button type="button" className={s.link} onClick={onMarket}>{t('fl.disc.toMarket')}</button>}

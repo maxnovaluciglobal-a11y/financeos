@@ -52,7 +52,8 @@ describe('textos de Siguiendo', () => {
       'fl.col.alert', 'fl.al.sum.reachedSub', 'fl.al.edit', 'fl.sheet.cancel', 'fl.sheet.asset', 'fl.disc.lists', 'fl.disc.list.dividends', 'fl.disc.list.chile',
       'fl.disc.list.mexico', 'fl.disc.filters', 'fl.disc.meta', 'fl.cmp.chartSummary', 'fl.cmp.c.pair', 'fl.sugg.pct', 'fl.rsi.mid', 'fl.disc.follow', 'fl.sheet.level',
       'fl.list.addBtn', 'fl.cmp.period', 'fl.al.sum.assets', 'fl.sheet.edit', 'fl.disc.trend', 'fl.col.trend', 'fl.col.asset', 'fl.sheet.existing', 'fl.cmp.c.corr', 'fl.disc.failed',
-      'fl.trend.all', 'fl.cell.calc', 'fl.find.follow', 'fl.pick.title', 'fl.al.pause', 'fl.disc.list.brasil', 'fl.disc.followT', 'fl.disc.csv', 'fl.cmp.p.3M', 'fl.cmp.p.6M', 'fl.cmp.c.sharpe'])
+      'fl.trend.all', 'fl.cell.calc', 'fl.find.follow', 'fl.pick.title', 'fl.al.pause', 'fl.disc.list.brasil', 'fl.disc.followT', 'fl.disc.csv', 'fl.cmp.p.3M', 'fl.cmp.p.6M', 'fl.cmp.c.sharpe',
+      'fl.row.countOne', 'fl.bar.alert', 'fl.what.emerging', 'fl.what.bankCl', 'fl.what.bankMx'])
     expect(Object.keys(es).filter(k => !same.has(k) && pt[k] === es[k])).toEqual([])
   })
   it('sin consejos de compra o venta; aviso de datos en Comparar', () => {
@@ -146,9 +147,9 @@ describe('piezas de Siguiendo', () => {
     const anon = list({ watch: { phase: 'error', list: [], error: 'session_required' } })
     expect(anon).toContain(t('fl.list.session'))
   })
-  it('Mi lista: arriba "+ Seguir", "Nueva alerta" y "Comparar"; el campo de seguir se abre con el botón', () => {
+  it('Mi lista: arriba "+ Seguir", "Alerta" y "Comparar" en una fila; el campo de seguir se abre con el botón', () => {
     const html = list()
-    for (const k of ['fl.bar.follow', 'fl.al.new', 'fl.bar.compare']) expect(html).toContain(t(k))
+    for (const k of ['fl.bar.follow', 'fl.bar.alert', 'fl.bar.compare']) expect(html).toContain(t(k))
     expect(html).not.toContain(t('fl.list.addLabel'))
     const raw = renderToStaticMarkup(h(ListPane, { t, d: data(), full: false, demo: true, push, onOpen: noop, onAlert: noop, onNewAlert: noop, onCompare: noop, onSay: noop, onErr: noop }))
     expect(raw).toMatch(/aria-expanded="false"/)
@@ -158,16 +159,22 @@ describe('piezas de Siguiendo', () => {
     // El estado de tu regla en cada fila, con ícono y palabra, y el aviso educativo.
     expect(raw).toMatch(/data-state="(meets|near|far|none|loading)"/)
     expect(raw).toContain('no es una recomendación')
-    // La campana con alerta edita; el nombre lo dice.
+    // El botón "1 alerta" edita; el nombre lo dice.
     expect(raw).toContain(`aria-label="${t('fl.row.alertSee', { t: 'SPY', n: 1 })}"`)
+    // Las tres acciones en un solo grupo (una fila); "Alerta" se anuncia como "Nueva alerta".
+    const bar = raw.slice(raw.indexOf(`aria-label="${t('fl.bar.label')}"`))
+    expect((bar.slice(0, bar.indexOf('</div>')).match(/<button /g) || []).length).toBe(3)
+    expect(raw).toContain(`aria-label="${t('fl.al.new')}"`)
   })
   it('Mi lista: cada activo con su alerta debajo, el resumen en una línea y los avisos', () => {
     const html = list()
-    // SPY: baja a US$484,45, a 5 % del precio.
-    expect(html).toMatch(/Alerta: baja a US\$\s?484,45 · falta 5,0\s?%/)
-    expect(html).toMatch(/Alerta: sube a US\$/)
-    expect(html).toMatch(/Alerta: se mueve 3,0\s?% en el día · avisada el/)
-    expect(html).toContain(t('fl.sum.line', { active: 3, reached: 0, assets: 3 }))
+    // SPY: baja de US$484,45, a 5 % del precio. Cada alerta en palabras, entera.
+    expect(html).toMatch(/Te avisa si baja de US\$\s?484,45 · falta 5,0\s?%/)
+    expect(html).toMatch(/Te avisa si sube a US\$/)
+    expect(html).toMatch(/Te avisa si se mueve 3,0\s?% o más en un día · avisada el/)
+    expect(html).toContain('3 alertas activas · ninguna se cumple hoy')
+    // "1 alerta" en palabras, nunca la campana con un número suelto.
+    expect(html).toContain(t('fl.row.countOne'))
     expect(html).toContain(t('fl.push.title'))
     expect(html).toContain(t('fl.push.enable'))
     // En el demo no se ofrece importar.
@@ -179,7 +186,7 @@ describe('piezas de Siguiendo', () => {
     expect(list({ alerts: { phase: 'ready', list: [], error: null } })).toContain(t('fl.sum.none'))
     const raw = renderToStaticMarkup(h(ListPane, { t, d: data({ alerts: { phase: 'error', list: [], error: 'table_missing' } }), full: false, demo: false, push, onOpen: noop, onAlert: noop, onNewAlert: noop, onCompare: noop, onSay: noop, onErr: noop }))
     expect(text(raw)).toContain(t('fl.al.missing'))
-    expect(raw).toMatch(new RegExp(`<button[^>]*disabled[^>]*>${t('fl.al.new')}</button>`))
+    expect(raw).toMatch(new RegExp(`<button[^>]*disabled[^>]*aria-label="${t('fl.al.new')}"`))
   })
   it('dos alertas del mismo activo: "2 alertas"; en pausa y cumplida se dicen', () => {
     const q = { price: 100, currency: 'USD', changePct: 0.01 }
@@ -214,25 +221,28 @@ describe('piezas de Siguiendo', () => {
     ]
     const html = list({ watch: { phase: 'ready', list: [], error: null }, alerts: { phase: 'ready', list: al, error: null }, quotes: {}, quotesFailed: true }, { demo: false })
     expect(html).toContain(t('fl.orph.title'))
-    expect(html).toMatch(/PETR4\.SA Alerta: sube a BRL\s?38/)
-    expect(html).toMatch(/ABC\.ZZ Alerta: baja a 12[,.]50/)
+    // Con el nombre conocido debajo del símbolo, aunque no haya cotización.
+    expect(html).toMatch(/PETR4\.SA Petrobras Te avisa si sube a BRL\s?38/)
+    expect(html).toMatch(/ABC\.ZZ Te avisa si baja de 12[,.]50/)
     expect(html).not.toContain('US$')
     // Con cuenta (fuera del demo) se ofrece traer las alertas de la versión anterior.
     expect(html).toContain(t('fl.imp.title'))
   })
-  it('fila compacta: sin el cuadro con el símbolo, regla en punto + palabra, alerta en una línea; dejar de seguir solo en "Editar lista"', () => {
+  it('fila compacta: sin el cuadro con el símbolo, regla con su media, alertas debajo; dejar de seguir solo en "Editar lista"', () => {
     const raw = renderToStaticMarkup(h(ListPane, { t, d: data(), full: false, demo: true, push, onOpen: noop, onAlert: noop, onNewAlert: noop, onCompare: noop, onSay: noop, onErr: noop }))
     expect(raw).not.toMatch(/>SPY<\/span><span class="[^"]*">SPY</)
     expect(raw).not.toContain(t('fl.row.remove', { t: 'SPY' }))
     expect(raw).toContain(t('fl.list.edit'))
     expect(raw).toMatch(/>Editar lista</)
     expect(raw).not.toMatch(/aria-pressed="false"[^>]*>Editar lista</)
-    // El nombre de la fila dice la alerta (la línea visible va recortada).
-    expect(raw).toMatch(/aria-label="Abrir la ficha de SPY[^"]*Alerta: baja a/)
+    // El nombre de la fila dice el estado de tu regla con su media; las alertas
+    // van debajo, fuera del botón, enteras (sin puntos suspensivos).
+    expect(raw).toMatch(/aria-label="Abrir la ficha de SPY \(SPDR S&amp;P 500 ETF\)\. [^"]*media de \d+ días/)
+    expect(raw).not.toContain('…')
     // La explicación larga de la regla ya no va en la fila (queda en la ficha y en "Cómo funciona").
     expect(raw).not.toContain('class="_rule')
     // La pista de toque va una sola vez, dentro de "Cómo funciona" (plegado).
-    expect(raw).toMatch(/<details[^>]*><summary[^>]*>Cómo funciona<\/summary>/)
+    expect(raw).toMatch(/<details[^>]*><summary[^>]*>Cómo funciona<svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg><\/summary>/)
     expect(raw.slice(raw.indexOf('<details'))).toContain(t('fl.list.foot2'))
     expect(raw.slice(0, raw.indexOf('<details'))).not.toMatch(/Toca un activo/)
   })
@@ -335,18 +345,19 @@ describe('Descubrir en filas', () => {
     expect(html).not.toContain('tabindex')
     expect(html.match(/<li /g)).toHaveLength(tks.length)
   })
-  it('cada fila: símbolo, precio, Hoy y Último año; un botón que abre la ficha y otro para seguir', () => {
+  it('cada fila: símbolo, nombre, qué es, precio, hoy y 1 año; un botón que abre la ficha y otro para seguir', () => {
     const out = text(render())
     for (const tk of tks) expect(out).toContain(tk)
-    expect(out).toContain(t('fl.col.day'))
-    expect(out).toContain(t('fl.col.year'))
+    expect(out).toContain('Las 500 empresas grandes de EE. UU.')
+    expect(out).toContain(t('fl.disc.dayShort'))
+    expect(out).toContain(t('fl.disc.yearShort'))
+    // Sin "Hoy —" colgando.
+    expect(out).not.toMatch(/Hoy\s*—/)
     const html = render()
     // por fila: abrir + seguir
     expect(html.match(/<button /g)).toHaveLength(tks.length * 2)
     expect(html).toContain(`aria-label="${interpolate(es['fl.disc.followT'], { t: tks[0] })}"`)
     expect(html).toContain(`aria-label="${interpolate(es['fl.disc.followingT'], { t: tks[1] })}"`)
-    expect(out).toContain(es['fl.disc.follow'])
-    expect(out).toContain(es['fl.disc.following'])
   })
   it('esencial sin tendencia ni RSI; completa con las dos lecturas', () => {
     expect(text(render())).not.toContain(t('fl.col.rsi'))
@@ -354,7 +365,10 @@ describe('Descubrir en filas', () => {
     expect(full).toContain(t('fl.col.trend'))
     expect(full).toContain(t('fl.col.rsi'))
   })
-  it('sin la historia todavía: "calculando…" en Último año', () => {
-    expect(text(render({ hist: {} }))).toContain(t('fl.cell.calc'))
+  it('sin la historia todavía: el cambio de hoy sí, el del año todavía no; en la completa "calculando…"', () => {
+    const out = text(render({ hist: {} }))
+    expect(out).toContain(t('fl.disc.dayShort'))
+    expect(out).not.toContain(t('fl.disc.yearShort'))
+    expect(text(render({ hist: {}, full: true }))).toContain(t('fl.cell.calc'))
   })
 })

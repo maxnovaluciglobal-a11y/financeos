@@ -21,7 +21,7 @@
 // general, como en la app.
 import { investApi } from '../core/investApi.js'
 import { demoInvestRows } from './demoInvest.js'
-import { DEMO_WATCH as ASSET_WATCH, sampleCandles, sampleEarnings, sampleFundamentals, sampleQuote } from './demoInvestAsset.js'
+import { DEMO_WATCH as ASSET_WATCH, DISCOVER_SAMPLE_TICKERS, sampleCandles, sampleEarnings, sampleFundamentals, sampleQuote } from './demoInvestAsset.js'
 import { DEMO_WATCH as HOY_WATCH, demoHistory, demoMarket, demoQuotes } from './demoInvestHoy.js'
 import { demoEarnings, demoFx, demoMarketBar, demoNews, demoSpyHistory } from './demoMarket.js'
 
@@ -33,8 +33,10 @@ export const isSample = (x) => !!x && typeof x === 'object' && (marked.has(x) ||
 
 const up = (t) => String(t ?? '').toUpperCase().trim()
 
-// Símbolos con cifra de ejemplo: los del portafolio, las dos listas y SPY/QQQ.
-export const sampleTickers = () => new Set([...demoInvestRows().map(r => r.t), ...ASSET_WATCH, ...HOY_WATCH, 'SPY', 'QQQ'])
+// Símbolos con cifra de ejemplo: los del portafolio, las dos listas, SPY/QQQ
+// y (17-dic-2026) los de las listas fijas de Descubrir, para que el demo sin
+// red no quede con "—" en todo menos VOO.
+export const sampleTickers = () => new Set([...demoInvestRows().map(r => r.t), ...ASSET_WATCH, ...HOY_WATCH, 'SPY', 'QQQ', ...DISCOVER_SAMPLE_TICKERS])
 
 // Velas de ejemplo por rango (mismas que la ficha del activo).
 const RANGE_SESSIONS = { '1d': 2, '5d': 5, '1mo': 23, '3mo': 66, '6mo': 130, '1y': 252, '2y': 504, '5y': Infinity }

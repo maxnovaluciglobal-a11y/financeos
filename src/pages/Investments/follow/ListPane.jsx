@@ -7,18 +7,23 @@
 // compacta (≈ 64 px en un teléfono de 390 px): símbolo y nombre en una línea,
 // el estado de tu regla en punto + palabra y la alerta en otra; dejar de seguir
 // vive en "Editar lista" y la letra larga del pie, en "Cómo funciona".
+// 17-dic-2026 (revisión a 375 px, aprobada por Walter): el nombre va debajo
+// del símbolo; el estado de tu regla dice su media ("A 1,5 % de su media de
+// 200 días"); cada alerta va en palabras y sin recortar debajo de la fila, con
+// el botón "1 alerta"; "Seguir", "Alerta" y "Comparar" en una sola fila.
 // En Vista completa, además tendencia, RSI, MACD, volumen y rango de 52
 // semanas, con un año de cierres diarios (Invest renderWatch, :4379) y el
 // filtro por tendencia.
 import { useEffect, useId, useMemo, useState } from 'react'
-import { ArrowDown, ArrowUp, Equal, Plus, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, BellPlus, ChevronDown, Equal, Plus, X } from 'lucide-react'
 import Money from '../../../components/Money.jsx'
 import { TREND_FILTERS, byTrend, followRow, trendCounts } from '../../../utils/investFollow.js'
 import { alertsBySymbol } from '../../../utils/investAlerts.js'
-import { fmtDecimal } from '../../../utils/index.js'
+import { fmtDecimal, fmtPct } from '../../../utils/index.js'
 import { fmtPx } from '../asset/format.js'
 import { dirOf, focusLater, pctOrDash } from './shared.js'
-import { AlertLine, AlertsBar, BellBtn, ImportOld, OrphanAlerts, alertLineText } from './AlertParts.jsx'
+import { AlertLine, AlertsBar, BellBtn, ImportOld, OrphanAlerts, RowAlerts } from './AlertParts.jsx'
+import { assetName } from './assetInfo.js'
 import FollowSearch from './FollowSearch.jsx'
 import { ruleByTicker } from '../reglas/rules.js'
 import { readRule } from '../reglas/rulePrefs.js'
@@ -55,8 +60,22 @@ export function macdText(t, r) {
   return r.macd.fading ? t('fl.macd.fading', { s: sgn }) : sgn
 }
 
-// Estados de tu regla que se muestran en la fila (punto + palabra corta).
+// Estados de tu regla que se muestran en la fila (punto + texto con su media).
 const RULE_DOT = ['meets', 'near', 'far']
+// Distancia a la media: 1 decimal bajo el 10 %, sin decimales desde ahí ("12 %").
+const distPct = (v) => fmtPct(v, { decimals: Math.abs(v) >= 0.095 ? 0 : 1 })
+
+// Estado de tu regla en palabras, con la media que usa tu escalera
+// (classifyAsset: fact.n es la media, fact.dist la distancia). null si no hay
+// lectura ('none', 'loading') o falta el dato.
+export function ruleStatusText(t, r) {
+  if (!r || !RULE_DOT.includes(r.state) || !r.fact?.n) return null
+  const f = r.fact
+  if (f.kind === 'meets') return t('fl.rs.meets', { n: f.n })
+  if (f.kind === 'rsi') return f.rsi == null ? t('fl.rs.rsiNone', { n: f.n }) : t('fl.rs.rsi', { n: f.n, rsi: fmtDecimal(f.rsi, 0) })
+  if (f.kind === 'dist' && f.dist != null) return t(r.state === 'near' ? 'fl.rs.near' : 'fl.rs.far', { n: f.n, p: distPct(f.dist) })
+  return null
+}
 
 export default function ListPane({ t, d, full, demo = false, v3 = false, push, now = Date.now(), held = [], focusAlerts = false, onFocused, openNew = false, onNewOpened, onOpen, onAlert, onNewAlert, onCompare, onSay, onErr }) {
   const id = useId()
@@ -71,12 +90,14 @@ export default function ListPane({ t, d, full, demo = false, v3 = false, push, n
   const { t: rt, ready: rulesReady } = useReglasT()
   const rule = useMemo(() => readRule(), [])
   const ruleOf = useMemo(() => ruleByTicker(d.watch.list, d.hist, rule), [d.watch.list, d.hist, rule])
-  // Para el lector de pantalla: el botón de la fila lleva aria-label propio.
+  // Para el lector de pantalla: el botón de la fila lleva aria-label propio
+  // (el mismo texto que se ve; "Sin lectura" también se dice).
   const ruleAria = (tk) => {
     const r = ruleOf[tk]
-    if (!rulesReady || !r || r.state === 'loading') return ''
-    const label = rt(`rul.st.${r.state}`)
-    return r.state === 'none' ? `. ${label}` : `. ${label}: ${factText(r, rt)}`
+    if (!r || r.state === 'loading') return ''
+    const txt = ruleStatusText(t, r)
+    if (txt) return `. ${txt}`
+    return rulesReady && r.state === 'none' ? `. ${rt('rul.st.none')}` : ''
   }
   // Vista completa (tabla): la etiqueta con su dato, como en Tus reglas hoy.
   const pill = (tk) => {
@@ -90,16 +111,12 @@ export default function ListPane({ t, d, full, demo = false, v3 = false, push, n
       </span>
     )
   }
-  // Fila compacta: punto de color + una palabra (el dato completo va en el
-  // nombre accesible de la fila y en la ficha).
+  // Fila: punto de color + el estado con su media (color y texto, nunca solo color).
   const dot = (tk) => {
     const r = ruleOf[tk]
-    if (!rulesReady || !r || !RULE_DOT.includes(r.state)) return null
-    return <span className={f.rs} data-state={r.state} aria-hidden="true"><span className={f.dot} />{t(`fl.rs.${r.state}`)}</span>
-  }
-  const alertAria = (tk) => {
-    const x = alertLineText(t, bySym.get(tk), d.quotes[tk] || null, now)
-    return x ? `. ${x.lead}${x.rest ? ` ${x.rest}` : ''}` : ''
+    const txt = ruleStatusText(t, r)
+    if (!txt) return null
+    return <span className={f.rs} data-state={r.state} aria-hidden="true"><span className={f.dot} />{txt}</span>
   }
   const shown = full ? byTrend(rows, trend) : rows
   const empty = d.watch.phase !== 'loading' && d.watch.phase !== 'error' && !rows.length
@@ -154,7 +171,6 @@ export default function ListPane({ t, d, full, demo = false, v3 = false, push, n
 
   const bell = (tk) => <BellBtn t={t} tk={tk} n={(bySym.get(tk) || []).length} onClick={() => onAlert(tk)} />
   const line = (tk) => <AlertLine t={t} list={bySym.get(tk)} quote={d.quotes[tk] || null} now={now} />
-  const compactLine = (tk) => <AlertLine t={t} list={bySym.get(tk)} quote={d.quotes[tk] || null} now={now} compact />
   const rmId = (tk) => `${id}-rm-${tk}`
   const removeBtn = (tk) => (
     <button type="button" id={rmId(tk)} className={s.iconBtn} onClick={() => remove(tk)} aria-label={t('fl.row.remove', { t: tk })}>
@@ -173,12 +189,15 @@ export default function ListPane({ t, d, full, demo = false, v3 = false, push, n
           </button>
         )}
       </div>
-      <div className={s.actionsRow} role="group" aria-label={t('fl.bar.label')}>
-        <button type="button" className={`${s.btn} ${s.btnPrimary}`} onClick={toggleAdd} aria-expanded={formOpen} aria-controls={`${id}-form`} disabled={empty}>
+      {/* Una sola fila de 320 a 390 px: la principal y dos secundarias compactas. */}
+      <div className={f.actions} role="group" aria-label={t('fl.bar.label')}>
+        <button type="button" className={`${s.btn} ${s.btnPrimary} ${f.act}`} onClick={toggleAdd} aria-expanded={formOpen} aria-controls={`${id}-form`} disabled={empty}>
           <Plus size={16} strokeWidth={2.4} aria-hidden="true" />{t('fl.bar.follow')}
         </button>
-        <button type="button" className={s.btn} onClick={() => onNewAlert('')} disabled={alertsOff || d.alerts.phase === 'loading'}>{t('fl.al.new')}</button>
-        <button type="button" className={s.btn} onClick={() => onCompare(d.watch.list)}>{t('fl.bar.compare')}</button>
+        <button type="button" className={`${s.btn} ${f.act}`} onClick={() => onNewAlert('')} disabled={alertsOff || d.alerts.phase === 'loading'} aria-label={t('fl.al.new')}>
+          <BellPlus size={16} strokeWidth={2} aria-hidden="true" />{t('fl.bar.alert')}
+        </button>
+        <button type="button" className={`${s.btn} ${f.act}`} onClick={() => onCompare(d.watch.list)}>{t('fl.bar.compare')}</button>
       </div>
 
       {formOpen && d.watch.phase !== 'error' && (
@@ -215,26 +234,28 @@ export default function ListPane({ t, d, full, demo = false, v3 = false, push, n
 
       {rows.length > 0 && !full && (
         <ul className={s.list}>
-          {shown.map(r => (
-            <li key={r.t} className={`${s.item} ${f.listRow}`}>
-              <button type="button" className={f.row} onClick={() => onOpen(r.t)} aria-label={`${t('fl.row.open', { t: r.t })}${ruleAria(r.t)}${alertAria(r.t)}`}>
-                <span className={f.rowMain}>
-                  <span className={f.line}>
+          {shown.map(r => {
+            const al = bySym.get(r.t) || []
+            const name = assetName(r.t, r.name)
+            return (
+              <li key={r.t} className={`${s.item} ${f.listRow}`}>
+                <button type="button" className={f.row} onClick={() => onOpen(r.t)} aria-label={`${t('fl.row.open', { t: r.t })}${name ? ` (${name})` : ''}${ruleAria(r.t)}`}>
+                  <span className={f.rowMain}>
                     <span className={f.tk}>{r.t}</span>
-                    {r.name && r.name !== r.t && <span className={f.name}>{r.name}</span>}
+                    {name && <span className={f.name}>{name}</span>}
+                    {dot(r.t)}
                   </span>
-                  {(dot(r.t) || bySym.get(r.t)?.length > 0) && (
-                    <span className={f.line}>{dot(r.t)}{compactLine(r.t)}</span>
-                  )}
-                </span>
-                <span className={f.rowRight}>
-                  <span className={s.rowValue}>{price(r)}</span>
-                  <Day v={r.changePct} />
-                </span>
-              </button>
-              <span className={f.rowActs}>{bell(r.t)}{editing && removeBtn(r.t)}</span>
-            </li>
-          ))}
+                  <span className={f.rowRight}>
+                    <span className={s.rowValue}>{price(r)}</span>
+                    <Day v={r.changePct} />
+                  </span>
+                </button>
+                {/* Sin alertas: la campana crea una. Con alertas, el botón "1 alerta" va con ellas abajo. */}
+                <span className={f.rowActs}>{!al.length && bell(r.t)}{editing && removeBtn(r.t)}</span>
+                <RowAlerts t={t} tk={r.t} list={al} quote={d.quotes[r.t] || null} now={now} onClick={() => onAlert(r.t)} />
+              </li>
+            )
+          })}
         </ul>
       )}
 
@@ -303,7 +324,7 @@ export default function ListPane({ t, d, full, demo = false, v3 = false, push, n
 
       {/* La pista de toque vive solo en "Cómo funciona" (barrido de texto 16-dic-2026). */}
       <details className={f.details}>
-        <summary className={f.summary}>{t('fl.list.how')}</summary>
+        <summary className={f.summary}>{t('fl.list.how')}<ChevronDown size={16} strokeWidth={2} aria-hidden="true" className={f.chev} /></summary>
         <div className={f.detailsBody}>
           {full && <p className={s.note}>{t('fl.list.introFull')}</p>}
           <p className={s.note}>{t('fl.list.foot2')}</p>

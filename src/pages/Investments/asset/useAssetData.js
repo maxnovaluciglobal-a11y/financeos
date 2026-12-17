@@ -117,12 +117,20 @@ export function useAssetData(ticker, { demo = false, demoApi = demoMarketApi } =
 
   const needNews = useCallback((retry = false) => {
     if (!ticker || (!retry && news.phase !== 'idle')) return
-    if (demo) { setNews(READY({ items: sampleNews(ticker), sample: true })); return }
     const gen = alive.current
     setNews(LOADING)
     // Titulares de este activo: va SOLO este ticker, en el cuerpo de un POST
-    // (investApi.news con tickers), nunca en la URL.
-    investApi.news({ tickers: [ticker] }).then(d => { if (gen === alive.current) setNews(d ? READY(d) : { phase: 'error', data: null }) })
+    // (investApi.news con tickers), nunca en la URL. En el demo también son
+    // reales, con foto y enlace (17-dic-2026: antes eran siempre de ejemplo,
+    // sin enlace ni foto); si la fuente no responde, caen a los de ejemplo.
+    investApi.news({ tickers: [ticker] }).then(d => {
+      if (gen !== alive.current) return
+      if (d && (d.items || []).length) setNews(READY(d))
+      else if (demo) setNews(READY({ items: sampleNews(ticker), sample: true }))
+      else setNews(d ? READY(d) : { phase: 'error', data: null })
+    }, () => {
+      if (gen === alive.current) setNews(demo ? READY({ items: sampleNews(ticker), sample: true }) : { phase: 'error', data: null })
+    })
   }, [ticker, demo, news.phase])
 
   const needMine = useCallback(() => {
