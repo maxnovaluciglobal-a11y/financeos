@@ -14,3 +14,28 @@
     if (localStorage.getItem('fos_glass') === 'off') document.documentElement.setAttribute('data-glass', 'off')
   } catch (e) { /* sin almacenamiento: tema por defecto */ }
 })()
+
+// Pantalla en blanco tras un despliegue (17-dic-2026). La cookie __vdpl de
+// Skew Protection quedaba con el despliegue anterior en navegadores sin
+// service worker al mando (vista previa, privado, navegadores dentro de otras
+// apps): el index-*.js nuevo se pedía atado al despliegue viejo, daba 404 y la
+// app no llegaba a arrancar. La cookie ya no se fija (utils/skewCookie.js); acá
+// se borra la que haya y, si el script principal igual falla, se recarga una
+// vez. Los chunks lazy que falten los recupera vite:preloadError (main.jsx).
+(function () {
+  try {
+    document.cookie = '__vdpl=; path=/app; max-age=0; secure; samesite=lax'
+    document.cookie = '__vdpl=; path=/app/assets; max-age=0; secure; samesite=lax'
+  } catch (e) { /* sin cookies: nada que borrar */ }
+  try {
+    window.addEventListener('error', function (ev) {
+      var el = ev && ev.target
+      if (!el || el.tagName !== 'SCRIPT' || !/\/app\/assets\//.test(el.src || '')) return
+      var KEY = 'fnos_entry_reload_at'
+      var last = Number(sessionStorage.getItem(KEY) || 0)
+      if (Date.now() - last < 30000) return
+      sessionStorage.setItem(KEY, String(Date.now()))
+      window.location.reload()
+    }, true)
+  } catch (e) { /* sin sessionStorage: no se fuerza la recarga */ }
+})()

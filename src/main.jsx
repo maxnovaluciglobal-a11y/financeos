@@ -26,7 +26,7 @@ import { captureIntake } from './utils/autoEntry.js'
 try {
   const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : null
   const dpl = typeof __VERCEL_DPL__ === 'string' ? __VERCEL_DPL__ : ''
-  for (const c of skewCookieStrings(dpl, { controlled: !!sw?.controller })) document.cookie = c
+  for (const c of skewCookieStrings(dpl)) document.cookie = c
   if (dpl) sw?.addEventListener?.('controllerchange', () => { for (const c of clearSkewCookieStrings()) document.cookie = c })
 } catch { /* almacenamiento o API del navegador no disponible: se sigue sin ello */ }
 

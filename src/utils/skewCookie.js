@@ -25,10 +25,16 @@ const CLEAR = [
   `__vdpl=; path=${SKEW_COOKIE_PATH}; max-age=0; secure; samesite=lax`,
 ]
 
-export function skewCookieStrings(dpl, { controlled = false } = {}) {
+// Tercera corrección (17-dic-2026): la cookie ya no se fija nunca. Sin
+// service worker al mando (vista previa, modo privado, navegadores dentro de
+// otras apps) quedaba con el despliegue anterior y el index-*.js del
+// despliegue nuevo daba 404: pantalla en blanco hasta 12 h. Un chunk lazy que
+// falte tras un despliegue lo recupera vite:preloadError (main.jsx, una
+// recarga), y public/theme-boot.js borra la cookie vieja y recarga una vez si
+// el script principal falla.
+export function skewCookieStrings(dpl) {
   if (typeof dpl !== 'string' || !dpl) return []
-  if (controlled) return CLEAR
-  return [CLEAR[0], `__vdpl=${dpl}; path=${SKEW_COOKIE_PATH}; secure; samesite=lax`]
+  return CLEAR
 }
 
 export function clearSkewCookieStrings() { return CLEAR }
