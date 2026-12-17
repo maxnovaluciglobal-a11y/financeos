@@ -250,7 +250,7 @@ export default {
     'help.g.advisor.s2': "Escribe notas y próximos pasos.",
     'help.g.advisor.s3': "Descarga el reporte en PDF.",
     'help.g.advisor.tip1': "Es parte del plan Pro y se enciende en Ajustes › Funciones.",
-    'help.g.advisor.kw': "asesor, cliente, reunión, reporte, pdf, notas",
+    'help.g.advisor.kw': "profesional, asesor, cliente, reunión, reporte, pdf, notas",
 
     'help.g.settings.summary': "Perfil, moneda, respaldo, seguridad y plan, en un solo lugar.",
     'help.g.settings.s1': "Busca un ajuste por su nombre, por ejemplo «respaldo» o «moneda».",
@@ -330,6 +330,14 @@ export default {
     'tour.adv.pdf.body': "Una vista previa y la descarga en PDF.",
 
     // ── Novedades (lo más nuevo primero) ──
+    'help.news.n1212push.title': "Avisos en el navegador, también en Starter",
+    'help.news.n1212push.text': "Si los activas, Starter recibe un recordatorio tras dos semanas sin abrir la app y, en la prueba de Pro, el aviso de cuándo termina.",
+    'help.news.n1212plan.title': "Plan de gasto consciente",
+    'help.news.n1212plan.text': "Primero te pagas a ti con tu meta de ahorro y el resto se reparte entre costos fijos y gasto sin culpa. Todas las pantallas usan las mismas reglas financieras.",
+    'help.news.n1212score.title': "El IQ Score cambió",
+    'help.news.n1212score.text': "Ahora mide tus metas por el ritmo de sus fechas, suma tu margen para disfrutar y pesa menos categorizar.",
+    'help.news.n0112subs.title': "Suscripciones, dentro de Pagos fijos",
+    'help.news.n0112subs.text': "Tus suscripciones tienen su propia pestaña en Pagos fijos, con todo lo que tenían antes.",
     'help.news.n2611bar.title': "El \"+\" al centro de la barra",
     'help.news.n2611bar.text': "Registrar un gasto o un ingreso queda en el centro de la barra de abajo, más grande. Presupuestos vuelve a tener su pestaña.",
     'help.news.n2611help.title': "Ayuda en cada pantalla",
@@ -352,14 +360,6 @@ export default {
     'help.news.n2411fixed.text': "Las cuotas muestran en cuál vas, Pagos fijos proyecta 12 meses y Deudas tiene una vista por tarjeta.",
     'help.news.n2411home.title': "Un Inicio nuevo",
     'help.news.n2411home.text': "La cifra de lo que te queda, el gráfico del mes y botones a Presupuestos, Metas, Pagos fijos e Importar. La barra tiene tres pestañas: Inicio, Movimientos y Más.",
-    'help.news.n2411ask.title': "Pregúntale a moyiq",
-    'help.news.n2411ask.text': "Preguntas sugeridas sobre tu mes, con respuestas calculadas con tus movimientos en tu dispositivo.",
-    'help.news.n2311left.title': "Lo que te queda, más exacto",
-    'help.news.n2311left.text': "«Te queda» descuenta también los fijos que faltan pagar este mes.",
-    'help.news.n2311invest.title': "Ajustes de Inversiones",
-    'help.news.n2311invest.text': "Perfil, regla de riesgo, alertas, exportar y borrar solo los datos de Inversiones, en Ajustes › Inversiones.",
-    'help.news.n2011aside.title': "Apartar desde el botón +",
-    'help.news.n2011aside.text': "Además de gasto e ingreso, el botón + permite apartar dinero para una meta. Sale de lo que te queda y no cuenta como gasto.",
     'help.news.n1911voice.title': "Dictar un gasto",
     'help.news.n1911voice.text': "En el registro rápido puedes dictar un gasto si tu navegador lo permite. En iPhone, un atajo puede abrir el registro con el pago ya completado.",
 }

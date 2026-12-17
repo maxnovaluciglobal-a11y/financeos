@@ -250,7 +250,7 @@ export default {
     'help.g.advisor.s2': "Schreiben Sie Notizen und nächste Schritte.",
     'help.g.advisor.s3': "Laden Sie den Bericht als PDF herunter.",
     'help.g.advisor.tip1': "Gehört zum Tarif Pro und wird unter Einstellungen › Funktionen eingeschaltet.",
-    'help.g.advisor.kw': "berater, kunde, gespräch, bericht, pdf, notizen",
+    'help.g.advisor.kw': "profi, berater, kunde, gespräch, bericht, pdf, notizen",
 
     'help.g.settings.summary': "Profil, Währung, Sicherung, Sicherheit und Tarif an einem Ort.",
     'help.g.settings.s1': "Suchen Sie eine Einstellung nach Namen, zum Beispiel „Sicherung“ oder „Währung“.",
@@ -330,6 +330,14 @@ export default {
     'tour.adv.pdf.body': "Eine Vorschau und der Download als PDF.",
 
     // ── Novedades (lo más nuevo primero) ──
+    'help.news.n1212push.title': "Browser-Benachrichtigungen jetzt auch in Starter",
+    'help.news.n1212push.text': "Wenn Sie sie einschalten, erhält Starter eine Erinnerung nach zwei Wochen ohne Öffnen der App und in der Pro-Testphase einen Hinweis, wann sie endet.",
+    'help.news.n1212plan.title': "Bewusster Ausgabenplan",
+    'help.news.n1212plan.text': "Zuerst bezahlen Sie sich selbst mit Ihrem Sparziel, der Rest verteilt sich auf feste Kosten und Ausgaben ohne schlechtes Gewissen. Alle Ansichten nutzen dieselben Finanzregeln.",
+    'help.news.n1212score.title': "Der IQ Score hat sich geändert",
+    'help.news.n1212score.text': "Er misst Ihre Ziele jetzt am Tempo ihrer Termine, berücksichtigt Ihren Spielraum zum Genießen und gewichtet das Kategorisieren weniger.",
+    'help.news.n0112subs.title': "Abos jetzt in Feste Zahlungen",
+    'help.news.n0112subs.text': "Ihre Abos haben einen eigenen Tab in Feste Zahlungen, mit allem, was sie vorher hatten.",
     'help.news.n2611bar.title': "Das „+“ in der Mitte der Leiste",
     'help.news.n2611bar.text': "Eine Ausgabe oder Einnahme erfassen liegt jetzt größer in der Mitte der unteren Leiste. Budgets hat wieder einen eigenen Tab.",
     'help.news.n2611help.title': "Hilfe auf jedem Bildschirm",
@@ -352,14 +360,6 @@ export default {
     'help.news.n2411fixed.text': "Raten zeigen, bei welcher Sie sind, Feste Zahlungen zeigt 12 Monate voraus und Schulden hat eine Ansicht pro Karte.",
     'help.news.n2411home.title': "Ein neuer Start",
     'help.news.n2411home.text': "Der Betrag, der Ihnen bleibt, das Diagramm des Monats und Schaltflächen zu Budgets, Zielen, Festen Zahlungen und Importieren. Die Leiste hat drei Tabs: Start, Buchungen und Mehr.",
-    'help.news.n2411ask.title': "Fragen Sie moyiq",
-    'help.news.n2411ask.text': "Vorgeschlagene Fragen zu Ihrem Monat, mit Antworten, die aus Ihren Buchungen auf Ihrem Gerät berechnet werden.",
-    'help.news.n2311left.title': "Was Ihnen bleibt, genauer",
-    'help.news.n2311left.text': "„Diesen Monat übrig“ zieht jetzt auch die festen Zahlungen ab, die diesen Monat noch offen sind.",
-    'help.news.n2311invest.title': "Einstellungen für Investments",
-    'help.news.n2311invest.text': "Profil, Risikoregel, Alarme, Export und das Löschen nur der Investments-Daten, unter Einstellungen › Investments.",
-    'help.news.n2011aside.title': "Zurücklegen über die Schaltfläche +",
-    'help.news.n2011aside.text': "Neben Ausgabe und Einnahme können Sie mit der Schaltfläche + Geld für ein Ziel zurücklegen. Es geht von dem ab, was Ihnen bleibt, und zählt nicht als Ausgabe.",
     'help.news.n1911voice.title': "Eine Ausgabe diktieren",
     'help.news.n1911voice.text': "In der Schnellerfassung können Sie eine Ausgabe diktieren, wenn Ihr Browser es erlaubt. Auf dem iPhone kann ein Kurzbefehl die Schnellerfassung mit der Zahlung bereits ausgefüllt öffnen.",
 }

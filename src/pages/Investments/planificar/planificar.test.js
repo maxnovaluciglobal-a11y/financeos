@@ -19,7 +19,7 @@ import { currencyOf } from '../../../utils/investValuation.js'
 import { createDemoInvestStore, demoInvestHoldings, demoInvestPlans, demoInvestQuotes } from '../../../demo/demoInvestBook.js'
 import { DEMO_CAPITAL } from '../../../demo/demoInvestHoy.js'
 import { RULE_DEFAULTS } from '../../../core/investData.js'
-import Calculator, { calcInputs, ruleDecimals } from './Calculator.jsx'
+import Calculator, { calcInputs, positionsBase, ruleDecimals } from './Calculator.jsx'
 import Aportes, { segKeyTarget } from './Aportes.jsx'
 import Plans from './Plans.jsx'
 import { RuleCard, PLAN_SUBS, normPlanSub } from './Planificar.jsx'
@@ -278,6 +278,27 @@ describe('revisión 23-nov (ronda 2)', () => {
     // Sin plan abierto, la esencial usa los de la cuenta y no muestra la nota.
     expect(calcInputs({ ...seedForm, capital: '', risk: '' }, { full: false, capital: 10000, rule })).toMatchObject({ capital: 10000, riskPct: 1, planOverride: false })
     for (const l of [es, en, pt, de]) expect(vars(l['plan.calc.planRule'])).toEqual(['cap', 'pct'])
+  })
+  it('límite por posición: la calculadora usa la misma base que Portafolio (tus posiciones) y el texto lo dice — 17-dic', () => {
+    const positions = { rows: [{ t: 'VOO', valueUsd: 3000 }, { t: 'VOO', valueUsd: 1000 }, { t: 'QQQ', valueUsd: 4000 }, { t: 'X', valueUsd: null }], totals: { value: 8000 } }
+    // Los lotes del mismo ticker suman; sin valor no cuentan.
+    expect(positionsBase(positions, 'VOO')).toEqual({ held: 4000, total: 8000 })
+    expect(positionsBase(positions, 'MSFT')).toEqual({ held: 0, total: 8000 })
+    expect(positionsBase(undefined, 'VOO')).toEqual({ held: 0, total: 0 })
+    // Compra de 20 × 100 = 2.000 de VOO: (4.000 + 2.000) ÷ 10.000 = 60 %, aunque sobre un capital de 100.000 sería 2 %.
+    const r = sizeInUsd({ entry: 100, stop: 90, fx: 1, capital: 100000, riskPct: 0.2, limit: 0.25, ticker: 'VOO', positions: positionsBase(positions, 'VOO') })
+    expect(r.units).toBe(20)
+    expect(r.concentration.weight).toBeCloseTo(0.6, 10)
+    // El aviso esencial sale del mismo cálculo, no de la exposición sobre el capital.
+    const src = readFileSync(join(DIR, 'Calculator.jsx'), 'utf8')
+    expect(src).toMatch(/res\.concentration && <p[^>]*>\{t\('plan\.calc\.res\.over'/)
+    expect(src).not.toMatch(/exposurePct > rule\.limit/)
+    expect(es['plan.rule.limit']).toContain('% de tus posiciones')
+    for (const k of ['plan.calc.res.over', 'plan.calc.full.conc']) expect(es[k]).toContain('de tus posiciones')
+    for (const [l, word] of [[en, 'of your holdings'], [pt, 'das suas posições'], [de, 'Ihrer Positionen']]) {
+      for (const k of ['plan.rule.limit', 'plan.calc.res.over', 'plan.calc.full.conc']) expect(l[k]).toContain(word)
+    }
+    for (const l of [es, en, pt, de]) for (const k of ['plan.rule.limit', 'plan.calc.res.over', 'plan.calc.full.conc']) expect(l[k]).not.toMatch(/capital|Kapital/i)
   })
   it('moneda desconocida: no se calcula ni se guarda como USD', () => {
     expect(currencyOf('NPN.JO', null)).toBeNull()

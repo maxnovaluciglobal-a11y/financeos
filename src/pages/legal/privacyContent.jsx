@@ -228,7 +228,7 @@ function EsBody() {
       </div>
 
       <div className={s.section}>
-        <h2>6. Envío de reportes por email (Modo Asesor)</h2>
+        <h2>6. Envío de reportes por email (Modo Profesional)</h2>
         <p>
           Cuando pulsas el botón para enviar un reporte PDF por email desde el Modo
           Asesor, el PDF (con los datos financieros que contiene) y la dirección del destinatario
@@ -673,9 +673,9 @@ function EnBody() {
       </div>
 
       <div className={s.section}>
-        <h2>6. Emailing reports (Advisor Mode)</h2>
+        <h2>6. Emailing reports (Professional Mode)</h2>
         <p>
-          When the user presses the button to email a PDF report from Advisor Mode, the PDF (with
+          When the user presses the button to email a PDF report from Professional Mode, the PDF (with
           the financial data it contains) and the recipient's address pass through our server and
           our email provider (Resend) <strong>without end-to-end encryption</strong>, only to
           deliver it. We do not keep the report. This happens only when the user takes that action.
@@ -1116,7 +1116,7 @@ function PtBody() {
       </div>
 
       <div className={s.section}>
-        <h2>6. Envio de relatórios por email (Modo Consultor)</h2>
+        <h2>6. Envio de relatórios por email (Modo Profissional)</h2>
         <p>
           Quando o usuário aperta o botão para enviar um relatório PDF por email no Modo
           Consultor, o PDF (com os dados financeiros que contém) e o endereço do destinatário
@@ -1585,9 +1585,9 @@ function DeBody() {
       </div>
 
       <div className={s.section}>
-        <h2>6. Versand von Berichten per E-Mail (Beratermodus)</h2>
+        <h2>6. Versand von Berichten per E-Mail (Profi-Modus)</h2>
         <p>
-          Betätigen Sie im Beratermodus die Schaltfläche zum Versand eines PDF-Berichts per E-Mail,
+          Betätigen Sie im Profi-Modus die Schaltfläche zum Versand eines PDF-Berichts per E-Mail,
           werden das PDF (mit den darin enthaltenen Finanzdaten) und die Empfängeradresse{' '}
           <strong>ohne Ende-zu-Ende-Verschlüsselung</strong> über unseren Server und unseren
           E-Mail-Dienstleister Resend übertragen, ausschließlich um es zuzustellen. Wir speichern

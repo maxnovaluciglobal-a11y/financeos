@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 // Textos de Inversiones registrados como al entrar a la sección.
+import { splitFirstSentence } from '../legal/LegalNotices.jsx'
 import '../i18n/investStrings.js'
 import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
@@ -98,7 +99,7 @@ describe('Mercado con datos reales', () => {
   it('fuentes y atribución visibles', () => {
     const html = render(live({ fx: { phase: 'ready', latam: { rates: { CLP: 940, ARS: 1450 }, sources: { CLP: 'mindicador', ARS: 'yahoo' } }, ars: { mep: { rate: 1500, date: '2026-11-19' } } } }))
     expect(html).toContain(t('invest.mkt.sources'))
-    expect(html).toContain(t('invest.mkt.disclaimer'))
+    expect(text(html)).toContain(splitFirstSentence(t('invest.mkt.disclaimer')).head)
     expect(html).toContain(t('invest.mkt.meaning.note'))
     expect(html).toContain(t('invest.mkt.fx.src.mindicador'))
     expect(html).toContain('href="https://dolarapi.com"')
@@ -268,10 +269,14 @@ describe('Mercado ordenado y compacto (26-nov-2026)', () => {
     expect(html).toMatch(/id="mkt-fx-body"[^>]*hidden/)
     expect(html.split('id="mkt-fx-body"')[1]).toContain('role="radiogroup"')
   })
-  it('pie en una línea con el aviso y "Fuentes y licencias"; "Ver lo que sigues" sigue', () => {
+  it('pie: aviso plegado en su primera oración (texto íntegro al abrir), "Fuentes y licencias" y "Ver lo que sigues" — 17-dic', () => {
     const foot = html.slice(html.indexOf(t('invest.mkt.sources.label')))
+    const { head, rest } = splitFirstSentence(t('invest.mkt.disclaimer'))
+    expect(rest).not.toBe('')
+    expect(foot).toContain(`${head}<span id=`)
+    expect(foot).toMatch(new RegExp(`hidden="">${rest.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</span>`))
+    expect(foot).toMatch(/<button type="button"[^>]*aria-expanded="false" aria-controls="[^"]+"[^>]*>Ver aviso completo<\/button>/)
     const summary = foot.split('<summary>')[1].split('</summary>')[0]
-    expect(text(summary)).toContain(t('invest.mkt.disclaimer'))
     expect(text(summary)).toContain(t('invest.card.sourcesLink'))
     expect(foot).toContain(t('invest.mkt.toList'))
   })

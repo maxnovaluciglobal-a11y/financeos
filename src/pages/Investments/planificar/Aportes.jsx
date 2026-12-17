@@ -87,13 +87,25 @@ export function startAlloc(base, targets) {
   return byTargets.length ? byTargets : equalAlloc(base.map(b => b.t))
 }
 
+// "¿Cuánto podrías tener?" proyecta un aporte que se repite cada mes. Si el
+// monto salió de "Usar lo libre de tu capital" o de tu efectivo, es un reparto
+// único (plan.ap.fromCapitalNote) y la proyección no se muestra: diría "Si
+// aportas … al mes" sobre algo que no es mensual (decisión de Walter,
+// 17-dic-2026). Con el monto escrito a mano, el aporte del mes o un plan
+// guardado, se sigue mostrando.
+export const ONE_OFF_SOURCES = ['capital', 'cash']
+export const showsProjection = (source) => !ONE_OFF_SOURCES.includes(source)
+
 export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, onSavePlan, onDeposit, onTab, onGoOpp = null, arriveUsd = null,
   v3 = false, stagger = false, onStagger = null, renderStagger = null, onGoTargets = null, focusAmount = false, arriveFree = false }) {
   const { m } = useMoney()
   const amountRef = useRef(null)
-  const [monthly, setMonthly] = useState('')
+  // Lo libre del capital que trae Resumen (arriveFree) ya llega fijado desde
+  // el primer render (antes lo ponía el efecto de montaje, que sigue igual).
+  const arrivesFree = arriveFree && arriveUsd > 0 && !seed
+  const [monthly, setMonthly] = useState(() => (arrivesFree ? String(arriveUsd) : ''))
   const [amountErr, setAmountErr] = useState(null)
-  const [source, setSource] = useState(null) // 'month' | 'capital' | 'cash' | null
+  const [source, setSource] = useState(() => (arrivesFree ? 'capital' : null)) // 'month' | 'capital' | 'cash' | null
   const [cad, setCad] = useState('monthly')
   const [alloc, setAlloc] = useState([])
   const [add, setAdd] = useState({ t: '', p: '', err: null })
@@ -181,7 +193,9 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
   const perOne = cad !== 'monthly' ? perContribution(amount, cad) : null
   // Solo se guarda lo que se va a ver igual al reabrir: proyección válida
   // (años y rendimiento) y cada % del reparto dentro de las reglas.
-  const projBad = !pr.ok && (pr.fields.years || pr.fields.rate)
+  const projShown = showsProjection(source)
+  // Proyección oculta (monto único): no bloquea guardar por algo que no se ve.
+  const projBad = projShown && !pr.ok && (pr.fields.years || pr.fields.rate)
   const saveBlock = projBad ? 'proj' : !allocSaveable(cleanAlloc) ? 'alloc' : null
   const planInput = { m: amount, cad, lad: v3 && stagger ? readLadder() : lad, alloc: cleanAlloc, yrs: num(proj.years), rate: num(proj.rate) }
   const goTargets = v3 && onGoTargets ? onGoTargets : onTab ? () => { rememberPortTab('objetivos', safeStore); onTab('portafolio') } : null
@@ -291,7 +305,7 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
         <p className={s.note}>{t('plan.ap.foot')}</p>
       </section>
 
-      <Fold id="plan-proj" title={t('plan.proj.title')} open={projOpen} onToggle={() => setProjOpen(o => !o)}>
+      {projShown && <Fold id="plan-proj" title={t('plan.proj.title')} open={projOpen} onToggle={() => setProjOpen(o => !o)}>
         <div className={s.grid}>
           <label className={s.field}>
             <span className={s.fieldLabel}>{t('plan.proj.years')}</span>
@@ -324,7 +338,7 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
           ) : prErr ? <p className={s.error}>{t(`plan.proj.err.${prErr[1]}`)}</p> : null}
         </div>
         <p className={s.warn} role="note">{t('plan.proj.warn')}</p>
-      </Fold>
+      </Fold>}
     </>
   )
 }

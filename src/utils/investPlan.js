@@ -2,7 +2,7 @@
 //
 // Tres piezas de Invest (inventario 04-planificar.md) más una nueva:
 //  · Calculadora (Invest: app/lib/risk.js computeSizing / rMultiples /
-//    concentrationAlternative y pbCalc en app/index.html:7713-7773): cuántas
+//    pbCalc en app/index.html:7713-7773): cuántas
 //    unidades caben si arriesgas un % fijo del capital hasta el stop, con los
 //    escenarios en múltiplos de R. Mismas fórmulas y redondeos (siempre hacia
 //    abajo, cripto con 4 decimales). La conversión de moneda de pbCalc (C4)
@@ -45,17 +45,30 @@ export const LIMIT_MIN = 5
 export const LIMIT_MAX = 100
 
 // ── Calculadora ─────────────────────────────────────────────────────────────
-// Si la posición supera el límite de concentración sobre el capital: cuántas
-// unidades enteras caben dentro del límite y el peso resultante. null si no.
-// fractional (cripto): hasta 4 decimales, como las unidades de la calculadora
-// (antes un BTC caro daba siempre "ni una unidad entera").
-export function concentrationAlternative(price, units, capital, limit = DEFAULT_CONCENTRATION_LIMIT, { fractional = false } = {}) {
-  if (!(price > 0) || !(capital > 0)) return null
-  const weight = (price * units) / capital
+// Límite por posición: misma base que Resumen, Portafolio y la ficha
+// (utils/investPositions.js: tickerWeight = valor del ticker ÷ valor de tus
+// posiciones, sin efectivo). Decisión de Walter (17-dic-2026): antes esta
+// cuenta medía la compra sobre el capital de referencia y el texto decía
+// "% de tu capital", mientras el resto de Inversiones decía "de tus
+// posiciones"; ahora las dos cosas coinciden.
+// La compra se suma a las dos partes: peso = (lo que ya tienes de ese ticker
+// + la compra) ÷ (tus posiciones + la compra). Si pasa el límite: cuántas
+// unidades caben sin pasarlo y el peso que quedaría.
+// base: { held, total } en USD. Sin posiciones (total 0) no hay con qué
+// comparar y no se avisa: null. limit es una fracción (0,25 = 25 %).
+// fractional (cripto): hasta 4 decimales, como las unidades de la calculadora.
+export function positionConcentration(price, units, base, limit = DEFAULT_CONCENTRATION_LIMIT, { fractional = false } = {}) {
+  const held = Math.max(0, Number(base?.held) || 0)
+  const total = Number(base?.total) || 0
+  if (!(price > 0) || !(units > 0) || !(total > 0) || !(limit > 0) || limit >= 1) return null
+  const buy = price * units
+  const weight = (held + buy) / (total + buy)
   if (weight <= limit) return null
-  const raw = (capital * limit) / price
+  // (held + u·p) ÷ (total + u·p) ≤ L  ⇔  u ≤ (L·total − held) ÷ (p·(1 − L))
+  const raw = Math.max(0, (limit * total - held) / (price * (1 - limit)))
   const maxUnits = fractional ? Math.floor(raw * 1e4 + 1e-9) / 1e4 : Math.floor(raw + 1e-9)
-  return { weight, maxUnits, weightAtMax: (maxUnits * price) / capital, limit }
+  const atMax = maxUnits * price
+  return { weight, maxUnits, weightAtMax: (held + atMax) / (total + atMax), limit }
 }
 
 // Escenarios en múltiplos de R (R = entrada − stop): Stop, +1R, +2R, +3R.
@@ -64,7 +77,9 @@ export function rMultiples(entry, stop, units, multiples = [-1, 1, 2, 3]) {
   return multiples.map(m => ({ key: m === -1 ? 'stop' : `r${m}`, r: m, price: entry + m * r, pnl: m * r * units }))
 }
 
-// opts: { capital, riskPct (ej. 1), entry, stop?, limit?, fractional? }
+// opts: { capital, riskPct (ej. 1), entry, stop?, limit?, fractional?, positions? }
+// positions: { held, total } en USD para el límite por posición (ver
+// positionConcentration). Sin ese dato no hay aviso de concentración.
 export function computeSizing(opts = {}) {
   const capital = Number(opts.capital)
   const riskPct = opts.riskPct == null ? 1 : Number(opts.riskPct)
@@ -88,7 +103,7 @@ export function computeSizing(opts = {}) {
     entry, stop, stopIsEstimate, perUnitRisk: perUnit, riskBudget, units,
     exposure, exposurePct: exposure / capital, lossAtStop, lossPct: lossAtStop / capital,
     dropPct: perUnit / entry,
-    concentration: concentrationAlternative(entry, units, capital, limit, { fractional: !!opts.fractional }),
+    concentration: positionConcentration(entry, units, opts.positions, limit, { fractional: !!opts.fractional }),
     rTable: rMultiples(entry, stop, units),
   }
 }
@@ -106,13 +121,13 @@ export function stopFromDrop(entry, dropPct) {
 // Calculadora con la moneda del activo (pbCalc, C4): entrada y stop en la
 // moneda del activo; capital, exposición, pérdida y resultados en USD.
 // fx = unidades de la moneda por 1 USD (1 para USD). Sin tasa → error no-fx.
-export function sizeInUsd({ entry, stop, fx = 1, capital, riskPct, limit, ticker } = {}) {
+export function sizeInUsd({ entry, stop, fx = 1, capital, riskPct, limit, ticker, positions } = {}) {
   const e = Number(entry)
   const s = stop === '' || stop == null ? NaN : Number(stop)
   if (!(e > 0)) return { error: 'no-entry' }
   if (!(Number(fx) > 0)) return { error: 'no-fx' }
   const r = computeSizing({
-    capital, riskPct, limit, fractional: isFractional(ticker),
+    capital, riskPct, limit, positions, fractional: isFractional(ticker),
     entry: e / fx, stop: s > 0 ? s / fx : undefined,
   })
   if (r.error) return r

@@ -66,7 +66,7 @@ export default {
   'rul.al.how': 'Wird beim Öffnen von Investments mit den letzten Schlusskursen geprüft. Ein Hinweis pro Wert und Durchschnitt, einmal am Tag.',
   'rul.al.ch.on': 'Er kommt auch als Benachrichtigung auf diesem Gerät, außer zwischen 21:00 und 8:00 Uhr.',
   'rul.al.ch.off': "Er erscheint hier, in Investments. Um ihn auch als Benachrichtigung auf diesem Gerät zu erhalten, aktivieren Sie ihn unter Einstellungen › Investments.",
-  'rul.al.ch.noLicense': "Er erscheint hier, in Investments. Benachrichtigungen auf diesem Gerät brauchen eine aktive Pro-Lizenz.",
+  'rul.al.ch.noLicense': "Er erscheint hier, in Investments. Benachrichtigungen auf diesem Gerät sind Teil von Pro.",
   'rul.al.ch.unsupported': 'Er erscheint hier, in Investments. Dieser Browser erlaubt keine Benachrichtigungen.',
   'rul.al.ch.demo': 'In der Demo erscheint der Hinweis hier und wird nicht gespeichert.',
 

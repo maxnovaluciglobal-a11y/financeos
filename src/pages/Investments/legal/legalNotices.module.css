@@ -1,0 +1,9 @@
+/* Avisos legales plegados (LegalNotices.jsx). Los párrafos traen la clase de
+   cada pantalla; aquí solo el bloque y el botón. */
+.wrap { display: flex; flex-direction: column; gap: 6px; }
+.toggle {
+  align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 0;
+  border: 0; background: none; color: var(--th); font: inherit; font-size: var(--t-footnote); font-weight: 600;
+  text-decoration: underline; text-underline-offset: 2px; cursor: pointer; text-align: left;
+}
+.toggle:focus-visible { outline: 2px solid var(--tx); outline-offset: 2px; border-radius: 4px; }

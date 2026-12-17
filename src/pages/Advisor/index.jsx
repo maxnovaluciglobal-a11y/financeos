@@ -13,6 +13,7 @@ import { Card, CardHeader, Alert, PageHeader } from '../../components/ui/index.j
 import { prioLabel, fmtMoney, fmtSignedMoney, fmtPct, fmtDecimal, dateLocale, currentMonth, currencySymbol, fmtPctPoints, localDateStr } from '../../utils/index.js'
 import ProGate from '../../components/ui/ProGate.jsx'
 import { FinancialDisclaimer } from '../../components/legal/MicroCopy.jsx'
+import LegalNote from '../../components/legal/LegalNote.jsx'
 import { downloadReportePDF, sendReportePDFByEmail } from './ReportePDF.jsx'
 import { goalDisplayColor } from '../../utils/goalColor.js'
 import { useResolvedTheme } from '../../hooks/useResolvedTheme.js'
@@ -579,9 +580,8 @@ export default function Advisor() {
                   <Alert key={i} type={a.type}>{a.text}</Alert>
                 ))}
               </div>
-              <p style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', marginTop: 8, lineHeight: 1.5 }}>
-                {t('adv.alertsDisclaimer')}
-              </p>
+              {/* Plegado tras la primera oración (LegalNote, 17-dic-2026); el texto no cambia. */}
+              <LegalNote testId="adv-alerts-disclaimer" text={t('adv.alertsDisclaimer')} style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', marginTop: 8, lineHeight: 1.5 }} />
             </Card>
           )}
 

@@ -2,13 +2,22 @@
 // reales de las últimas semanas (historial de git desde el 15-oct y el tablero
 // ESTADO.md), contados para quien usa la app. Lo más nuevo primero. Textos en
 // la sección diferida src/i18n/help/: help.news.<id>.title / .text.
-// `page`: a dónde lleva "Ir a…" (opcional). `pro`: habla del plan Pro; no se
+// `page`: a dónde lleva "Ir a…" (opcional; acepta los alias de navConfig.js,
+// p. ej. 'subscriptions'). `sub`: subpantalla de Ajustes que se abre al llegar
+// (settingsIndex.js › requestSettingsSub). `pro`: habla del plan Pro; no se
 // muestra donde la app no puede anunciar planes (app de tienda, NAT-1).
+// `web`: solo en la web (la app de tienda no recibe push web).
+// Hasta 15: al sumar las nuevas salen las más viejas (help.test.js).
 // La hoja "Novedades" de cada versión (WhatsNew.jsx, data/releaseNotes.js)
 // sigue aparte: esa sale una vez; esta lista se consulta cuando se quiere.
 import { canShowProMarketing } from '../../native/storePolicy.js'
+import { isNativeApp } from '../../native/platform.js'
 
 export const NEWS = [
+  { id: 'n1212push',   date: '2026-12-12', page: 'settings', sub: 'notifications', web: true },
+  { id: 'n1212plan',   date: '2026-12-12', page: 'budgets' },
+  { id: 'n1212score',  date: '2026-12-12', page: 'dashboard' },
+  { id: 'n0112subs',   date: '2026-12-01', page: 'subscriptions' },
   { id: 'n2611bar',    date: '2026-11-26', page: 'budgets' },
   { id: 'n2611help',   date: '2026-11-26', page: 'help' },
   { id: 'n2611trial',  date: '2026-11-26', pro: true },
@@ -20,18 +29,14 @@ export const NEWS = [
   { id: 'n2411alerts', date: '2026-11-24', page: 'dashboard' },
   { id: 'n2411fixed',  date: '2026-11-24', page: 'recurring' },
   { id: 'n2411home',   date: '2026-11-24', page: 'dashboard' },
-  { id: 'n2411ask',    date: '2026-11-24', page: 'dashboard' },
-  { id: 'n2311left',   date: '2026-11-23', page: 'dashboard' },
-  { id: 'n2311invest', date: '2026-11-23', page: 'settings' },
-  { id: 'n2011aside',  date: '2026-11-20', page: 'goals' },
 ]
 
 // Novedades de Inversiones: solo si la sección existe para esta persona.
-const INVEST_NEWS = new Set(['n2611rules', 'n2511words', 'n2511tramos', 'n2311invest'])
+const INVEST_NEWS = new Set(['n2611rules', 'n2511words', 'n2511tramos'])
 
 /** Las novedades que corresponden a esta persona y este build. */
-export function visibleNews({ investments = true, proMarketing = canShowProMarketing() } = {}) {
-  return NEWS.filter(n => (proMarketing || !n.pro) && (investments || !INVEST_NEWS.has(n.id)))
+export function visibleNews({ investments = true, proMarketing = canShowProMarketing(), native = isNativeApp() } = {}) {
+  return NEWS.filter(n => (proMarketing || !n.pro) && (investments || !INVEST_NEWS.has(n.id)) && (!native || !n.web))
 }
 
 export function unreadCount(list, read = []) {

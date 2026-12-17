@@ -15,6 +15,7 @@ import { amount, DEFAULT_STOP_PCT, isFractional, PLAN_CCY_RE, RISK_MAX, RISK_MIN
 import { shows } from '../../../utils/investView.js'
 import { moneyLocale } from '../../../utils/index.js'
 import s from './planificar.module.css'
+import LegalNotices from '../legal/LegalNotices.jsx'
 
 const TICKER_RE = /^[A-Z0-9.\-^=]{1,15}$/
 const r2 = (n) => Math.round(n * 100) / 100
@@ -58,6 +59,16 @@ export function calcInputs(form, { full, capital, rule }) {
 
 // embedded: dentro de la sección plegable de Tus tramos (Planificar.jsx), que
 // ya lleva el título; aquí van el resto de la calculadora sin tarjeta propia.
+// Base del límite por posición (la misma de utils/investPositions.js): el
+// valor de tus posiciones sin efectivo y lo que ya tienes del ticker (los
+// lotes del mismo ticker suman). En USD.
+export function positionsBase(positions, ticker) {
+  const rows = positions?.rows || []
+  const total = Number(positions?.totals?.value) || 0
+  const held = rows.reduce((a, r) => a + (r.t === ticker && r.valueUsd != null ? r.valueUsd : 0), 0)
+  return { held, total }
+}
+
 export default function Calculator({ pb, fmt, t, view, demo, rule, capital, seed, editing, onSavePlan, onAddToPortfolio, embedded = false }) {
   const full = shows(view, 'riskR')
   const { m } = useMoney()
@@ -116,13 +127,15 @@ export default function Calculator({ pb, fmt, t, view, demo, rule, capital, seed
   const fx = ccy === 'USD' ? 1 : rateOf(ccy, pb.rates.rates)
   const ccyLabel = ccy || t('plan.calc.ccyUnknown')
   const inp = calcInputs(form, { full, capital, rule })
+  // Límite por posición sobre tus posiciones, como Resumen y Portafolio.
+  const posBase = positionsBase(pb.positions, tk)
   const res = useMemo(() => {
     if (!tk || !(inp.entry > 0)) return { error: 'empty' }
     if (inp.dropBad) return { error: 'drop' }
     if (inp.riskBad) return { error: 'risk-range' }
     if (!ccy) return { error: 'no-ccy' }
-    return sizeInUsd({ entry: inp.entry, stop: inp.stop, fx, capital: inp.capital, riskPct: inp.riskPct, limit: inp.limit, ticker: tk })
-  }, [tk, inp.entry, inp.stop, inp.dropBad, inp.riskBad, ccy, fx, inp.capital, inp.riskPct, inp.limit])
+    return sizeInUsd({ entry: inp.entry, stop: inp.stop, fx, capital: inp.capital, riskPct: inp.riskPct, limit: inp.limit, ticker: tk, positions: posBase })
+  }, [tk, inp.entry, inp.stop, inp.dropBad, inp.riskBad, ccy, fx, inp.capital, inp.riskPct, inp.limit, posBase.held, posBase.total]) // eslint-disable-line react-hooks/exhaustive-deps -- posBase se compara por sus dos cifras
 
   const set = (k) => (e) => {
     const v = e.target.value
@@ -232,7 +245,7 @@ export default function Calculator({ pb, fmt, t, view, demo, rule, capital, seed
                 <p className={s.resultText}>{t('plan.calc.res.bad', { drop: pctFmt(res.dropPct, 1), price: nat(res.stopLocal), loss: money(res.lossAtStop), pct: pctFmt(res.lossPct, 1) })}</p>
                 <p className={s.resultText2}>{t('plan.calc.res.good', { gain: money(res.rTable[1].pnl) })}</p>
                 {!inp.dropTyped && <p className={s.resultText2}>{t('plan.calc.res.estimated')}</p>}
-                {res.exposurePct > rule.limit / 100 && <p className={s.resultText2}>{t('plan.calc.res.over', { w: pctFmt(res.exposurePct, 0), limit: pctFmt(rule.limit / 100, 0) })}</p>}
+                {res.concentration && <p className={s.resultText2}>{t('plan.calc.res.over', { w: pctFmt(res.concentration.weight, 0), limit: pctFmt(res.concentration.limit, 0) })}</p>}
               </>
             ) : <p className={s.resultText}>{t('plan.calc.res.badNone')}</p>)}
             {full && (
@@ -288,7 +301,8 @@ export default function Calculator({ pb, fmt, t, view, demo, rule, capital, seed
           </button>
         </div>
       )}
-      <p className={s.note}>{t('plan.calc.foot')} {t('plan.dataNote')}</p>
+      {/* Aviso educativo y de datos plegados en su primera oración (17-dic-2026). */}
+      <LegalNotices className={s.note} items={[t('plan.calc.foot'), t('plan.dataNote')]} />
     </Wrap>
   )
 }

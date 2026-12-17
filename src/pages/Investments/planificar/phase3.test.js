@@ -12,7 +12,7 @@ import es from './strings.es.js'
 import { interpolate } from '../../../i18n/translate.js'
 import { makeFmt } from '../portfolio/format.js'
 import { demoInvestHoldings, demoInvestQuotes } from '../../../demo/demoInvestBook.js'
-import Aportes, { startAlloc } from './Aportes.jsx'
+import Aportes, { showsProjection, startAlloc } from './Aportes.jsx'
 import Plans from './Plans.jsx'
 import { normPlanArrival, normPlanSub, readStagger, STAGGER_KEY } from './Planificar.jsx'
 import { bootPortSub, portTabsFor, restoreTargetsErrKey } from '../portfolio/PortfolioTab.jsx'
@@ -158,6 +158,24 @@ describe('Repartir un monto (Aportes con v3)', () => {
     const tg = startAlloc(b, { VOO: 50, QQQ: 50 })
     // QQQ está bajo su objetivo: recibe el monto.
     expect(tg.find(a => a.t === 'QQQ')?.p).toBeGreaterThan(0)
+  })
+  it('"¿Cuánto podrías tener?" se oculta con un monto único (lo libre del capital o el efectivo) — 17-dic', () => {
+    // Monto escrito a mano (o vacío): la proyección se ve.
+    expect(text(render({ v3: true, stagger: false, onStagger: () => {} }))).toContain('¿Cuánto podrías tener?')
+    // Llega "Repartir US$… libres de tu capital" desde Resumen: reparto único, sin proyección.
+    const html = render({ v3: true, stagger: false, onStagger: () => {}, arriveFree: true, arriveUsd: 11000 })
+    expect(html).toMatch(/value="11000"/)
+    expect(text(html)).toContain('es un reparto único, no un aporte mensual')
+    expect(text(html)).not.toContain('¿Cuánto podrías tener?')
+    expect(html).not.toContain('plan-proj-body')
+    expect(text(html)).not.toContain('No es una garantía')
+    // Por origen del monto: capital y efectivo ocultan; a mano, el aporte del mes o un plan, no.
+    expect(showsProjection('capital')).toBe(false)
+    expect(showsProjection('cash')).toBe(false)
+    expect(showsProjection(null)).toBe(true)
+    expect(showsProjection('month')).toBe(true)
+    // El monto del aporte del mes (arriveUsd sin arriveFree) sigue con proyección.
+    expect(text(render({ v3: true, stagger: false, onStagger: () => {}, arriveUsd: 750 }))).toContain('¿Cuánto podrías tener?')
   })
   it('planes vacíos: el texto ya no habla de Tus tramos ni de Aportes', () => {
     const p = { fmt, t, demo: false, rates: {}, embedded: true, plans: { phase: 'ready', list: [] }, onOpen() {}, onRename: async () => true, onDelete() {}, onGoCalc() {} }

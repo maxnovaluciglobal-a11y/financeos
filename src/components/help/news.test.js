@@ -27,7 +27,7 @@ describe('novedades en el primer uso', () => {
 
   it('instalación nueva: lo anterior cuenta como leído y el contador queda en 0', () => {
     const storage = memStorage()
-    const ids = seedNewsOnFirstUse({ storage, markRead: (x) => markNewsRead(x, storage), list: NEWS, today: '2026-11-30' })
+    const ids = seedNewsOnFirstUse({ storage, markRead: (x) => markNewsRead(x, storage), list: NEWS, today: '2026-12-31' })
     expect(ids.length).toBe(NEWS.length)
     expect(unreadCount(NEWS, readNewsRead(storage))).toBe(0)
     expect(storage.getItem(NEWS_SEEDED_KEY)).toBe('1')

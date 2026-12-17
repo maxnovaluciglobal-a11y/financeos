@@ -33,6 +33,7 @@ import { INVEST_ORIGIN } from '../../../core/investBridge.js'
 import { rememberFollowTab } from '../../../utils/investNav.js'
 import { shows } from '../../../utils/investView.js'
 import NoteFold from '../../../components/ui/NoteFold.jsx'
+import LegalNotices from '../legal/LegalNotices.jsx'
 import s from './market.module.css'
 
 // ── Formatos (idioma de la interfaz) ──
@@ -524,8 +525,10 @@ export function MarketView({ t, lang = 'es', m, now = Date.now(), onOpen, onTab,
       <News t={t} news={m.news} filter={filter} setFilter={(f) => { setFilter(f); setNewsAll(false) }} sample={samplePart(m, 'news')} quiet={quiet} all={newsAll} onAll={setNewsAll} />
       <Fx t={t} lang={lang} fx={m.fx} sample={samplePart(m, 'fx')} kind={kind} setKind={setKind} open={fxOpen} onToggle={setFxOpen} />
       <section className={s.foot} aria-label={t('invest.mkt.sources.label')}>
+        {/* Aviso plegado en su primera oración, con "Ver aviso completo" (17-dic-2026). */}
+        <LegalNotices className={s.note} items={[t('invest.mkt.disclaimer')]} />
         <details className={s.srcLine}>
-          <summary>{t('invest.mkt.disclaimer')} · <span className={s.srcLink}>{t('invest.card.sourcesLink')}</span></summary>
+          <summary><span className={s.srcLink}>{t('invest.card.sourcesLink')}</span></summary>
           <p className={s.note}>{m.sample ? t('invest.mkt.sources.sample') : t('invest.mkt.sources')}</p>
           <a href={`${INVEST_ORIGIN}/datos-y-licencias.html`} target="_blank" rel="noopener noreferrer" className={s.link}>
             {t('invest.mkt.sources.page')}<ExternalLink size={13} strokeWidth={2} aria-hidden="true" className={s.ext} /><span className="sr-only"> {t('invest.mkt.news.newTab')}</span>

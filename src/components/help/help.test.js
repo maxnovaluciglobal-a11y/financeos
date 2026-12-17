@@ -9,7 +9,8 @@ import { en as enMain } from '../../i18n/en.js'
 import { pt as ptMain } from '../../i18n/pt.js'
 import { de as deMain } from '../../i18n/de.js'
 import { PAGE_TOURS } from '../tour/pageTours.js'
-import { NAV } from '../layout/navConfig.js'
+import { NAV, resolvePage } from '../layout/navConfig.js'
+import { groupById } from '../../pages/Settings/settingsIndex.js'
 import { GUIDES, GUIDE_ORDER, guideKeys, guideIdFor, searchGuides, visibleGuides, normalize } from './guides.js'
 import { NEWS, visibleNews, unreadCount, newsKeys } from './news.js'
 import {
@@ -76,7 +77,9 @@ describe('contenido de la ayuda en es, en, pt y de', () => {
         expect(d[k.title], `${lang}:${k.title}`).toBeTruthy()
         expect(d[k.text], `${lang}:${k.text}`).toBeTruthy()
       }
-      if (n.page) expect(n.page === 'help' || NAV.some(g => g.items.some(it => it.id === n.page)), n.page).toBe(true)
+      // Un alias (p. ej. 'subscriptions') cuenta por su página real.
+      if (n.page) expect(n.page === 'help' || NAV.some(g => g.items.some(it => it.id === resolvePage(n.page).page)), n.page).toBe(true)
+      if (n.sub) expect(n.page === 'settings' && !!groupById(n.sub), n.sub).toBe(true)
     }
   })
 
@@ -85,6 +88,12 @@ describe('contenido de la ayuda en es, en, pt y de', () => {
     expect(visibleNews({ proMarketing: true }).some(n => n.pro)).toBe(true)
     expect(visibleNews({ investments: false, proMarketing: true }).some(n => n.page === 'investments')).toBe(false)
     expect(unreadCount(NEWS, [NEWS[0].id])).toBe(NEWS.length - 1)
+  })
+
+  it('las novedades solo de la web (push) no salen en la app de tienda', () => {
+    expect(NEWS.some(n => n.web)).toBe(true)
+    expect(visibleNews({ native: true, proMarketing: true }).some(n => n.web)).toBe(false)
+    expect(visibleNews({ native: false, proMarketing: true }).some(n => n.web)).toBe(true)
   })
 
   it('los textos de la ayuda no viven en el diccionario principal (JS inicial)', () => {

@@ -3,6 +3,7 @@
 // licencias", la atribución que exige CoinGecko, dónde se guardan los datos y
 // el aviso legal. El ejemplo no se atribuye a ninguna fuente.
 import { INVEST_ORIGIN } from '../../../core/investBridge.js'
+import LegalNotices from '../legal/LegalNotices.jsx'
 import s from './portfolio.module.css'
 
 // src: { yahoo, coingecko } (precios) · fx: se muestran cifras convertidas ·
@@ -18,8 +19,8 @@ export default function Sources({ t, src = {}, fx = false, ars = false, fundamen
         <a href={`${INVEST_ORIGIN}/datos-y-licencias.html`} target="_blank" rel="noopener noreferrer">{t('pf.src.link')}</a>
         {src.coingecko && <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Powered by CoinGecko API</a>}
       </div>
-      <p className={s.note}>{t('pf.privacy')}</p>
-      <p className={s.note}>{t('pf.legal')}</p>
+      {/* Privacidad y aviso legal plegados en su primera oración (17-dic-2026). */}
+      <LegalNotices className={s.note} items={[t('pf.privacy'), t('pf.legal')]} />
     </div>
   )
 }

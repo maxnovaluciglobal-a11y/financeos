@@ -66,7 +66,7 @@ export default {
   'rul.al.how': 'É verificado ao abrir Investimentos, com os últimos fechamentos. Um aviso por ativo e média, uma vez por dia.',
   'rul.al.ch.on': 'Também chega como aviso neste dispositivo, exceto entre 21:00 e 8:00.',
   'rul.al.ch.off': "Aparece aqui, em Investimentos. Para recebê-lo também como aviso neste dispositivo, ative em Configurações › Investimentos.",
-  'rul.al.ch.noLicense': "Aparece aqui, em Investimentos. Os avisos neste dispositivo precisam de uma licença Pro ativa.",
+  'rul.al.ch.noLicense': "Aparece aqui, em Investimentos. Os avisos neste dispositivo fazem parte do Pro.",
   'rul.al.ch.unsupported': 'Aparece aqui, em Investimentos. Este navegador não permite notificações.',
   'rul.al.ch.demo': 'No demo, o aviso aparece aqui e não é salvo.',
 

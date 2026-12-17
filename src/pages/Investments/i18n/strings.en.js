@@ -501,6 +501,8 @@ export default {
   "invest.card.missing.many": "{n} positions without a price count at what you invested.",
   "invest.card.source": "Prices: {source}",
   "invest.card.sourcesLink": "Sources and licenses",
+  "invest.legalFold.more": "See full notice",
+  "invest.legalFold.less": "Hide full notice",
   "invest.aportes.one": "1 contribution this month · Review in Investments",
   "invest.aportes.many": "{n} contributions this month · Review in Investments",
   "invest.legal": "Educational tool. It is not financial advice or a recommendation to buy or sell. Investing involves risk of loss. We are not a broker and do not execute orders.",

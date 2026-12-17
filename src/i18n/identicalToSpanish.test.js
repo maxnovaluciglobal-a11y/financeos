@@ -10,6 +10,8 @@ import { de } from './withSections.js'
 
 const ALLOWED = {
   pt: new Set([
+    // LegalNote (17-dic-2026): "Ver aviso completo" y "Ocultar aviso" son iguales en portugués.
+    'legal.note.show', 'legal.note.hide',
     // Avisos locales y Puntos y millas (24-nov-2026): solo variables o cognados iguales en pt.
     'la.fixedDue.body', 'la.budget.groupItem', 'loyalty.edit', 'loyalty.form.titleEdit', 'loyalty.estimated',
     // 24-nov-2026: iguales en pt a propósito.

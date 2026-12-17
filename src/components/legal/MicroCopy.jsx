@@ -3,6 +3,7 @@
 // Importar donde se necesite mostrar avisos contextuales
 import SignalIcon, { InlineIcon } from '../icons/SignalIcon.jsx'
 import { useT } from '../../i18n/useT.js'
+import LegalNote from './LegalNote.jsx'
 
 // ── FINANCIAL DISCLAIMER ─────────────────────────────────────────────────────
 // Usar en: Dashboard, Reportes, Proyección, pie de página de la app
@@ -18,14 +19,13 @@ export function FinancialDisclaimer({ compact = false }) {
       </p>
     )
   }
+  // Plegado tras la primera oración (LegalNote, 17-dic-2026); el texto no cambia.
   return (
-    <div style={{
+    <LegalNote testId="financial-disclaimer" text={t('micro.disclaimer.full')} style={{
       fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)',
       lineHeight: 1.6, padding: '8px 12px', background: 'var(--sur2)',
       borderRadius: 6, borderLeft: '2px solid var(--brd2)', marginTop: 8,
-    }}>
-      {t('micro.disclaimer.full')}
-    </div>
+    }} />
   )
 }
 
@@ -77,13 +77,12 @@ export function ProjectionDisclaimer() {
 // Usar en: módulo de Reportes
 export function ReportsDisclaimer() {
   const { t } = useT()
+  // Plegado tras la primera oración (LegalNote, 17-dic-2026); el texto no cambia.
   return (
-    <p style={{
+    <LegalNote testId="reports-disclaimer" text={t('micro.reports')} style={{
       fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)',
       lineHeight: 1.5, padding: '6px 10px', background: 'var(--sur2)',
       borderRadius: 4, marginTop: 4,
-    }}>
-      {t('micro.reports')}
-    </p>
+    }} />
   )
 }

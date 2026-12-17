@@ -1,0 +1,13 @@
+/* Aviso legal plegado (LegalNote.jsx). El contenedor hereda letra y color del
+   aviso que reemplaza; el botón va en su propia línea, con 44 px de alto (48
+   en la app de tienda, globals.css), para no estirar la última línea del texto. */
+.note { display: flex; flex-direction: column; align-items: flex-start; }
+.text { margin: 0; }
+.text [hidden] { display: none; }
+.toggle {
+  display: inline-flex; align-items: center;
+  min-height: 44px; padding: 0 4px; margin: 0 -4px; border: 0; background: none; cursor: pointer;
+  font: inherit; font-weight: 600; color: var(--color-brand-text); border-radius: var(--rs);
+  text-decoration: underline; text-decoration-color: var(--brd2); text-underline-offset: 3px;
+}
+.toggle:hover { text-decoration-color: currentColor; }

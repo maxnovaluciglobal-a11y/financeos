@@ -88,7 +88,7 @@ function EsBody({ store = false } = {}) {
         <h2>4. Planes y licencias</h2>
         <ul className={s.list}>
           <li><strong>Plan Starter (gratis):</strong> licencia de uso personal no exclusiva, sin costo y sin límite de tiempo. No permite uso profesional con clientes, redistribución ni entrega a terceros.</li>
-          <li><strong>Plan Pro (suscripción mensual de US$4.99 o anual de US$39.99):</strong> todo lo de Starter más las funciones Pro, incluido el Modo Asesor. Permite el uso profesional de moyiq con hasta 30 clientes mientras la suscripción esté activa. No permite reventa del software, compartir la clave de licencia ni sublicenciamiento.</li>
+          <li><strong>Plan Pro (suscripción mensual de US$4.99 o anual de US$39.99):</strong> todo lo de Starter más las funciones Pro, incluido el Modo Profesional. Permite el uso profesional de moyiq con hasta 30 clientes mientras la suscripción esté activa. No permite reventa del software, compartir la clave de licencia ni sublicenciamiento.</li>
         </ul>
         <p>
           El detalle por plan está en el documento de Licencia.
@@ -310,7 +310,7 @@ function EnBody({ store = false } = {}) {
         <h2>4. Plans and licenses</h2>
         <ul className={s.list}>
           <li><strong>Starter plan (free):</strong> a non-exclusive license for personal use, at no cost and with no time limit. It does not allow professional use with clients, redistribution, or handing the app to third parties.</li>
-          <li><strong>Pro plan (US$4.99 monthly or US$39.99 annual subscription):</strong> everything in Starter plus the Pro features, including Advisor Mode. It allows professional use of moyiq with up to 30 clients while the subscription is active. It does not allow reselling the software, sharing the license key, or sublicensing.</li>
+          <li><strong>Pro plan (US$4.99 monthly or US$39.99 annual subscription):</strong> everything in Starter plus the Pro features, including Professional Mode. It allows professional use of moyiq with up to 30 clients while the subscription is active. It does not allow reselling the software, sharing the license key, or sublicensing.</li>
         </ul>
         <p>
           Details per plan are in the License document.
@@ -530,7 +530,7 @@ function PtBody({ store = false } = {}) {
         <h2>4. Planos e licenças</h2>
         <ul className={s.list}>
           <li><strong>Plano Starter (gratuito):</strong> licença de uso pessoal não exclusiva, sem custo e sem limite de tempo. Não permite uso profissional com clientes, redistribuição nem entrega a terceiros.</li>
-          <li><strong>Plano Pro (assinatura mensal de US$4.99 ou anual de US$39.99):</strong> tudo do Starter mais as funções Pro, incluindo o Modo Consultor. Permite o uso profissional do moyiq com até 30 clientes enquanto a assinatura estiver ativa. Não permite revenda do software, compartilhamento da chave de licença nem sublicenciamento.</li>
+          <li><strong>Plano Pro (assinatura mensal de US$4.99 ou anual de US$39.99):</strong> tudo do Starter mais as funções Pro, incluindo o Modo Profissional. Permite o uso profissional do moyiq com até 30 clientes enquanto a assinatura estiver ativa. Não permite revenda do software, compartilhamento da chave de licença nem sublicenciamento.</li>
         </ul>
         <p>
           O detalhe de cada plano está no documento de Licença.
@@ -729,7 +729,7 @@ function DeBody({ store = false } = {}) {
           Begrenzung, ausschließlich für private Zwecke.
         </p>
         <p>
-          (3) Pro (kostenpflichtiges Abo): zusätzlich zu Starter insbesondere Beratermodus,
+          (3) Pro (kostenpflichtiges Abo): zusätzlich zu Starter insbesondere Profi-Modus,
           PDF-Berichte, Multiwährung, Schulden-Simulator sowie länderspezifische Steuerwerkzeuge.
           Pro erlaubt die berufliche Nutzung mit bis zu 30 Klientinnen und Klienten, solange das
           Abo aktiv ist.

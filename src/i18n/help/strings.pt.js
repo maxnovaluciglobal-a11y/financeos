@@ -250,7 +250,7 @@ export default {
     'help.g.advisor.s2': "Escreva notas e próximos passos.",
     'help.g.advisor.s3': "Baixe o relatório em PDF.",
     'help.g.advisor.tip1': "Faz parte do plano Pro e é ativado em Configurações › Funções.",
-    'help.g.advisor.kw': "consultor, cliente, reunião, relatório, pdf, notas",
+    'help.g.advisor.kw': "profissional, consultor, cliente, reunião, relatório, pdf, notas",
 
     'help.g.settings.summary': "Perfil, moeda, backup, segurança e plano, em um só lugar.",
     'help.g.settings.s1': "Busque um ajuste pelo nome, por exemplo «backup» ou «moeda».",
@@ -330,6 +330,14 @@ export default {
     'tour.adv.pdf.body': "Uma prévia e o download em PDF.",
 
     // ── Novedades (lo más nuevo primero) ──
+    'help.news.n1212push.title': "Avisos no navegador, também no Starter",
+    'help.news.n1212push.text': "Se você ativar, o Starter recebe um lembrete depois de duas semanas sem abrir o app e, no teste do Pro, o aviso de quando ele termina.",
+    'help.news.n1212plan.title': "Plano de gastos consciente",
+    'help.news.n1212plan.text': "Primeiro você se paga com sua meta de poupança e o resto se divide entre custos fixos e gastos sem culpa. Todas as telas usam as mesmas regras financeiras.",
+    'help.news.n1212score.title': "O IQ Score mudou",
+    'help.news.n1212score.text': "Agora mede suas metas pelo ritmo das datas, soma sua margem para aproveitar e pesa menos a categorização.",
+    'help.news.n0112subs.title': "Assinaturas, dentro de Pagamentos fixos",
+    'help.news.n0112subs.text': "Suas assinaturas têm uma aba própria em Pagamentos fixos, com tudo o que tinham antes.",
     'help.news.n2611bar.title': "O \"+\" no centro da barra",
     'help.news.n2611bar.text': "Registrar um gasto ou uma receita fica no centro da barra de baixo, maior. Orçamentos volta a ter sua aba.",
     'help.news.n2611help.title': "Ajuda em cada tela",
@@ -352,14 +360,6 @@ export default {
     'help.news.n2411fixed.text': "As parcelas mostram em qual você está, Pagamentos fixos projeta 12 meses e Dívidas tem uma visão por cartão.",
     'help.news.n2411home.title': "Um Início novo",
     'help.news.n2411home.text': "O valor do que sobra, o gráfico do mês e botões para Orçamentos, Metas, Pagamentos fixos e Importar. A barra tem três abas: Início, Movimentos e Mais.",
-    'help.news.n2411ask.title': "Pergunte ao moyiq",
-    'help.news.n2411ask.text': "Perguntas sugeridas sobre o seu mês, com respostas calculadas com seus movimentos no seu dispositivo.",
-    'help.news.n2311left.title': "O que sobra, mais exato",
-    'help.news.n2311left.text': "«Sobra este mês» desconta também os fixos que faltam pagar neste mês.",
-    'help.news.n2311invest.title': "Configurações de Investimentos",
-    'help.news.n2311invest.text': "Perfil, regra de risco, alertas, exportar e apagar só os dados de Investimentos, em Configurações › Investimentos.",
-    'help.news.n2011aside.title': "Reservar pelo botão +",
-    'help.news.n2011aside.text': "Além de gasto e receita, o botão + permite reservar dinheiro para uma meta. Sai do que sobra e não conta como gasto.",
     'help.news.n1911voice.title': "Ditar um gasto",
     'help.news.n1911voice.text': "No registro rápido você pode ditar um gasto se o seu navegador permitir. No iPhone, um atalho pode abrir o registro com o pagamento já preenchido.",
 }

@@ -504,6 +504,8 @@ export default {
   "invest.card.missing.many": "{n} posiciones sin precio cuentan a lo invertido.",
   "invest.card.source": "Precios: {source}",
   "invest.card.sourcesLink": "Fuentes y licencias",
+  "invest.legalFold.more": "Ver aviso completo",
+  "invest.legalFold.less": "Ocultar aviso completo",
   "invest.aportes.one": "1 aporte este mes · Revisar en Inversiones",
   "invest.aportes.many": "{n} aportes este mes · Revisar en Inversiones",
   "invest.legal": "Herramienta educativa. No constituye asesoría financiera ni recomendación de compra o venta. Invertir implica riesgo de pérdida. No somos bróker ni ejecutamos órdenes.",

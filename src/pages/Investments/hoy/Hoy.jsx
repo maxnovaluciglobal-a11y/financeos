@@ -29,6 +29,7 @@
 // bridge_aporte tampoco: la política de privacidad dice que la app no registra
 // eventos ni clics dentro de ella.
 import { EduNotice } from '../esencial/ViewToggle.jsx'
+import LegalNotices from '../legal/LegalNotices.jsx'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AlertTriangle, ArrowDown, ArrowUp, ChevronDown, ChevronRight, Clock, Equal, FileUp, FlaskConical, Minus, Plus, TrendingDown, TrendingUp, WifiOff } from 'lucide-react'
 import Money, { useMoney } from '../../../components/Money.jsx'
@@ -744,9 +745,9 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
         <a href={`${INVEST_ORIGIN}/datos-y-licencias.html`} target="_blank" rel="noopener noreferrer">{t('invest.card.sourcesLink')}</a>
         {!pricesSample && hasCrypto && <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Powered by CoinGecko API</a>}
       </div>
-      {/* Privacidad (D19): visible siempre; plegarla lo decide el abogado (30-nov-2026). */}
-      <p className={s.muted}>{t('invest.privacy')}</p>
-      <p className={s.muted}>{t('invest.legal')}</p>
+      {/* Privacidad (D19) y aviso legal: la primera oración de cada uno a la
+          vista y el resto con "Ver aviso completo" (decisión de Walter, 17-dic-2026). */}
+      <LegalNotices className={s.muted} items={[t('invest.privacy'), t('invest.legal')]} />
     </div>
   )
 

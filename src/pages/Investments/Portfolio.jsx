@@ -19,6 +19,7 @@ import { allocationByType } from '../../utils/investValuation.js'
 import { fmtInvestAt, fmtUsd } from '../../utils/investNetWorth.js'
 import { currencySymbol, fmtMoney, fmtPct, moneyLocale } from '../../utils/index.js'
 import s from './investments.module.css'
+import LegalNotices from './legal/LegalNotices.jsx'
 
 const TYPE_COLOR = { ETF: 'var(--cat-1)', Stock: 'var(--cat-2)', Crypto: 'var(--cat-3)', Otro: 'var(--cat-5)' }
 const typeKey = (type) => (TYPE_COLOR[type] ? type : 'Otro')
@@ -243,9 +244,8 @@ export default function Portfolio({ onOpenHere } = {}) {
           <a href={`${INVEST_ORIGIN}/datos-y-licencias.html`} target="_blank" rel="noopener noreferrer">{t('invest.card.sourcesLink')}</a>
           {snapshot?.coingecko && <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Powered by CoinGecko API</a>}
         </div>
-        {/* Privacidad (D19): visible siempre; plegarla lo decide el abogado (30-nov-2026). */}
-        <p className={s.note}>{t('invest.privacy')}</p>
-        <p className={s.note}>{t('invest.legal')}</p>
+        {/* Privacidad (D19) y aviso legal plegados en su primera oración (17-dic-2026). */}
+        <LegalNotices className={s.note} items={[t('invest.privacy'), t('invest.legal')]} />
       </div>
 
       <HoldingDetail row={selected} onClose={() => setSelected(null)} currency={currency} />

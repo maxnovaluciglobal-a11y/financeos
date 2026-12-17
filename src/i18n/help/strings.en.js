@@ -250,7 +250,7 @@ export default {
     'help.g.advisor.s2': "Write notes and next steps.",
     'help.g.advisor.s3': "Download the report as a PDF.",
     'help.g.advisor.tip1': "It is part of the Pro plan and you turn it on in Settings › Features.",
-    'help.g.advisor.kw': "advisor, client, meeting, report, pdf, notes",
+    'help.g.advisor.kw': "professional, advisor, client, meeting, report, pdf, notes",
 
     'help.g.settings.summary': "Profile, currency, backup, security and plan, in one place.",
     'help.g.settings.s1': "Search for a setting by name, for example “backup” or “currency”.",
@@ -330,6 +330,14 @@ export default {
     'tour.adv.pdf.body': "A preview and the PDF download.",
 
     // ── Novedades (lo más nuevo primero) ──
+    'help.news.n1212push.title': "Browser notifications, now on Starter too",
+    'help.news.n1212push.text': "If you turn them on, Starter gets a reminder after two weeks without opening the app and, during the Pro trial, a notice of when it ends.",
+    'help.news.n1212plan.title': "Conscious spending plan",
+    'help.news.n1212plan.text': "You pay yourself first with your savings goal, and the rest is split between fixed costs and guilt-free spending. Every screen uses the same financial rules.",
+    'help.news.n1212score.title': "The IQ Score changed",
+    'help.news.n1212score.text': "It now measures your goals by the pace their dates need, adds your room to enjoy and weighs categorizing less.",
+    'help.news.n0112subs.title': "Subscriptions, inside Fixed payments",
+    'help.news.n0112subs.text': "Your subscriptions have their own tab in Fixed payments, with everything they had before.",
     'help.news.n2611bar.title': "The \"+\" in the middle of the bar",
     'help.news.n2611bar.text': "Adding an expense or income now sits in the middle of the bottom bar, bigger. Budgets has its own tab again.",
     'help.news.n2611help.title': "Help on every screen",
@@ -352,14 +360,6 @@ export default {
     'help.news.n2411fixed.text': "Installments show which one you are on, Fixed payments projects 12 months and Debts has a view by card.",
     'help.news.n2411home.title': "A new Home",
     'help.news.n2411home.text': "The figure of what you have left, the month's chart and buttons to Budgets, Goals, Fixed payments and Import. The bar has three tabs: Home, Transactions and More.",
-    'help.news.n2411ask.title': "Ask moyiq",
-    'help.news.n2411ask.text': "Suggested questions about your month, with answers calculated from your transactions on your device.",
-    'help.news.n2311left.title': "What you have left, more exact",
-    'help.news.n2311left.text': "“Left this month” now also subtracts the recurring bills to pay this month.",
-    'help.news.n2311invest.title': "Investments settings",
-    'help.news.n2311invest.text': "Profile, risk rule, alerts, export and deleting only your Investments data, in Settings › Investments.",
-    'help.news.n2011aside.title': "Set aside from the + button",
-    'help.news.n2011aside.text': "Besides expense and income, the + button lets you set money aside for a goal. It comes out of what you have left and does not count as spending.",
     'help.news.n1911voice.title': "Dictate an expense",
     'help.news.n1911voice.text': "In quick add you can dictate an expense if your browser allows it. On iPhone, a shortcut can open quick add with the payment already filled in.",
 }

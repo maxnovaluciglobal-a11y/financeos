@@ -94,7 +94,7 @@ export default function HelpPanel({ page, onClose, onStartTour, navigate, countr
             </button>
             {showNews && (
               <div id="fos-help-news-list">
-                <NewsList items={news.slice(0, 5)} read={readAtOpen} onGo={go} />
+                <NewsList items={news.slice(0, 5)} read={readAtOpen} onGo={go} current={page} />
                 <button type="button" className="fos-link" onClick={() => go('help')}>{t('help.news.all')}</button>
               </div>
             )}

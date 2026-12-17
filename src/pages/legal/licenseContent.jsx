@@ -47,7 +47,7 @@ export const PLANS = {
       allowed: [
         'Todo lo del plan Starter',
         'Uso profesional con hasta 30 clientes mientras la suscripción esté activa',
-        'Modo Asesor: semáforo, alertas y reporte PDF profesional para trabajar con clientes',
+        'Modo Profesional: semáforo, alertas y reporte PDF profesional para trabajar con clientes',
         'Sincronización cifrada opcional entre tus propios dispositivos',
         'Avisos en el navegador, también los de alertas de precio',
         'Exportación de reportes PDF',
@@ -85,7 +85,7 @@ export const PLANS = {
       allowed: [
         'Everything in the Starter plan',
         'Professional use with up to 30 clients while the subscription is active',
-        'Advisor Mode: status signals, alerts, and a professional PDF report for client work',
+        'Professional Mode: status signals, alerts, and a professional PDF report for client work',
         'Optional encrypted sync across your own devices',
         'Browser notifications, including price alerts',
         'PDF report export',
@@ -123,7 +123,7 @@ export const PLANS = {
       allowed: [
         'Tudo do plano Starter',
         'Uso profissional com até 30 clientes enquanto a assinatura estiver ativa',
-        'Modo Consultor: semáforo, alertas e relatório PDF profissional para trabalhar com clientes',
+        'Modo Profissional: semáforo, alertas e relatório PDF profissional para trabalhar com clientes',
         'Sincronização criptografada opcional entre seus próprios dispositivos',
         'Avisos no navegador, inclusive os de alertas de preço',
         'Exportação de relatórios PDF',
@@ -161,7 +161,7 @@ export const PLANS = {
       allowed: [
         'Alle Funktionen von Starter',
         'Berufliche Nutzung mit bis zu 30 Klientinnen und Klienten, solange das Abo aktiv ist',
-        'Beratermodus: Ampel, Hinweise und professioneller PDF-Bericht für die Arbeit mit Klienten',
+        'Profi-Modus: Ampel, Hinweise und professioneller PDF-Bericht für die Arbeit mit Klienten',
         'Optionale verschlüsselte Synchronisierung zwischen Ihren eigenen Geräten',
         'Benachrichtigungen im Browser, auch für Preisalarme',
         'Export von PDF-Berichten',

@@ -21,6 +21,7 @@ import { ChevronRight } from 'lucide-react'
 import { navigateTo } from '../../components/quickAddBus.js'
 import { signalLink } from './signalLinks.js'
 import HowCalc from './HowCalc.jsx'
+import LegalNote from '../../components/legal/LegalNote.jsx'
 import c from './coach.module.css'
 
 // ── ICONO POR SEVERIDAD ────────────────────────────────────────────────────
@@ -317,10 +318,9 @@ export default function Coach() {
         )
       })()}
 
-      {/* Disclaimer completo al pie */}
-      <div style={{ padding: '10px 12px', background: 'var(--fill)', border: 0, borderRadius: 'var(--r)', fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', lineHeight: 1.6, marginTop: 8 }}>
-        {t('coach.disclaimerFull')}
-      </div>
+      {/* Disclaimer completo al pie: plegado tras la primera oración (LegalNote,
+          decisión de Walter del 17-dic-2026); el texto no cambia. */}
+      <LegalNote testId="coach-disclaimer-full" text={t('coach.disclaimerFull')} style={{ padding: '10px 12px', background: 'var(--fill)', border: 0, borderRadius: 'var(--r)', fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', lineHeight: 1.6, marginTop: 8 }} />
     </div>
   )
 }

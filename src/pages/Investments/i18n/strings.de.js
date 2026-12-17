@@ -501,6 +501,8 @@ export default {
   "invest.card.missing.many": "{n} Positionen ohne Kurs zählen zum investierten Betrag.",
   "invest.card.source": "Kurse: {source}",
   "invest.card.sourcesLink": "Quellen und Lizenzen",
+  "invest.legalFold.more": "Vollständigen Hinweis anzeigen",
+  "invest.legalFold.less": "Vollständigen Hinweis ausblenden",
   "invest.aportes.one": "1 Einzahlung diesen Monat · In Investments prüfen",
   "invest.aportes.many": "{n} Einzahlungen diesen Monat · In Investments prüfen",
   "invest.legal": "Bildungswerkzeug. Keine Finanzberatung und keine Kauf- oder Verkaufsempfehlung. Geldanlagen sind mit Verlustrisiken verbunden. Wir sind kein Broker und führen keine Aufträge aus.",

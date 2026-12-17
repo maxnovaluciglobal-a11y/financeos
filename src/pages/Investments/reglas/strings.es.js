@@ -71,7 +71,7 @@ export default {
   'rul.al.how': 'Se revisa al abrir Inversiones, con los últimos cierres. Un aviso por activo y media, una vez al día.',
   'rul.al.ch.on': 'También llega como aviso en este dispositivo, salvo entre las 21:00 y las 8:00.',
   'rul.al.ch.off': "Llega aquí, en Inversiones. Para recibirlo también como aviso en este dispositivo, actívalo en Ajustes › Inversiones.",
-  'rul.al.ch.noLicense': "Llega aquí, en Inversiones. Los avisos en este dispositivo necesitan una licencia Pro activa.",
+  'rul.al.ch.noLicense': "Llega aquí, en Inversiones. Los avisos en este dispositivo son parte de Pro.",
   'rul.al.ch.unsupported': 'Llega aquí, en Inversiones. Este navegador no permite notificaciones.',
   'rul.al.ch.demo': 'En el demo, el aviso se ve aquí y no se guarda.',
 

@@ -2,7 +2,7 @@
 // (moneda, aportes, escaleras, proyección y planes guardados con topes).
 import { describe, it, expect } from 'vitest'
 import {
-  amount, computeSizing, rMultiples, concentrationAlternative, sizeInUsd, stopFromDrop, isFractional,
+  amount, computeSizing, rMultiples, positionConcentration, sizeInUsd, stopFromDrop, isFractional,
   perContribution, addAlloc, equalAlloc, allocByDrift, splitCents, splitAmount, allocReady,
   ladderReading, ladderSplit, LADDERS, LEGACY_LADDERS, MIN_CLOSES,
   projectContributions, validateProjection,
@@ -42,15 +42,35 @@ describe('computeSizing (igual que Invest)', () => {
     expect(r.units).toBe(0)
     expect(r.lossAtStop).toBe(0)
   })
-  it('aviso de concentración con alternativa entera', () => {
-    const r = computeSizing({ capital: 10000, riskPct: 2, entry: 234.12, stop: 222 })
-    expect(r.concentration.maxUnits).toBe(10)
-    expect(Math.round(r.concentration.weightAtMax * 100)).toBe(23)
-    expect(concentrationAlternative(100, 1, 10000)).toBeNull()
-    // Cripto: el tope sale en fracción (4 decimales), no en "ni una unidad entera".
-    const c = concentrationAlternative(84000, 0.1, 20000, 0.25, { fractional: true })
-    expect(c.maxUnits).toBeCloseTo(0.0595, 10)
-    expect(concentrationAlternative(84000, 0.1, 20000, 0.25).maxUnits).toBe(0)
+  it('límite por posición: se mide sobre tus posiciones, no sobre el capital (17-dic)', () => {
+    // Capital 10.000; posiciones por 20.000 (5.000 ya en este ticker); compra de 16 × 234,12 = 3.745,92.
+    const r = computeSizing({ capital: 10000, riskPct: 2, entry: 234.12, stop: 222, positions: { held: 5000, total: 20000 } })
+    // Sobre el capital sería 37 % (> 25 %); sobre tus posiciones: (5.000 + 3.745,92) ÷ 23.745,92 = 36,8 %.
+    expect(r.concentration.weight).toBeCloseTo(8745.92 / 23745.92, 10)
+    // u ≤ (0,25 × 20.000 − 5.000) ÷ (234,12 × 0,75) = 0 → ni una unidad cabe.
+    expect(r.concentration.maxUnits).toBe(0)
+    // Misma compra en un portafolio grande sin ese ticker: 3.745,92 ÷ 103.745,92 = 3,6 % → no avisa,
+    // aunque sobre el capital (37 %) habría avisado.
+    expect(computeSizing({ capital: 10000, riskPct: 2, entry: 234.12, stop: 222, positions: { held: 0, total: 100000 } }).concentration).toBeNull()
+    // Sin datos de posiciones no hay aviso (nunca vuelve a medirse sobre el capital).
+    expect(computeSizing({ capital: 10000, riskPct: 2, entry: 234.12, stop: 222 }).concentration).toBeNull()
+  })
+  it('positionConcentration: alternativa que no pasa el límite, con la compra en las dos partes', () => {
+    // 10.000 en posiciones, nada del ticker, límite 25 %: u·100 ≤ 0,25·(10.000 + u·100) → u ≤ 33,3.
+    const c = positionConcentration(100, 50, { held: 0, total: 10000 }, 0.25)
+    expect(c.weight).toBeCloseTo(5000 / 15000, 10)
+    expect(c.maxUnits).toBe(33)
+    expect(c.weightAtMax).toBeCloseTo(3300 / 13300, 10)
+    expect(c.weightAtMax).toBeLessThanOrEqual(0.25)
+    expect(positionConcentration(100, 33, { held: 0, total: 10000 }, 0.25)).toBeNull()
+    // Cripto: el tope sale en fracción (4 decimales).
+    const f = positionConcentration(84000, 0.1, { held: 0, total: 20000 }, 0.25, { fractional: true })
+    expect(f.maxUnits).toBeCloseTo(0.0793, 10)
+    expect(positionConcentration(84000, 0.1, { held: 0, total: 20000 }, 0.25).maxUnits).toBe(0)
+    // Sin posiciones, sin precio o con límite 100 %: no hay aviso.
+    expect(positionConcentration(100, 50, { held: 0, total: 0 }, 0.25)).toBeNull()
+    expect(positionConcentration(0, 50, { held: 0, total: 10000 }, 0.25)).toBeNull()
+    expect(positionConcentration(100, 50, { held: 0, total: 10000 }, 1)).toBeNull()
   })
   it('errores de entrada', () => {
     expect(computeSizing({ capital: 0, riskPct: 2, entry: 100 }).error).toBe('no-capital')

@@ -66,7 +66,7 @@ export default {
   'rul.al.how': 'Checked when you open Investments, with the latest closes. One alert per asset and average, once a day.',
   'rul.al.ch.on': 'It also arrives as a notification on this device, except between 21:00 and 8:00.',
   'rul.al.ch.off': "It shows here, in Investments. To also get it as a notification on this device, turn it on in Settings › Investments.",
-  'rul.al.ch.noLicense': "It shows here, in Investments. Notifications on this device need an active Pro license.",
+  'rul.al.ch.noLicense': "It shows here, in Investments. Notifications on this device are part of Pro.",
   'rul.al.ch.unsupported': 'It shows here, in Investments. This browser does not allow notifications.',
   'rul.al.ch.demo': 'In the demo, the alert shows here and is not saved.',
 
