@@ -8,6 +8,7 @@ export default {
   'fl.tab.noticias': "Notícias e índices",
   'fl.sample': "Dados de exemplo · não são salvos",
   'fl.sampleData': 'Dados de exemplo: o mercado ao vivo não respondeu e estes preços não são reais.',
+  'fl.sampleShort': 'Dados de exemplo.',
   'fl.loading': 'Carregando…',
   'fl.retry': 'Tentar de novo',
   'fl.undo': 'Desfazer',

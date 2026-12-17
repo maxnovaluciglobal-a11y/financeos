@@ -12,7 +12,7 @@
 //   onDirtyChange(bool)  avisa si hay un monto escrito, en cada cambio del monto
 //                  (QuickAdd pregunta antes de descartarlo, UX-N9)
 //   allowSetAside  agrega "Apartar" junto a Gasto e Ingreso (F-1): mueve plata de
-//                  lo que te queda a una meta o a "Para invertir" (utils/setAside.js)
+//                  lo que te queda a una meta o al "Apartado para invertir" (utils/setAside.js)
 import { useState, useMemo, useEffect, useLayoutEffect, useRef, lazy, Suspense } from 'react'
 import SignalIcon from './icons/SignalIcon.jsx'
 import { Calendar, Check, ChevronDown, LayoutGrid, Mic, Pencil, Square } from 'lucide-react'
@@ -235,7 +235,7 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resetKey, startType, prefill])
 
-  // Apartar (F-1): destinos = metas sin completar + "Para invertir" (con
+  // Apartar (F-1): destinos = metas sin completar + "Apartado para invertir" (con
   // Inversiones encendido). Con uno solo, queda elegido.
   const destinations = useMemo(() => {
     const out = (Array.isArray(goals) ? goals : []).filter(goalAcceptsSetAside)
@@ -776,7 +776,7 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
             <div id="qa-voice-hint" className={css.voiceHint}>{t('qa.voice.privacy')}</div>
           </div>
         )}
-        {/* Apartar: a dónde va la plata (una meta o "Para invertir"), en vez de la categoría. */}
+        {/* Apartar: a dónde va la plata (una meta o "Apartado para invertir"), en vez de la categoría. */}
         {isAside ? (
           <div className={css.aside}>
             {destinations.length > 0 ? (

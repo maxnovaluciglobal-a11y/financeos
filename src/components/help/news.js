@@ -8,8 +8,8 @@
 // muestra donde la app no puede anunciar planes (app de tienda, NAT-1).
 // `web`: solo en la web (la app de tienda no recibe push web).
 // Hasta 15: al sumar las nuevas salen las más viejas (help.test.js).
-// La hoja "Novedades" de cada versión (WhatsNew.jsx, data/releaseNotes.js)
-// sigue aparte: esa sale una vez; esta lista se consulta cuando se quiere.
+// La hoja "Novedades" de cada versión (WhatsNew.jsx) se retiró el 17-dic-2026
+// (C-18): esta lista es el único lugar de las novedades.
 import { canShowProMarketing } from '../../native/storePolicy.js'
 import { isNativeApp } from '../../native/platform.js'
 

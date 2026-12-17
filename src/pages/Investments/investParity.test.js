@@ -148,8 +148,9 @@ describe('sin valores por defecto: stop y límite vacíos no rompen nada', () =>
     expect(rs.limit).toBeNull()
     expect(rs.top.overLimit).toBe(false)
     expect(positionConcentration(100, 10, { held: 0, total: 100 }, null)).toBeNull()
-    expect(computeSizing({ capital: 1000, entry: 10 }).error).toBe('no-stop')
-    expect(computeSizing({ capital: 1000, entry: 10, stop: 9, positions: { held: 0, total: 100 } }).concentration).toBeNull()
+    expect(computeSizing({ capital: 1000, riskPct: 1, entry: 10 }).error).toBe('no-stop')
+    expect(computeSizing({ capital: 1000, entry: 10, stop: 9 }).error).toBe('no-risk')
+    expect(computeSizing({ capital: 1000, riskPct: 1, entry: 10, stop: 9, positions: { held: 0, total: 100 } }).concentration).toBeNull()
     expect(planRisk({ k: 'trade', t: 'VOO', ccy: 'USD', entry: 100, stop: null, units: 2, cap: 1000, risk: 1 }, 1).noStop).toBe(true)
   })
 })
@@ -178,6 +179,28 @@ describe('un solo verbo para registrar una operación; la sub-pestaña se llama 
       expect(pf[l]['pf.tab.movimientos'], l).toBe(TAB[l])
       for (const k of ['pf.toast.seeMov', 'pf.trade.sub', 'pf.div.got.note']) expect(pf[l][k], `${l}:${k}`).toContain(TAB[l])
       expect(Object.values(pf[l]).join(' '), l).not.toMatch(/\bMovimientos\b|\bMovimentos\b|\bBewegungen\b|\bActivity\b/)
+    }
+  })
+})
+
+describe('ganancia por posición con el mismo vocabulario (17-dic-2026)', () => {
+  it('las filas y la ficha dicen "Ganancia", no "Resultado", en los 4 idiomas', async () => {
+    const inv = {}, asset = {}
+    for (const l of ['es', 'en', 'pt', 'de']) {
+      inv[l] = (await import(`./i18n/strings.${l}.js`)).default
+      asset[l] = (await import(`./asset/strings.${l}.js`)).default
+    }
+    for (const l of ['es', 'en', 'pt', 'de']) {
+      // La palabra de "Ganancia total" (Ganancia, Gain, Ganho, Gewinn), sin un tercer concepto.
+      const word = { es: 'ganancia', en: 'gain', pt: 'ganho', de: 'gewinn' }[l]
+      expect(inv[l]['invest.gain.total'].toLowerCase()).toContain(word)
+      for (const v of [inv[l]['invest.hoy.top.result'], inv[l]['invest.detail.pl'], asset[l]['asset.mine.pl']]) {
+        expect(v.toLowerCase(), `${l}: ${v}`).toContain(word)
+        expect(v, l).not.toMatch(/Resultado|Result\b|Ergebnis|Return/)
+      }
+      // Los −8 % que ya no se aplican no quedan como textos sueltos.
+      expect(Object.values(inv[l]).join(' ')).not.toMatch(/[−-]8 ?%/)
+      expect(Object.values(asset[l]).join(' ')).not.toMatch(/[−-]8 ?%/)
     }
   })
 })

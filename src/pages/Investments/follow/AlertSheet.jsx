@@ -77,8 +77,9 @@ export default function AlertSheet({ open, onClose, prev = null, symbol = '', lo
   else if (!price) hint = t('fl.sheet.hint.noPrice', { t: sym })
   else if (pct) hint = t('fl.sheet.hint.pct', { t: sym, pct: pctOrDash(quote.changePct, { signed: true }) })
   else hint = t(`fl.sheet.hint.${form.condition}`, { t: sym, px: pxOrPlain(price, ccy) })
-  // Demo sin respuesta de la API: el precio de referencia es de ejemplo.
-  if (price && quote?.sample) hint = `${hint} ${t('fl.sampleData')}`
+  // Demo sin respuesta de la API: el precio de referencia es de ejemplo. En el
+  // ejemplo eso es lo esperado: "Datos de ejemplo.", sin sonar a error (I-39).
+  if (price && quote?.sample) hint = `${hint} ${t('fl.sampleShort')}`
 
   const set = (k) => (e) => setForm(x => ({ ...x, [k]: e.target.value }))
   // Chips de tus activos: solo al crear, con el campo vacío.

@@ -43,7 +43,6 @@ describe('una hoja automática por sesión', () => {
 // de avisos locales de la app de tienda pasan por la misma regla.
 describe('todas las hojas automáticas reservan turno', () => {
   it.each([
-    ['components/WhatsNew.jsx', 'news'],
     ['components/help/useHelp.js', 'tour'],
     ['core/localAlerts/Host.jsx', 'local'],
     ['components/NpsPrompt.jsx', 'nps'],
@@ -54,9 +53,8 @@ describe('todas las hojas automáticas reservan turno', () => {
   ])('%s → %s', (file, kind) => {
     expect(src(file)).toContain(`claimAutoSheet('${kind}')`)
   })
-  it('Novedades no se marca como vista si no consiguió la sesión', () => {
-    const s = src('components/WhatsNew.jsx')
-    expect(s.indexOf("if (!claimAutoSheet('news')) return")).toBeGreaterThan(-1)
-    expect(s.indexOf("if (!claimAutoSheet('news')) return")).toBeLessThan(s.indexOf('save()\n      setNotes(show)'))
+  // C-18: la hoja de Novedades se retiró; las novedades viven en el Centro de ayuda.
+  it('Novedades ya no sale como hoja automática', () => {
+    expect(src('components/layout/Shell.jsx')).not.toMatch(/<WhatsNew|import\('\.\.\/WhatsNew\.jsx'\)/)
   })
 })

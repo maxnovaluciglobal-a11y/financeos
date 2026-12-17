@@ -22,9 +22,7 @@ import CategoryDonut from '../../components/charts/CategoryDonut.jsx'
 import { parseTransactionText } from '../../utils/smsParser.js'
 import { catLabel, catName, subLabel, expSubcatLabel, dateLocale, getCategoriesExpense, getCategoriesIncome, currentMonth, localDateStr, METHODS, methodLabel, currencySymbol, fmtSignedMoney, fmtMoney, fmtPct, monthYearLabel } from '../../utils/index.js'
 import { monthPlan, pendingTotals, toLocal } from '../../utils/recurring.js'
-import OccurrenceRow from '../../components/recurring/OccurrenceRow.jsx'
 import { useOccurrenceActions } from '../../components/recurring/useOccurrenceActions.js'
-import rs from '../../components/recurring/recurring.module.css'
 import { FormGroup, KPI, Alert, Empty, EmptyState, PageHeader } from '../../components/ui/index.jsx'
 import { ArrowLeftRight, CalendarDays, ChevronDown, Download, Ellipsis, Search, SlidersHorizontal, X } from 'lucide-react'
 import Sheet from '../../components/ui/Sheet.jsx'
@@ -491,6 +489,7 @@ export default function Movements({ setPage }) {
   const plan = useMemo(() => monthPlan(rules, activeMonth, { incomes, expenses, today: todayStr2 }), [rules, activeMonth, incomes, expenses, todayStr2])
   const fixedExp = useMemo(() => plan.filter(o => o.kind === 'expense'), [plan])
   const pendingFixed = pendingTotals(plan).expense
+  // El calendario (hoja del día) sigue confirmando y omitiendo ocurrencias.
   const { confirm, skip, unskip, live } = useOccurrenceActions()
 
   // Calendario (B3b + D4): lo real por día con el filtro de tipo y
@@ -870,35 +869,18 @@ export default function Movements({ setPage }) {
         onSave={updateExpense ? (e) => updateExpense(e) : undefined}
         onDelete={delExpense ? (e) => deleteWithUndo('expenses', e, t('common.deleted'), t('common.undo')) : undefined} />
 
-      <div style={{ marginTop:24 }}>
-      {/* Fijos del mes — suscripciones, cuotas y fijos manuales (reglas) */}
-      <div data-tour="mov-fixed" style={{ background: 'var(--box-bg)', boxShadow: 'var(--box-sh)', border: 0,
-        borderRadius:'var(--r)', overflow:'hidden' }}>
-        <div style={{ padding:'10px 14px', borderBottom:'.5px solid var(--brd)',
-          display:'flex', flexWrap:'wrap', alignItems:'center', justifyContent:'space-between', columnGap:8, rowGap:4 }}>
-          {/* Título neutro: el ámbar quedó para los avisos (ronda 3). */}
-          <div style={{ fontSize: 'var(--t-footnote)', fontWeight:600, color:'var(--tm)',
-            fontFamily: 'var(--sans)'}}>
-            {t('rec.mov.title', { n: fixedExp.length })}
-          </div>
-          {setPage && (
-            <button type="button" className="fos-link" style={{ fontSize:'var(--t-footnote)', whiteSpace:'nowrap' }} onClick={() => setPage('recurring')}>{t('rec.sheet.goList')}{'\u00A0→'}</button>
-          )}
+      {/* F-07 (revisión 17-dic-2026): la lista de pagos fijos vive solo en
+          Pagos fijos (y en la hoja del día del calendario). Acá, una línea con cuántos hay y el
+          enlace; lo pendiente ya lo dice el KPI "Pagos fijos por confirmar". */}
+      <div data-tour="mov-fixed" style={{ marginTop:24, background: 'var(--box-bg)', boxShadow: 'var(--box-sh)', border: 0,
+        borderRadius:'var(--r)', padding:'12px 14px',
+        display:'flex', flexWrap:'wrap', alignItems:'center', justifyContent:'space-between', columnGap:8, rowGap:4 }}>
+        <div style={{ fontSize: 'var(--t-subhead)', fontWeight:600, color:'var(--tx)', fontFamily: 'var(--sans)' }}>
+          {fixedExp.length === 0 ? t('rec.mov.empty') : t('rec.mov.title', { n: fixedExp.length })}
         </div>
-        {/* Sin caja con scroll propio (M6, 30-nov-2026): con letra grande los
-            460 px fijos dejaban ver ~2 filas y atrapaban el dedo. */}
-        <div style={{ padding:'0 14px' }}>
-          {fixedExp.length === 0 ? (
-            <Empty text={t('rec.mov.empty')} />
-          ) : (
-            <ul className={rs.rows}>
-              {/* B2 (16-dic): la sección ya se llama "Pagos fijos del mes". */}
-              {fixedExp.map(o => <OccurrenceRow key={o.key} occ={o} sym={sym} onConfirm={confirm} onSkip={skip} onUnskip={unskip} hideFixedTag />)}
-            </ul>
-          )}
-        </div>
-        <div role="status" aria-live="polite" className="sr-only">{live}</div>
-      </div>
+        {setPage && (
+          <button type="button" className="fos-link" style={{ fontSize:'var(--t-subhead)', whiteSpace:'nowrap' }} onClick={() => setPage('recurring')}>{t('rec.sheet.goList')}{'\u00A0→'}</button>
+        )}
       </div>
 
       {/* Disclaimer */}

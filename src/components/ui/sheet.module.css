@@ -54,3 +54,17 @@
 @media (prefers-reduced-motion: reduce) {
   .scrim, .closing .scrim, .desktop .sheet, .desktop.closing .sheet { animation: none; }
 }
+
+/* Una sola hoja a la vista (sheetStack.js, revisión integral 17-dic-2026): la
+   hoja tapada por otra se aparta con un fundido (animación y no transición:
+   Sheet.jsx fija la transición del transform en línea) y vuelve igual cuando
+   la de arriba se cierra. La hoja que abre encima no suma su velo. */
+.root[data-nested] > .scrim { background: transparent; }
+.root[data-covered="on"] > .sheet { animation: sheetCover var(--dur-surface-exit) var(--ease) forwards; pointer-events: none; }
+.root[data-covered="off"] > .sheet { animation: sheetUncover var(--dur-surface-enter) var(--ease) both; }
+@keyframes sheetCover { to { opacity: 0; visibility: hidden; } }
+@keyframes sheetUncover { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .root[data-covered="on"] > .sheet { animation: none; opacity: 0; visibility: hidden; }
+  .root[data-covered="off"] > .sheet { animation: none; }
+}

@@ -27,14 +27,18 @@ export function kpiLine({ overCount = 0, totalBudget = 0, income = 0, overStated
   return { over, coverage, tone }
 }
 
-// Línea de una categoría: con presupuesto "Gastado X de Y"; sin presupuesto
-// (gasto sin asignar) solo "Gastado X".
+// Línea de una categoría. F-19 (revisión 17-dic-2026): la pregunta es cuánto
+// queda, así que con presupuesto va primero "Quedan X" (o "Te pasaste por X")
+// y después "gastado X de Y"; sin presupuesto (gasto sin asignar) solo
+// "Gastado X".
 export function rowLine(row) {
   const spent = Math.max(0, Number(row?.spent) || 0)
   const limit = Math.max(0, Number(row?.limit) || 0)
-  return limit > 0
-    ? { key: 'budgets.p2.row.spentOf', spent, limit }
-    : { key: 'budgets.p2.row.spent', spent }
+  if (!(limit > 0)) return { key: 'budgets.p2.row.spent', spent }
+  const left = Math.round((limit - spent) * 100) / 100
+  return left < 0
+    ? { key: 'budgets.p2.row.overBy', spent, limit, left: -left }
+    : { key: 'budgets.p2.row.leftOf', spent, limit, left }
 }
 
 // Detalle de la categoría (hoja): Restante o Excedido, y el arrastre del mes

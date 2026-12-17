@@ -42,7 +42,9 @@ export const NOTE_MAX = 500
 export const RULE_KEY = 'invest_risk_rule'
 // limit: null = sin límite por posición elegido (17-dic-2026: no hay 25 % por
 // defecto; lo que la persona ya guardó se respeta tal cual).
-export const RULE_DEFAULTS = { risk: 1, limit: null }
+// risk: null = riesgo por operación sin elegir (17-dic-2026: antes 1 % por
+// defecto; igual que stop y límite, lo elige la persona). Lo guardado se respeta.
+export const RULE_DEFAULTS = { risk: null, limit: null }
 // Clave de F0 (antes del 20-nov-2026): se lee si la nueva todavía no existe.
 export const LEGACY_RULE_KEY = 'invest_rule'
 export const TARGETS_KEY = 'invest_targets'
@@ -159,11 +161,12 @@ export function newOperationUid(cryptoImpl = globalThis.crypto) {
 }
 
 // Regla de riesgo (Ajustes de Invest): riesgo por operación de 0,1 % a 10 % y
-// límite de concentración de 5 % a 100 % (o ninguno). Lo inválido vuelve al valor por defecto.
+// límite de concentración de 5 % a 100 % (o ninguno). Lo inválido o vacío
+// queda sin elegir (null).
 export function readRiskRule(user) {
   const md = user?.user_metadata || {}
   const r = md[RULE_KEY] || md[LEGACY_RULE_KEY] || {}
-  const risk = Number(r.risk), limit = r.limit == null || r.limit === '' ? NaN : Number(r.limit)
+  const risk = r.risk == null || r.risk === '' ? NaN : Number(r.risk), limit = r.limit == null || r.limit === '' ? NaN : Number(r.limit)
   return {
     risk: risk >= 0.1 && risk <= 10 ? risk : RULE_DEFAULTS.risk,
     limit: limit >= 5 && limit <= 100 ? limit : RULE_DEFAULTS.limit,
@@ -171,11 +174,13 @@ export function readRiskRule(user) {
 }
 export function validateRiskRule({ risk, limit } = {}) {
   const fields = {}
-  const r = toNum(risk)
+  // Riesgo opcional (17-dic-2026): vacío = sin elegir (null); escrito, de 0,1 % a 10 %.
+  const noRisk = risk == null || String(risk).trim() === ''
+  const r = noRisk ? null : toNum(risk)
   // Límite opcional: vacío = sin límite (null); escrito, de 5 % a 100 %.
   const noLimit = limit == null || String(limit).trim() === ''
   const l = noLimit ? null : toNum(limit)
-  if (!(r >= 0.1 && r <= 10)) fields.risk = 'risk_range'
+  if (!noRisk && !(r >= 0.1 && r <= 10)) fields.risk = 'risk_range'
   if (!noLimit && !(l >= 5 && l <= 100)) fields.limit = 'limit_range'
   return Object.keys(fields).length ? { ok: false, error: 'invalid', fields } : { ok: true, value: { risk: r, limit: l } }
 }

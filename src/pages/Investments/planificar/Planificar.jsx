@@ -131,7 +131,9 @@ export function RuleCard({ t, fmt, rule, capital, view, demo, onSaveRule, onSave
   const [capErr, setCapErr] = useState(null)
   const pct = (v) => fmt.pct(v / 100, { decimals: ruleDecimals(v) })
 
-  function start() { setF({ risk: String(rule.risk), limit: rule.limit != null ? String(rule.limit) : '' }); setErrs({}); setMsg(null); setOpen(true) }
+  // Riesgo sin elegir (17-dic-2026): el campo empieza vacío, sin 1 % supuesto.
+  const hasRisk = rule.risk > 0
+  function start() { setF({ risk: hasRisk ? String(rule.risk) : '', limit: rule.limit != null ? String(rule.limit) : '' }); setErrs({}); setMsg(null); setOpen(true) }
   async function save(e) {
     e.preventDefault()
     const v = validateRiskRule({ risk: f.risk, limit: full ? f.limit : rule.limit })
@@ -156,15 +158,15 @@ export function RuleCard({ t, fmt, rule, capital, view, demo, onSaveRule, onSave
     <section className={flat ? `${s.card} ${s.inner}` : s.card} aria-labelledby="plan-rule-title">
       <div className={s.between}>
         <H id="plan-rule-title" className={s.title}>{t('plan.rule.title')}</H>
-        {!open && <button type="button" className={s.link} onClick={start}>{t('plan.rule.edit')}</button>}
+        {!open && <button type="button" className={s.link} onClick={start}>{t(hasRisk ? 'plan.rule.edit' : 'plan.rule.choose')}</button>}
       </div>
-      {!open && <p className={s.lead}>{full ? t('plan.rule.lineFull', { pct: pct(rule.risk), limit: rule.limit != null ? pct(rule.limit) : t('plan.rule.limitNone') }) : t('plan.rule.line', { pct: pct(rule.risk) })}</p>}
+      {!open && <p className={s.lead}>{full ? t('plan.rule.lineFull', { pct: hasRisk ? pct(rule.risk) : t('plan.rule.limitNone'), limit: rule.limit != null ? pct(rule.limit) : t('plan.rule.limitNone') }) : hasRisk ? t('plan.rule.line', { pct: pct(rule.risk) }) : t('plan.rule.lineNone')}</p>}
       {open && (
         <form className={s.wrap} onSubmit={save} noValidate>
           <div className={s.grid}>
             <label className={s.field}>
               <span className={s.fieldLabel}>{t('plan.rule.risk')}</span>
-              <input className={s.input} value={f.risk} onChange={e => { setF({ ...f, risk: e.target.value }); setErrs({}) }} inputMode="decimal" autoComplete="off" aria-invalid={!!errs.risk || undefined} aria-describedby="plan-rule-risk-help" />
+              <input className={s.input} value={f.risk} onChange={e => { setF({ ...f, risk: e.target.value }); setErrs({}) }} inputMode="decimal" autoComplete="off" placeholder={t('plan.rule.riskPh')} aria-invalid={!!errs.risk || undefined} aria-describedby="plan-rule-risk-help" />
               <span id="plan-rule-risk-help" className={s.help}>{t('plan.rule.riskHelp')}</span>
               {errs.risk && <span className={s.error}>{t(`plan.rule.err.${errs.risk}`)}</span>}
             </label>

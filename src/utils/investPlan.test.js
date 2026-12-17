@@ -34,8 +34,9 @@ describe('computeSizing (igual que Invest)', () => {
     expect(r.stopIsEstimate).toBe(false)
     expect(r.units).toBe(25)
   })
-  it('sin la regla explícita usa 1 % (valor por defecto prudente)', () => {
-    expect(computeSizing({ capital: 10000, entry: 100, stop: 90 }).riskBudget).toBeCloseTo(100)
+  it('sin regla explícita no hay cálculo: ya no se supone 1 % (17-dic-2026)', () => {
+    expect(computeSizing({ capital: 10000, entry: 100, stop: 90 })).toEqual({ error: 'no-risk' })
+    expect(computeSizing({ capital: 10000, riskPct: 1, entry: 100, stop: 90 }).riskBudget).toBeCloseTo(100)
   })
   it('no alcanza para una unidad entera', () => {
     const r = computeSizing({ capital: 1000, riskPct: 1, entry: 500, stop: 480 })
@@ -79,6 +80,11 @@ describe('computeSizing (igual que Invest)', () => {
     expect(computeSizing({ capital: 1000, riskPct: 2, entry: 0 }).error).toBe('no-entry')
     expect(computeSizing({ capital: 1000, riskPct: 2, entry: 100, stop: 100 }).error).toBe('stop-not-below-price')
     expect(computeSizing({ capital: 1000, riskPct: 0, entry: 100 }).error).toBe('no-risk')
+    // Sin riesgo elegido no se supone 1 % (17-dic-2026).
+    expect(computeSizing({ capital: 1000, entry: 100, stop: 90 }).error).toBe('no-risk')
+    expect(computeSizing({ capital: 1000, riskPct: null, entry: 100, stop: 90 }).error).toBe('no-risk')
+    expect(computeSizing({ capital: 1000, riskPct: '', entry: 100, stop: 90 }).error).toBe('no-risk')
+    expect(sizeInUsd({ entry: 100, stop: 90, fx: 1, capital: 1000, riskPct: null, ticker: 'VOO' }).error).toBe('no-risk')
   })
   it('rMultiples: Stop, +1R, +2R, +3R', () => {
     const t = rMultiples(234.12, 222, 16)

@@ -7,6 +7,7 @@ export default {
   'fl.tab.noticias': "News and indexes",
   'fl.sample': "Sample data · not saved",
   'fl.sampleData': 'Sample data: live market data did not respond and these prices are not real.',
+  'fl.sampleShort': 'Sample data.',
   'fl.loading': 'Loading…',
   'fl.retry': 'Try again',
   'fl.undo': 'Undo',

@@ -77,7 +77,7 @@ export const DEMO_EXPENSES = [
   // Mes actual — Deseos
   { id: d('e8'),  date: day(M0,  4), description: 'Streaming de video',                      amount:   47_900, category: 'Entretención', method: 'Crédito',       type: 'Deseo',     recurrence: 'Mensual', notes: '' },
   { id: d('e9'),  date: day(M0,  4), description: 'Música en streaming',                      amount:   16_900, category: 'Entretención', method: 'Crédito',       type: 'Deseo',     recurrence: 'Mensual', notes: '' },
-  { id: d('e10'), date: day(M0,  8), description: 'Suite de diseño',         amount:   62_000, category: 'Educación',       method: 'Crédito',       type: 'Deseo',     recurrence: 'Mensual', notes: 'Herramienta de trabajo' },
+  { id: d('e10'), date: day(M0, 10), description: 'Suite de diseño',         amount:   62_000, category: 'Tecnología',      method: 'Crédito',       type: 'Necesidad', recurrence: 'Mensual', notes: 'Herramienta de trabajo' },
   { id: d('e11'), date: day(M0, 10), description: 'Almuerzo cliente — Zona Rosa',  amount:   82_000, category: 'Alimentación',    method: 'Crédito',       type: 'Deseo',     recurrence: 'Único',   notes: 'Reunión de negocio' },
   { id: d('e12'), date: day(M0, 13), description: 'Ropa — descuento 40%',         amount:  210_000, category: 'Ropa',            method: 'Crédito',       type: 'Deseo',     recurrence: 'Único',   notes: 'Outlet del centro comercial' },
   { id: d('e13'), date: day(M0, 15), description: 'Salida con amigas',            amount:  120_000, category: 'Entretención', method: 'Débito',        type: 'Deseo',     recurrence: 'Único',   notes: '' },
@@ -88,7 +88,7 @@ export const DEMO_EXPENSES = [
   { id: d('e17'), date: day(M1,  4), description: 'Música en streaming',                      amount:   16_900, category: 'Entretención', method: 'Crédito',       type: 'Deseo',     recurrence: 'Mensual', notes: '' },
   { id: d('e18'), date: day(M1,  5), description: 'Mercado + domicilios',         amount:  420_000, category: 'Alimentación',    method: 'Débito',        type: 'Necesidad', recurrence: 'Único',   notes: '' },
   { id: d('e19'), date: day(M1,  7), description: 'Internet hogar',               amount:   79_000, category: 'Servicios',       method: 'Débito',        type: 'Necesidad', recurrence: 'Mensual', notes: '' },
-  { id: d('e20'), date: day(M1, 10), description: 'Suite de diseño',         amount:   62_000, category: 'Educación',       method: 'Crédito',       type: 'Deseo',     recurrence: 'Mensual', notes: '' },
+  { id: d('e20'), date: day(M1, 10), description: 'Suite de diseño',         amount:   62_000, category: 'Tecnología',      method: 'Crédito',       type: 'Necesidad', recurrence: 'Mensual', notes: '' },
   { id: d('e21'), date: day(M1, 12), description: 'Recarga de transporte público',         amount:   52_000, category: 'Transporte',      method: 'Débito',        type: 'Necesidad', recurrence: 'Mensual', notes: '' },
   { id: d('e22'), date: day(M1, 18), description: 'Concierto + cena',             amount:  185_000, category: 'Entretención', method: 'Débito',        type: 'Deseo',     recurrence: 'Único',   notes: '' },
   { id: d('e23'), date: day(M1, 25), description: 'Ropa trabajo',                 amount:  145_000, category: 'Ropa',            method: 'Crédito',       type: 'Deseo',     recurrence: 'Único',   notes: '' },
@@ -99,7 +99,7 @@ export const DEMO_EXPENSES = [
   { id: d('e27'), date: day(M2,  4), description: 'Música en streaming',                      amount:   16_900, category: 'Entretención', method: 'Crédito',       type: 'Deseo',     recurrence: 'Mensual', notes: '' },
   { id: d('e28'), date: day(M2,  6), description: 'Mercado del mes',              amount:  395_000, category: 'Alimentación',    method: 'Débito',        type: 'Necesidad', recurrence: 'Único',   notes: '' },
   { id: d('e29'), date: day(M2,  7), description: 'Internet hogar',               amount:   79_000, category: 'Servicios',       method: 'Débito',        type: 'Necesidad', recurrence: 'Mensual', notes: '' },
-  { id: d('e30'), date: day(M2, 10), description: 'Suite de diseño',         amount:   62_000, category: 'Educación',       method: 'Crédito',       type: 'Deseo',     recurrence: 'Mensual', notes: '' },
+  { id: d('e30'), date: day(M2, 10), description: 'Suite de diseño',         amount:   62_000, category: 'Tecnología',      method: 'Crédito',       type: 'Necesidad', recurrence: 'Mensual', notes: '' },
   { id: d('e31'), date: day(M2, 15), description: 'Recarga de transporte público',         amount:   52_000, category: 'Transporte',      method: 'Débito',        type: 'Necesidad', recurrence: 'Mensual', notes: '' },
   { id: d('e32'), date: day(M2, 22), description: 'Médico particular',            amount:   95_000, category: 'Salud',           method: 'Débito',        type: 'Necesidad', recurrence: 'Único',   notes: 'Consulta dermatología' },
   // Hace 3 meses
@@ -109,7 +109,7 @@ export const DEMO_EXPENSES = [
   { id: d('e36'), date: day(M3,  4), description: 'Música en streaming',                      amount:   16_900, category: 'Entretención', method: 'Crédito',       type: 'Deseo',     recurrence: 'Mensual', notes: '' },
   { id: d('e37'), date: day(M3,  5), description: 'Mercado del mes',              amount:  368_000, category: 'Alimentación',    method: 'Débito',        type: 'Necesidad', recurrence: 'Único',   notes: '' },
   { id: d('e38'), date: day(M3,  7), description: 'Internet hogar',               amount:   79_000, category: 'Servicios',       method: 'Débito',        type: 'Necesidad', recurrence: 'Mensual', notes: '' },
-  { id: d('e39'), date: day(M3, 10), description: 'Suite de diseño',         amount:   62_000, category: 'Educación',       method: 'Crédito',       type: 'Deseo',     recurrence: 'Mensual', notes: '' },
+  { id: d('e39'), date: day(M3, 10), description: 'Suite de diseño',         amount:   62_000, category: 'Tecnología',      method: 'Crédito',       type: 'Necesidad', recurrence: 'Mensual', notes: '' },
   { id: d('e40'), date: day(M3, 14), description: 'Recarga de transporte público',         amount:   52_000, category: 'Transporte',      method: 'Débito',        type: 'Necesidad', recurrence: 'Mensual', notes: '' },
   { id: d('e41'), date: day(M3, 20), description: 'Ropa temporada',               amount:  230_000, category: 'Ropa',            method: 'Crédito',       type: 'Deseo',     recurrence: 'Único',   notes: '' },
   // Hace 4 meses
@@ -119,7 +119,7 @@ export const DEMO_EXPENSES = [
   { id: d('e45'), date: day(M4,  4), description: 'Música en streaming',                      amount:   16_900, category: 'Entretención', method: 'Crédito',       type: 'Deseo',     recurrence: 'Mensual', notes: '' },
   { id: d('e46'), date: day(M4,  5), description: 'Mercado del mes',              amount:  355_000, category: 'Alimentación',    method: 'Débito',        type: 'Necesidad', recurrence: 'Único',   notes: '' },
   { id: d('e47'), date: day(M4,  7), description: 'Internet hogar',               amount:   79_000, category: 'Servicios',       method: 'Débito',        type: 'Necesidad', recurrence: 'Mensual', notes: '' },
-  { id: d('e48'), date: day(M4, 10), description: 'Suite de diseño',         amount:   62_000, category: 'Educación',       method: 'Crédito',       type: 'Deseo',     recurrence: 'Mensual', notes: '' },
+  { id: d('e48'), date: day(M4, 10), description: 'Suite de diseño',         amount:   62_000, category: 'Tecnología',      method: 'Crédito',       type: 'Necesidad', recurrence: 'Mensual', notes: '' },
   { id: d('e49'), date: day(M4, 14), description: 'Recarga de transporte público',         amount:   52_000, category: 'Transporte',      method: 'Débito',        type: 'Necesidad', recurrence: 'Mensual', notes: '' },
   // Hace 5 meses
   { id: d('e50'), date: day(M5,  1), description: 'Alquiler apartamento',         amount:  950_000, category: 'Vivienda',        method: 'Transferencia', type: 'Necesidad', recurrence: 'Mensual', notes: '' },
@@ -128,7 +128,7 @@ export const DEMO_EXPENSES = [
   { id: d('e53'), date: day(M5,  4), description: 'Música en streaming',                      amount:   16_900, category: 'Entretención', method: 'Crédito',       type: 'Deseo',     recurrence: 'Mensual', notes: '' },
   { id: d('e54'), date: day(M5,  5), description: 'Mercado del mes',              amount:  342_000, category: 'Alimentación',    method: 'Débito',        type: 'Necesidad', recurrence: 'Único',   notes: '' },
   { id: d('e55'), date: day(M5,  7), description: 'Internet hogar',               amount:   79_000, category: 'Servicios',       method: 'Débito',        type: 'Necesidad', recurrence: 'Mensual', notes: '' },
-  { id: d('e56'), date: day(M5, 10), description: 'Suite de diseño',         amount:   62_000, category: 'Educación',       method: 'Crédito',       type: 'Deseo',     recurrence: 'Mensual', notes: '' },
+  { id: d('e56'), date: day(M5, 10), description: 'Suite de diseño',         amount:   62_000, category: 'Tecnología',      method: 'Crédito',       type: 'Necesidad', recurrence: 'Mensual', notes: '' },
   { id: d('e57'), date: day(M5, 14), description: 'Recarga de transporte público',         amount:   52_000, category: 'Transporte',      method: 'Débito',        type: 'Necesidad', recurrence: 'Mensual', notes: '' },
   { id: d('e58'), date: day(M5, 20), description: 'Vacuna + cita médica',         amount:   85_000, category: 'Salud',           method: 'Débito',        type: 'Necesidad', recurrence: 'Único',   notes: '' },
 ]
@@ -142,7 +142,7 @@ export const DEMO_BUDGETS = [
   { id: d('b4'), category: 'Entretención', limit:  120_000 },  // gasto real: $187k → 156%
   { id: d('b5'), category: 'Salud',           limit:   80_000 },
   { id: d('b6'), category: 'Servicios',       limit:  280_000 },
-  { id: d('b7'), category: 'Educación',       limit:  100_000 },
+  { id: d('b7'), category: 'Tecnología',      limit:  100_000 },
 ]
 
 // ── DEUDAS ────────────────────────────────────────────────────────────────────

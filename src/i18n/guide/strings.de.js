@@ -31,7 +31,7 @@ export default {
     'steps.fixed.cta': "Feste Zahlungen hinzufügen",
     'steps.alerts.title': "Benachrichtigungen aktivieren",
     'steps.alerts.desc': "Hinweise zu Ihren Budgets, festen Zahlungen und Ihrer Testphase. Beträge können Sie in den Einstellungen ausblenden.",
-    'steps.alerts.descStarter': "Eine Erinnerung, wenn Sie die App zwei Wochen lang nicht geöffnet haben. Ihre Beträge sind nie enthalten.",
+    'steps.alerts.descStarter': "Eine Erinnerung, wenn Sie die App länger als zwei Wochen nicht geöffnet haben. Ihre Beträge sind nie enthalten.",
     'steps.alerts.cta': "Beispiele ansehen",
     'steps.alerts.localDesc': "Einen Tag vor einer festen Zahlung und wenn ein Budget 90 % erreicht. Auf diesem Telefon berechnet, ohne Server.",
     'steps.alerts.localDenied': "Mitteilungen sind in den Telefoneinstellungen blockiert. Erlauben Sie dort Mitteilungen für moyiq, um sie zu erhalten.",

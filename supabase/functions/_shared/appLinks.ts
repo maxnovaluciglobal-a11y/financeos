@@ -8,9 +8,9 @@
 export const APP_URL = "https://app.moyiq.app/app/";
 
 // "delete-account" (C-22): enlace público de borrado de cuenta que piden las tiendas.
-// "plan" (26-nov-2026): Ajustes, donde está "Suscripción y plan" (aviso de los
-// 10 días de la prueba de Pro sin tarjeta: elegir un plan). "upgrade" abre Modo
-// Asesor, que para quien ya es Pro (en prueba) no muestra los planes.
+// "plan" (26-nov-2026) y "upgrade": Ajustes › "Suscripción y plan" (aviso de los
+// 10 días de la prueba de Pro sin tarjeta: elegir un plan). Desde el 17-dic-2026
+// (C-19) la app abre esa subpantalla directo; antes "upgrade" abría Modo Asesor.
 export const APP_DESTINATIONS = ["import", "dashboard", "upgrade", "signup", "delete-account", "plan"] as const;
 
 export type AppDestination = typeof APP_DESTINATIONS[number];

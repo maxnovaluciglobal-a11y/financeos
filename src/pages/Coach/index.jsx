@@ -17,12 +17,13 @@ import { fmtPct, fmtDecimal, currentMonth, localDateStr } from '../../utils/inde
 import { monthPlan } from '../../utils/recurring.js'
 import { PageHeader } from '../../components/ui/index.jsx'
 import { monthLabel } from '../shared/constants.js'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, CheckCircle2, Circle } from 'lucide-react'
 import { navigateTo } from '../../components/quickAddBus.js'
 import { signalLink } from './signalLinks.js'
 import HowCalc from './HowCalc.jsx'
 import LegalNote from '../../components/legal/LegalNote.jsx'
 import c from './coach.module.css'
+import { savingRateText } from '../../utils/monthLeft.js'
 
 // ── ICONO POR SEVERIDAD ────────────────────────────────────────────────────
 // Íconos por severidad (T17): antes glifos ◈ ⚠ ⊗; ahora el mismo vocabulario de
@@ -63,35 +64,6 @@ function SignalCard({ signal }) {
           <ChevronRight size={14} strokeWidth={2} aria-hidden="true" />
         </button>
       )}
-    </div>
-  )
-}
-
-// ── RESUMEN DE CATEGORÍA ───────────────────────────────────────────────────
-function CategorySummary({ signals }) {
-  const cats = {}
-  signals.forEach(s => {
-    if (!cats[s.category]) cats[s.category] = { info: 0, attention: 0, warning: 0 }
-    cats[s.category][s.severity]++
-  })
-
-  return (
-    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 20 }}>
-      {Object.entries(cats).map(([cat, counts]) => {
-        const dominant = counts.warning > 0 ? 'warning' : counts.attention > 0 ? 'attention' : 'info'
-        const color = COACH_CONFIG.severityColors[dominant]
-        return (
-          <div key={cat} style={{
-            padding: '5px 11px', borderRadius: 'var(--rs)', fontSize: 'var(--t-footnote)',
-            background: 'var(--fill)', border: 0,
-            color: 'var(--tm)', fontFamily: 'var(--sans)',
-            display: 'flex', alignItems: 'center', gap: 5,
-          }}>
-            <SignalIcon kind={SEV_ICON[dominant]} size={12} color={color} />
-            {cat}
-          </div>
-        )
-      })}
     </div>
   )
 }
@@ -191,7 +163,7 @@ export default function Coach() {
         <div>
           <KpiBar
             label={t('coach.kpi.savingRate')}
-            value={fmtP(metrics.savingsRate)}
+            value={savingRateText(metrics.savingsRate, fmtPct, t)}
             pct={Math.max(0, metrics.savingsRate)}
             level={savingsRateLevel(metrics.savingsRate, metrics.savingsTarget)}
           />
@@ -251,8 +223,8 @@ export default function Coach() {
         </div>
       )}
 
-      {/* Categorías activas */}
-      {signals.length > 0 && <CategorySummary signals={signals} />}
+      {/* F-26 (17-dic-2026): sin la fila de chips por categoría; cada tarjeta ya
+          dice su categoría y con pocas tarjetas el filtro sobraba. */}
 
       {/* Señales por prioridad */}
       {signals.length === 0 ? (
@@ -310,7 +282,7 @@ export default function Coach() {
             </div>
             {items.map((it, i) => (
               <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 0', borderBottom: i < items.length - 1 ? '.5px solid var(--brd)' : 'none' }}>
-                <span style={{ fontSize: 'var(--t-subhead)', color: it.done ? 'var(--accent)' : 'var(--brd2)', flexShrink: 0 }}>{it.done ? '✓' : '○'}</span>
+                <span style={{ display: 'inline-flex', color: it.done ? 'var(--accent)' : 'var(--th)', flexShrink: 0 }}>{it.done ? <CheckCircle2 size={16} strokeWidth={2} aria-hidden="true" /> : <Circle size={16} strokeWidth={1.7} aria-hidden="true" />}</span>
                 <span style={{ fontSize: 'var(--t-footnote)', color: it.done ? 'var(--tx)' : 'var(--th)' }}>{it.label}</span>
               </div>
             ))}

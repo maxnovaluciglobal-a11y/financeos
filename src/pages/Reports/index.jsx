@@ -32,9 +32,10 @@ import { canShowWebCheckout } from '../../native/storePolicy.js'
 import { sumAmounts, roundCents, savingGoal, meetsSavingGoal } from '../../utils/monthFigures.js'
 import { monthPlan } from '../../utils/recurring.js'
 import { reportOverBudget, reportFlow, spendingPlanRows } from './reportsModel.js'
-import { monthLeft, monthSavingRate } from '../../utils/monthLeft.js'
+import { monthLeft, monthSavingRate, savingRateText } from '../../utils/monthLeft.js'
 import { saveBlob } from '../../native/saveFile.js'
 import { wantsShareOfIncome, WANTS } from '../../core/finance/policy.js'
+import { openQuickAdd } from '../../components/quickAddBus.js'
 
 export default function Reports({ setPage }) {
   const { t, lang } = useT()
@@ -196,7 +197,7 @@ export default function Reports({ setPage }) {
       </div>
       <div className="kpi-row" data-tour="rep-kpis">
         <KPI label={t('reports.kpi.balance')}  value={m(fmtSignedMoney(balance,sym))} color={balance>=0?'green':'red'} alert={balance<0 ? t('ui.state.overdrawn') : undefined} sub={(month.pendingFixed + month.setAside > 0) ? t('reports.kpi.afterFixed', { v: m(fmtSignedMoney(freeFlow,sym)) }) : t('reports.kpi.incMinusExp')} />
-        <KPI label={t('reports.kpi.savingRate')}   value={fmtPct(savingRate)} color={atGoal?'green':savingRate>=0?'amber':'red'} sub={t('reports.kpi.goal', { pct: fmtPct(goal, { decimals: 0 }) })} />
+        <KPI label={t('reports.kpi.savingRate')}   value={savingRateText(savingRate, fmtPct, t)} color={atGoal?'green':savingRate>=0?'amber':'red'} sub={t('reports.kpi.goal', { pct: fmtPct(goal, { decimals: 0 }) })} />
         <KPI label={t('reports.kpi.income')}      value={fmtMoney(totalIncome,sym)} />
         <KPI label={t('reports.kpi.subs')} value={fmtMoney(totalSubs,sym)} sub={t('reports.kpi.subsSub')} />
         <KPI label={t('reports.kpi.expenses')}        value={fmtMoney(totalExpense,sym)} />
@@ -214,7 +215,7 @@ export default function Reports({ setPage }) {
           <CardHeader title={t('reports.rule.title')} />
           {/* La regla, plegada (texto-ux P3): cada fila ya dice su máximo. */}
           <NoteFold label={t('reports.rule.how')} testId="reports-rule-how"><p>{t('reports.rule.sub')}</p></NoteFold>
-          {totalIncome === 0 ? <Empty text={t('reports.rule.empty')} cta={setPage ? t('empty.importCta') : undefined} onCta={() => setPage?.('import')} /> : (() => {
+          {totalIncome === 0 ? <Empty text={t('reports.rule.empty')} cta={t('empty.incomeCta')} onCta={() => openQuickAdd('income')} /> : (() => {
             // D1: plan de gasto consciente, la misma cuenta que el PDF (reportsModel.js).
             // QA I7: suma 100 % (las cuotas de deuda cuentan cuando se pagan, como gasto).
             const COLOR = { payFirst: 'var(--blu)', fixed: 'var(--grn)', guiltFree: 'var(--amb)' }
@@ -330,8 +331,8 @@ export default function Reports({ setPage }) {
           {totalIncome===0
             ? <Alert type="info">{t('reports.reco.empty')}</Alert>
             : atGoal
-              ? <Alert type="ok">{t('reports.reco.aboveGoal', { rate: fmtPct(savingRate), goal: fmtPctPoints(goalPts) })}</Alert>
-              : <Alert type="warn">{balance<0 ? t('reports.reco.belowGoal.reduce', { rate: fmtPct(savingRate), goal: fmtPctPoints(goalPts), v: fmtMoney(-balance+totalIncome*goal,sym) }) : t('reports.reco.belowGoal.save', { rate: fmtPct(savingRate), goal: fmtPctPoints(goalPts), v: fmtMoney(neededToSave,sym) })}</Alert>
+              ? <Alert type="ok">{t('reports.reco.aboveGoal', { rate: savingRateText(savingRate, fmtPct, t), goal: fmtPctPoints(goalPts) })}</Alert>
+              : <Alert type="warn">{balance<0 ? t('reports.reco.belowGoal.reduce', { rate: savingRateText(savingRate, fmtPct, t), goal: fmtPctPoints(goalPts), v: fmtMoney(-balance+totalIncome*goal,sym) }) : t('reports.reco.belowGoal.save', { rate: fmtPct(savingRate), goal: fmtPctPoints(goalPts), v: fmtMoney(neededToSave,sym) })}</Alert>
           }
           {overBudget.length>0
             ? <Alert type="danger">{t('reports.reco.overBudget', { cats: overBudget.map(b=>catName(b.category, lang)).join(', ') })}</Alert>

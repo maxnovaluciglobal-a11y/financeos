@@ -150,6 +150,17 @@ describe('tarjeta de crédito', () => {
     expect(cardSummary({ ...card, balance: 1200 }, { today }).overLimit).toBe(true)
     expect(cardSummary({ ...card, statementAmount: '' }, { today }).statement).toBeNull()
   })
+  it('sin cuota en Pagos fijos no se marca vencida: se rotula según el estado de cuenta (17-dic-2026)', () => {
+    // Fecha de pago pasada, facturado anotado, sin regla en el plan.
+    const s = cardSummary(card, { today, plan: [] })
+    expect(s.status).toBe('statement')
+    expect(s.dueDate).toBe('2026-11-15')
+    expect(cardsTotals([s]).overdue).toBe(0)
+    // Sin facturado tampoco hay nada que decir de una fecha pasada.
+    expect(cardSummary({ ...card, statementAmount: 0 }, { today, plan: [] }).status).toBe('none')
+    // Fecha futura: sigue siendo "Pago el …".
+    expect(cardSummary(card, { today: '2026-11-10', plan: [] })).toMatchObject({ status: 'due', daysToDue: 5 })
+  })
   it('saldada no está vencida', () => {
     expect(cardSummary({ ...card, balance: 0 }, { today }).status).toBe('none')
   })

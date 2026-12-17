@@ -15,8 +15,8 @@ export default {
   'rul.list': 'Seus ativos diante da sua regra',
 
   'rul.st.meets': "Na média ou abaixo",
-  'rul.st.near': 'Perto',
-  'rul.st.far': 'Longe',
+  'rul.st.near': "Pouco acima da média",
+  'rul.st.far': "Acima das médias",
   'rul.st.none': 'Sem leitura',
   'rul.st.loading': 'Lendo',
 

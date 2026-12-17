@@ -47,3 +47,17 @@ export function regionDefaults(input) {
   if (language !== 'es') return { language, country: 'OTHER', currency: suggestedCurrency('OTHER') }
   return { language }
 }
+
+// País inicial del onboarding (C-23, 17-dic-2026). Antes, sin región en el
+// navegador ('es', 'es-419') se preseleccionaba Chile, el default de la app.
+// Ahora: lo que ya respondió en este onboarding; si no, el país guardado solo
+// si la persona ya usa la app (terminó un onboarding o tiene movimientos: lo
+// rehace desde Ajustes › Avanzado) o el navegador trae una región que la
+// app conoce ('es-MX' → MX, 'en-GB' → OTHER). Si no se sabe, null: no se marca
+// ninguno hasta que la persona elija.
+export function initialOnboardingCountry({ saved, settings = {}, locales, hasData = false } = {}) {
+  if (saved) return saved
+  if ((settings.onboardingDone || hasData) && settings.country) return settings.country
+  const guess = regionDefaults(locales).country
+  return guess || null
+}

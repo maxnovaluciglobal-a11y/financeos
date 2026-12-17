@@ -19,6 +19,7 @@ import { useKeyboardOpen } from '../../hooks/useKeyboardOpen.js'
 import { NAV, ALL_ITEMS, pageLabel, showProChip, navItemVisible } from './navConfig.js'
 import TabBar, { AddFab } from './TabBar.jsx'
 import { runViewTransition } from './viewTransition.js'
+import { installReducedMotionScroll, scrollBehavior } from './reducedMotion.js'
 import { chromeFor, SUB_BACK_EVENT } from './pageStack.js'
 import { useEdgeSwipeBack } from '../../hooks/useEdgeSwipeBack.js'
 import { QUICK_ADD_EVENT, NAVIGATE_EVENT } from '../quickAddBus.js'
@@ -29,7 +30,8 @@ const HelpHost = lazy(() => import('../help/HelpHost.jsx'))
 import UpdateNotice from '../UpdateNotice.jsx'
 // V4: piezas ocasionales fuera del JS inicial.
 const PushAsk = lazy(() => import('../PushAsk.jsx'))
-const WhatsNew = lazy(() => import('../WhatsNew.jsx'))
+// C-18 (17-dic-2026): la hoja «Novedades» (WhatsNew) se retiró: las novedades
+// viven solo en el Centro de ayuda, con el punto en el «?» (help/news.js).
 import { setPushPrimerHost, createPrimerQueue } from '../../core/pushPrimer.js'
 import { logRejection } from '../../utils/errorLog.js'
 import { trackEvent } from '../../core/productEvents.js'
@@ -41,6 +43,9 @@ import { useResolvedTheme } from '../../hooks/useResolvedTheme.js'
 
 // Firma del producto (Sello + badges de país) — visible por defecto.
 const SHOW_FIRMA = true
+
+// A-08: todo scroll 'smooth' pedido desde JS respeta "Reducir movimiento".
+installReducedMotionScroll()
 
 export default function Shell({ page, setPage, onBack, backTo, children }) {
   const { settings, updateSettings, incomes, expenses } = useApp()
@@ -166,8 +171,7 @@ export default function Shell({ page, setPage, onBack, backTo, children }) {
 
   // Tocar la pestaña activa sube al inicio (causa 11).
   function scrollToTop() {
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    contentRef.current?.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })
+    contentRef.current?.scrollTo({ top: 0, behavior: scrollBehavior() })
   }
 
   // ── Ocultar montos (T13) ─────────────────────────────────────────────────────
@@ -353,7 +357,6 @@ export default function Shell({ page, setPage, onBack, backTo, children }) {
       <QuickAdd open={!!quickAdd} defaultType={quickAdd || 'expense'} onClose={() => setQuickAdd(null)} onSaved={() => { setPushCheck(true); window.dispatchEvent(new Event('fos:quickadd-saved')) }} />
       {pushAsk && <Suspense fallback={null}><PushAsk open auto={pushAsk === 'auto'} source={pushAsk} onClose={() => setPushAsk(null)} onResult={pushQueue.settle} /></Suspense>}
       <UpdateNotice />
-      <Suspense fallback={null}><WhatsNew /></Suspense>
       <Suspense fallback={null}><LocalAlerts /></Suspense>
     </div>
   )

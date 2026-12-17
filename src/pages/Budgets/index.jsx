@@ -218,33 +218,6 @@ export default function Budgets() {
       <PageHeader title={t('budgets.title')} sub={t('budgets.sub')} />
       <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
         <MonthSelector incomes={[]} expenses={expenses} />
-        <button
-          onClick={toggleRollover}
-          title={t('budgets.rollover.title')}
-          role="switch"
-          aria-checked={rolloverOn}
-          style={{
-            marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, textAlign: 'left',
-            background: 'none', border: 0,
-            borderRadius: 'var(--r-pill)', padding: '5px 4px', cursor: 'pointer', minHeight: 44,
-            fontSize: 'var(--t-subhead)', fontFamily: 'var(--sans)',
-            color: rolloverOn ? 'var(--color-brand-text)' : 'var(--tm)',
-          }}
-        >
-          <span style={{
-            width: 36, height: 20, borderRadius: 10, position: 'relative', flexShrink: 0, order: 2,
-            background: rolloverOn ? 'var(--color-brand-text)' : 'color-mix(in srgb, var(--th) 45%, transparent)', transition: '.2s',
-            display: 'inline-block',
-          }}>
-            <span style={{
-              position: 'absolute', top: 2, left: rolloverOn ? 18 : 2,
-              width: 16, height: 16, borderRadius: '50%', background: '#FFF', transition: '.2s',
-            }} />
-          </span>
-          {/* Sí/no lo dice el interruptor (role="switch"); con letra grande el
-              ": no" quedaba solo en su renglón (ronda 3). */}
-          <span style={{ textWrap: 'pretty' }}>{t('budgets.rollover.label')}</span>
-        </button>
       </div>
       {budgets.length === 0 && copyCandidates.length > 0 && (
         <EmptyState icon={Target}
@@ -315,6 +288,20 @@ export default function Budgets() {
         </section>
       )}
 
+      {/* Acciones (poda P2): un solo primario (el asistente) y el menú ⋯.
+          F-18 (17-dic-2026): arriba, antes de la lista (antes iba al pie). */}
+      <div className={s.actions}>
+        {budgets.length > 0 && (
+          <button type="button" className={`fos-btn-primary ${s.actionMain}`} data-tour="bud-model" onClick={() => setWizOpen(true)}>
+            {t('budgets.p2.adjust')}
+          </button>
+        )}
+        <button type="button" className={s.moreBtn} data-tour="bud-new" aria-label={t('budgets.p2.more')} title={t('budgets.p2.more')}
+          aria-haspopup="dialog" aria-expanded={sheet === 'more'} onClick={() => setSheet('more')}>
+          <Ellipsis size={18} strokeWidth={1.7} aria-hidden="true" />
+        </button>
+      </div>
+
       {/* Alertas, compactas: el detalle con todas las cifras está en la hoja de KPIs. */}
       {overBudget.length > 0 && !conclusion && <Alert type="danger">{t('budgets.alert.over', { cats: overBudget.map(b => catName(b.category, lang)).join(', ') })}</Alert>}
       {ingresoNeto > 0 && overIncome && <Alert type="danger">{t('budgets.p2.alert.deficit', { def: fmtMoney(totalBudget - ingresoNeto, sym) })}</Alert>}
@@ -341,6 +328,7 @@ export default function Budgets() {
                       </span>
                       <span className={s.rowLine}>
                         {interpolateParts(t(line.key), {
+                          left: <strong key="r" className={`${s.rowNum} ${s.rowLeft}`} data-over={line.key === 'budgets.p2.row.overBy' ? '1' : undefined}>{amt(line.left || 0)}</strong>,
                           spent: <span key="s" className={s.rowNum}>{amt(line.spent)}</span>,
                           limit: <span key="l" className={s.rowNum}>{amt(line.limit || 0)}</span>,
                         })}
@@ -358,19 +346,6 @@ export default function Budgets() {
           </ul>
         )}
       </section>
-
-      {/* Acciones (poda P2): un solo primario (el asistente) y el menú ⋯. */}
-      <div className={s.actions}>
-        {budgets.length > 0 && (
-          <button type="button" className={`fos-btn-primary ${s.actionMain}`} data-tour="bud-model" onClick={() => setWizOpen(true)}>
-            {t('budgets.p2.adjust')}
-          </button>
-        )}
-        <button type="button" className={s.moreBtn} data-tour="bud-new" aria-label={t('budgets.p2.more')} title={t('budgets.p2.more')}
-          aria-haspopup="dialog" aria-expanded={sheet === 'more'} onClick={() => setSheet('more')}>
-          <Ellipsis size={18} strokeWidth={1.7} aria-hidden="true" />
-        </button>
-      </div>
 
       {/* R8a (ola C, patrón rial): reparto del ingreso, plegado bajo la lista (poda P2). */}
       {totalBudget > 0 && ingresoNeto > 0 && (
@@ -394,6 +369,16 @@ export default function Budgets() {
       <Sheet open={sheet === 'more'} onClose={closeSheet} ariaLabel={t('budgets.p2.more')}>
         <h2 className={s.sheetTitle}>{t('budgets.p2.more')}</h2>
         <ul className={s.menu}>
+          {/* F-18: el interruptor avanzado vive acá (antes, arriba de todo). */}
+          <li>
+            <button type="button" className={`${s.menuItem} ${s.menuSwitch}`} role="switch" aria-checked={rolloverOn} aria-label={t('budgets.rollover.label')} onClick={toggleRollover}>
+              <span className={s.menuSwitchText}>
+                <span className={s.menuLabel}>{t('budgets.rollover.label')}</span>
+                <span className={s.menuDesc}>{t('budgets.rollover.title')}</span>
+              </span>
+              <span className={s.switchTrack} data-on={rolloverOn ? '1' : undefined} aria-hidden="true"><span className={s.switchThumb} /></span>
+            </button>
+          </li>
           <li>
             <button type="button" className={s.menuItem} onClick={() => openNewBudget()}>
               <span className={s.menuLabel}>{t('budgets.p2.newLimit')}</span>

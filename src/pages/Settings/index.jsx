@@ -35,7 +35,7 @@ import { Setting } from './settingsUi.jsx'
 // en una superficie, fila de ≥ 52 px con ícono, texto y chevron.
 import m from '../More/more.module.css'
 import { SETTINGS_SECTIONS, SETTINGS_GROUPS, groupById, searchSettings, subFromState, withSub, takePendingSub } from './settingsIndex.js'
-import { wantsDeleteAccount, initialSearch } from '../../utils/deepLink.js'
+import { settingsSubFromSearch, initialSearch } from '../../utils/deepLink.js'
 import { announceSubBack } from '../../components/layout/pageStack.js'
 import { getSession } from '../../core/auth.js'
 import { getLicensePlan, getLicenseInfo } from '../../utils/licenseValidator.js'
@@ -61,10 +61,12 @@ export default function Settings({ setPage } = {}) {
   const { t, lang } = useT()
   const { settings: appSettings } = useApp() || {}
   const isDemo = typeof window !== 'undefined' && window.location.search.includes('demo=true')
-  const [autoOpenDelete] = useState(() => typeof window !== 'undefined' && wantsDeleteAccount(initialSearch(window.location.search)))
+  const [linkSub] = useState(() => (typeof window !== 'undefined' ? settingsSubFromSearch(initialSearch(window.location.search)) : null))
+  const autoOpenDelete = linkSub === 'danger'
   // Subpantalla abierta: la de history.state (recarga, o volver desde otra
-  // página) o "Zona de riesgo" si se llegó por ?open=delete-account.
-  const [sub, setSub] = useState(() => subFromState(typeof history !== 'undefined' ? history.state : null) || (autoOpenDelete ? 'danger' : null))
+  // página) o la que pidió el correo: "Zona de riesgo" (?open=delete-account) o
+  // "Suscripción y plan" (?open=plan / ?open=upgrade, C-19).
+  const [sub, setSub] = useState(() => subFromState(typeof history !== 'undefined' ? history.state : null) || linkSub)
   const subRef = useRef(sub)
   subRef.current = sub
   const [focusItem, setFocusItem] = useState(null)

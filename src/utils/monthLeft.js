@@ -137,3 +137,14 @@ export function monthLeft({ incomes = [], expenses = [], setAsides = [], month, 
 export function monthSavingRate({ incomes = [], expenses = [], setAsides = [], month }) {
   return monthLeft({ incomes, expenses, setAsides, month }).savingRate
 }
+
+// D-13 (revisión 17-dic-2026): la tasa de ahorro no tiene piso en la cuenta
+// (las señales la necesitan tal cual), pero en pantalla un "−4.900,0 %" no se
+// lee. Por debajo de −100 % (gastó más del doble de lo que ingresó) se muestra
+// "menos de −100 %". `fmt` es fmtPct; `t` la traducción.
+export const SAVING_RATE_FLOOR = -1
+export function savingRateText(rate, fmt, t) {
+  const r = Number(rate) || 0
+  if (r < SAVING_RATE_FLOOR) return t('savingRate.belowFloor', { pct: fmt(SAVING_RATE_FLOOR, { decimals: 0 }) })
+  return fmt(r)
+}

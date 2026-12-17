@@ -31,7 +31,7 @@ export default {
     'steps.fixed.cta': "Add fixed payments",
     'steps.alerts.title': "Turn on notifications",
     'steps.alerts.desc': "Notices about your budgets, your fixed payments and your trial. You can hide amounts in Settings.",
-    'steps.alerts.descStarter': "A reminder if two weeks go by without you opening the app. It never includes your amounts.",
+    'steps.alerts.descStarter': "A reminder if more than two weeks go by without you opening the app. It never includes your amounts.",
     'steps.alerts.cta': "See examples",
     'steps.alerts.localDesc': "A day before a fixed payment and when a budget reaches 90 %. Worked out on this phone, with no server.",
     'steps.alerts.localDenied': "Notifications are blocked in the phone settings. Allow notifications for moyiq there to get them.",

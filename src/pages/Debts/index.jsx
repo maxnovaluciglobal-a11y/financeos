@@ -7,9 +7,9 @@ import { useState, useMemo, useEffect, useCallback, lazy, Suspense } from 'react
 import SignalIcon, { InlineIcon } from '../../components/icons/SignalIcon.jsx'
 import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
-import { KPI, Card, CardHeader, FormGroup, FormRow, Btn, Alert, Badge, ProgressBar, PageHeader, ChoiceGroup, EmptyState } from '../../components/ui/index.jsx'
+import { KPI, Card, CardHeader, FormGroup, FormRow, Btn, Alert, Badge, ProgressBar, PageHeader, SegmentedControl, EmptyState } from '../../components/ui/index.jsx'
 import Receivables from './Receivables.jsx'
-import { fmtMoney as fmtMoneyRaw, fmtDayMonth, fmtPct, fmtPctPoints, DEBT_TYPES, debtEmoji, moneyLocale, dateLocale, localDateStr, currencySymbol } from '../../utils/index.js'
+import { fmtMoney as fmtMoneyRaw, fmtDayMonth, fmtPct, fmtPctPoints, DEBT_TYPES, moneyLocale, dateLocale, localDateStr, currencySymbol } from '../../utils/index.js'
 import DebtProgressList from '../../components/charts/DebtProgressList.jsx'
 import { loadIndicadores } from '../../utils/indicadores.js'
 import ProGate from '../../components/ui/ProGate.jsx'
@@ -18,7 +18,8 @@ import { applyDebtPayment, monthlyRate, nextPaymentAmount } from '../../utils/de
 import { monthPlan } from '../../utils/recurring.js'
 import { debtRuleId, debtDueInfo } from '../../utils/recurringSources.js'
 import { logRejection } from '../../utils/errorLog.js'
-import { Building2 } from 'lucide-react'
+import { Building2, Check, Ellipsis, X } from 'lucide-react'
+import Sheet from '../../components/ui/Sheet.jsx'
 import { personalDebts } from '../../utils/personal.js'
 import { minPaymentCoversInterest } from '../../core/finance/policy.js'
 import { monthsAheadFirstDay } from '../../utils/monthMath.js'
@@ -212,6 +213,9 @@ export default function Debts() {
   const [confirmPay, setConfirmPay] = useState(null)
   const [payMsg, setPayMsg]         = useState(null)
   const [linkingId, setLinkingId]   = useState(null)
+  // F-22 (17-dic-2026): tipo y borrar van en una hoja "Más opciones" por deuda,
+  // no como selector en el título y una ✕ siempre a la vista.
+  const [menuId, setMenuId]         = useState(null)
   const [linkValue, setLinkValue]   = useState('')
 
   // Vista previa CLP en vivo para montos ingresados en UF
@@ -325,10 +329,12 @@ export default function Debts() {
   return (
     <div className="stack">
       <PageHeader title={t('debts.title')} sub={t('debts.sub')} />
+      {/* F-23: el mismo control segmentado que Movimientos y Pagos fijos. */}
       <div data-tour="debt-direction">
-        <ChoiceGroup value={dir} onChange={setDir} label={t('debts.dir.label')}
+        <SegmentedControl idBase="debts" label={t('debts.dir.label')} value={dir} onChange={setDir}
           options={[{ value: 'owe', label: t('debts.dir.owe') }, { value: 'owed', label: t('debts.dir.owed') }]} />
       </div>
+      <div role="tabpanel" id={`debts-panel-${dir}`} aria-labelledby={`debts-tab-${dir}`} className="stack">
       {dir === 'owed' ? (
         <Receivables receivables={receivables} incomes={incomes} addDebt={addDebt} updateDebt={updateDebt} addIncome={addIncome}
           deleteWithUndo={deleteWithUndo} settings={settings} sym={sym} />
@@ -357,7 +363,7 @@ export default function Debts() {
           )}
           <FormRow>
             <FormGroup label={t('debts.form.creditor')}><input type="text" value={f.creditor} placeholder={t('debts.form.creditorPh')} onChange={e => setF(p=>({...p,creditor:e.target.value}))} /></FormGroup>
-            <FormGroup label={t('debts.form.type')}><SheetSelect value={f.debtType} onChange={e => setF(p=>({...p,debtType:e.target.value}))}>{DEBT_TYPES.map(tp => <option key={tp} value={tp}>{debtEmoji(tp)} {t('debts.type.'+tp)}</option>)}</SheetSelect></FormGroup>
+            <FormGroup label={t('debts.form.type')}><SheetSelect value={f.debtType} onChange={e => setF(p=>({...p,debtType:e.target.value}))}>{DEBT_TYPES.map(tp => <option key={tp} value={tp}>{t('debts.type.'+tp)}</option>)}</SheetSelect></FormGroup>
           </FormRow>
           <FormRow>
             <FormGroup label={t('debts.form.balance', { currency: f.ufDebt ? 'UF' : (settings.currency||'CLP') })}><input type="number" inputMode="decimal" min="0" step="0.01" value={f.balance} placeholder={f.ufDebt ? 'ej. 2500.50' : '0'} onChange={e => setF(p=>({...p,balance:e.target.value}))} />{ufPreview(f.balance)}</FormGroup>
@@ -427,16 +433,7 @@ export default function Debts() {
           <Card key={d.id}>
             <div style={{display:'flex',flexWrap:'wrap',justifyContent:'space-between',alignItems:'center',gap:'4px 8px',marginBottom:6}}>
               <div style={{fontSize:'var(--t-subhead)',fontWeight:600,color:'var(--tx)',display:'flex',alignItems:'center',gap:6,minWidth:0,flex:'1 1 220px'}}>
-                {/* Selector de tipo editable in-situ para deudas existentes */}
-                <SheetSelect
-                  value={d.debtType || 'Tarjeta'}
-                  onChange={e => updateDebt({ ...d, debtType: e.target.value })}
-                  aria-label={t('debts.form.type')}
-                  title={t('debts.form.type')}
-                  style={{ width:'auto', flexShrink:0, padding:'2px 4px', fontSize:'var(--t-subhead)', fontFamily:'var(--sans)', fontWeight:600,
-                           color:'var(--tx)', background: 'var(--fill)', border: 0, borderRadius:6, cursor:'pointer' }}>
-                  {DEBT_TYPES.map(tp => <option key={tp} value={tp}>{debtEmoji(tp)} {t('debts.type.'+tp)}</option>)}
-                </SheetSelect>
+                <span className="fos-tag" style={{ flexShrink: 0 }}>{t('debts.type.'+(d.debtType || 'Tarjeta'))}</span>
                 <span style={{ overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{d.creditor}</span>
               </div>
               <div style={{display:'flex',gap:6,alignItems:'center',flexWrap:'wrap',justifyContent:'flex-end',marginLeft:'auto'}}>
@@ -450,7 +447,10 @@ export default function Debts() {
                   </button>
                 )}
                 {d.balance <= 0 && <span style={{fontSize:'var(--t-caption)',padding:'2px 8px',borderRadius:4,background:'var(--pos-bg)',color:'var(--pos)',fontFamily: 'var(--sans)'}}>{t('debts.card.settled')}</span>}
-                <button onClick={() => deleteWithUndo('debts', d, t('common.deleted'), t('common.undo'))} aria-label={t('debts.card.delete')} style={{background:'none',border:'none',color:'var(--th)',fontSize:'var(--t-subhead)',cursor:'pointer',minWidth:44,minHeight:44,display:'inline-flex',alignItems:'center',justifyContent:'center'}}>✕</button>
+                <button type="button" onClick={() => setMenuId(d.id)} aria-haspopup="dialog" aria-label={t('debts.menu.open', { name: d.creditor })} title={t('debts.menu.open', { name: d.creditor })}
+                  style={{background:'none',border:'none',color:'var(--tm)',cursor:'pointer',minWidth:44,minHeight:44,display:'inline-flex',alignItems:'center',justifyContent:'center',borderRadius:'var(--r-pill)'}}>
+                  <Ellipsis size={18} strokeWidth={1.7} aria-hidden="true" />
+                </button>
               </div>
             </div>
             {confirmPay === d.id && (
@@ -465,7 +465,7 @@ export default function Debts() {
               </div>
             )}
             {payMsg?.id === d.id && (
-              <div style={{fontSize:'var(--t-caption)',color:'var(--pos)',fontFamily: 'var(--sans)',marginBottom:6,padding:'4px 8px',background:'var(--pos-bg)',borderRadius:4}}>{payMsg.text}</div>
+              <div style={{fontSize:'var(--t-footnote)',color:'var(--pos)',fontFamily: 'var(--sans)',marginBottom:6,padding:'4px 8px',background:'var(--pos-bg)',borderRadius:4}}>{payMsg.text}</div>
             )}
             {!(d.project||'').trim() && knownProjects.length > 0 && (
               linkingId === d.id ? (
@@ -475,13 +475,13 @@ export default function Debts() {
                     <input type="text" list="fnos-debt-projects" value={linkValue} placeholder={t('debts.projectPlaceholder')}
                       onChange={e=>setLinkValue(e.target.value)}
                       style={{flex:1,minWidth:160,padding:'5px 9px',fontSize:'var(--t-footnote)',borderRadius:6,border:'.5px solid var(--brd2)',background:'var(--bg)',color:'var(--tx)'}}/>
-                    <Btn variant="ghost" size="sm" style={{color:'var(--tx)',fontWeight:600,borderColor:'var(--tm)'}} aria-label={t('debts.card.confirmLink')} onClick={async()=>{ if(linkValue.trim()){ await updateDebt({...d, project:linkValue.trim()}); setLinkingId(null); setLinkValue('') } }}>✓</Btn>
-                    <Btn variant="ghost" size="sm" aria-label={t('common.cancel')} onClick={()=>{setLinkingId(null);setLinkValue('')}}>✕</Btn>
+                    <Btn variant="ghost" size="sm" style={{color:'var(--tx)',fontWeight:600,borderColor:'var(--tm)'}} aria-label={t('debts.card.confirmLink')} onClick={async()=>{ if(linkValue.trim()){ await updateDebt({...d, project:linkValue.trim()}); setLinkingId(null); setLinkValue('') } }}><Check size={16} strokeWidth={2} aria-hidden="true" /></Btn>
+                    <Btn variant="ghost" size="sm" aria-label={t('common.cancel')} onClick={()=>{setLinkingId(null);setLinkValue('')}}><X size={16} strokeWidth={1.8} aria-hidden="true" /></Btn>
                   </div>
                 </div>
               ) : (
                 <button onClick={()=>{setLinkingId(d.id);setLinkValue('')}}
-                  style={{marginBottom:8,background: 'var(--fill)',border: 0,borderRadius:6,padding:'4px 10px',fontSize:'var(--t-caption)',fontFamily: 'var(--sans)',color:'var(--th)',cursor:'pointer'}}>
+                  style={{marginBottom:8,background: 'var(--fill)',border: 0,borderRadius:6,padding:'4px 10px',fontSize:'var(--t-footnote)',fontFamily: 'var(--sans)',color:'var(--th)',cursor:'pointer'}}>
                   {t('debts.linkProject')}
                 </button>
               )
@@ -524,7 +524,7 @@ export default function Debts() {
             {monthsLeft > 0 && (
               <div style={{marginTop:6,padding:'8px 10px',borderRadius:6,background:'var(--accent-bg)',border: 0,display:'flex',gap:16,flexWrap:'wrap'}}>
                 <div><div style={{fontSize: 'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)', fontWeight: 600,marginBottom:2}}>{t('debts.card.monthsLeft')}</div><div style={{fontSize:'var(--t-headline)',fontWeight:700,color:'var(--tx)',fontFamily: 'var(--num)'}}>{monthsLeft}</div></div>
-                {finDate && <div><div style={{fontSize: 'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)', fontWeight: 600,marginBottom:2}}>{t('debts.card.estEnd')}</div><div style={{fontSize:'var(--t-headline)',fontWeight:700,color:'var(--tx)',fontFamily: 'var(--num)'}}>📅 {finDate}</div></div>}
+                {finDate && <div><div style={{fontSize: 'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)', fontWeight: 600,marginBottom:2}}>{t('debts.card.estEnd')}</div><div style={{fontSize:'var(--t-headline)',fontWeight:700,color:'var(--tx)',fontFamily: 'var(--num)'}}>{finDate}</div></div>}
               </div>
             )}
           </Card>
@@ -534,6 +534,29 @@ export default function Debts() {
       {/* Barrido 30-nov: el resumen repite las cifras de las tarjetas de arriba; queda plegado. */}
       {debts.length > 0 && <NoteFold label={t('debts.progressFold')}><DebtProgressList debts={debts} sym={sym} dueOf={dueOf} /></NoteFold>}
       </>)}
+      </div>
+
+      {(() => {
+        const md = menuId ? debts.find(x => x.id === menuId) : null
+        return (
+          <Sheet open={!!md} onClose={() => setMenuId(null)} ariaLabel={md ? t('debts.menu.title', { name: md.creditor }) : ''}>
+            {md && (
+              <>
+                <h2 style={{ margin: '0 0 12px', fontFamily: 'var(--display)', fontSize: 'var(--t-title-2)', fontWeight: 600, color: 'var(--tx)', overflowWrap: 'break-word' }}>{md.creditor}</h2>
+                <FormGroup label={t('debts.form.type')}>
+                  <SheetSelect value={md.debtType || 'Tarjeta'} onChange={e => updateDebt({ ...md, debtType: e.target.value })}>
+                    {DEBT_TYPES.map(tp => <option key={tp} value={tp}>{t('debts.type.'+tp)}</option>)}
+                  </SheetSelect>
+                </FormGroup>
+                <Btn variant="ghost" style={{ color: 'var(--neg)', marginTop: 8 }}
+                  onClick={() => { setMenuId(null); deleteWithUndo('debts', md, t('common.deleted'), t('common.undo')) }}>
+                  {t('debts.card.delete')}
+                </Btn>
+              </>
+            )}
+          </Sheet>
+        )
+      })()}
     </div>
   )
 }

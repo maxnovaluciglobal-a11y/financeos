@@ -1,6 +1,8 @@
 // src/data/releaseNotes.js — N12 (ola C; patrón "Novedades" de rial), 30-oct-2026.
 // Qué cambió, en 2–4 líneas por versión y en los 4 idiomas. La más nueva va
-// primero. Se muestra una sola vez a quien ya usaba la app (WhatsNew.jsx).
+// primero. La hoja que las mostraba (WhatsNew.jsx) se retiró el 17-dic-2026
+// (C-18): las novedades viven en el Centro de ayuda (components/help/news.js).
+// Queda markNotesSeen() para el onboarding y el historial de notas.
 // Voz de producto: seca, sin exclamaciones, sin voseo.
 import { REBRAND_DEPLOY_DATE } from './deployDate.js'
 

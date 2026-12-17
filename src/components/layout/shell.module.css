@@ -313,10 +313,11 @@
 /* Con el "+" al centro (opción D) y la letra de 12 px, en teléfonos de 341–379 px
    "Presupuestos" pedía 2 px más: menos aire lateral en las pestañas. */
 @media (max-width: 379px) { .tab { padding: 0 2px; } }
-/* 340 px o menos (Android chico, iPhone SE con Zoom de pantalla): no entran
-   las 5 etiquetas sin tocarse ("Movimientos" y "Presupuestos"). Solo íconos;
-   la etiqueta sigue en el DOM como nombre accesible del botón. */
-@media (max-width: 340px) {
+/* Menos de 340 px (Android chico, iPhone SE con Zoom de pantalla): no entran
+   las etiquetas sin tocarse ("Movimientos" y "Presupuestos"). Solo íconos;
+   la etiqueta sigue en el DOM como nombre accesible del botón. Es el único
+   caso sin texto (A-05, revisión integral 17-dic-2026). */
+@media (max-width: 339.98px) {
   .tabLb {
     position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
     overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
@@ -324,21 +325,37 @@
   .tab { padding: 0; }
 }
 
-/* Texto agrandado (A11Y-N1): las 5 etiquetas en español suman ~26 caracteres
-   de ancho de pestaña (≈ 290 px a 11 px, lo que mide la cápsula a 390 px). Si la
-   cápsula mide menos de 25 em de su propia letra (a 100 % nunca pasa en un
-   teléfono de 341 px o más; a 110 % sí), quedan solo los íconos y la etiqueta
-   sigue en el DOM como nombre accesible del botón. */
+/* Texto agrandado (A11Y-N1, A-05): las 4 etiquetas en español ocupan ~25 em de
+   su propia letra. Si la cápsula mide menos (letra del sistema al 110 % o más
+   en un teléfono angosto), la etiqueta NO se oculta: baja a 13 px como máximo
+   y puede ir en dos líneas, partida con el guion del idioma (<html lang>);
+   el ícono se achica a 20 px para que entren. Antes quedaban solo los íconos,
+   justo para quien agranda la letra. TabBar.jsx mide y pone data-labels="wrap"
+   cuando la consulta no alcanza a verlo (textZoom de la WebView de Android). */
 @container tabpill (max-width: 25em) {
   .tabLb {
-    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
-    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    white-space: normal; text-overflow: clip; text-align: center;
+    font-size: min(var(--t-caption), 13px); line-height: 1.08; letter-spacing: -0.02em;
+    -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
   }
-  .tab { padding: 0; }
+  .tab { padding: 0 2px; gap: 1px; }
+  .tabIc { height: 20px; }
+  .tabIc svg { width: 20px; height: 20px; }
 }
+.tabbar[data-labels="wrap"] .tabLb {
+  white-space: normal; text-overflow: clip; text-align: center;
+  font-size: min(var(--t-caption), 13px); line-height: 1.08; letter-spacing: -0.02em;
+  -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+}
+.tabbar[data-labels="wrap"] .tab { padding: 0 2px; gap: 1px; }
+.tabbar[data-labels="wrap"] .tabIc { height: 20px; }
+.tabbar[data-labels="wrap"] .tabIc svg { width: 20px; height: 20px; }
+/* Dos líneas con la letra del sistema agrandada: la cápsula crece 6 px. */
+:global(:root:has([data-tabbar][data-labels="wrap"])) { --tabbar-content-h: 66px; }
 
-/* Texto agrandado en la app de Android (AND-11): TabBar.jsx mide y, si alguna
-   etiqueta no entra entera, deja solo los íconos. */
+/* Solo íconos (data-labels="off"): únicamente bajo 340 px (TabBar.jsx). */
 .tabbar[data-labels="off"] .tabLb {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;

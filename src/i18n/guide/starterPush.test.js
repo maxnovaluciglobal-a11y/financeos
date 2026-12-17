@@ -34,6 +34,7 @@ describe('push para Starter web', () => {
 
   it('la hoja usa los ejemplos de Starter cuando no hay licencia', () => {
     expect(pushAskSrc).toMatch(/STARTER_PUSH_EXAMPLES = \['pushAsk\.ex\.comeback', 'pushAsk\.ex\.trial'\]/)
-    expect(pushAskSrc).toMatch(/hasProEntitlement\(\) \? PUSH_EXAMPLES : STARTER_PUSH_EXAMPLES/)
+    expect(pushAskSrc).toMatch(/pro \? PUSH_EXAMPLES : STARTER_PUSH_EXAMPLES/)
+    expect(pushAskSrc).toMatch(/pro: hasProEntitlement\(\)/)
   })
 })

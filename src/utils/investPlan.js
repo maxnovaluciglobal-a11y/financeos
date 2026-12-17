@@ -35,12 +35,11 @@ export function amount(v) {
 }
 
 // ── Regla de riesgo ─────────────────────────────────────────────────────────
-// Invest: 2 % por defecto (riskRulePct, index.html:2214). Decisión de Walter
-// (20-nov-2026): un valor por defecto prudente, 1 %. La persona lo cambia.
-// Stop y límite por posición SIN valor por defecto (decisión de Walter,
-// 17-dic-2026: un −8 % o un 25 % que la persona no eligió es un consejo
-// implícito). Sin stop no hay cálculo de unidades ('no-stop'); sin límite no
-// hay aviso de concentración. Las constantes quedan solo para compatibilidad:
+// Riesgo por operación, stop y límite por posición SIN valor por defecto
+// (decisiones de Walter, 17-dic-2026: un 1 %, un −8 % o un 25 % que la persona
+// no eligió es un consejo implícito; antes el riesgo valía 1 %). Sin riesgo no
+// hay cálculo ('no-risk'); sin stop tampoco ('no-stop'); sin límite no hay
+// aviso de concentración. Las constantes quedan solo para compatibilidad:
 // nada las aplica.
 export const DEFAULT_STOP_PCT = null
 export const DEFAULT_CONCENTRATION_LIMIT = null
@@ -87,7 +86,8 @@ export function rMultiples(entry, stop, units, multiples = [-1, 1, 2, 3]) {
 // positionConcentration). Sin ese dato no hay aviso de concentración.
 export function computeSizing(opts = {}) {
   const capital = Number(opts.capital)
-  const riskPct = opts.riskPct == null ? 1 : Number(opts.riskPct)
+  // Sin riesgo elegido no se supone uno: 'no-risk'.
+  const riskPct = opts.riskPct == null || opts.riskPct === '' ? NaN : Number(opts.riskPct)
   const entry = Number(opts.entry)
   const limit = opts.limit == null || !(Number(opts.limit) > 0) ? null : Number(opts.limit)
   if (!(entry > 0)) return { error: 'no-entry' }

@@ -20,8 +20,8 @@ export default {
   'rul.list': 'Tus activos frente a tu regla',
 
   'rul.st.meets': "En o bajo su media",
-  'rul.st.near': 'Cerca',
-  'rul.st.far': 'Lejos',
+  'rul.st.near': "Apenas sobre su media",
+  'rul.st.far': "Sobre sus medias",
   'rul.st.none': 'Sin lectura',
   'rul.st.loading': 'Leyendo',
 

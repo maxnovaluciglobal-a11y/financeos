@@ -226,8 +226,10 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
     </>
   )
 
+  // Vacío (I-26): sin la barra de acciones; las tres opciones de abajo ya son
+  // "Agregar", y un segundo lima repetía lo mismo.
   if (!rows.length) {
-    return frame({ buttons, children: (
+    return frame({ buttons: null, children: (
       <>
         <section className={s.empty} aria-labelledby="pf-empty-title">
           <h2 id="pf-empty-title" className={s.emptyTitle}>{t('pf.empty.title')}</h2>

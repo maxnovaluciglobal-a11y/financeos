@@ -42,8 +42,10 @@ export default function ChartTooltip({ active, payload, label, labelFormat, form
   )
 }
 
-// Estilo de ejes común (ejes localizados con fmtAxis, UI-Q2).
-export const AXIS_TICK = { fill: 'var(--chart-axis)', fontSize: 11, fontFamily: 'var(--sans)' }
+// Estilo de ejes común (ejes localizados con fmtAxis, UI-Q2). A-07 (revisión
+// integral 17-dic-2026): 13 px en rem, el piso del sistema (--t-footnote), para
+// que siga el tamaño de letra del usuario; en px fijos no escalaba.
+export const AXIS_TICK = { fill: 'var(--chart-axis)', fontSize: '0.8125rem', fontFamily: 'var(--sans)' }
 export const GRID = { stroke: 'var(--chart-grid)', strokeDasharray: '3 3', vertical: false }
 // Período anterior: gris punteado, sin puntos.
 export const PREV_LINE = { stroke: 'var(--chart-prev)', strokeWidth: 1.6, strokeDasharray: '4 4', dot: false, activeDot: false, isAnimationActive: false }

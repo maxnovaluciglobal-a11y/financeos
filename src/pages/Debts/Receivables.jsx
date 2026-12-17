@@ -12,6 +12,7 @@
 // (o "Guardar" con el formulario abierto); las acciones de cada fila son
 // secundarias. Estructura por líneas: grupos con línea del 18 %, filas del 10 %.
 import { useMemo, useState } from 'react'
+import { Trash2 } from 'lucide-react'
 import { KPI, Card, CardHeader, FormGroup, FormRow, Btn, Alert, Badge } from '../../components/ui/index.jsx'
 import StateTag from '../../components/ledger/StateTag.jsx'
 import Money, { useMoney } from '../../components/Money.jsx'
@@ -132,7 +133,7 @@ export default function Receivables({ receivables, incomes, addDebt, updateDebt,
           )}
           <span style={{ flex: 1 }} />
           <button type="button" onClick={() => remove(d)} aria-label={t('debts.owed.delete')}
-            style={{ background: 'none', border: 'none', color: 'var(--th)', fontSize: 'var(--t-subhead)', cursor: 'pointer', minWidth: 44, minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>✕</button>
+            style={{ background: 'none', border: 'none', color: 'var(--th)', fontSize: 'var(--t-subhead)', cursor: 'pointer', minWidth: 44, minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Trash2 size={17} strokeWidth={1.7} aria-hidden="true" /></button>
         </div>
         {collectId === d.id && (
           <div style={{ marginTop: 6, padding: '10px 12px', borderRadius: 8, background: 'var(--fill)', border: 0 }}>

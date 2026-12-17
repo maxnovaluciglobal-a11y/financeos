@@ -36,9 +36,13 @@ export const GLOSSARY = {
   // no una pantalla aparte: "la pestaña Suscripciones", nunca "la sección".
   suscripciones: { es: 'Suscripciones', en: 'Subscriptions', pt: 'Assinaturas', de: 'Abos', def: 'Pestaña de Pagos fijos con los servicios que se cobran solos (streaming, software, gimnasio): su costo mensual y anual y la lista para pausar o editar. Desde el 1-dic-2026 no es una pantalla aparte', keys: ['rec.tab.subs', 'subs.title'] },
   teFalta: { es: 'te pasaste', en: "you're over", pt: 'você passou', de: 'überzogen', def: '"Disponible del mes" cuando da negativo', keys: ['home.kpi.short'] },
-  apartar: { es: 'Apartar', en: 'Set aside', pt: 'Reservar', de: 'Zurücklegen', def: 'Mover dinero del disponible del mes a una meta o a Para invertir. No es un gasto', keys: ['qa.setAside', 'goals.r9.add.submit', 'goals.r9.bucket.add'] },
+  apartar: { es: 'Apartar', en: 'Set aside', pt: 'Reservar', de: 'Zurücklegen', def: 'Mover dinero del disponible del mes a una meta o al Apartado para invertir. No es un gasto', keys: ['qa.setAside', 'goals.r9.add.submit', 'goals.r9.bucket.add'] },
   apartado: { es: 'Apartado', en: 'Set aside', pt: 'Reservado', de: 'Zurückgelegt', def: 'Lo que apartaste este mes', keys: ['qa.savedSetAside'] },
-  paraInvertir: { es: 'Para invertir', en: 'To invest', pt: 'Para investir', de: 'Zum Investieren', def: 'Lo que apartaste para Inversiones y todavía no compró nada', keys: ['qa.setAside.invest'] },
+  // 17-dic-2026 (Walter delega): en Finanzas lo apartado para Inversiones se
+  // llama "Apartado para invertir"; "Para invertir" queda solo en Inversiones
+  // (el efectivo del bróker que encabeza Resumen y Planificar).
+  apartadoInvertir: { es: 'Apartado para invertir', en: 'Set aside to invest', pt: 'Reservado para investir', de: 'Zum Investieren zurückgelegt', def: 'Lo que apartaste del mes para Inversiones desde la hoja "+" (lado Finanzas)', keys: ['qa.setAside.invest', 'home.setAside.split', 'csv.setAside.invest'] },
+  paraInvertir: { es: 'Para invertir', en: 'To invest', pt: 'Para investir', de: 'Zum Investieren', def: 'Solo en Inversiones: el efectivo en el bróker que todavía no compró nada. En Finanzas se dice "Apartado para invertir"', keys: [] },
   // "Ritmo" (revisión integral, 17-dic-2026): SOLO el gasto de los
   // presupuestos contra los días transcurridos del período, y SOLO en
   // Presupuestos y Cierre del mes. El veredicto del Inicio se mide contra

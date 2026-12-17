@@ -121,6 +121,23 @@ describe('glosario único', () => {
     }
   })
 
+  it('Finanzas dice "Apartado para invertir"; "Para invertir" a secas queda para Inversiones (17-dic-2026)', () => {
+    // Diccionario principal (lado Finanzas): ninguna cadena usa el nombre
+    // corto fuera del compuesto canónico.
+    const bare = { es: /(^|[^o] )para invertir/i, en: /(^|[^e] )to invest\b/i, pt: /(^|[^o] )para investir/i, de: /(^|[^„ ])Zum Investieren(?! zurückgelegt)/ }
+    const bad = []
+    for (const l of LANGS) {
+      for (const k of ['qa.setAside.invest', 'home.setAside.split', 'home.setAside.explain', 'csv.setAside.invest']) {
+        const v = String(DICTS[l][k]).replace(GLOSSARY.apartadoInvertir[l], '')
+        if (bare[l].test(v)) bad.push(`${l}:${k}`)
+      }
+    }
+    expect(bad).toEqual([])
+    expect(DICTS.es['qa.setAside.invest']).toBe('Apartado para invertir')
+    // Inversiones conserva su nombre.
+    expect(planEs['plan.hero.label']).toBe('Para invertir')
+  })
+
   it('term() da el canónico y cae al español', () => {
     expect(term('disponibleMes', 'pt')).toBe('Disponível do mês')
     expect(term('apartar', 'xx')).toBe('Apartar')

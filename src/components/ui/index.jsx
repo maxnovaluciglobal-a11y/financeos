@@ -146,7 +146,7 @@ export function Empty({ text, cta, onCta }) {
           <button type="button" onClick={onCta} style={{
             fontFamily: 'var(--num)', fontSize: 'var(--t-footnote)', fontWeight: 600,
             color: 'var(--btn-primary-fg)', background: 'var(--btn-primary-bg)', border: 'none',
-            borderRadius: 'var(--r)', padding: '8px 16px', cursor: 'pointer',
+            borderRadius: 'var(--r)', padding: '8px 16px', cursor: 'pointer', minHeight: 44,
           }}>{cta}</button>
         </div>
       )}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { regionDefaults, languageForCountry } from './region.js'
+import { regionDefaults, languageForCountry, initialOnboardingCountry } from './region.js'
 
 describe('regionDefaults (primer arranque)', () => {
   it.each([
@@ -37,4 +37,22 @@ describe('regionDefaults (primer arranque)', () => {
 describe('languageForCountry', () => {
   it.each([['US', 'en'], ['DE', 'de'], ['PT', 'pt'], ['CL', 'es'], ['ES', 'es'], ['VE', 'es'], ['OTHER', null], ['ZZ', null], [undefined, null]])(
     '%s -> %s', (c, l) => expect(languageForCountry(c)).toBe(l))
+})
+
+describe('initialOnboardingCountry (C-23)', () => {
+  it('lo ya respondido manda', () => {
+    expect(initialOnboardingCountry({ saved: 'MX', settings: { country: 'CL' }, locales: ['es'] })).toBe('MX')
+  })
+  it('sin región en el navegador no preselecciona Chile', () => {
+    expect(initialOnboardingCountry({ settings: { country: 'CL' }, locales: ['es'] })).toBeNull()
+    expect(initialOnboardingCountry({ settings: { country: 'CL' }, locales: ['es-419'] })).toBeNull()
+  })
+  it('con región conocida la usa', () => {
+    expect(initialOnboardingCountry({ settings: { country: 'CL' }, locales: ['es-CO'] })).toBe('CO')
+    expect(initialOnboardingCountry({ settings: {}, locales: ['en-GB'] })).toBe('OTHER')
+  })
+  it('quien rehace el onboarding conserva su país', () => {
+    expect(initialOnboardingCountry({ settings: { country: 'CL', onboardingDone: true }, locales: ['es'] })).toBe('CL')
+    expect(initialOnboardingCountry({ settings: { country: 'AR' }, locales: ['es'], hasData: true })).toBe('AR')
+  })
 })

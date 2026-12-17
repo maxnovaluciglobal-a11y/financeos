@@ -24,7 +24,7 @@ export default {
     "tour.mov.list.title": "Your transactions this month",
     "tour.mov.list.body": "Grouped by day. “Filter” narrows the list by origin or category. Tap a transaction to edit or delete it.",
     "tour.mov.fixed.title": "Fixed payments this month",
-    "tour.mov.fixed.body": "Subscriptions, installments and other fixed payments. Confirm them when they are paid.",
+    "tour.mov.fixed.body": "Subscriptions, installments and other fixed payments. You confirm them in Fixed payments.",
     "tour.mov.type.title": "Everything in one list",
     "tour.mov.type.body": "Choose All, Expenses or Income. The month you pick also applies to Home and Budgets.",
     "tour.bud.kpis.title": "What you have left",

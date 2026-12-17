@@ -2,7 +2,8 @@
 // cambio de compra, un solo resultado realizado, dividendos con meses reales,
 // objetivos con sus reglas y CSV sin fórmulas ni monedas mezcladas.
 import { describe, it, expect } from 'vitest'
-import { positionRows, concentrationAlternative, allocation, quoteLists, riskSummary } from './investPositions.js'
+import * as investPositions from './investPositions.js'
+const { positionRows, allocation, quoteLists, riskSummary } = investPositions
 import { portfolioTotals, toUsd, currencyOf } from './investValuation.js'
 import { realizedSells, tradeStats, costTable, dividendsReceived, mergeLots, sortOpsDesc, filterOps, nextSeq, applyTrade } from './investLedger.js'
 import { projectDividends, scheduleFor, freqFromCount } from './investDividends.js'
@@ -82,9 +83,9 @@ describe('Posiciones: las filas suman el total (tipo de cambio de compra)', () =
     // Stop sobre el precio: riesgo 0, nunca negativo.
     expect(positionRows([{ t: 'X', sh: 1, cost: 1, stop: 50 }], { X: { price: 40 } }, {}).totals.risk).toBe(0)
   })
-  it('alternativa de concentración y reparto por tipo', () => {
-    expect(concentrationAlternative(100, 50, 10000, 25)).toEqual({ units: 25, weight: 0.25, none: false })
-    expect(concentrationAlternative(100, 10, 10000, 25)).toBeNull()
+  it('reparto por tipo; ya no hay "Con N unidades quedaría en X %" (17-dic-2026)', () => {
+    // Decir cuántas unidades caben en el límite se leía como "vende N".
+    expect(investPositions.concentrationAlternative).toBeUndefined()
     const al = allocation([{ type: 'ETF', valueUsd: 3 }, { type: 'Bond', valueUsd: 1 }, { type: 'Stock', valueUsd: null }])
     expect(al.map(a => a.type)).toEqual(['ETF', 'Otro'])
     expect(quoteLists([{ t: 'BTC-USD', type: 'Crypto' }, { t: 'AAPL', type: 'Stock' }])).toEqual({ stocks: ['AAPL'], crypto: ['BTC-USD'] })
@@ -333,41 +334,6 @@ describe('CSV y copia de seguridad', () => {
   })
 })
 
-describe('Concentración: casos límite de "Con N unidades quedaría en X %" (30-nov-2026)', () => {
-  it('no cabe ni una unidad entera: none, nunca "0 unidades … 0,0 %"', () => {
-    // 1 acción de 9.000 en un portafolio de 10.000 con límite 25 %: tope 2.500.
-    expect(concentrationAlternative(9000, 1, 10000, 25)).toEqual({ units: 0, weight: 0, none: true })
-    expect(concentrationAlternative(2600, 3, 10000, 25)).toEqual({ units: 0, weight: 0, none: true })
-  })
-  it('exactamente 1 unidad cabe', () => {
-    const a = concentrationAlternative(2000, 3, 10000, 25)
-    expect(a).toEqual({ units: 1, weight: 0.2, none: false })
-  })
-  it('cripto (fraccionable): hasta 4 decimales en vez de 0 unidades', () => {
-    // BTC 0,1 a 60.000 en 7.200: el tope es 1.800 → 0,03 BTC.
-    const a = concentrationAlternative(60000, 0.1, 7200, 25, { fractional: true })
-    expect(a.none).toBe(false)
-    expect(a.units).toBeCloseTo(0.03, 10)
-    expect(a.weight).toBeCloseTo(0.25, 10)
-    // Sin fraccionar, la misma posición no admite ni una unidad.
-    expect(concentrationAlternative(60000, 0.1, 7200, 25).none).toBe(true)
-    // Ni 0,0001 cabe: none también en cripto.
-    expect(concentrationAlternative(1e9, 0.5, 1000, 25, { fractional: true }).none).toBe(true)
-  })
-  it('justo en el límite: cabe (null); el redondeo no quita una unidad', () => {
-    expect(concentrationAlternative(100, 25, 10000, 25)).toBeNull()
-    // 1,2 × 25 % / 0,1 da 2,9999999999999996 en coma flotante: son 3 unidades.
-    expect(concentrationAlternative(0.1, 5, 1.2, 25).units).toBe(3)
-  })
-  it('precio, total, límite o unidades desconocidos: sin frase', () => {
-    expect(concentrationAlternative(null, 5, 10000, 25)).toBeNull()
-    expect(concentrationAlternative(0, 5, 10000, 25)).toBeNull()
-    expect(concentrationAlternative(100, 5, 0, 25)).toBeNull()
-    expect(concentrationAlternative(100, 5, 10000, 0)).toBeNull()
-    expect(concentrationAlternative(100, 0, 10000, 25)).toBeNull()
-  })
-})
-
 describe('Riesgo al stop: Resumen y Portafolio, un solo cálculo (30-nov-2026)', () => {
   const holdings = [
     { id: 'a', t: 'AAA', type: 'Stock', sh: 10, cost: 100, stop: 90 },
@@ -402,13 +368,14 @@ describe('Riesgo al stop: Resumen y Portafolio, un solo cálculo (30-nov-2026)',
   it('por posición: riesgo, sin stop y estimado, como la fila de Portafolio', () => {
     const p = positionRows(holdings, quotes, {}, { limit: 25 })
     const byId = Object.fromEntries(riskSummary(p, 0).rows.map(r => [r.id, r]))
-    expect(byId.a).toMatchObject({ noStop: false, riskAtStop: 100, stopIsDefault: false })
+    expect(byId.a).toMatchObject({ noStop: false, riskAtStop: 100 })
+    expect(byId.a).not.toHaveProperty('stopIsDefault')
     expect(byId.b).toMatchObject({ noStop: true, riskAtStop: null })
     expect(byId.f).toBeUndefined()
     // Ya no hay estimación (17-dic-2026): sin stop sigue siendo "sin stop".
     const est = riskSummary(positionRows(holdings, quotes, {}, { estimate: true }), 0)
     expect(est.estimated).toBe(false)
-    expect(est.rows.find(r => r.id === 'b')).toMatchObject({ noStop: true, stopIsDefault: false })
+    expect(est.rows.find(r => r.id === 'b')).toMatchObject({ noStop: true, riskAtStop: null })
     // Sin límite elegido: limit null y la posición más grande nunca "supera".
     expect(est.limit).toBeNull()
     expect(est.top.overLimit).toBe(false)

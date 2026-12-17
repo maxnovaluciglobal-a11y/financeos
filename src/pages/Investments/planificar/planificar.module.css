@@ -38,7 +38,7 @@
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 12px; }
 .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .fieldLabel { font-size: var(--t-footnote); color: var(--th); }
-.help { font-size: var(--t-caption, 12px); color: var(--th); line-height: 1.45; }
+.help { font-size: var(--t-footnote, 13px); color: var(--th); line-height: 1.45; } /* texto de ayuda: piso de 13 px (17-dic-2026) */
 .input {
   min-height: 44px; padding: 8px 12px; border: 1px solid var(--brd); border-radius: 12px;
   background: var(--sur); color: var(--tx); font: inherit; font-size: var(--t-callout); width: 100%; box-sizing: border-box;

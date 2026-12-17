@@ -23,7 +23,10 @@ describe('línea de KPIs (poda P2)', () => {
 
 describe('fila y detalle de categoría (poda P2)', () => {
   it('"Gastado X de Y" con presupuesto y "Gastado X" sin presupuesto', () => {
-    expect(rowLine({ spent: 50, limit: 200 })).toEqual({ key: 'budgets.p2.row.spentOf', spent: 50, limit: 200 })
+    // F-19: primero cuánto queda (o cuánto te pasaste).
+    expect(rowLine({ spent: 50, limit: 200 })).toEqual({ key: 'budgets.p2.row.leftOf', spent: 50, limit: 200, left: 150 })
+    expect(rowLine({ spent: 435, limit: 400 })).toEqual({ key: 'budgets.p2.row.overBy', spent: 435, limit: 400, left: 35 })
+    expect(rowLine({ spent: 200, limit: 200 })).toEqual({ key: 'budgets.p2.row.leftOf', spent: 200, limit: 200, left: 0 })
     expect(rowLine({ spent: 50, limit: 0 })).toEqual({ key: 'budgets.p2.row.spent', spent: 50 })
     expect(rowLine(null)).toEqual({ key: 'budgets.p2.row.spent', spent: 0 })
   })

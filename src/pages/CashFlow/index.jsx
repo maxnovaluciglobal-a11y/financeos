@@ -10,10 +10,9 @@ import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
 import { KPI, Card, CardHeader, Alert, Empty, ProgressBar, PageHeader } from '../../components/ui/index.jsx'
 import ProGate from '../../components/ui/ProGate.jsx'
-import { fmtMoney, fmtSignedMoney, fmtAxis, fmtPct, currentMonth, monthShortName, catName, currencySymbol, localDateStr, monthYearLongLabel } from '../../utils/index.js'
+import { fmtMoney, fmtSignedMoney, fmtAxis, fmtPct, currentMonth, monthShortName, currencySymbol, localDateStr, monthYearLongLabel } from '../../utils/index.js'
 import { projectEndOfMonth } from '../../utils/projection.js'
 import { recurringMonthlyTotals, monthPlan, pendingTotals } from '../../utils/recurring.js'
-import { freqText } from '../../components/recurring/labels.js'
 import Money, { useMoney } from '../../components/Money.jsx'
 import { eomBudgetPace } from '../../utils/budgets.js'
 import { fixedShareOfIncome } from '../../utils/monthClose.js'
@@ -24,7 +23,7 @@ import {
 import ChartTooltip, { AXIS_TICK } from '../../components/charts/ChartTooltip.jsx'
 
 export default function CashFlow({ setPage }) {
-  const { t, lang } = useT()
+  const { t } = useT()
   const { incomes: _incAll, expenses: _expAll, budgets, settings, recurring } = useApp()
   const incomes = (_incAll || []).filter(r => !r?.inv)   // proyección personal: excluye inversión
   const expenses = (_expAll || []).filter(r => !r?.inv)
@@ -201,7 +200,7 @@ export default function CashFlow({ setPage }) {
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', color: 'var(--th)', marginBottom: 4 }}>
                   <span>{t('cf.eom.monthElapsed')}</span>
-                  <span>{barPct.toFixed(0)}%</span>
+                  <span>{fmtPct(barPct / 100, { decimals: 0 })}</span>
                 </div>
                 <div style={{ height: 6, borderRadius: 3, background: 'var(--brd2)', overflow: 'hidden' }}>
                   <div style={{ height: '100%', width: `${barPct}%`, background: 'var(--pos)', borderRadius: 3, transition: '.3s' }} />
@@ -303,66 +302,33 @@ export default function CashFlow({ setPage }) {
         }
       </Card>
 
-      {/* Detalle de recurrentes */}
-      <div className="grid2">
-
-        <Card>
-          <CardHeader title={t('cf.recInc.title', { n: recurringInc.length })} />
-          {recurringInc.length === 0
-            ? <Empty text={t('cf.recInc.empty')} />
-            : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-                {recurringInc.map(({ rule: r, monthly: mensual, amount }) => (
-                    <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 0', borderBottom: '0.5px solid var(--brd)' }}>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 'var(--t-footnote)', fontWeight: 600, color: 'var(--tx)' }}>{r.description}</div>
-                        <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)' }}>{freqText(r, t)} · {catName(r.category, lang)}</div>
-                      </div>
-                      <div style={{ textAlign: 'right' }}>
-                        <div style={{ fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', fontWeight: 600, color: 'var(--pos)' }}>+<Money>{t('cf.rec.perMonth', { v: fmtMoney(mensual, sym) })}</Money></div>
-                        {/* Solo si no es mensual: con frecuencia mensual repetía la misma cifra (M1, 16-dic). */}
-                        {Math.round(amount * 100) !== Math.round(mensual * 100) && <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)' }}><Money>{t('cf.rec.original', { v: fmtMoney(amount, sym) })}</Money></div>}
-                      </div>
-                    </div>
+      {/* F-07 (revisión 17-dic-2026): la lista de pagos fijos vive en una sola
+          pantalla, Pagos fijos. Acá quedan los totales por mes y el enlace. */}
+      <Card data-testid="cf-fixed-summary">
+        <CardHeader title={t('cf.fixed.title')} />
+        {recurringInc.length === 0 && recurringExp.length === 0
+          ? <Empty text={t('cf.fixed.empty')} cta={setPage ? t('rec.sheet.goList') : undefined} onCta={() => setPage?.('recurring')} />
+          : (
+            <>
+              <dl style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {[
+                  { k: 'inc', label: t('cf.recInc.title', { n: recurringInc.length }), v: monthlyRecInc, color: 'var(--pos)', sign: '+' },
+                  { k: 'exp', label: t('cf.recExp.title', { n: recurringExp.length }), v: monthlyRecExp, color: 'var(--red)', sign: '−' },
+                ].map(row => (
+                  <div key={row.k} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, fontSize: 'var(--t-subhead)' }}>
+                    <dt style={{ color: 'var(--tx)' }}>{row.label}</dt>
+                    <dd className="num" style={{ margin: 0, fontWeight: 600, color: row.color, whiteSpace: 'nowrap' }}>{row.sign}<Money>{t('cf.rec.perMonth', { v: fmtMoney(row.v, sym) })}</Money></dd>
+                  </div>
                 ))}
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', fontSize: 'var(--t-footnote)', fontWeight: 600, borderTop: '0.5px solid var(--brd2)', marginTop: 2 }}>
-                  <span>{t('cf.rec.totalMonthly')}</span>
-                  <span style={{ color: 'var(--pos)', fontFamily: 'var(--sans)' }}>+{fmtMoney(monthlyRecInc, sym)}</span>
-                </div>
-              </div>
-            )
-          }
-        </Card>
-
-        <Card>
-          <CardHeader title={t('cf.recExp.title', { n: recurringExp.length })} />
-          {recurringExp.length === 0
-            ? <Empty text={t('cf.recExp.empty')} />
-            : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-                {recurringExp.map(({ rule: r, monthly: mensual, amount }) => (
-                    <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 0', borderBottom: '0.5px solid var(--brd)' }}>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 'var(--t-footnote)', fontWeight: 600, color: 'var(--tx)' }}>{r.description}</div>
-                        <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)' }}>{freqText(r, t)} · {catName(r.category, lang)}</div>
-                      </div>
-                      <div style={{ textAlign: 'right' }}>
-                        <div style={{ fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', fontWeight: 600, color: 'var(--red)' }}>−<Money>{t('cf.rec.perMonth', { v: fmtMoney(mensual, sym) })}</Money></div>
-                        {/* Solo si no es mensual: con frecuencia mensual repetía la misma cifra (M1, 16-dic). */}
-                        {Math.round(amount * 100) !== Math.round(mensual * 100) && <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)' }}><Money>{t('cf.rec.original', { v: fmtMoney(amount, sym) })}</Money></div>}
-                      </div>
-                    </div>
-                ))}
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', fontSize: 'var(--t-footnote)', fontWeight: 600, borderTop: '0.5px solid var(--brd2)', marginTop: 2 }}>
-                  <span>{t('cf.rec.totalMonthly')}</span>
-                  <span style={{ color: 'var(--red)', fontFamily: 'var(--sans)' }}>−{fmtMoney(monthlyRecExp, sym)}</span>
-                </div>
-              </div>
-            )
-          }
-        </Card>
-
-      </div>
+              </dl>
+              {setPage && (
+                <button type="button" className="fos-link" style={{ marginTop: 10, fontSize: 'var(--t-subhead)' }} onClick={() => setPage('recurring')}>
+                  {t('rec.sheet.goList')}{'\u00A0→'}
+                </button>
+              )}
+            </>
+          )}
+      </Card>
 
       {/* Análisis del flujo */}
       {hasData && (

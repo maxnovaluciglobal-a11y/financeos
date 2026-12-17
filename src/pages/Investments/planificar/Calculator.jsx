@@ -1,7 +1,7 @@
 // src/pages/Investments/planificar/Calculator.jsx — Planificar › Calculadora (F5).
 // Invest: renderPBBody / pbCalc (app/index.html:7650-7773) con app/lib/risk.js.
 // Vista esencial: "¿Cuánto puedo perder si sale mal?" en palabras: precio de
-// compra y cuánto aceptas que baje (8 % si se deja vacío); el resultado dice
+// compra y cuánto aceptas que baje (sin valor sugerido); el resultado dice
 // cuántas unidades caben y cuánto perderías. Vista completa: stop, capital y
 // regla editables para probar, exposición, aviso de concentración y la tabla
 // de escenarios en múltiplos de R, como Invest.
@@ -40,7 +40,10 @@ export function calcInputs(form, { full, capital, rule }) {
   // La regla escrita a mano en la Vista completa tiene los mismos topes que la
   // de la cuenta (0,1 % a 10 %): fuera de eso no se calcula ni se guarda. En la
   // esencial una regla fuera de rango no se usa: vale la de la cuenta.
-  const riskPct = full ? (riskTyped ? riskNum : rule.risk) : (riskTyped && riskInRange ? riskNum : rule.risk)
+  // Sin regla elegida (rule.risk null, 17-dic-2026) y sin escribir una: null,
+  // y la pantalla pide elegirla ('no-risk'), nunca supone 1 %.
+  const ruleRisk = rule.risk > 0 ? rule.risk : null
+  const riskPct = full ? (riskTyped ? riskNum : ruleRisk) : (riskTyped && riskInRange ? riskNum : ruleRisk)
   const riskBad = full && riskTyped && !riskInRange
   const capTyped = form.capital !== '' && form.capital != null
   const capNum = capTyped ? amount(form.capital) : NaN
@@ -56,7 +59,7 @@ export function calcInputs(form, { full, capital, rule }) {
     // En la esencial la caída que escribió la persona no es una estimación.
     dropTyped,
     // Esencial con el capital o la regla del plan abierto (no los de la cuenta).
-    planOverride: !full && (cap !== capital || riskPct !== rule.risk),
+    planOverride: !full && riskPct != null && (cap !== capital || riskPct !== ruleRisk),
   }
 }
 
@@ -137,6 +140,7 @@ export default function Calculator({ pb, fmt, t, view, demo, rule, capital, seed
     if (inp.dropBad) return { error: 'drop' }
     if (inp.riskBad) return { error: 'risk-range' }
     if (!ccy) return { error: 'no-ccy' }
+    if (!(inp.riskPct > 0)) return { error: 'no-risk' }
     if (inp.stop === '' || inp.stop == null) return { error: 'no-stop' }
     return sizeInUsd({ entry: inp.entry, stop: inp.stop, fx, capital: inp.capital, riskPct: inp.riskPct, limit: inp.limit, ticker: tk, positions: posBase })
   }, [tk, inp.entry, inp.stop, inp.dropBad, inp.riskBad, ccy, fx, inp.capital, inp.riskPct, inp.limit, posBase.held, posBase.total]) // eslint-disable-line react-hooks/exhaustive-deps -- posBase se compara por sus dos cifras
@@ -167,7 +171,9 @@ export default function Calculator({ pb, fmt, t, view, demo, rule, capital, seed
   const nat = (n) => m(natRaw(n))
   const units = ok ? res.units : 0
   const unitsLabel = ok ? (units === 0 ? t('plan.calc.res.none') : units === 1 ? t('plan.calc.res.unit1') : t('plan.calc.res.units', { n: fmt.units(units) })) : ''
-  const errText = res.error && res.error !== 'empty' && res.error !== 'no-stop'
+  // Lo que falta elegir (riesgo, stop) es un estado neutro, no un error.
+  const pending = { 'no-stop': full ? 'plan.calc.needStop' : 'plan.calc.needDrop', 'no-risk': full ? 'plan.calc.needRiskFull' : 'plan.calc.needRisk' }
+  const errText = res.error && res.error !== 'empty' && !pending[res.error]
     ? t(res.error === 'drop' ? 'plan.calc.err.drop' : `plan.calc.err.${res.error}`, { ccy: ccyLabel, t: tk, min: fmt.pct(RISK_MIN / 100, { decimals: 1 }), max: fmt.pct(RISK_MAX / 100, { decimals: 0 }) })
     : null
 
@@ -219,7 +225,7 @@ export default function Calculator({ pb, fmt, t, view, demo, rule, capital, seed
             </label>
             <label className={s.field}>
               <span className={s.fieldLabel}>{t('plan.calc.risk')}</span>
-              <input className={s.input} value={form.risk} onChange={set('risk')} inputMode="decimal" autoComplete="off" placeholder={String(rule.risk)} aria-invalid={res.error === 'no-risk' || res.error === 'risk-range' || undefined} aria-describedby={res.error === 'risk-range' ? 'plan-calc-err' : undefined} />
+              <input className={s.input} value={form.risk} onChange={set('risk')} inputMode="decimal" autoComplete="off" placeholder={rule.risk > 0 ? String(rule.risk) : t('plan.rule.riskPh')} aria-invalid={res.error === 'risk-range' || undefined} aria-describedby={res.error === 'risk-range' ? 'plan-calc-err' : undefined} />
             </label>
           </>
         )}
@@ -238,7 +244,7 @@ export default function Calculator({ pb, fmt, t, view, demo, rule, capital, seed
 
       <div aria-live="polite">
         {!ok ? (
-          <p id="plan-calc-err" className={errText ? s.error : s.note}>{errText || t(res.error === 'no-stop' ? (full ? 'plan.calc.needStop' : 'plan.calc.needDrop') : 'plan.calc.empty')}</p>
+          <p id="plan-calc-err" className={errText ? s.error : s.note}>{errText || t(pending[res.error] || 'plan.calc.empty')}</p>
         ) : (
           <div className={s.result}>
             <span className={s.resultLabel}>{full ? t('plan.calc.full.label', { t: tk, pct: pctFmt(inp.riskPct / 100, ruleDecimals(inp.riskPct)) }) : t('plan.calc.res.fits')}</span>

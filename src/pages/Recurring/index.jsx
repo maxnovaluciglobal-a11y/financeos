@@ -23,12 +23,13 @@ import { useOccurrenceActions } from '../../components/recurring/useOccurrenceAc
 import s from '../../components/recurring/recurring.module.css'
 import { freqText } from '../../components/recurring/labels.js'
 import {
-  monthPlan, pendingTotals, amountAt, monthOf, nextDueOccurrence, withAmountFrom, isActiveRule, FREQS, addDays,
+  monthPlan, pendingTotals, amountAt, monthOf, nextDueOccurrence, withAmountFrom, FREQS, addDays,
 } from '../../utils/recurring.js'
 import {
   fmtMoney, currencySymbol, currentMonth, localDateStr, getCategoriesExpense, getCategoriesIncome, catLabel, METHODS, methodLabel, monthYearLabel,
 } from '../../utils/index.js'
 import SheetSelect from '../../components/ui/SheetSelect.jsx'
+import Sheet from '../../components/ui/Sheet.jsx'
 
 // Próximos 12 meses, cuotas y ✓ "pagado este mes" (24-nov-2026): con lazy(),
 // sin imports estáticos nuevos (el mapa de precarga de la entrada no crece).
@@ -96,9 +97,11 @@ function RuleForm({ initial, onSave, onCancel, settings }) {
     onSave(rule)
   }
 
+  // Revisión 17-dic-2026: el formulario va en una hoja, no incrustado en la
+  // página (se veía a formulario web al pie de una lista larga).
   return (
-    <Card style={{ marginBottom: 16 }}>
-      <CardHeader title={initial ? t('rec.form.title.edit') : t('rec.form.title.new')} />
+    <>
+      <h2 className={s.sheetTitle}>{initial ? t('rec.form.title.edit') : t('rec.form.title.new')}</h2>
       <form onSubmit={submit} noValidate>
         {err && <Alert type="danger">{err}</Alert>}
         {!initial && (
@@ -177,7 +180,7 @@ function RuleForm({ initial, onSave, onCancel, settings }) {
           <Btn variant="ghost" type="button" onClick={onCancel}>{t('common.cancel')}</Btn>
         </div>
       </form>
-    </Card>
+    </>
   )
 }
 
@@ -367,7 +370,11 @@ export default function Recurring({ setPage, initialTab = REC_TAB_DEFAULT }) {
         </div>
       ) : (
       <div role="tabpanel" id="rec-panel-fixed" aria-labelledby="rec-tab-fixed" className="stack">
-      <SubsSummary subscriptions={subscriptions} sym={sym} onView={() => setTab('subs')} />
+      {/* F-08: "Nuevo" arriba (antes, más de 40 filas abajo). */}
+      <div data-tour="rec-new" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}>
+        <SubsSummary subscriptions={subscriptions} sym={sym} onView={() => setTab('subs')} />
+        <Btn variant="primary" onClick={() => setForm('new')}><Plus size={16} strokeWidth={2} aria-hidden="true" style={{ marginRight: 6, verticalAlign: '-3px' }} />{t('rec.page.new')}</Btn>
+      </div>
 
       <Card data-tour="rec-month">
         <CardHeader title={t('rec.page.thisMonth', { month: monthYearLabel(activeMonth) })} />
@@ -397,22 +404,8 @@ export default function Recurring({ setPage, initialTab = REC_TAB_DEFAULT }) {
         <div role="status" aria-live="polite" className="sr-only">{live}</div>
       </Card>
 
-      {rules.length > 0 && (
-        <Suspense fallback={null}>
-          <ProjectionCard rules={rules} debts={debts} incomes={incomes} expenses={expenses} sym={sym} />
-        </Suspense>
-      )}
-
-      {form ? (
-        <RuleForm initial={form === 'new' ? null : form} settings={settings} onSave={save} onCancel={() => setForm(null)} />
-      ) : (
-        <div data-tour="rec-new" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-          <Btn variant="primary" onClick={() => setForm('new')}><Plus size={16} strokeWidth={2} aria-hidden="true" style={{ marginRight: 6, verticalAlign: '-3px' }} />{t('rec.page.new')}</Btn>
-        </div>
-      )}
-
       <Card>
-        <CardHeader title={t('rec.page.rules', { n: rules.filter(r => isActiveRule(r, today)).length })} />
+        <CardHeader title={t('rec.page.rules', { n: rules.length })} />
         {sorted.length === 0 ? (
           <p className={s.empty} style={{ marginTop: 0 }}>{t('rec.page.empty')}</p>
         ) : (
@@ -424,8 +417,19 @@ export default function Recurring({ setPage, initialTab = REC_TAB_DEFAULT }) {
           </ul>
         )}
       </Card>
+
+      {/* F-08: los próximos 12 meses van al final (antes, entre lo del mes y la lista). */}
+      {rules.length > 0 && (
+        <Suspense fallback={null}>
+          <ProjectionCard rules={rules} debts={debts} incomes={incomes} expenses={expenses} sym={sym} />
+        </Suspense>
+      )}
       </div>
       )}
+
+      <Sheet open={!!form} onClose={() => setForm(null)} ariaLabel={form && form !== 'new' ? t('rec.form.title.edit') : t('rec.form.title.new')} maxWidth={520}>
+        {form && <RuleForm key={form === 'new' ? 'new' : form.id} initial={form === 'new' ? null : form} settings={settings} onSave={save} onCancel={() => setForm(null)} />}
+      </Sheet>
     </div>
   )
 }

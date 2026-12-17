@@ -30,7 +30,11 @@ export default function Toast() {
         fontSize: 'var(--t-subhead)',
         fontFamily: 'var(--sans)',
         fontWeight: 600,
-        background: isError ? 'var(--neg)' : 'var(--brand, var(--grn))',
+        // Fondo fijo en los dos temas (revisión integral 17-dic-2026): con
+        // el color de marca semántico, en oscuro el aviso salía lila claro con letra blanca
+        // (1,6:1, "un cartel gris que no se lee"). Morado 700 con blanco: 12:1;
+        // rojo 700 con blanco: 5,8:1.
+        background: isError ? 'var(--red-700)' : 'var(--purple-700)',
         color: '#fff',
         boxShadow: 'var(--sh-3, 0 8px 24px rgba(0,0,0,.25))',
         // left:50% + translate encoge la caja a la mitad del ancho: max-content
@@ -51,6 +55,11 @@ export default function Toast() {
             color: '#fff',
             border: 'none',
             borderRadius: 7,
+            // Área de toque de 44 px (revisión integral 17-dic-2026): "Deshacer"
+            // medía ~30 px de alto.
+            minHeight: 44,
+            minWidth: 44,
+            margin: '-4px 0',
             padding: '6px 12px',
             fontSize: 'var(--t-footnote)',
             fontWeight: 700,

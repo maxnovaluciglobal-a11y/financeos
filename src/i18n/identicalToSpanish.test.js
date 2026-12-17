@@ -10,6 +10,8 @@ import { de } from './withSections.js'
 
 const ALLOWED = {
   pt: new Set([
+    // Nombres de las tiendas (C-32, 17-dic-2026): iguales en todos los idiomas.
+    'more.getApp.ios', 'more.getApp.android',
     // LegalNote (17-dic-2026): "Ver aviso completo" y "Ocultar aviso" son iguales en portugués.
     'legal.note.show', 'legal.note.hide',
     // Avisos locales y Puntos y millas (24-nov-2026): solo variables o cognados iguales en pt.
@@ -148,6 +150,8 @@ const ALLOWED = {
     "ui.editItem",
   ]),
   en: new Set([
+    // Nombres de las tiendas (C-32, 17-dic-2026): iguales en todos los idiomas.
+    'more.getApp.ios', 'more.getApp.android',
     'la.fixedDue.body', // avisos locales: solo variables ('{name}: {amount}.')
     // Invest F2, Hoy (20-nov-2026): nombres de índices, tickers y cognados iguales en este idioma.
     "invest.hoy.strip.sym.gspc", "invest.hoy.strip.sym.dji", "invest.hoy.strip.sym.ixic", "invest.hoy.strip.sym.rut", "invest.hoy.strip.sym.btc", "invest.hoy.pvh.cmp.SPY", "invest.hoy.pvh.cmp.ECH", "invest.hoy.pvh.range.1M", "invest.hoy.pvh.range.3M", "invest.hoy.pvh.say", "invest.hoy.pvh.sayIndex", "invest.hoy.ctx.vix.normal",
@@ -170,6 +174,8 @@ const ALLOWED = {
     "subs.form.namePh",
   ]),
   de: new Set([
+    // Nombres de las tiendas (C-32, 17-dic-2026): iguales en todos los idiomas.
+    'more.getApp.ios', 'more.getApp.android',
     'la.fixedDue.body', // avisos locales: solo variables ('{name}: {amount}.')
     'la.budget.groupItem', // avisos locales agrupados: solo variables ('{cat} {pct} %')
     // Invest F2, Hoy (20-nov-2026): nombres de índices, tickers y cognados iguales en este idioma.

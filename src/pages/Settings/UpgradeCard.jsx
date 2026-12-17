@@ -19,10 +19,12 @@ import { webCheckoutAllowed } from '../../native/storePolicy.js'
 import { useProTrial } from '../../core/proTrial.js'
 import { useTrialUiT } from '../../components/proTrial/uiDict.js'
 import { proFeatureSummary } from '../../utils/proFeatures.js'
+import { initialSearch, planParam } from '../../utils/deepLink.js'
 
 export default function UpgradeCard({ subStyle }) {
   const { t, lang } = useT()
-  const [period, setPeriod] = useState(DEFAULT_BILLING_PERIOD)
+  // ?open=upgrade&plan=annual|monthly (landing y correos, C-19): llega acá con el período elegido.
+  const [period, setPeriod] = useState(() => (typeof window !== 'undefined' && planParam(initialSearch(window.location.search))) || DEFAULT_BILLING_PERIOD)
   const account = useAccount()
   const trial = useProTrial()
   const { t: tt } = useTrialUiT()
@@ -35,7 +37,7 @@ export default function UpgradeCard({ subStyle }) {
   if (!webCheckoutAllowed(nativePlatform())) {
     return (
       <div style={{padding:'12px 14px',margin:'11px 0',background:'var(--color-brand-subtle)',borderRadius:'var(--r)'}}>
-        <div style={{fontSize:13,fontWeight:600,color:'var(--tx)'}}>{t('menu.upgrade.title')}</div>
+        <div style={{fontSize:'var(--t-subhead)',fontWeight:600,color:'var(--tx)'}}>{t('menu.upgrade.title')}</div>
         <div style={subStyle}>{t('billing.native.unavailable')}</div>
       </div>
     )

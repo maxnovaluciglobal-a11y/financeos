@@ -19,7 +19,7 @@
 //    `goal.contributions` que lleva `ref` = id del registro, para poder
 //    deshacerlo. Un aporte viejo (sin `ref`) no tiene registro y no resta de
 //    "Te queda" (así era antes; no se reescribe el pasado).
-//  · "Para invertir" (dest 'invest') es lo que Inversiones muestra como
+//  · "Apartado para invertir" (dest 'invest') es lo que Inversiones muestra como
 //    aporte del mes listo para registrar (utils/investNetWorth.js,
 //    monthContributions).
 // Leer y repartir vive acá (lo usa la carga inicial); crear un apartado y

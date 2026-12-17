@@ -238,7 +238,7 @@ describe('capital y regla de riesgo', () => {
   it('capital > 0 en profiles.capital de la propia fila', async () => {
     const c = fakeClient((q) => ({ data: q.verb === 'update' ? [{ capital: 5000 }] : { capital: 0 }, error: null }))
     const d = mk(c)
-    expect((await d.getProfile()).data).toEqual({ capital: null, rule: { risk: 1, limit: null }, targets: null, targetsOk: true })
+    expect((await d.getProfile()).data).toEqual({ capital: null, rule: { risk: null, limit: null }, targets: null, targetsOk: true })
     expect((await d.setCapital(0)).fields.capital).toBe('capital_invalid')
     expect((await d.setCapital('5000')).ok).toBe(true)
     expect(c.log[1]).toMatchObject({ table: 'profiles', verb: 'update', payload: { capital: 5000 }, filters: [['eq', 'id', 'u1']] })
@@ -248,12 +248,21 @@ describe('capital y regla de riesgo', () => {
     expect(readRiskRule({ user_metadata: { [RULE_KEY]: { risk: 1.5, limit: 30 } } })).toEqual({ risk: 1.5, limit: 30 })
     expect(RULE_KEY).toBe('invest_risk_rule')
     // Sin límite elegido (o inválido): ninguno, sin 25 % por defecto (17-dic-2026).
-    expect(readRiskRule({ user_metadata: { [RULE_KEY]: { risk: 50, limit: 'x' } } })).toEqual({ risk: 1, limit: null })
-    expect(readRiskRule(null)).toEqual({ risk: 1, limit: null })
+    // Riesgo sin elegir (o inválido): null, sin 1 % por defecto (17-dic-2026).
+    expect(readRiskRule({ user_metadata: { [RULE_KEY]: { risk: 50, limit: 'x' } } })).toEqual({ risk: null, limit: null })
+    expect(readRiskRule(null)).toEqual({ risk: null, limit: null })
+    expect(readRiskRule({ user_metadata: { [RULE_KEY]: { risk: null, limit: 30 } } })).toEqual({ risk: null, limit: 30 })
+    expect(readRiskRule({ user_metadata: { [RULE_KEY]: { risk: '', limit: null } } })).toEqual({ risk: null, limit: null })
+    // Lo guardado se respeta, también el 1 % que antes venía por defecto.
+    expect(readRiskRule({ user_metadata: { [RULE_KEY]: { risk: 1 } } })).toEqual({ risk: 1, limit: null })
     expect(readRiskRule({ user_metadata: { [RULE_KEY]: { risk: 2 } } })).toEqual({ risk: 2, limit: null })
     // El límite es opcional al guardar: vacío = ninguno; escrito, de 5 a 100.
     expect(validateRiskRule({ risk: 1, limit: '' })).toEqual({ ok: true, value: { risk: 1, limit: null } })
     expect(validateRiskRule({ risk: 1, limit: null })).toEqual({ ok: true, value: { risk: 1, limit: null } })
+    // El riesgo también es opcional: vacío = sin elegir; escrito, de 0,1 a 10.
+    expect(validateRiskRule({ risk: '', limit: 30 })).toEqual({ ok: true, value: { risk: null, limit: 30 } })
+    expect(validateRiskRule({ risk: null, limit: '' })).toEqual({ ok: true, value: { risk: null, limit: null } })
+    expect(validateRiskRule({ risk: '0', limit: '' }).fields).toEqual({ risk: 'risk_range' })
     // La regla guardada con la clave de F0 se sigue leyendo; la nueva manda.
     expect(readRiskRule({ user_metadata: { invest_rule: { risk: 2, limit: 40 } } })).toEqual({ risk: 2, limit: 40 })
     expect(readRiskRule({ user_metadata: { invest_rule: { risk: 2, limit: 40 }, [RULE_KEY]: { risk: 0.5, limit: 20 } } })).toEqual({ risk: 0.5, limit: 20 })

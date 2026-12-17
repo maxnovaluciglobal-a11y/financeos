@@ -1,5 +1,5 @@
 // Tus tramos de nuevo en tabla (tarde del 17-dic-2026; a la mañana, filas con
-// cuatro puntos): una fila por activo, celdas ✓ / "+6 %" / "—" con texto para
+// cuatro puntos): una fila por activo, celdas ● / "+6 %" / "—" con texto para
 // lector, columna "Hoy" con monto, detalle que se abre con el % de cada media
 // y el RSI, totales = planCapital y lo que sigues como segundo grupo.
 import { describe, it, expect } from 'vitest'
@@ -68,7 +68,7 @@ describe('TramosTable: una tabla, una fila por activo', () => {
     const dist = text(render({ plan: null }))
     expect(dist).toContain(es['opp.tbl.legend'])
     expect(dist).not.toContain(es['opp.tbl.legendToday'])
-    expect(es['opp.tbl.legend']).toBe('✓ precio en o bajo esa media · % = cuánto está por encima · — sin media')
+    expect(es['opp.tbl.legend']).toBe('● precio en o bajo esa media · % = cuánto está por encima · — sin media')
   })
   it('la frase de la fila (en el detalle): precio en o bajo sus medias (neutro), RSI fuera, lejos o sin la de 200', () => {
     const out = text(html)
@@ -82,9 +82,9 @@ describe('TramosTable: una tabla, una fila por activo', () => {
     expect(pt['opp.row.hit']).toBe('Preço igual ou abaixo de {k} das suas {n} médias')
     expect(de['opp.row.hit']).toBe('Kurs auf oder unter {k} Ihrer {n} Durchschnitte')
   })
-  it('celdas: ✓ en o bajo la media, "+N %" por encima, "—" sin media; cada una con su texto (nunca solo color ni signo)', () => {
-    expect(html).toContain('<td data-st="hit"><span aria-hidden="true">✓</span>')
-    expect(html).toContain('<td data-st="rsi"><span aria-hidden="true">✓</span>')
+  it('celdas: ● en o bajo la media, "+N %" por encima, "—" sin media; cada una con su texto (nunca solo color ni signo)', () => {
+    expect(html).toContain('<td data-st="hit"><span aria-hidden="true">●</span>')
+    expect(html).toContain('<td data-st="rsi"><span aria-hidden="true">●</span>')
     expect(html).toContain('<td data-st="none"><span aria-hidden="true">—</span>')
     expect(html).toMatch(/<td data-st="wait"><span aria-hidden="true">\+\d+[\s\u00A0\u202F]%<\/span>/)
     const out = text(html)
@@ -94,9 +94,9 @@ describe('TramosTable: una tabla, una fila por activo', () => {
     const dB = readings.B.smas[0].dist
     expect(out).toContain(`${interpolate(es['opp.tbl.col'], { n: 20 })}: ${text(interpolate(es['opp.tbl.sr.above'], { p: fmt.pct(dB, { decimals: 0 }) }))}`)
   })
-  it('cellOf: ✓ / +6 % / +0,4 % / —, en la convención de cada idioma', () => {
-    expect(cellOf({ st: 'hit', dist: -0.02 }, t, fmt)).toEqual({ mark: '✓', sr: es['opp.dot.hit'] })
-    expect(cellOf({ st: 'rsi', dist: -0.02 }, t, fmt)).toEqual({ mark: '✓', sr: es['opp.dot.rsi'] })
+  it('cellOf: ● / +6 % / +0,4 % / —, en la convención de cada idioma', () => {
+    expect(cellOf({ st: 'hit', dist: -0.02 }, t, fmt)).toEqual({ mark: '●', sr: es['opp.dot.hit'] })
+    expect(cellOf({ st: 'rsi', dist: -0.02 }, t, fmt)).toEqual({ mark: '●', sr: es['opp.dot.rsi'] })
     expect(cellOf({ st: 'none', dist: null }, t, fmt)).toEqual({ mark: '—', sr: es['opp.dot.none'] })
     expect(text(cellOf({ st: 'wait', dist: 0.062 }, t, fmt).mark)).toBe('+6 %')
     expect(text(cellOf({ st: 'wait', dist: 0.004 }, t, fmt).mark)).toBe('+0,4 %')
@@ -197,7 +197,7 @@ describe('TramosTable: totales = planCapital', () => {
 })
 
 describe('TramosTable: lo que sigues y sin monto', () => {
-  it('lo que sigues: segundo grupo de la misma tabla, solo distancia (sin monto) y ✓ en o bajo la media', () => {
+  it('lo que sigues: segundo grupo de la misma tabla, solo distancia (sin monto) y ● en o bajo la media', () => {
     const html = render()
     expect((html.match(/<table/g) || []).length).toBe(1)
     expect(html).toMatch(/<tbody data-watch=""><tr><th scope="colgroup" colSpan="6"|<tbody data-watch=""><tr><th scope="colgroup" colspan="6"/)
@@ -265,7 +265,8 @@ describe('Tus tramos: una sola tarjeta', () => {
     expect(text(html)).toContain(es['opp.set.m.none'])
     expect(text(html)).not.toContain(es['opp.set.m.equal'])
     expect(text(html)).toContain(interpolate(es['opp.set.lad'], { w: '10/15/25/50' }))
-    expect(text(html)).toContain(es['opp.set.rsiOff'])
+    // Con el RSI apagado no se nombra (I-16).
+    expect(html.match(/id="opp-set-sum">(.*?)<\/p>/)[1]).not.toMatch(/RSI/)
   })
   it('orden del 26-nov-2026: la tabla primero, después el monto; sin el párrafo repetido; aviso y cuentas en una línea al pie', () => {
     const iTable = html.indexOf('data-tramos'), iAmount = html.indexOf(es['opp.cap.amount'])

@@ -33,6 +33,17 @@ describe('shortcutView', () => {
   })
 })
 
+describe('foto vieja (D-08)', () => {
+  it('con la fase stale dice de cuándo es la cifra y no muestra el cambio de hoy', () => {
+    const v = shortcutView({ phase: 'stale', snapshot: { status: 'live', valueUsd: 100, dayUsd: 5, dayPct: 0.05, at: 1765000000000 } })
+    expect(v).toMatchObject({ kind: 'value', value: 100, day: null, stale: true, at: 1765000000000 })
+  })
+  it('la fila arma el texto "No se pudo actualizar" con la fecha', () => {
+    const src = fs.readFileSync(new URL('./InvestShortcut.jsx', import.meta.url), 'utf8')
+    expect(src).toContain("t('invShort.staleAt', { date: fmtInvestAt(v.at) })")
+  })
+})
+
 describe('cableado', () => {
   const read = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8')
   it('con el valor de la cuenta muestra esa cifra (la de la escena); si no, las posiciones', () => {

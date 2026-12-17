@@ -14,6 +14,7 @@ import { netWorthOverlapNote } from '../../utils/investNetWorth.js'
 import { useNetWorth } from '../../hooks/useNetWorth.js'
 import InvestLine from './InvestLine.jsx'
 import CountUp from '../../components/CountUp.jsx'
+import { navigateTo } from '../../components/quickAddBus.js'
 import Money, { useMoney } from '../../components/Money.jsx'
 import { Suspense } from 'react'
 // Puntos y millas (24-nov-2026): manuales, fuera del total.
@@ -34,12 +35,21 @@ export default function NetWorth() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <PageHeader title={t('networth.title')} sub={t('networth.sub')} />
+      {/* F-25 (17-dic-2026): lo que NO cuenta, dicho arriba; si no, el saldo del banco "desaparece". */}
+      <p data-testid="nw-excludes" style={{ margin: '-6px 0 0', fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', lineHeight: 1.45 }}>
+        {t('networth.excludes')}
+      </p>
 
       {!hasData ? (
         <Card>
           <Empty text={t('networth.empty')} />
           <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', lineHeight: 1.7, marginTop: 8 }}>
             {t('networth.emptyHint')}
+          </div>
+          {/* F-35: el vacío lleva a donde se arma el patrimonio. */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+            <button type="button" className="fos-btn-primary" style={{ width: 'auto' }} onClick={() => navigateTo('goals')}>{t('networth.empty.goal')}</button>
+            <button type="button" className="fos-btn-secondary" style={{ width: 'auto' }} onClick={() => navigateTo('debts')}>{t('networth.empty.debt')}</button>
           </div>
         </Card>
       ) : (

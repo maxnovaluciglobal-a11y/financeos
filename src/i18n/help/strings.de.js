@@ -24,7 +24,7 @@ export default {
     "tour.mov.list.title": "Ihre Buchungen im Monat",
     "tour.mov.list.body": "Nach Tagen gruppiert. „Filtern“ grenzt nach Herkunft oder Kategorie ein. Tippen Sie auf eine Buchung, um sie zu bearbeiten oder zu löschen.",
     "tour.mov.fixed.title": "Feste Zahlungen im Monat",
-    "tour.mov.fixed.body": "Abos, Raten und andere feste Zahlungen. Bestätigen Sie sie, wenn sie bezahlt sind.",
+    "tour.mov.fixed.body": "Abos, Raten und andere feste Zahlungen. Sie bestätigen sie unter Feste Zahlungen.",
     "tour.mov.type.title": "Alles in einer Liste",
     "tour.mov.type.body": "Wählen Sie Alle, Ausgaben oder Einnahmen. Der Monat gilt auch auf der Startseite und bei den Budgets.",
     "tour.bud.kpis.title": "Was noch übrig ist",

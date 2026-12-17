@@ -6,12 +6,10 @@
 // cerrar sesión, legales y versión.
 import { Suspense, useEffect, useState } from 'react'
 import { useApp } from '../../context/AppContext.jsx'
-import { Lock, Sun, Moon, LogOut, ChevronRight, Calculator, MessageSquare, CreditCard, ExternalLink, Wrench, Sparkles, CircleHelp, BookOpen, MessageCircleQuestionMark } from 'lucide-react'
+import { Lock, Sun, Moon, LogOut, ChevronRight, Calculator, MessageSquare, CreditCard, ExternalLink, Smartphone, Wrench, Sparkles, CircleHelp, BookOpen, MessageCircleQuestionMark } from 'lucide-react'
 import { requestAsk } from '../Dashboard/ask/askRequest.js'
 import { requestTourReplay } from '../../components/help/helpCore.js'
 import { useT } from '../../i18n/useT.js'
-import { isNativeApp } from '../../native/platform.js'
-import { appHelpHref } from '../../utils/landingUrls.js'
 import { PageHeader } from '../../components/ui/index.jsx'
 import { moreSections, showProChip } from '../../components/layout/navConfig.js'
 import { requestSettingsSub } from '../Settings/settingsIndex.js'
@@ -35,6 +33,8 @@ const SHOW_FIRMA = true
 import InviteButton from '../../extras/InviteButton.jsx'
 import { InvestShortcut, InvestInvite } from '../../components/invest/InvestShortcut.jsx'
 import { moduleOn } from '../../utils/modules.js'
+import { isNativeApp } from '../../native/platform.js'
+import { APP_STORE_URL, PLAY_STORE_URL } from '../../utils/storeLinks.js'
 
 function AccountHeader({ setPage }) {
   const { t: tt } = useTrialUiT()
@@ -99,7 +99,7 @@ function RowIcon({ it }) {
 
 export default function More({ setPage }) {
   const { settings, updateSettings } = useApp()
-  const { t, lang } = useT()
+  const { t } = useT()
   // Con "Sistema" el atajo muestra el opuesto de lo que se ve y fija ese tema.
   const isDark = useResolvedTheme(settings.theme) === 'dark'
   const [feedbackOpen, setFeedbackOpen] = useState(false)
@@ -169,6 +169,23 @@ export default function More({ setPage }) {
         </div>
       </Sheet>
 
+      {/* C-32 (17-dic-2026): en la web, la app de las tiendas a un toque. En la
+          app de tienda no tiene sentido. «Instalar como app» queda en Avanzado. */}
+      {!isNativeApp() && (
+        <div className={s.group}>
+          <h2 className={s.groupTitle}>{t('more.getApp.title')}</h2>
+          <div className={s.list}>
+            {[['ios', APP_STORE_URL], ['android', PLAY_STORE_URL]].map(([k, href]) => (
+              <a key={k} href={href} target="_blank" rel="noopener noreferrer" className={s.row}>
+                <span className={s.rowIc} aria-hidden="true"><Smartphone size={18} strokeWidth={1.7} /></span>
+                <span className={s.rowLabel}>{t(`more.getApp.${k}`)}</span>
+                <ExternalLink size={16} strokeWidth={1.8} aria-hidden="true" className={s.chev} />
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className={s.actions}>
         {!settings.isDemo && (
           <button type="button" onClick={() => setFeedbackOpen(true)} className={s.action} aria-haspopup="dialog">
@@ -176,7 +193,10 @@ export default function More({ setPage }) {
           </button>
         )}
         {!settings.isDemo && <Suspense fallback={null}><InviteButton className={s.action} /></Suspense>}
-        {/* Centro de ayuda (26-nov-2026): todas las guías, con buscador, y las novedades. */}
+        {/* Centro de ayuda (26-nov-2026): todas las guías, con buscador, y las novedades.
+            C-17/P-19 (17-dic-2026): es la única entrada a la ayuda en Más. La fila de
+            comentarios se llama «Enviar comentarios» y el pie ya no repite «Ayuda»
+            (el centro enlaza a la web y al correo de soporte). */}
         <button type="button" onClick={() => setPage('help')} className={s.action}>
           <BookOpen size={16} strokeWidth={1.7} aria-hidden="true" />{t('help.center.title')}
         </button>
@@ -201,7 +221,6 @@ export default function More({ setPage }) {
         <button type="button" onClick={() => setPage('privacy')} className={s.legalLink}>{t('nav.legal.privacy')}</button>
         <button type="button" onClick={() => setPage('terms')} className={s.legalLink}>{t('nav.legal.terms')}</button>
         <button type="button" onClick={() => setPage('disclaimer')} className={s.legalLink}>{t('nav.legal.disclaimer')}</button>
-        <a href={appHelpHref(lang, isNativeApp())} target="_blank" rel="noreferrer" className={s.legalLink}>{t('nav.legal.help')}</a>
       </div>
 
       <div className={s.version}>

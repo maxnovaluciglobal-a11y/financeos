@@ -44,10 +44,10 @@ describe('acceso en la app recién instalada (C-15)', () => {
   })
   it('app de tienda con una cuenta previa: "Iniciar sesión"', () => {
     fresh = false
-    expect(render()).not.toContain('data-testid="authgate-legal"')
+    expect(render()).not.toMatch(/id="authgate-tab-signup"[^>]*aria-selected="true"/)
   })
   it('web: "Iniciar sesión" como siempre', () => {
     native = false
-    expect(render()).not.toContain('data-testid="authgate-legal"')
+    expect(render()).not.toMatch(/id="authgate-tab-signup"[^>]*aria-selected="true"/)
   })
 })

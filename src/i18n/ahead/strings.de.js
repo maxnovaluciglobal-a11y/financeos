@@ -36,6 +36,7 @@ export default {
   'ahead.cards.dueIn.one': "Morgen fällig",
   'ahead.cards.dueIn.many': "In {n} Tagen fällig",
   'ahead.cards.overdue': "Überfällig: Die Zahlung war am {date}",
+  'ahead.cards.statementPast': "Laut Ihrer Abrechnung war die Zahlung am {date}",
   'ahead.cards.paid': "Diesen Monat bezahlt",
   'ahead.cards.overLimit': "Über dem Rahmen",
   'ahead.cards.noLimit': "Kein Rahmen eingetragen",

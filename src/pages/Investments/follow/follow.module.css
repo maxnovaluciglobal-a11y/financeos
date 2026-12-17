@@ -42,7 +42,7 @@
 
 /* Mi lista con alertas (26-nov-2026): la línea de alerta bajo cada activo, el
    aviso corto de datos de ejemplo y el resumen compacto. */
-.sampleTag { margin: 0; align-self: flex-start; padding: 4px 12px; border-radius: 999px; background: var(--fill); font-size: var(--t-caption, 12px); color: var(--tm); }
+.sampleTag { margin: 0; align-self: flex-start; padding: 4px 12px; border-radius: 999px; background: var(--fill); font-size: var(--t-footnote, 13px); color: var(--tm); }
 .alertLine { font-size: var(--t-footnote, 13px); line-height: 1.35; color: var(--tm); white-space: normal; }
 .alertLine strong { font-weight: 600; color: var(--tx); }
 .alertLine[data-tone="up"] { color: var(--pos, var(--tx)); }

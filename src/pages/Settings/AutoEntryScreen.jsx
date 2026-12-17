@@ -60,14 +60,14 @@ export default function AutoEntryScreen() {
       </section>
 
       <div>
-        <div style={{ ...ssub, fontSize: 12, marginBottom: 4 }} id="auto-url-label">{t('auto.url.label')}</div>
+        <div style={{ ...ssub, fontSize: 'var(--t-footnote)', marginBottom: 4 }} id="auto-url-label">{t('auto.url.label')}</div>
         <code aria-labelledby="auto-url-label" data-testid="auto-url"
-          style={{ display: 'block', padding: '10px 12px', borderRadius: 'var(--r)', background: 'var(--sur2)', fontFamily: 'var(--mono)', fontSize: 12, lineHeight: 1.5, overflowWrap: 'anywhere', color: 'var(--tx)' }}>
+          style={{ display: 'block', padding: '10px 12px', borderRadius: 'var(--r)', background: 'var(--sur2)', fontFamily: 'var(--mono)', fontSize: 'var(--t-footnote)', lineHeight: 1.5, overflowWrap: 'anywhere', color: 'var(--tx)' }}>
           {url}
         </code>
         <button type="button" className="fos-btn-secondary" onClick={copy} style={{ marginTop: 8, minHeight: 44 }}>{t('auto.url.copy')}</button>
         <NoteFold label={t('auto.url.more')} testId="auto-url-fold">
-          <p style={{ ...ssub, fontSize: 12, lineHeight: 1.5, margin: 0 }}>{t('auto.url.note')}</p>
+          <p style={{ ...ssub, fontSize: 'var(--t-footnote)', lineHeight: 1.5, margin: 0 }}>{t('auto.url.note')}</p>
         </NoteFold>
       </div>
 
@@ -83,8 +83,8 @@ export default function AutoEntryScreen() {
         <h3 style={{ ...slbl, fontSize: 15, fontWeight: 600, margin: '0 0 4px' }}>{t('auto.voice.label')}</h3>
         <p style={{ fontSize: 13, lineHeight: 1.5, color: 'var(--tx)', margin: '0 0 6px' }}>{t('auto.voice.body')}</p>
         {!speechSupported() && <p style={{ fontSize: 13, lineHeight: 1.5, color: 'var(--tm)', margin: '0 0 6px' }}>{t('auto.voice.unsupported')}</p>}
-        <p style={{ ...ssub, fontSize: 12, lineHeight: 1.5, margin: 0 }}>{t('auto.voice.privacy')}</p>
-        {!native && <p style={{ ...ssub, fontSize: 12, lineHeight: 1.5, margin: '6px 0 0' }}>{t('auto.android')}</p>}
+        <p style={{ ...ssub, fontSize: 'var(--t-footnote)', lineHeight: 1.5, margin: 0 }}>{t('auto.voice.privacy')}</p>
+        {!native && <p style={{ ...ssub, fontSize: 'var(--t-footnote)', lineHeight: 1.5, margin: '6px 0 0' }}>{t('auto.android')}</p>}
       </Setting>
     </div>
   )

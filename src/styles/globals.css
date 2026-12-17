@@ -142,6 +142,30 @@ html, body {
    tarjetas y textos que no son botones. */
 html { -webkit-tap-highlight-color: transparent; }
 
+/* Controles sin selección de texto ni menú de toque largo (revisión integral
+   17-dic-2026): en la web instalada (no solo en la app nativa, ver al final)
+   un toque largo en un botón marcaba su texto y abría "Copiar · Buscar". */
+:is(button, [role="button"], [role="tab"], [role="switch"], [role="radio"], [role="option"], [role="menuitem"], summary) {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+
+/* Reducir movimiento, en toda la app (revisión integral 17-dic-2026): red de
+   seguridad para cualquier animación o transición que no tenga su propia
+   regla. Duraciones casi nulas en vez de `none`: los que esperan
+   animationend/transitionend (hojas, vistas) siguen recibiendo el evento. Los
+   desplazamientos suaves pedidos desde JS los baja core/reducedMotion.js. */
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* Scrollbar fina solo en escritorio (A2): en Chrome/WebView de Android estilizar
    ::-webkit-scrollbar cambia la barra superpuesta del sistema (aparece al
    desplazar y se va) por una clásica, siempre visible y que resta ancho. */

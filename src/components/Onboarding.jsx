@@ -1,6 +1,6 @@
 // src/components/Onboarding.jsx
 // Onboarding de 3 pasos (T07, oct-2026; antes eran 9):
-//   0 · ¿Dónde llevas tus finanzas?  idioma, país, moneda sugerida + vista previa
+//   0 · ¿Dónde llevas tus finanzas?  país (+ moneda e idioma plegados) y una pregunta
 //   1 · Registra tu primer movimiento (QuickAddForm embebido, o importar / saltar)
 //   2 · Tu IQ Score con lo que haya, y el factor más bajo como siguiente paso
 // Lo que se dejó de preguntar usa defaults: uso 'personal', meta de ahorro de
@@ -8,6 +8,11 @@
 // por tu cuenta?" (09-oct-2026; antes dependía del país): No/sin responder →
 // 'personal', Sí → 'freelancer' sumada a la personal (data/templates.js). Goals y Budgets
 // deberían pedir lo suyo la primera vez que se entra (pendiente aparte).
+// Primer uso más corto (C-22/C-06/C-23/C-24, 17-dic-2026): el paso 0 pide solo
+// el país y «¿Trabajas por tu cuenta?». Moneda e idioma ya vienen sugeridos y se
+// cambian en «Cambiar moneda o idioma» (plegado; idiomas con su nombre propio).
+// Propiedades salió del onboarding (es de Pro): se enciende en Ajustes › Funciones.
+// Sin región en el navegador no se preselecciona ningún país (antes, Chile).
 // Las claves i18n del flujo viejo de 9 pasos se borraron el 08-oct-2026 (chore
 // de fase 3) tras comprobar con grep que nada las leía.
 
@@ -19,7 +24,7 @@ import { useBackDismiss } from '../hooks/useBackDismiss.js'
 import { profileTemplateSettings } from '../data/templates.js'
 import CountryBadge from './CountryBadge.jsx'
 import { COUNTRIES, PRIMARY_COUNTRIES, countryKey, suggestedCurrency } from '../data/countries.js'
-import { languageForCountry } from '../i18n/region.js'
+import { languageForCountry, initialOnboardingCountry } from '../i18n/region.js'
 import config from '../config.js'
 import { buildSeed, currentMonth, fmtMoneyFor, currencyDecimals, fmtDecimal } from '../utils/index.js'
 import { calcFinancialScore, weakestFactor, nextStepMessage } from '../utils/financialScore.js'
@@ -31,7 +36,7 @@ import CountUp from './CountUp.jsx'
 import { markNotesSeen } from '../data/releaseNotes.js'
 import { logRejection } from '../utils/errorLog.js'
 import QuickAddForm from './QuickAddForm.jsx'
-import { newAccountModules, setModule } from '../utils/modules.js'
+import { newAccountModules } from '../utils/modules.js'
 import SheetSelect from './ui/SheetSelect.jsx'
 import { NEXT_PAGE, PAGE_LABEL } from './onboardingNext.js'
 import { tagSample } from '../utils/sampleData.js'
@@ -70,6 +75,12 @@ function loadOnboardingProgress() {
 }
 function saveOnboardingProgress(step, answers, firstTxSaved) {
   try { localStorage.setItem(ONBOARDING_LS_KEY, JSON.stringify({ v: PROGRESS_VERSION, step, answers, firstTxSaved })) } catch { /* almacenamiento o API del navegador no disponible: se sigue sin ello */ }
+}
+// C-09 (17-dic-2026): el día del onboarding el Inicio no pregunta «¿Primera vez
+// en Inicio?»: el onboarding ya orientó. El recorrido sigue en Más › «Ver el
+// recorrido del Inicio» y en el Centro de ayuda.
+function markHomeTourSeen() {
+  import('./help/helpCore.js').then(({ markSeen }) => markSeen('dashboard')).catch(logRejection('Onboarding:homeTour'))
 }
 function clearOnboardingProgress() {
   try { localStorage.removeItem(ONBOARDING_LS_KEY) } catch { /* almacenamiento o API del navegador no disponible: se sigue sin ello */ }
@@ -147,15 +158,17 @@ export default function Onboarding({ onComplete }) {
   const [firstTxSaved, setFirstTxSaved] = useState(() => !!saved?.firstTxSaved)
   const [busy, setBusy] = useState(false)
   const [answers, setAnswers] = useState(() => {
-    const country = saved?.answers?.country || settings.country || 'CL'
+    const hasData = [incomes, expenses, debts, goals].some(a => Array.isArray(a) && a.length > 0)
+    const country = initialOnboardingCountry({ saved: saved?.answers?.country, settings, hasData })
     return {
-      country, currency: saved?.answers?.currency || settings.currency || suggestedCurrency(country),
+      country,
+      currency: saved?.answers?.currency || (country ? (country === settings.country && settings.currency) || suggestedCurrency(country) : settings.currency),
       selfEmployed: saved?.answers?.selfEmployed ?? (settings.activeTemplateId === 'freelancer'),
-      // Poda P3: Propiedades es un módulo que se activa. "No" por defecto.
-      hasProperties: saved?.answers?.hasProperties ?? false,
     }
   })
-  const [allCountries, setAllCountries] = useState(() => !PRIMARY_COUNTRIES.includes(answers.country))
+  const [allCountries, setAllCountries] = useState(() => !!answers.country && !PRIMARY_COUNTRIES.includes(answers.country))
+  // Moneda e idioma plegados: ya vienen sugeridos por el país y el sistema.
+  const [showFormat, setShowFormat] = useState(false)
 
   // Persiste paso + respuestas para retomar si se cierra la app a mitad del flujo
   useEffect(() => { saveOnboardingProgress(step, answers, firstTxSaved) }, [step, answers, firstTxSaved])
@@ -198,19 +211,21 @@ export default function Onboarding({ onComplete }) {
   // del primer movimiento: QuickAddForm necesita la moneda (decimales, formato)
   // y las categorías de la plantilla, y el IQ Score el activeMonth.
   // Módulos (poda P3, utils/modules.js): una cuenta NUEVA (sin datos y sin
-  // `modules`) arranca con Propiedades según la respuesta y Modo asesor
-  // apagado. Quien rehace el onboarding con datos no pierde nada: solo se
-  // enciende Propiedades si respondió que sí.
+  // `modules`) arranca con todo apagado (Propiedades, Modo Profesional e
+  // Inversiones se encienden en Ajustes › Funciones). Quien rehace el
+  // onboarding con datos no pierde nada: sus módulos no se tocan.
   function modulesPatch() {
     const isNew = ![incomes, expenses, debts, goals].some(a => Array.isArray(a) && a.length > 0)
-    if (settings.modules) return answers.hasProperties ? setModule(settings, 'properties', true) : {}
-    return isNew ? { modules: newAccountModules({ hasProperties: !!answers.hasProperties }) } : {}
+    if (settings.modules) return {}
+    return isNew ? { modules: newAccountModules() } : {}
   }
 
   async function applySetup(extra = {}) {
+    // «Saltar» sin país elegido: quedan el país y la moneda que ya tenía la cuenta.
+    const place = answers.country ? { currency: answers.currency, country: answers.country } : {}
     await updateSettings({
       ...settings,
-      currency: answers.currency, country: answers.country,
+      ...place,
       onboardingUseType: 'personal',
       onboardingExperience: settings.onboardingExperience || '',
       onboardingMainGoal: settings.onboardingMainGoal || '',
@@ -230,6 +245,7 @@ export default function Onboarding({ onComplete }) {
   // Termina el onboarding. goTo: página a abrir al entrar (ej. 'import').
   async function finish(goTo = null, { setup = false } = {}) {
     setBusy(true)
+    markHomeTourSeen()
     try {
       if (setup) await applySetup({ onboardingDone: true })
       else await updateSettings({ ...settings, onboardingDone: true })
@@ -253,6 +269,7 @@ export default function Onboarding({ onComplete }) {
       ])
       await applySetup({ onboardingDone: true })
       clearOnboardingProgress()
+      markHomeTourSeen()
       // dbAdd solo escribe en IndexedDB: sin rehydrate los datos no aparecen hasta recargar
       await rehydrate?.()
       onComplete('dashboard')
@@ -285,6 +302,7 @@ export default function Onboarding({ onComplete }) {
   const weakest = score ? weakestFactor(score.breakdown) : null
 
   const currentLang = settings.language || 'es'
+  const langName = (LANGUAGES.find(l => l.code === currentLang) || LANGUAGES[0]).name
   const visibleCountries = allCountries
     ? COUNTRIES
     : COUNTRIES.filter(c => PRIMARY_COUNTRIES.includes(c.code))
@@ -307,20 +325,8 @@ export default function Onboarding({ onComplete }) {
       <h1 ref={headingRef} tabIndex={-1} style={h1s}>{t('onboarding.v2.step1.title')}</h1>
       <p style={subs}>{t('onboarding.v2.step1.sub')}</p>
 
-      <span style={fieldLabel} id="onb-lang">{t('onboarding.v2.language')}</span>
-      <div role="group" aria-labelledby="onb-lang" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, marginBottom: 20 }}>
-        {LANGUAGES.map(l => (
-          <button key={l.code} type="button" className="fos-chip fos-chip--tall"
-            aria-pressed={currentLang === l.code} aria-label={l.name} lang={l.code}
-            onClick={() => updateSettings({ ...settings, language: l.code, languageExplicit: true })}
-            style={{ fontFamily: 'var(--sans)', letterSpacing: '.06em' }}>
-            {l.code.toUpperCase()}
-          </button>
-        ))}
-      </div>
-
       <span style={fieldLabel} id="onb-country">{t('onboarding.v2.country')}</span>
-      <div role="group" aria-labelledby="onb-country" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 6, marginBottom: allCountries ? 20 : 2 }}>
+      <div role="group" aria-labelledby="onb-country" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 6, marginBottom: allCountries ? 16 : 2 }}>
         {visibleCountries.map(c => (
           <button key={c.code} type="button" className="fos-chip fos-chip--tall"
             aria-pressed={answers.country === c.code} onClick={() => chooseCountry(c.code)}
@@ -335,35 +341,55 @@ export default function Onboarding({ onComplete }) {
         ))}
       </div>
       {!allCountries && (
-        <button type="button" className="fos-link" style={{ fontSize: 'var(--t-subhead)', marginBottom: 12 }} onClick={() => setAllCountries(true)}>
+        <button type="button" className="fos-link" style={{ fontSize: 'var(--t-subhead)', marginBottom: 10 }} onClick={() => setAllCountries(true)}>
           {t('onboarding.v2.moreCountries', { n: COUNTRIES.length })}
         </button>
       )}
 
-      <label style={fieldLabel} htmlFor="onb-currency">{t('onboarding.v2.currency')}</label>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, flexWrap: 'wrap' }}>
-        <SheetSelect id="onb-currency" value={answers.currency}
-          onChange={e => setAnswers(a => ({ ...a, currency: e.target.value }))}
-          style={{ width: 'auto', minWidth: 0, flex: '1 1 200px', minHeight: 44, fontFamily: 'var(--sans)' }}>
-          {config.currencies.map(c => {
-            const name = currencyName(c.code, currentLang)
-            return <option key={c.code} value={c.code}>{name ? `${c.code} · ${name}` : c.code}</option>
-          })}
-        </SheetSelect>
-        {answers.currency === suggestedCurrency(answers.country) && answers.country !== 'OTHER' && (
-          <span style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)' }}>
-            {t('onboarding.v2.currencySuggested', { country: t(countryKey(answers.country)) })}
-          </span>
-        )}
-      </div>
-
-      {/* Vista previa del formato — mono porque es un dato */}
-      <div aria-live="polite" style={{ padding: '12px 14px', borderRadius: 'var(--rl)', background: 'var(--fill)', border: 0, marginBottom: 14 }}>
-        <div className="num" style={{ fontSize: 'var(--t-title-2)', color: 'var(--tx)', lineHeight: 1.2 }}>
-          {previewAmount(answers.currency, lang)} <span style={{ fontFamily: 'var(--sans)', fontSize: 'var(--t-subhead)', fontWeight: 600, color: 'var(--th)', letterSpacing: '.04em' }}>{answers.currency}</span>
+      {/* Moneda e idioma (C-22): ya sugeridos; se ven en una línea y se cambian plegados. */}
+      {answers.country && (
+        <div style={{ padding: '12px 14px', borderRadius: 'var(--rl)', background: 'var(--fill)', border: 0, marginBottom: 16 }}>
+          <div aria-live="polite" className="num" style={{ fontSize: 'var(--t-title-2)', color: 'var(--tx)', lineHeight: 1.2 }}>
+            {previewAmount(answers.currency, lang)} <span style={{ fontFamily: 'var(--sans)', fontSize: 'var(--t-subhead)', fontWeight: 600, color: 'var(--th)', letterSpacing: '.04em' }}>{answers.currency}</span>
+          </div>
+          <div style={{ fontSize: 'var(--t-subhead)', color: 'var(--th)', fontFamily: 'var(--sans)', marginTop: 2 }}>
+            {t('onboarding.v2.step1.preview')} {t('onboarding.v2.languageNow', { language: langName })}
+          </div>
+          <button type="button" className="fos-link" style={{ fontSize: 'var(--t-subhead)', marginLeft: -4 }}
+            aria-expanded={showFormat} aria-controls="onb-format" onClick={() => setShowFormat(v => !v)}>
+            {t('onboarding.v2.changeFormat')}
+          </button>
+          <div id="onb-format" hidden={!showFormat}>
+            <label style={{ ...fieldLabel, marginTop: 8 }} htmlFor="onb-currency">{t('onboarding.v2.currency')}</label>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
+              <SheetSelect id="onb-currency" value={answers.currency}
+                onChange={e => setAnswers(a => ({ ...a, currency: e.target.value }))}
+                style={{ width: 'auto', minWidth: 0, flex: '1 1 200px', minHeight: 44, fontFamily: 'var(--sans)' }}>
+                {config.currencies.map(c => {
+                  const name = currencyName(c.code, currentLang)
+                  return <option key={c.code} value={c.code}>{name ? `${c.code} · ${name}` : c.code}</option>
+                })}
+              </SheetSelect>
+              {answers.currency === suggestedCurrency(answers.country) && answers.country !== 'OTHER' && (
+                <span style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)' }}>
+                  {t('onboarding.v2.currencySuggested', { country: t(countryKey(answers.country)) })}
+                </span>
+              )}
+            </div>
+            {/* C-24: el nombre de cada idioma en su idioma, visible (antes «ES · EN · PT · DE»). */}
+            <span style={fieldLabel} id="onb-lang">{t('onboarding.v2.language')}</span>
+            <div role="group" aria-labelledby="onb-lang" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 6 }}>
+              {LANGUAGES.map(l => (
+                <button key={l.code} type="button" className="fos-chip fos-chip--tall"
+                  aria-pressed={currentLang === l.code} lang={l.code}
+                  onClick={() => updateSettings({ ...settings, language: l.code, languageExplicit: true })}>
+                  {l.name}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
-        <div style={{ fontSize: 'var(--t-subhead)', color: 'var(--th)', fontFamily: 'var(--sans)', marginTop: 2 }}>{t('onboarding.v2.step1.preview')}</div>
-      </div>
+      )}
 
       {/* Plantilla por persona (09-oct-2026): una sola pregunta, "No" por defecto */}
       <span style={fieldLabel} id="onb-self">{t('onboarding.v2.selfEmployed')}</span>
@@ -380,27 +406,18 @@ export default function Onboarding({ onComplete }) {
         {t('onboarding.v2.selfEmployed.hint')}
       </p>
 
-      {/* Poda P3: Propiedades es un módulo que se activa (Ajustes › Funciones). */}
-      <span style={fieldLabel} id="onb-props">{t('onboarding.v2.properties')}</span>
-      <div role="group" aria-labelledby="onb-props" aria-describedby="onb-props-hint" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 6, marginBottom: 6 }}>
-        {[false, true].map(v => (
-          <button key={String(v)} type="button" className="fos-chip fos-chip--tall"
-            aria-pressed={!!answers.hasProperties === v}
-            onClick={() => setAnswers(a => ({ ...a, hasProperties: v }))}>
-            {t(v ? 'onboarding.v2.selfEmployed.yes' : 'onboarding.v2.selfEmployed.no')}
-          </button>
-        ))}
-      </div>
-      <p id="onb-props-hint" style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', lineHeight: 1.5, margin: '0 0 16px' }}>
-        {t('onboarding.v2.properties.hint')}
-      </p>
-
       <p style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 'var(--t-subhead)', color: 'var(--tm)', fontFamily: 'var(--sans)', lineHeight: 1.5, margin: '0 0 18px' }}>
         <Smartphone size={16} strokeWidth={1.7} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2, color: 'var(--th)' }} />
         {t('onboarding.v2.step1.privacy')}
       </p>
 
-      <button type="button" className="fos-btn-primary" onClick={continueFromSetup} disabled={busy}>
+      {!answers.country && (
+        <p id="onb-need-country" role="status" style={{ fontSize: 'var(--t-subhead)', color: 'var(--tm)', fontFamily: 'var(--sans)', margin: '0 0 8px' }}>
+          {t('onboarding.v2.chooseCountry')}
+        </p>
+      )}
+      <button type="button" className="fos-btn-primary" onClick={continueFromSetup} disabled={busy || !answers.country}
+        aria-describedby={answers.country ? undefined : 'onb-need-country'}>
         {t('onboarding.v2.step1.cta')}
       </button>
       <div style={{ display: 'flex', justifyContent: 'center', marginTop: 6 }}>

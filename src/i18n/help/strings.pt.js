@@ -24,7 +24,7 @@ export default {
     "tour.mov.list.title": "Seus movimentos do mês",
     "tour.mov.list.body": "Agrupados por dia. «Filtrar» reduz a lista por origem ou categoria. Toque em um movimento para editar ou apagar.",
     "tour.mov.fixed.title": "Pagamentos fixos do mês",
-    "tour.mov.fixed.body": "Assinaturas, parcelas e outros pagamentos fixos. Confirme quando forem pagos.",
+    "tour.mov.fixed.body": "Assinaturas, parcelas e outros pagamentos fixos. Você os confirma em Pagamentos fixos.",
     "tour.mov.type.title": "Tudo em uma lista",
     "tour.mov.type.body": "Escolha Tudo, Despesas ou Receitas. O mês escolhido vale também no Início e em Orçamentos.",
     "tour.bud.kpis.title": "O que resta",

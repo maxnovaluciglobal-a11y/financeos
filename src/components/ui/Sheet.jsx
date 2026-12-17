@@ -17,6 +17,7 @@ import { useDialogA11y } from '../../hooks/useDialogA11y.js'
 import { SLOP_PX, detentOffsets, rubberBand, settle, springMs, velocityOf, SPRING_MS } from './sheetPhysics.js'
 import s from './sheet.module.css'
 import { viewportHeight } from '../../core/viewportFit.js'
+import { pushSheet, removeSheet, subscribeSheets, sheetsSnapshot, sheetPlace } from './sheetStack.js'
 
 const EXIT_MS = 240
 const SPRING = 'var(--ease-spring)'
@@ -57,6 +58,40 @@ export default function Sheet({ open, onClose, children, ariaLabel, ariaLabelled
   const pos = useRef({ y: 0, offsets: [0], height: 0, detent: 0, exitMs: EXIT_MS, entered: false })
 
   useDialogA11y(open, onClose, sheetRef, initialFocusRef)
+
+  // Una sola hoja a la vista (sheetStack.js): la de abajo se aparta mientras
+  // otra está abierta encima, y su velo es el único que oscurece.
+  const token = useRef(null)
+  if (!token.current) token.current = {}
+  useLayoutEffect(() => {
+    if (!open) return undefined
+    const me = token.current
+    pushSheet(me)
+    return () => removeSheet(me)
+  }, [open])
+  // Se aplica directo en el DOM al cambiar la pila, no en el próximo render:
+  // al cerrarse la de arriba, useDialogA11y devuelve el foco a su disparador
+  // (dentro de esta hoja) en la misma pasada, y una hoja todavía oculta e
+  // inerte no lo aceptaría.
+  const rootRef = useRef(null)
+  useLayoutEffect(() => {
+    const root = rootRef.current
+    const sheet = sheetRef.current
+    if (!shown || !root || !sheet) return undefined
+    let wasCovered = false
+    const apply = () => {
+      const { covered, nested } = sheetPlace(sheetsSnapshot(), token.current)
+      if (covered) wasCovered = true
+      if (covered) root.dataset.covered = 'on'
+      else if (wasCovered) root.dataset.covered = 'off'
+      else delete root.dataset.covered
+      if (nested) root.dataset.nested = ''
+      else delete root.dataset.nested
+      sheet.inert = covered
+    }
+    apply()
+    return subscribeSheets(apply)
+  }, [shown])
 
   const isDesktop = typeof window !== 'undefined' && window.innerWidth > 520
 
@@ -217,6 +252,7 @@ export default function Sheet({ open, onClose, children, ariaLabel, ariaLabelled
     <div
       role="dialog" aria-modal="true" aria-label={ariaLabelledby ? undefined : ariaLabel} aria-labelledby={ariaLabelledby}
       className={[s.root, isDesktop ? s.desktop : '', closing ? s.closing : ''].filter(Boolean).join(' ')}
+      ref={rootRef}
       onClick={(e) => { e.stopPropagation(); onClose?.() }}
     >
       <div ref={scrimRef} className={s.scrim} />

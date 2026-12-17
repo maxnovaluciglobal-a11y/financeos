@@ -209,8 +209,9 @@ export default function Oportunidades({ pb, fmt, demo, capital, targets, arriveU
         <SlidersHorizontal size={18} strokeWidth={2} aria-hidden="true" className={s.setIc} />
         <p className={s.setTxt} id="opp-set-sum">
           {!ext && <><b>{t(`opp.set.m.${method || 'none'}`)}</b>{' · '}</>}
-          <span>{t('opp.set.lad', { w: wTxt(lad) })}</span>{' · '}
-          <span>{t(rsiRule ? 'opp.set.rsiOn' : 'opp.set.rsiOff')}</span>
+          <span>{t('opp.set.lad', { w: wTxt(lad) })}</span>
+          {/* El RSI solo se nombra si la persona lo encendió (I-16): "RSI apagado" era jerga sin uso. */}
+          {rsiRule && <>{' · '}<span>{t('opp.set.rsiOn')}</span></>}
         </p>
         <button type="button" className={p.link} aria-expanded={setOpen} aria-controls="opp-settings" aria-describedby="opp-set-sum"
           onClick={() => setSetOpen(o => !o)}>{t(setOpen ? 'opp.set.close' : 'opp.set.change')}</button>

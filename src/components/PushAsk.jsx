@@ -19,7 +19,8 @@ import Sheet from './ui/Sheet.jsx'
 import { useT } from '../i18n/useT.js'
 import { useApp } from '../context/AppContext.jsx'
 import { enablePush } from '../core/push.js'
-import { hasProEntitlement } from '../utils/licenseValidator.js'
+import { hasProEntitlement, getLicenseInfo } from '../utils/licenseValidator.js'
+import { useProTrial } from '../core/proTrial.js'
 import { recordPushResult } from '../core/pushAsk.js'
 import { GuideStringsGate } from '../i18n/guide/index.js'
 import { ExtrasStringsGate } from '../extras/strings.js'
@@ -37,6 +38,15 @@ export const LOCAL_EXAMPLES = ['la.ex.fixedDue', 'la.ex.budget', 'la.ex.left']
 // Pedido desde Inversiones (source 'invest'): primero, una alerta de precio.
 export const INVEST_EXAMPLES = ['la.ex.price', 'la.ex.budget', 'pushAsk.ex.trial']
 
+// C-29 (17-dic-2026): el aviso de fin de prueba solo se muestra de ejemplo a quien
+// puede recibirlo (prueba en curso o todavía disponible). Pro pagado o Starter que
+// ya la usó no lo recibe nunca.
+export function pushExamples({ local = false, source, pro = false, trialRelevant = false } = {}) {
+  const list = local ? LOCAL_EXAMPLES : source === 'invest' ? INVEST_EXAMPLES
+    : pro ? PUSH_EXAMPLES : STARTER_PUSH_EXAMPLES
+  return trialRelevant ? list : list.filter(id => id !== 'pushAsk.ex.trial')
+}
+
 // Los ejemplos viven en la sección diferida src/i18n/guide (no en el JS inicial).
 export default function PushAsk(props) {
   return <GuideStringsGate><ExtrasStringsGate><PushAskSheet {...props} /></ExtrasStringsGate></GuideStringsGate>
@@ -45,8 +55,9 @@ export default function PushAsk(props) {
 function PushAskSheet({ open, auto = false, onClose, onResult, mode = 'push', onEnable, source }) {
   const { t } = useT()
   const local = mode === 'local'
-  const examples = local ? LOCAL_EXAMPLES : source === 'invest' ? INVEST_EXAMPLES
-    : hasProEntitlement() ? PUSH_EXAMPLES : STARTER_PUSH_EXAMPLES
+  const trial = useProTrial()
+  const trialRelevant = trial.status?.eligible === true || !!getLicenseInfo()?.noCard
+  const examples = pushExamples({ local, source, pro: hasProEntitlement(), trialRelevant })
   const { showToast, settings } = useApp() || {}
   // Cifras de ejemplo en la moneda de la persona (la de alerta de precio va en USD).
   const sym = currencySymbol(settings?.currency, settings?.language)

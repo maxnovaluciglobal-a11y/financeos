@@ -277,6 +277,14 @@ export default function AuthGate({ onAuthenticated }) {
       fontSize: 'var(--t-subhead)', fontFamily: 'var(--sans)', fontWeight: 600, color: 'var(--tx)',
       display: 'block', marginBottom: 6,
     },
+    // C-34 (17-dic-2026): los enlaces de texto («¿Olvidaste tu contraseña?», «Volver
+    // a iniciar sesión», «Reenviar») tenían padding 0 y letra de nota al pie en gris:
+    // muy por debajo de 44 px. Ahora 44 px de alto, letra subhead y subrayado.
+    textLink: {
+      background: 'none', border: 'none', color: 'var(--tx)', fontSize: 'var(--t-subhead)', cursor: 'pointer',
+      fontFamily: 'var(--sans)', padding: '0 2px', minHeight: 44, display: 'inline-flex', alignItems: 'center',
+      textDecoration: 'underline', textUnderlineOffset: 3,
+    },
     tabBtn: (active) => ({
       flex: 1, minHeight: 44, padding: '9px', border: 'none', borderRadius: 7,
       background: active ? 'var(--sur)' : 'transparent',
@@ -302,7 +310,7 @@ export default function AuthGate({ onAuthenticated }) {
             </div>
             <button
               onClick={() => { setForgotMode(false); setForgotSent(false); setError('') }}
-              style={{ background: 'none', border: 'none', color: 'var(--th)', fontSize: 'var(--t-footnote)', cursor: 'pointer', fontFamily: 'var(--sans)', padding: 0 }}
+              style={s.textLink}
             >
               {t('authGate.backToLogin')}
             </button>
@@ -352,7 +360,7 @@ export default function AuthGate({ onAuthenticated }) {
           </button>
           <button
             onClick={() => { setForgotMode(false); setError('') }}
-            style={{ background: 'none', border: 'none', color: 'var(--th)', fontSize: 'var(--t-footnote)', cursor: 'pointer', fontFamily: 'var(--sans)', padding: 0 }}
+            style={s.textLink}
           >
             {t('authGate.backToLogin')}
           </button>
@@ -382,7 +390,7 @@ export default function AuthGate({ onAuthenticated }) {
           </button>
           <button
             onClick={() => { setEmailExists(false); setForgotMode(true); setPassword(''); setError('') }}
-            style={{ background: 'none', border: 'none', color: 'var(--th)', fontSize: 'var(--t-footnote)', cursor: 'pointer', fontFamily: 'var(--sans)', padding: 0 }}
+            style={s.textLink}
           >
             {t('authGate.forgotLink')}
           </button>
@@ -411,7 +419,7 @@ export default function AuthGate({ onAuthenticated }) {
             <button
               onClick={handleResend}
               disabled={resendState === 'sending'}
-              style={{ background: 'none', border: 'none', color: 'var(--th)', fontSize: 'var(--t-footnote)', cursor: 'pointer', fontFamily: 'var(--sans)', padding: 0 }}
+              style={s.textLink}
             >
               {t('authGate.resendButton')}
             </button>
@@ -549,7 +557,8 @@ export default function AuthGate({ onAuthenticated }) {
         {tab === 'login' && (
           <button
             onClick={() => { setForgotMode(true); setError('') }}
-            style={{ background: 'none', border: 'none', color: 'var(--th)', fontSize: 'var(--t-footnote)', cursor: 'pointer', fontFamily: 'var(--sans)', padding: 0, marginBottom: 12, display: 'block' }}
+            type="button"
+            style={{ ...s.textLink, display: 'flex', marginBottom: 8 }}
           >
             {t('authGate.forgotLink')}
           </button>
@@ -576,14 +585,30 @@ export default function AuthGate({ onAuthenticated }) {
           {loading ? t('authGate.loading') : (tab === 'login' ? t('authGate.loginBtn') : t('authGate.signupBtn'))}
         </button>
 
-        {tab === 'signup' && <LegalNotice t={t} lang={lang} />}
+        {/* C-35b (17-dic-2026): Google y Apple también crean cuentas desde «Iniciar
+            sesión»: el aviso (mismo texto, sin cambios) se ve en las dos pestañas. */}
+        {(tab === 'signup' || providers.length > 0) && <LegalNotice t={t} lang={lang} />}
 
-        {/* NAT-3: en la app de tienda, el demo sin cuenta (lo usa la revisión de Apple/Google). */}
-        {isNativeApp() && (
+        {/* NAT-3: en la app de tienda, el demo sin cuenta (lo usa la revisión de Apple/Google).
+            C-16 (17-dic-2026): en la web también, para quien llega sin cuenta por un enlace
+            compartido o un buscador. Va al demo de demo.moyiq.app (DemoGate pide nombre y
+            correo, D1=B) en otra pestaña. */}
+        {isNativeApp() ? (
           <a
             href="/app/?demo=true"
             data-testid="authgate-native-demo"
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 44, marginTop: 14, borderRadius: 8, border: '1px solid var(--brd)', color: 'var(--tx)', fontSize: 'var(--t-subhead)', fontWeight: 600, fontFamily: 'var(--sans)', textDecoration: 'none' }}
+          >
+            {t('authGate.nativeDemoBtn')}
+          </a>
+        ) : (
+          <a
+            href="https://demo.moyiq.app/app/?demo=true"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="authgate-web-demo"
+            onClick={() => trackEvent('demo_click', { from: 'authgate' })}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 44, marginTop: 10, color: 'var(--tx)', fontSize: 'var(--t-subhead)', fontFamily: 'var(--sans)', textDecoration: 'underline', textUnderlineOffset: 3 }}
           >
             {t('authGate.nativeDemoBtn')}
           </a>

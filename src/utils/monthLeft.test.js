@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { monthLeft } from './monthLeft.js'
+import { monthLeft, savingRateText } from './monthLeft.js'
+import { fmtPct } from './index.js'
 import { homeMonthTotals } from '../pages/Dashboard/dashboardModel.js'
 import { dailyAvailable } from './dailyAvailable.js'
 import { monthPlan, pendingTotals } from './recurring.js'
@@ -169,5 +170,18 @@ describe('Te queda descuenta los fijos por pagar (UX-N2)', () => {
   it('sin plan, igual que antes', () => {
     const m = monthLeft({ incomes, expenses, setAsides, month: '2026-11' })
     expect(m).toMatchObject({ pendingFixed: 0, left: 450, leftReal: 450 })
+  })
+})
+
+describe('savingRateText (D-13: piso de −100 % en pantalla)', () => {
+  const t = (k, p) => k === 'savingRate.belowFloor' ? `menos de ${p.pct}` : k
+  it('dentro del rango muestra el porcentaje', () => {
+    expect(savingRateText(0.25, fmtPct, t)).toBe(fmtPct(0.25))
+    expect(savingRateText(-1, fmtPct, t)).toBe(fmtPct(-1))
+  })
+  it('por debajo de −100 % no muestra cifras como −4.900 %', () => {
+    const out = savingRateText(-49, fmtPct, t)
+    expect(out).toBe(`menos de ${fmtPct(-1, { decimals: 0 })}`)
+    expect(out).not.toMatch(/4\.?900/)
   })
 })

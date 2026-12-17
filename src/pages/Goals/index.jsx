@@ -8,7 +8,8 @@ import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
 import { KPI, Card, CardHeader, FormGroup, FormRow, Btn, Alert, PageHeader, EmptyState, EmptyChoices, EmptyChoice } from '../../components/ui/index.jsx'
 import { monthsAheadFirstDay } from '../../utils/monthMath.js'
-import { Flag, Pencil, X } from 'lucide-react'
+import { Flag, Pencil } from 'lucide-react'
+import { interpolateParts } from '../../i18n/translate.js'
 import { fmtMoney as fmtMoneyRaw, fmtPct, currentMonth, localMonthStr, localDateStr, prioLabel, currencySymbol, monthYearLabel, fmtPctPoints } from '../../utils/index.js'
 import config from '../../config.js'
 import { logRejection } from '../../utils/errorLog.js'
@@ -243,9 +244,15 @@ export default function Goals() {
               </div>
             </div>
             {investOverlap && <InvestOverlapNote t={t} />}
-            <div style={{display:'flex',gap:8}}>
+            <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
               <Btn variant="primary" size="xs" onClick={()=>saveEdit(g)}>{t('goals.edit.save')}</Btn>
               <Btn variant="ghost"   size="xs" onClick={()=>{setEditingId(null);setEditForm({})}}>{t('common.cancel')}</Btn>
+              {/* F-22 (17-dic-2026): borrar va dentro de la edición, no como una X
+                  siempre a la vista junto a la acción principal. Se puede deshacer. */}
+              <Btn variant="ghost" size="xs" style={{marginLeft:'auto',color:'var(--neg)'}}
+                onClick={()=>{ setEditingId(null); setEditForm({}); if (inSheet) closeBucketGoal(); deleteWithUndo('goals', g, t('common.deleted'), t('common.undo')) }}>
+                {t('goals.card.delete')}
+              </Btn>
             </div>
           </div>
         ) : (
@@ -265,7 +272,6 @@ export default function Goals() {
                 <span className="num" style={{fontSize:'var(--t-headline)',fontWeight:600,color:'var(--tx)'}}>{fmtPct(p, { decimals: 0 })}</span>
                 <button onClick={()=>{setEditingId(g.id);setEditForm({name:g.name,target:g.target,targetDate:g.targetDate||'',priority:g.priority||'Media'})}}
                   style={{background:'none',border:'none',color:'var(--th)',fontSize:'var(--t-footnote)',cursor:'pointer',padding:'2px 5px',minWidth:44,minHeight:44}} title={t('goals.card.editTitle')} aria-label={t('goals.card.editTitle')}><Pencil size={14} strokeWidth={1.7} aria-hidden="true" /></button>
-                <button onClick={()=>{ if (inSheet) closeBucketGoal(); deleteWithUndo('goals', g, t('common.deleted'), t('common.undo')) }} aria-label={t('common.confirmDelete')} style={{background:'none',border:'none',color:'var(--th)',fontSize:'var(--t-footnote)',cursor:'pointer',padding:'2px 5px',minWidth:44,minHeight:44,display:'inline-flex',alignItems:'center',justifyContent:'center'}}><X size={16} strokeWidth={1.7} aria-hidden="true" /></button>
               </div>
             </div>
             <div role="progressbar" aria-valuenow={Math.round(p*100)} aria-valuemin={0} aria-valuemax={100} aria-label={g.name} style={{height:8,background:'var(--sur3)',borderRadius:4,overflow:'hidden',marginBottom:8}}>
@@ -284,7 +290,7 @@ export default function Goals() {
                 <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',padding:'6px 10px',marginBottom:8,background:'rgba(245,166,35,.07)',border: 0,borderRadius:6}}>
                   <span style={{fontSize:'var(--t-footnote)',fontFamily: 'var(--sans)',color:'var(--amb)',flex:1,minWidth:180}}>{t('goals.emergencyAdjust', { months: emergencyTargetMonths(settings), v: fmtMoney(recommended, sym) })}</span>
                   <button onClick={() => updateGoal({ ...g, target: recommended })}
-                    style={{background:'none',border:'.5px solid var(--amb)',borderRadius:6,padding:'3px 10px',fontSize:'var(--t-caption)',fontWeight:600,color:'var(--amb)',cursor:'pointer',fontFamily: 'var(--num)',whiteSpace:'nowrap'}}>
+                    style={{background:'none',border:'.5px solid var(--amb)',borderRadius:6,padding:'3px 10px',fontSize:'var(--t-footnote)',fontWeight:600,color:'var(--amb)',cursor:'pointer',fontFamily: 'var(--num)',whiteSpace:'nowrap'}}>
                     {t('goals.emergencyAdjustBtn')}
                   </button>
                 </div>
@@ -312,12 +318,30 @@ export default function Goals() {
       {/* R9 (#41): las dos bolsas fijas, siempre visibles, como filas livianas. */}
       <FixedBuckets buckets={buckets} t={t} fmt={fmtPlain} onSelect={onBucket} onDetails={(b) => setBucketGoalId(b.goal.id)} />
       {/* Sin metas, cuatro ceros no dicen nada: la pregunta guiada va primero. */}
-      {goals.length > 0 && <div className="kpi-row">
-        <KPI label={t('goals.kpi.active')}  value={goals.length} />
-        <KPI label={t('goals.kpi.target')} value={fmtMoney(totalTarget,sym)} />
-        <KPI label={t('goals.kpi.saved')} value={fmtMoney(totalSaved,sym)} color="green" sub={totalTarget>0 ? t('goals.kpi.savedSub', { pct: fmtPct(totalSaved/totalTarget) }) : '—'} />
-        <KPI label={t('goals.kpi.done')}    value={goals.filter(g=>g.saved>=g.target).length} color="green" />
-      </div>}
+      {/* F-21 (17-dic-2026): una línea de resumen en lugar de 4 KPI, y
+          "+ Nueva meta" arriba (antes iba después de los KPI y del disponible).
+          "+ Nueva meta" abre la hoja con la cuadrícula (R9 #40). "Sugerir metas
+          básicas" y el formulario completo siguen dentro de esa hoja. Sin metas,
+          la cuadrícula va en el estado vacío y este botón no se repite. */}
+      {goals.length > 0 && (
+        <div style={{display:'flex',gap:'8px 12px',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between'}} data-tour="goals-new">
+          <p style={{margin:0,fontSize:'var(--t-subhead)',color:'var(--tm)',lineHeight:1.45,flex:'1 1 200px'}} data-testid="goals-summary">
+            {(() => {
+              const nDone = goals.filter(g=>g.saved>=g.target).length
+              return (
+                <>
+                  {interpolateParts(t(goals.length === 1 ? 'goals.summary.lineOne' : 'goals.summary.line', { n: goals.length }), {
+                    saved: <strong key="s" className="num" style={{color:'var(--tx)'}}><Money>{fmtMoney(totalSaved,sym)}</Money></strong>,
+                    target: <span key="t" className="num"><Money>{fmtMoney(totalTarget,sym)}</Money></span>,
+                  })}
+                  {nDone > 0 && <> · {t(nDone === 1 ? 'goals.summary.doneOne' : 'goals.summary.doneMany', { n: nDone })}</>}
+                </>
+              )
+            })()}
+          </p>
+          <Btn variant={panelOpen ? 'ghost' : 'primary'} onClick={() => openFlow(0)} aria-haspopup="dialog">{t('goals.toggle.new')}</Btn>
+        </div>
+      )}
       {/* Te queda este mes: la misma cifra del Inicio (F-1). Es lo que puedes apartar. */}
       {(() => {
         const disponible = leftThisMonth
@@ -339,14 +363,6 @@ export default function Goals() {
           </div>
         )
       })()}
-      {/* "+ Nueva meta" abre la hoja con la cuadrícula (R9 #40). "Sugerir metas
-          básicas" y el formulario completo siguen dentro de esa hoja. Sin metas,
-          la cuadrícula va en el estado vacío y este botón no se repite. */}
-      {goals.length > 0 && (
-        <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}} data-tour="goals-new">
-          <Btn variant={panelOpen ? 'ghost' : 'primary'} onClick={() => openFlow(0)} aria-haspopup="dialog">{t('goals.toggle.new')}</Btn>
-        </div>
-      )}
 
       {show && (
         <Card>

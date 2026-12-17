@@ -316,7 +316,7 @@ function TopPositions({ top, total, money, onOpen, onTab, showRisk = true, spark
         {top.map((r, i) => {
           const rk = r.risk
           const sp = sparks?.[r.t] || null
-          const riskText = !rk || rk.noStop ? t('invest.hoy.top.noStop') : `${money(-rk.riskAtStop, true)}${rk.stopIsDefault ? ` ${t('invest.hoy.top.est')}` : ''}`
+          const riskText = !rk || rk.noStop ? t('invest.hoy.top.noStop') : money(-rk.riskAtStop, true)
           // El nombre accesible reemplaza al contenido: lleva también los % de cambio.
           const aria = [
             t('invest.search.open', { t: r.t }),

@@ -31,7 +31,7 @@ export default {
     'steps.fixed.cta': "Adicionar pagamentos fixos",
     'steps.alerts.title': "Ative os avisos",
     'steps.alerts.desc': "Avisos dos seus orçamentos, dos seus pagamentos fixos e do seu teste. Você pode ocultar os valores em Configurações.",
-    'steps.alerts.descStarter': "Um lembrete se passarem duas semanas sem você abrir o app. Nunca inclui seus valores.",
+    'steps.alerts.descStarter': "Um lembrete se passarem mais de duas semanas sem você abrir o app. Nunca inclui seus valores.",
     'steps.alerts.cta': "Ver exemplos",
     'steps.alerts.localDesc': "Um dia antes de um pagamento fixo e quando um orçamento chega a 90 %. Calculados neste celular, sem servidor.",
     'steps.alerts.localDenied': "Os avisos estão bloqueados nos ajustes do celular. Permita as notificações do moyiq ali para recebê-los.",

@@ -106,14 +106,27 @@ const Plot = memo(function Plot({ g, size, dots, gid, gapKind }) {
 // así "$85.819 de margen" no queda debajo del aro (ronda 3).
 const REST_EDGE = R - 6
 const REST_CLEAR = Math.round(R * 0.5 + 7 + 6)   // radio en reposo + borde del aro + aire
+const GAP_MARGIN = 4                              // aire contra el borde de la tarjeta
+// A-06 (17-dic-2026): el rótulo se salía por la derecha (7 px al 100 %, 28 px
+// con la letra al 130 %) porque solo se anclaba a un lado sin limitar su
+// propio ancho. Ahora va del lado con más lugar y su ancho máximo es lo que
+// queda entre el tramo de hoy (más el aro) y el borde: si no entra en una
+// línea, parte en dos antes que salirse. Pura para poder probarla.
+export function gapLabelPlacement(leftPct, clear = REST_CLEAR, edge = REST_EDGE) {
+  const left = Math.min(100, Math.max(0, leftPct))
+  const toLeft = left > 50
+  const pos = toLeft ? `min(calc(100% - ${edge}px), ${left.toFixed(2)}%)` : `max(${edge}px, ${left.toFixed(2)}%)`
+  const maxWidth = toLeft
+    ? `calc(${pos} - ${clear + GAP_MARGIN}px)`
+    : `calc(100% - ${pos} - ${clear + GAP_MARGIN}px)`
+  return { side: toLeft ? 'left' : 'right', pos, maxWidth }
+}
 function GapLabel({ seg, gap }) {
-  const left = seg.x / CHART_W * 100
   const mid = Math.min(88, Math.max(12, ((seg.y1 + seg.y2) / 2) / CHART_H * 100))
-  const toLeft = left > 55
-  const pos = toLeft ? `min(calc(100% - ${REST_EDGE}px), ${left.toFixed(2)}%)` : `max(${REST_EDGE}px, ${left.toFixed(2)}%)`
+  const { side, pos, maxWidth } = gapLabelPlacement(seg.x / CHART_W * 100)
   return (
     <span className={`num ${c.gapLabel} ${gap.kind === 'over' ? c.gapLabelOver : c.gapLabelUnder}`} aria-hidden="true"
-      data-side={toLeft ? 'left' : 'right'} style={{ left: pos, top: `${mid.toFixed(2)}%`, '--gap-clear': `${REST_CLEAR}px` }}>{gap.text}</span>
+      data-side={side} style={{ left: pos, top: `${mid.toFixed(2)}%`, maxWidth, '--gap-clear': `${REST_CLEAR}px` }}>{gap.text}</span>
   )
 }
 

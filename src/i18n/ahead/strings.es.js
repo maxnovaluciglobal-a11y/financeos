@@ -39,6 +39,7 @@ export default {
   'ahead.cards.dueIn.one': "Vence mañana",
   'ahead.cards.dueIn.many': "Vence en {n} días",
   'ahead.cards.overdue': "Vencida: el pago era el {date}",
+  'ahead.cards.statementPast': "Según tu estado de cuenta, el pago era el {date}",
   'ahead.cards.paid': "Pagada este mes",
   'ahead.cards.overLimit': "Sobre el cupo",
   'ahead.cards.noLimit': "Sin cupo anotado",

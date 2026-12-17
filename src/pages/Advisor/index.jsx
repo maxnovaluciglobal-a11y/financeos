@@ -21,7 +21,7 @@ import TemplateSelector from '../../components/templates/TemplateSelector.jsx'
 import config from '../../config.js'
 import { useNetWorth } from '../../hooks/useNetWorth.js'
 import { useIqScore } from '../../hooks/useIqScore.js'
-import { monthSavingRate } from '../../utils/monthLeft.js'
+import { monthSavingRate, savingRateText } from '../../utils/monthLeft.js'
 import { upcomingFromRules } from '../Dashboard/dashboardModel.js'
 import { scoreLevel, SCORE_LEVELS } from '../../utils/financialScore.js'
 import { countBudgetsExceeded } from '../../utils/budgets.js'
@@ -49,7 +49,7 @@ function calcAlerts(metrics, t) {
   const alerts = []
 
   if (metrics.savingRate < SAVINGS.floorRate && metrics.mIncome > 0)
-    alerts.push({ type: 'danger', text: t('adv.alert.savingCritical', { pct: fmtPct(metrics.savingRate) }) })
+    alerts.push({ type: 'danger', text: t('adv.alert.savingCritical', { pct: savingRateText(metrics.savingRate, fmtPct, t) }) })
 
   if (metrics.available < 0)
     alerts.push({ type: 'danger', text: t('adv.alert.negativeFlow', { v: fmtSignedMoney(metrics.available, metrics.sym) }) })
@@ -510,7 +510,7 @@ export default function Advisor() {
             <AdvisorKPI label={t('adv.kpi.income')} value={fmtMoney(mIncome, sym)} color="var(--pos)" />
             <AdvisorKPI label={t('adv.kpi.expense')} value={fmtMoney(mExpense, sym)} color={mExpense > mIncome ? 'var(--neg)' : 'var(--tx)'} />
             <AdvisorKPI label={t('adv.kpi.flow')} value={fmtSignedMoney(available, sym)} color={available >= 0 ? 'var(--pos)' : 'var(--neg)'} />
-            <AdvisorKPI label={t('adv.kpi.savingRate')} value={fmtPct(savingRate)} color={LEVEL_COLOR[savingsRateLevel(savingRate, savingTarget)]} sub={t('adv.kpi.savingGoal', { pct: fmtPct(savingTarget) })} />
+            <AdvisorKPI label={t('adv.kpi.savingRate')} value={savingRateText(savingRate, fmtPct, t)} color={LEVEL_COLOR[savingsRateLevel(savingRate, savingTarget)]} sub={t('adv.kpi.savingGoal', { pct: fmtPct(savingTarget) })} />
             <AdvisorKPI label={t('adv.kpi.debt')} value={fmtMoney(totalDebt, sym)} color="var(--tx)" sub={totalDebt > 0 ? t('adv.kpi.minPerMonth', { v: fmtMoney(totalMinPayments, sym) }) : t('adv.kpi.noDebts')} />
             <AdvisorKPI label={t('adv.kpi.goals')} value={goals.length} sub={t('adv.kpi.avgProgress', { pct: fmtPct(avgGoalPct) })} />
             <AdvisorKPI label={t('adv.kpi.budgets')} value={overBudgetCount > 0 ? t('adv.kpi.budgetsOver', { n: overBudgetCount }) : t('adv.kpi.budgetsOk')} color={overBudgetCount > 0 ? 'var(--neg)' : 'var(--pos)'} />

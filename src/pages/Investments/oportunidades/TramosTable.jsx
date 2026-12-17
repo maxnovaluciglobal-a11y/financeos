@@ -3,7 +3,7 @@
 // puntos de la mañana costaban más de leer que la tabla de antes).
 //
 // Una fila por activo y cinco columnas: 20 d · 50 d · 100 d · 200 d y, con un
-// monto, "Hoy". Cada celda de media dice ✓ cuando el precio está en o bajo
+// monto, "Hoy". Cada celda de media dice ● (neutro, no un visto bueno; I-15) cuando el precio está en o bajo
 // esa media (el mismo criterio de signals.js), el % por encima cuando no
 // ("+6 %") y "—" sin media; ámbar si la regla de RSI lo frena. Cada celda
 // lleva su texto para lector de pantalla (nunca solo color ni solo un signo).
@@ -81,11 +81,11 @@ export function avgStates(reading, tramos = null) {
 
 /**
  * Lo que dice una celda de media. → { mark, sr }: mark es lo que se ve
- * ("✓", "+6 %", "—") y sr, el texto para lector de pantalla.
+ * ("●", "+6 %", "—") y sr, el texto para lector de pantalla.
  * El % por encima va sin decimales desde 1 % y con uno bajo 1 % ("+0,4 %").
  */
 export function cellOf(it, t, fmt) {
-  if (it.st === 'hit' || it.st === 'rsi') return { mark: '✓', sr: t(`opp.dot.${it.st}`) }
+  if (it.st === 'hit' || it.st === 'rsi') return { mark: '●', sr: t(`opp.dot.${it.st}`) }
   if (it.st === 'none' || it.dist == null) return { mark: '—', sr: t('opp.dot.none') }
   const abs = Math.abs(it.dist)
   const decimals = abs < 0.0095 ? 1 : 0

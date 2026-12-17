@@ -8,7 +8,7 @@
 // y el "+" queda a su lado como botón redondo propio, en la misma zona del
 // pulgar (no se mezcla con los destinos: es una acción, no un lugar). La
 // pestaña activa es una píldora rellena con el ícono relleno. Si alguna
-// etiqueta no entra, quedan solo los íconos (siguen siendo el nombre accesible).
+// etiqueta no entra, va más chica y en dos líneas; solo íconos bajo 340 px.
 // AddFab queda para Ingresos, la pantalla empujada que no tiene barra.
 // La pestaña activa sale de activeTabFor(page) (R04): las páginas internas
 // encienden su pestaña madre, así la barra nunca queda sin activo.
@@ -37,11 +37,17 @@ export const TABS = [
   { id: TAB_MENU,      Ic: LayoutGrid,     On: GridOn,      lb: 'nav.menuLabel' },
 ]
 
-// Texto agrandado del sistema (AND-11): la WebView de Android escala la letra
-// con su textZoom y la consulta de contenedor de shell.module.css (25em) no se
-// entera, así que las etiquetas quedaban cortadas ("Ho…", "Transacti…"). Se
-// mide de verdad: si alguna etiqueta no entra, quedan solo los íconos (la
-// etiqueta sigue siendo el nombre accesible); si vuelven a entrar todas, vuelven.
+// Texto agrandado del sistema (AND-11, A-05 de la revisión integral 17-dic-2026):
+// la WebView de Android escala la letra con su textZoom y la consulta de
+// contenedor de shell.module.css (25em) no se entera, así que las etiquetas
+// quedaban cortadas ("Ho…", "Transacti…"). Se mide de verdad. Antes, si alguna
+// no entraba, quedaban solo los íconos, y justo quien agranda la letra perdía
+// el texto. Ahora hay tres modos:
+//   'full'  una línea, como siempre.
+//   'wrap'  la etiqueta baja a 13 px como máximo y puede ir en dos líneas
+//           (con guion de división del idioma); el ícono se achica un poco.
+//   'off'   solo íconos, y solo en pantallas de menos de 340 px.
+// La etiqueta sigue siendo el nombre accesible en los tres.
 // Pura para poder probarla: anchos naturales de las etiquetas, ancho visible de
 // cada una y ancho de la cápsula.
 export function tabLabelsFit({ natural, visible, pill, compact, pad = 12 }) {
@@ -51,10 +57,22 @@ export function tabLabelsFit({ natural, visible, pill, compact, pad = 12 }) {
   return natural.every((w, i) => (visible[i] ?? 0) <= 1 || w <= visible[i] + 1)
 }
 
-function useTabLabelsFit(pillRef, deps) {
-  const [compact, setCompact] = useState(false)
-  const compactRef = useRef(compact)
-  compactRef.current = compact
+// Ancho mínimo de pantalla con etiquetas (A-05): por debajo, solo íconos.
+export const TAB_LABELS_MIN_VIEWPORT = 340
+
+// Modo de las etiquetas. En 'wrap' y 'off' el ancho visible ya no sirve como
+// referencia (la etiqueta es más chica o no está): se compara la suma de los
+// anchos naturales con la cápsula, como antes en el modo compacto.
+export function tabLabelMode({ natural, visible, pill, mode = 'full', viewport = Infinity, pad = 12 }) {
+  if (!natural.length || !pill) return mode
+  if (tabLabelsFit({ natural, visible, pill, compact: mode !== 'full', pad })) return 'full'
+  return viewport < TAB_LABELS_MIN_VIEWPORT ? 'off' : 'wrap'
+}
+
+function useTabLabelMode(pillRef, deps) {
+  const [mode, setMode] = useState('full')
+  const modeRef = useRef(mode)
+  modeRef.current = mode
   useLayoutEffect(() => {
     const pill = pillRef.current
     if (!pill) return undefined
@@ -67,16 +85,16 @@ function useTabLabelsFit(pillRef, deps) {
     const check = () => {
       const labels = [...pill.querySelectorAll('[data-tab-label]')]
       const measures = [...pill.querySelectorAll('[data-tab-measure]')]
-      const fit = tabLabelsFit({
+      const next = tabLabelMode({
         natural: labels.map((l, i) => Math.ceil(measures[i]?.getBoundingClientRect().width || l.scrollWidth)),
-        // Espacio disponible: el ancho de la pestaña sin su relleno lateral (en
-        // modo compacto la etiqueta mide 1 px y no sirve como referencia).
+        // Espacio disponible: el ancho de la pestaña sin su relleno lateral.
         visible: labels.map(l => { const tab = l.parentElement; const cs = getComputedStyle(tab); return tab.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) }),
         // Sin el hueco del "+", que no deja lugar a etiquetas.
         pill: pill.clientWidth - (pill.querySelector('[data-tab-add-slot]')?.getBoundingClientRect().width || 0),
-        compact: compactRef.current,
+        mode: modeRef.current,
+        viewport: window.innerWidth || Infinity,
       })
-      if (fit === compactRef.current) setCompact(!fit)
+      if (next !== modeRef.current) { modeRef.current = next; setMode(next) }
     }
     check()
     const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(check)
@@ -92,15 +110,15 @@ function useTabLabelsFit(pillRef, deps) {
     return () => { ro?.disconnect(); clearInterval(poll); document.removeEventListener('visibilitychange', onVisible) }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- deps = textos de las pestañas
   }, deps)
-  return compact
+  return mode
 }
 
 export default function TabBar({ page, onNavigate, onReselect, onAdd, t }) {
   const active = activeTabFor(page)
   const pillRef = useRef(null)
-  const compact = useTabLabelsFit(pillRef, TABS.map(tab => t(tab.lb)))
+  const mode = useTabLabelMode(pillRef, TABS.map(tab => t(tab.lb)))
   return (
-    <nav className={s.tabbar} aria-label={t('nav.tabsLabel')} data-tabbar data-labels={compact ? 'off' : undefined}>
+    <nav className={s.tabbar} aria-label={t('nav.tabsLabel')} data-tabbar data-labels={mode === 'full' ? undefined : mode}>
       <div className={s.tabPill} ref={pillRef}>
       {TABS.map((tab, i) => {
         const { id, Ic, On, lb } = tab

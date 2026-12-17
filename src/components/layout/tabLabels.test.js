@@ -1,7 +1,7 @@
 // AND-11: con la letra del sistema al 130 % las etiquetas de la barra se
 // cortaban ("Ho…"). TabBar mide y deja solo los íconos si alguna no entra.
 import { describe, it, expect } from 'vitest'
-import { tabLabelsFit } from './TabBar.jsx'
+import { tabLabelsFit, tabLabelMode, TAB_LABELS_MIN_VIEWPORT } from './TabBar.jsx'
 
 describe('tabLabelsFit', () => {
   it('con etiquetas que entran enteras se muestran', () => {
@@ -16,6 +16,32 @@ describe('tabLabelsFit', () => {
   })
   it('etiquetas ya ocultas por la consulta de contenedor no cuentan como cortadas', () => {
     expect(tabLabelsFit({ natural: [48, 120, 90, 50, 30], visible: [1, 1, 1, 1, 1], pill: 330, compact: false })).toBe(true)
+  })
+})
+
+// A-05 (revisión integral 17-dic-2026): con la letra al 130–135 % las etiquetas
+// ya no desaparecen; van más chicas y en dos líneas. Solo íconos bajo 340 px.
+describe('tabLabelMode', () => {
+  const tight = { natural: [60, 120, 125, 40], visible: [55, 70, 70, 40], pill: 330 }
+  const roomy = { natural: [40, 80, 90, 30], visible: [60, 90, 95, 60], pill: 400 }
+  it('si entran en una línea: full', () => {
+    expect(tabLabelMode({ ...roomy, viewport: 430 })).toBe('full')
+  })
+  it('letra grande en 360–430 px: dos líneas, nunca solo íconos', () => {
+    for (const viewport of [360, 375, 390, 412, 430]) expect(tabLabelMode({ ...tight, viewport })).toBe('wrap')
+    expect(tabLabelMode({ ...tight, viewport: TAB_LABELS_MIN_VIEWPORT })).toBe('wrap')
+  })
+  it('solo íconos únicamente bajo 340 px', () => {
+    expect(tabLabelMode({ ...tight, viewport: 320 })).toBe('off')
+    expect(tabLabelMode({ ...tight, viewport: 339 })).toBe('off')
+  })
+  it('desde wrap vuelve a full cuando la cápsula alcanza para todas', () => {
+    expect(tabLabelMode({ natural: [40, 80, 70, 40], visible: [30, 30, 30, 30], pill: 330, mode: 'wrap', viewport: 390 })).toBe('full')
+    expect(tabLabelMode({ ...tight, mode: 'wrap', viewport: 390 })).toBe('wrap')
+  })
+  it('sin medidas (jsdom, antes de pintar) conserva el modo', () => {
+    expect(tabLabelMode({ natural: [], visible: [], pill: 0, mode: 'full' })).toBe('full')
+    expect(tabLabelMode({ natural: [1], visible: [1], pill: 0, mode: 'wrap' })).toBe('wrap')
   })
 })
 

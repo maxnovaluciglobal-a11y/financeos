@@ -6,16 +6,18 @@
 // `editId` abre la edición de esa suscripción (al tocar su regla en la pestaña
 // Pagos fijos) y `onEditOpened` avisa que ya se abrió.
 
-import { useState, useMemo, useRef, useEffect } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
-import { uid, subEmoji, subLabel, dateLocale, currentMonth, fmtPct, fmtPctPoints, localDateStr, fmtMoneyFor, currencySymbol } from '../../utils/index.js'
+import { uid, subLabel, dateLocale, currentMonth, fmtPct, fmtPctPoints, localDateStr, fmtMoneyFor, currencySymbol } from '../../utils/index.js'
 import { nextPaymentOn } from '../../utils/subscriptionNext.js'
 import ChartCard from '../../components/charts/ChartCard.jsx'
 import HorizontalBars from '../../components/charts/HorizontalBars.jsx'
 import CategoryDonut from '../../components/charts/CategoryDonut.jsx'
-import { PageHeader, Card, CardHeader, KPI, Btn, Alert, Empty, FormGroup, FormRow, ChoiceGroup } from '../../components/ui/index.jsx'
+import { PageHeader, Card, CardHeader, Btn, Alert, Empty, FormGroup, FormRow, ChoiceGroup } from '../../components/ui/index.jsx'
 import SheetSelect from '../../components/ui/SheetSelect.jsx'
+import Sheet from '../../components/ui/Sheet.jsx'
+import NoteFold from '../../components/ui/NoteFold.jsx'
 import { useMoney } from '../../components/Money.jsx'
 import rs from '../../components/recurring/recurring.module.css'
 import SubRow from './SubRow.jsx'
@@ -160,10 +162,10 @@ export default function Subscriptions({ embedded = false, editId = null, onEditO
   const alerts = useMemo(() => generateAlerts(subs, monthlyIncome, t, lang), [subs, monthlyIncome, t, lang])
 
   // Datos para gráficos
-  // El "top" muestra el NOMBRE del servicio; el emoji viene de su categoría.
+  // El "top" muestra el NOMBRE del servicio (sin emoji de categoría: F-20).
   const topRecords = useMemo(() =>
     activeSubs.map(s => ({
-      category: [subEmoji(s.category), s.name].filter(Boolean).join(' '),
+      category: s.name,
       amount: toMonthly(s.amount, s.frequency),
     })),
     [activeSubs]
@@ -221,11 +223,11 @@ export default function Subscriptions({ embedded = false, editId = null, onEditO
     })
   }
 
-  // Al editar desde una fila de abajo, el formulario queda arriba: llevarlo a la vista.
-  const formRef = useRef(null)
-  useEffect(() => {
-    if (showForm && editing) formRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
-  }, [showForm, editing])
+  function openNew() {
+    setEditing(null)
+    setForm(EMPTY_FORM)
+    setShowForm(true)
+  }
 
   function openEdit(sub) {
     setEditing(sub.id)
@@ -257,31 +259,27 @@ export default function Subscriptions({ embedded = false, editId = null, onEditO
     <div>
       {!embedded && <PageHeader title={t('subs.title')} sub={t('subs.sub')} />}
 
-      {/* KPIs */}
-      <div className="kpi-row" data-tour="subs-kpis" style={{ marginBottom: 16 }}>
-        <KPI label={t('subs.kpi.monthly')} value={m(fmtMoneyFor(totalMonthly, currency, settings.language))} />
-        <KPI label={t('subs.kpi.annual')} value={m(fmtMoneyFor(totalAnnual, currency, settings.language))} />
-        <KPI label={t('subs.kpi.active')} value={activeSubs.length} />
-        <KPI label={t('subs.kpi.mostExpensive')} value={mostExpensive ? mostExpensive.name : '—'} />
-        {activeOverdue.length > 0
-          ? <KPI label={t('subs.kpi.nextPay')} value={shortDate(overdue.get(String(activeOverdue[0].id)), dateLocale(), todayStr)} sub={t('rec.status.overdue')} color="amber" />
-          : <KPI label={t('subs.kpi.nextPay')} value={nextSub ? shortDate(nextOf(nextSub), dateLocale(), localDateStr()) : '—'} />}
+      {/* F-20 (revisión 17-dic-2026): el total arriba, en una línea, con
+          "Agregar"; la lista primero y el análisis plegado (antes, 5 KPI, un
+          top 3, un anillo y dos avisos antes de la lista). */}
+      <div data-tour="subs-kpis" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px 12px', marginBottom: 12 }}>
+        <div style={{ minWidth: 0, flex: '1 1 220px' }}>
+          <div className="num" style={{ fontSize: 'var(--t-title-2)', fontWeight: 600, color: 'var(--tx)' }}>
+            {t('subs.summary.monthly', { v: m(fmtMoneyFor(totalMonthly, currency, settings.language)) })}
+          </div>
+          <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', lineHeight: 1.45 }}>
+            {t('subs.summary.sub', { annual: m(fmtMoneyFor(totalAnnual, currency, settings.language)), n: activeSubs.length })}
+            {activeOverdue.length > 0
+              ? <> · <span style={{ color: 'var(--amb)', fontWeight: 600 }}>{t('subs.summary.overdue', { d: shortDate(overdue.get(String(activeOverdue[0].id)), dateLocale(), todayStr) })}</span></>
+              : nextSub ? <> · {t('subs.summary.next', { d: shortDate(nextOf(nextSub), dateLocale(), todayStr) })}</> : null}
+          </div>
+        </div>
+        <div data-tour="subs-actions">
+          <Btn variant="primary" onClick={() => openNew()}>{t('subs.addBtn')}</Btn>
+        </div>
       </div>
 
-      {/* VISUAL INSIGHTS */}
-      {activeSubs.length > 0 && (
-        <div className="grid2" style={{ gap: 16, marginBottom: 16 }}>
-          <ChartCard title={t('subs.chart.top')} minHeight={160}>
-            {/* Tope de 3 (B9, 16-dic): la lista completa y "Más costosa" están en la misma pantalla. */}
-            <HorizontalBars records={topRecords} sym={currencySymbol(currency, settings.language)} maxItems={3} />
-          </ChartCard>
-          <ChartCard title={t('subs.chart.byCat')} minHeight={160}>
-            <CategoryDonut records={catRecords} sym={currencySymbol(currency, settings.language)} maxCategories={6} />
-          </ChartCard>
-        </div>
-      )}
-
-      {/* ALERTAS */}
+      {/* ALERTAS: accionables, quedan a la vista. */}
       {alerts.length > 0 && (
         <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 6 }}>
           {alerts.map((a, i) => (
@@ -292,26 +290,18 @@ export default function Subscriptions({ embedded = false, editId = null, onEditO
         </div>
       )}
 
-      {/* ACCIONES */}
-      <div data-tour="subs-actions">
-        <div style={{ marginBottom: 12 }}>
-          <Btn variant="primary" onClick={() => setShowForm(true)}>{t('subs.addBtn')}</Btn>
-        </div>
-        {subs.length > 0 && (
-          <ChoiceGroup className={s.filters} value={filter} onChange={setFilter} label={t('subs.list.filter')}
-            options={[
-              { value: 'all', label: t('subs.filter.all') },
-              { value: 'active', label: t('subs.filter.active') },
-              { value: 'inactive', label: t('subs.filter.inactive') },
-            ]} />
-        )}
-      </div>
+      {subs.length > 0 && (
+        <ChoiceGroup className={s.filters} value={filter} onChange={setFilter} label={t('subs.list.filter')}
+          options={[
+            { value: 'all', label: t('subs.filter.all') },
+            { value: 'active', label: t('subs.filter.active') },
+            { value: 'inactive', label: t('subs.filter.inactive') },
+          ]} />
+      )}
 
-      {/* FORM */}
-      {showForm && (
-        <div ref={formRef} style={{ scrollMarginTop: 72 }}>
-        <Card style={{ marginBottom: 16 }}>
-          <CardHeader title={editing ? t('subs.form.edit') : t('subs.form.new')} />
+      {/* FORM: en una hoja (antes, incrustado en la página). */}
+      <Sheet open={showForm} onClose={closeForm} ariaLabel={editing ? t('subs.form.edit') : t('subs.form.new')} maxWidth={520}>
+          <h2 style={{ margin: '0 0 12px', fontFamily: 'var(--display)', fontSize: 'var(--t-title-2)', fontWeight: 600, color: 'var(--tx)' }}>{editing ? t('subs.form.edit') : t('subs.form.new')}</h2>
           <FormRow>
             <FormGroup label={t('subs.form.name')}>
               <input type="text" value={form.name} placeholder={t('subs.form.namePh')}
@@ -342,9 +332,7 @@ export default function Subscriptions({ embedded = false, editId = null, onEditO
             <Btn variant="primary" onClick={save}>{editing ? t('subs.form.saveChanges') : t('subs.form.submit')}</Btn>
             <Btn variant="secondary" onClick={closeForm}>{t('common.cancel')}</Btn>
           </div>
-        </Card>
-        </div>
-      )}
+      </Sheet>
 
       {/* LISTA / TABLA */}
       <Card data-tour="subs-list">
@@ -353,7 +341,7 @@ export default function Subscriptions({ embedded = false, editId = null, onEditO
           <Empty
             text={subs.length === 0 ? t('subs.empty.none') : t('subs.empty.filtered')}
             cta={subs.length === 0 ? t('subs.addBtn') : undefined}
-            onCta={subs.length === 0 ? () => setShowForm(true) : undefined}
+            onCta={subs.length === 0 ? () => openNew() : undefined}
           />
         ) : (
           <ul className={rs.rows}>
@@ -369,6 +357,24 @@ export default function Subscriptions({ embedded = false, editId = null, onEditO
           </ul>
         )}
       </Card>
+
+      {/* Análisis plegado (F-20): lo más caro y el reparto por categoría. */}
+      {activeSubs.length > 0 && (
+        <NoteFold label={t('subs.analysis')} testId="subs-analysis">
+          <p style={{ margin: '0 0 10px', fontSize: 'var(--t-subhead)', color: 'var(--tm)' }}>
+            {t('subs.analysis.mostExpensive', { name: mostExpensive ? mostExpensive.name : '—' })}
+          </p>
+          <div className="grid2" style={{ gap: 16 }}>
+            <ChartCard title={t('subs.chart.top')} minHeight={160}>
+              {/* Tope de 3 (B9, 16-dic): la lista completa está arriba. */}
+              <HorizontalBars records={topRecords} sym={currencySymbol(currency, settings.language)} maxItems={3} />
+            </ChartCard>
+            <ChartCard title={t('subs.chart.byCat')} minHeight={160}>
+              <CategoryDonut records={catRecords} sym={currencySymbol(currency, settings.language)} maxCategories={6} />
+            </ChartCard>
+          </div>
+        </NoteFold>
+      )}
 
       <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', lineHeight: 1.6, marginTop: 16 }}>
         {t('subs.disclaimer')}

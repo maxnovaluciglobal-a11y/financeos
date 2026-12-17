@@ -112,3 +112,6 @@
 }
 .subsLink:hover { text-decoration: underline; }
 .subsLink:focus-visible { outline: 2px solid var(--color-focus, var(--tx)); outline-offset: 2px; }
+
+/* Título del formulario de pago fijo dentro de la hoja (revisión 17-dic-2026). */
+.sheetTitle { margin: 0 0 12px; font-family: var(--display); font-size: var(--t-title-2); font-weight: 600; color: var(--tx); overflow-wrap: break-word; }

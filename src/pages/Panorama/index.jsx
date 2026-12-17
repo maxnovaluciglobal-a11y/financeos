@@ -33,6 +33,7 @@ import { currentMonth, fmtMoney, fmtPct } from '../../utils/index.js'
 import { monthLabel } from '../shared/constants.js'
 import hs from '../Dashboard/Home.module.css'
 import { savingsRateLevel, savingsTarget, LEVEL_COLOR } from '../../core/finance/policy.js'
+import { savingRateText } from '../../utils/monthLeft.js'
 
 export default function Panorama({ setPage }) {
   const { t } = useT()
@@ -43,7 +44,7 @@ export default function Panorama({ setPage }) {
     ...(propFlow.has ? [{ label: t('dash.kpi.totalFlow'), color: flujoTotal >= 0 ? 'var(--pos)' : 'var(--neg)', sub: [t('dash.kpi.personalPlusProps', { v: `${propFlow.net >= 0 ? '+' : '−'}${money(Math.abs(propFlow.net))}` }),
       // UX-N2: lo personal es "Te queda", que ya descuenta los fijos por pagar.
       kpis.pendingFixed > 0 && t('home.kpi.pendingFixed', { v: money(kpis.pendingFixed) })].filter(Boolean).join(' · '), raw: flujoTotal, count: true }] : []),
-    { label: t('dash.kpi.savingRate'), value: fmtPct(kpis.savingRate), color: LEVEL_COLOR[savingsRateLevel(kpis.savingRate, savingsTarget(settings))], sub: t('dash.kpi.ofIncome') },
+    { label: t('dash.kpi.savingRate'), value: savingRateText(kpis.savingRate, fmtPct, t), color: LEVEL_COLOR[savingsRateLevel(kpis.savingRate, savingsTarget(settings))], sub: t('dash.kpi.ofIncome') },
     { label: t('dash.kpi.subs'), value: t('dash.kpi.perMonth', { v: money(subMonthly) }), color: 'var(--tx)', sub: t('dash.kpi.perYear', { v: money(subMonthly * 12) }), page: 'subscriptions' },
   ]
 

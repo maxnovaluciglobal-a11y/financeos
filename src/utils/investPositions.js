@@ -110,7 +110,7 @@ export function riskSummary(positions, capitalUsd = 0) {
   return {
     rows: rows.filter(r => r.valueUsd != null).map(r => ({
       id: r.id, t: r.t, value: r.valueUsd, weight: r.weight ?? 0, tickerWeight: r.tickerWeight ?? 0,
-      noStop: r.riskUsd == null, stopIsDefault: !!r.riskEstimated, riskAtStop: r.riskUsd,
+      noStop: r.riskUsd == null, riskAtStop: r.riskUsd,
       riskPctCapital: r.riskUsd != null && base > 0 ? r.riskUsd / base : null, overLimit: !!r.overLimit,
     })),
     totalValue: totals.value,
@@ -122,21 +122,6 @@ export function riskSummary(positions, capitalUsd = 0) {
     base: onCapital ? 'capital' : 'portfolio',
     top: totals.top ? { ...totals.top, overLimit: limit != null && totals.top.weight > limit } : null,
   }
-}
-
-// Cuántas unidades caben para no pasar el límite (risk.js: concentrationAlternative).
-// null si la posición ya cabe o falta un dato (precio, total o límite).
-// fractional (cripto, ticker -USD): hasta 4 decimales, como la calculadora de
-// Planificar; si no, unidades enteras. Si a ese precio no cabe ni una unidad
-// (ni 0,0001 en cripto), { units: 0, none: true }: la pantalla lo dice así y
-// nunca "Con 0 unidades quedaría en 0,0 %" (barrido 30-nov-2026).
-export function concentrationAlternative(priceUsd, units, totalUsd, limitPct, { fractional = false } = {}) {
-  if (!(priceUsd > 0) || !(totalUsd > 0) || !(limitPct > 0) || !(units > 0)) return null
-  const raw = (totalUsd * (limitPct / 100)) / priceUsd
-  const maxUnits = fractional ? Math.floor(raw * 1e4 + 1e-9) / 1e4 : Math.floor(raw + 1e-9)
-  if (maxUnits >= units) return null
-  if (!(maxUnits > 0)) return { units: 0, weight: 0, none: true }
-  return { units: maxUnits, weight: (maxUnits * priceUsd) / totalUsd, none: false }
 }
 
 // Reparto del valor por tipo (para la barra de diversificación).

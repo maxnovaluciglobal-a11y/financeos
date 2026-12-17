@@ -42,7 +42,7 @@ describe('textos de Planificar', () => {
     const same = new Set([
       'plan.sub.calc', 'plan.rule.cancel', 'plan.calc.titleFull', 'plan.calc.tickerPh', 'plan.calc.capital', 'plan.calc.full.stop',
       'plan.calc.full.col.result', 'plan.calc.r.r1', 'plan.calc.r.r2', 'plan.calc.r.r3', 'plan.calc.res.units',
-      'plan.ap.cad.monthly', 'plan.ap.cad.weekly', 'plan.ap.res.col.pct', 'plan.pl.trade.stopEst', 'plan.pl.kind.trade',
+      'plan.ap.cad.monthly', 'plan.ap.cad.weekly', 'plan.ap.res.col.pct', 'plan.pl.kind.trade',
       'plan.calc.stop', 'plan.ap.deposit', 'plan.pl.open',
     ])
     expect(Object.keys(es).filter(k => !same.has(k) && pt[k] === es[k])).toEqual([])
@@ -69,7 +69,9 @@ describe('textos de Planificar', () => {
     const need = [
       ...PLAN_SUBS.map(k => `plan.sub.${k}`),
       ...CADENCES.map(c => `plan.ap.cad.${c}`),
-      ...['no-entry', 'no-capital', 'no-risk', 'stop-not-below-price', 'drop', 'no-fx'].map(k => `plan.calc.err.${k}`),
+      ...['no-entry', 'no-capital', 'stop-not-below-price', 'drop', 'no-fx'].map(k => `plan.calc.err.${k}`),
+      // Sin riesgo elegido es un estado neutro, no un error (17-dic-2026).
+      'plan.calc.needRisk', 'plan.calc.needRiskFull',
       ...['stop', 'r1', 'r2', 'r3'].map(k => `plan.calc.r.${k}`),
       ...['ticker_required', 'ticker_invalid', 'pct_range', 'too_many'].map(k => `plan.ap.alloc.err.${k}`),
       ...['noTargets', 'zeroTargets', 'targetsOk'].map(k => `plan.ap.alloc.${k}`),
@@ -101,8 +103,8 @@ describe('textos de Planificar', () => {
 })
 
 describe('regla de riesgo y demo', () => {
-  it('regla por defecto prudente: 1 % por operación y sin límite por posición elegido (17-dic-2026)', () => {
-    expect(RULE_DEFAULTS).toEqual({ risk: 1, limit: null })
+  it('regla sin valores por defecto: ni riesgo por operación ni límite por posición (17-dic-2026)', () => {
+    expect(RULE_DEFAULTS).toEqual({ risk: null, limit: null })
     expect(ruleDecimals(1)).toBe(0)
     expect(ruleDecimals(1.5)).toBe(1)
     expect(ruleDecimals(0.25)).toBe(2)
@@ -199,6 +201,35 @@ describe('vista esencial y completa', () => {
     expect(full).toContain('Límite por posición')
     const none = text(renderToStaticMarkup(h(RuleCard, { ...p, capital: null, view: 'esencial' })))
     expect(none).toContain('Capital de referencia (US$)')
+  })
+  it('riesgo por operación sin elegir: estado neutro "elige tu riesgo", sin 1 % ni errores (17-dic-2026)', () => {
+    const none = { risk: null, limit: null }
+    const p = { t: tOf(es), fmt, rule: none, capital: 20000, demo: true, onSaveRule: async () => ({ ok: true }), onSaveCapital: async () => ({ ok: true }) }
+    const ess = text(renderToStaticMarkup(h(RuleCard, { ...p, view: 'esencial' })))
+    expect(ess).toContain(es['plan.rule.lineNone'])
+    expect(ess).toContain('Elegir')
+    expect(ess).not.toMatch(/(?<![\d,.])1 ?%|null|NaN/)
+    const full = text(renderToStaticMarkup(h(RuleCard, { ...p, view: 'completa' })))
+    expect(full).toContain('Riesgo por operación: sin elegir')
+    expect(full).not.toMatch(/null|NaN/)
+    // La calculadora no supone una regla: pide elegirla.
+    const f = { ticker: 'VOO', entry: '550', stop: '500', drop: '10', capital: '', risk: '' }
+    for (const full2 of [true, false]) {
+      const inp = calcInputs(f, { full: full2, capital: 20000, rule: none })
+      expect(inp.riskPct).toBeNull()
+      expect(inp.planOverride).toBe(false)
+    }
+    // Escrita a mano en la completa, sí se usa.
+    expect(calcInputs({ ...f, risk: '2' }, { full: true, capital: 20000, rule: none }).riskPct).toBe(2)
+    for (const view of ['esencial', 'completa']) {
+      const out = text(renderToStaticMarkup(h(Calculator, { pb, fmt, t: tOf(es), demo: true, view, rule: none, capital: 20000, onSavePlan: () => {}, onAddToPortfolio: () => {} })))
+      expect(out).not.toMatch(/null|NaN/)
+      expect(out).not.toContain('Tu regla: % del capital' + '1')
+    }
+    for (const l of [es, en, pt, de]) {
+      expect(l["plan.rule.riskHelp"]).not.toMatch(/(?<![\d,.])1 ?%/)
+      expect(l['plan.calc.needRisk']).toBeTruthy()
+    }
   })
   it('planes guardados: vacío, de ejemplo y con el riesgo de hoy', () => {
     const base = { fmt, t: tOf(es), rates: {}, onOpen: () => {}, onRename: async () => true, onDelete: () => {}, onGoCalc: () => {} }

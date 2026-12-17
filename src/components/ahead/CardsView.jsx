@@ -1,7 +1,9 @@
 // src/components/ahead/CardsView.jsx — vista por tarjeta de crédito
 // (24-nov-2026). Dentro de Deudas ("Debo"): cada deuda de tipo Tarjeta muestra
 // el facturado del período, el cupo usado y disponible, la fecha de pago y,
-// si la cuota del mes pasó sin pagarse, "Vencida" en rojo. Todo con datos
+// si la cuota del mes (en Pagos fijos) pasó sin pagarse, "Vencida" en rojo.
+// Sin cuota en Pagos fijos, una fecha pasada se rotula "según tu estado de
+// cuenta" y no cuenta como vencida (misma regla que el resto de la app). Todo con datos
 // anotados a mano: nunca claves ni conexiones bancarias. Se carga con lazy().
 //
 // Campos opcionales de la deuda (sin ellos la tarjeta se ve como antes):
@@ -22,6 +24,8 @@ function stateText(c, t, lang) {
   const date = c.dueDate ? dateParts(c.dueDate, lang).full : ''
   if (c.status === 'overdue') return t('ahead.cards.overdue', { date })
   if (c.status === 'paid') return t('ahead.cards.paid')
+  // Sin cuota en Pagos fijos: la fecha pasada sale del estado de cuenta, no es "vencida".
+  if (c.status === 'statement') return t('ahead.cards.statementPast', { date })
   if (c.status === 'due') {
     if (c.daysToDue === 0) return t('ahead.cards.dueToday')
     if (c.daysToDue === 1) return t('ahead.cards.dueIn.one')

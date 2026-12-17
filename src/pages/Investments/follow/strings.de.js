@@ -8,6 +8,7 @@ export default {
   'fl.tab.noticias': "Nachrichten und Indizes",
   'fl.sample': "Beispieldaten · werden nicht gespeichert",
   'fl.sampleData': 'Beispieldaten: Die Live-Marktdaten haben nicht geantwortet, diese Preise sind nicht echt.',
+  'fl.sampleShort': 'Beispieldaten.',
   'fl.loading': 'Wird geladen…',
   'fl.retry': 'Erneut versuchen',
   'fl.undo': 'Rückgängig',

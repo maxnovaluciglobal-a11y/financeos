@@ -1,7 +1,8 @@
 // Accesibilidad de la shell móvil (auditoría 360 del 19-nov-2026): reglas de
 // CSS que no se pueden ver en jsdom (no hay layout), así que se fijan leyendo
 // las hojas. Si alguien las quita, este test lo dice antes del despliegue.
-//   A11Y-N1 · texto agrandado: la cápsula pasa a solo íconos y los títulos parten.
+//   A11Y-N1 / A-05 · texto agrandado: las etiquetas de la cápsula van en dos líneas
+//             (solo íconos bajo 340 px) y los títulos parten.
 //   A11Y-N4 · Foco no oculto (WCAG 2.2, 2.4.11): margen de desplazamiento bajo
 //             la cápsula y el "+".
 import { describe, it, expect } from 'vitest'
@@ -40,14 +41,28 @@ describe('A11Y-N1 · cápsula inferior con texto agrandado', () => {
     expect(pill).toMatch(/font-size:\s*var\(--t-caption\)/)
   })
 
-  it('por debajo de 25 em de su letra, las etiquetas quedan solo para lectores de pantalla', () => {
+  it('por debajo de 25 em de su letra, las etiquetas siguen visibles: más chicas y en dos líneas (A-05)', () => {
     const q = atBlock(shell, '@container tabpill (max-width: 25em)')
     expect(q).not.toBeNull()
     const lb = rule(q, '.tabLb')
-    expect(lb).toMatch(/position:\s*absolute/)
-    expect(lb).toMatch(/clip:\s*rect\(0 0 0 0\)/)
-    // Nunca display:none: la etiqueta es el nombre accesible del botón.
+    expect(lb).not.toMatch(/position:\s*absolute/)
     expect(lb).not.toMatch(/display:\s*none/)
+    expect(lb).toMatch(/white-space:\s*normal/)
+    expect(lb).toMatch(/-webkit-line-clamp:\s*2/)
+    expect(lb).toMatch(/hyphens:\s*auto/)
+    // Más chica, pero nunca bajo el piso de 11 px: min() con 13 px.
+    expect(lb).toMatch(/font-size:\s*min\(var\(--t-caption\),\s*13px\)/)
+    // El modo que pone TabBar.jsx (textZoom de Android) hace lo mismo.
+    expect(rule(shell, '.tabbar[data-labels="wrap"] .tabLb')).toMatch(/-webkit-line-clamp:\s*2/)
+  })
+
+  it('solo íconos únicamente bajo 340 px, y la etiqueta queda para el lector de pantalla', () => {
+    const q = atBlock(shell, '@media (max-width: 339.98px)')
+    expect(q).not.toBeNull()
+    const lb = rule(q, '.tabLb')
+    expect(lb).toMatch(/clip:\s*rect\(0 0 0 0\)/)
+    expect(lb).not.toMatch(/display:\s*none/)
+    expect(shell).not.toMatch(/@media \(max-width: 340px\)/)
   })
 
   it('una etiqueta más ancha que su pestaña se corta dentro de ella (no pisa la de al lado)', () => {

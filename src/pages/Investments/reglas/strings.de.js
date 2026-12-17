@@ -15,8 +15,8 @@ export default {
   'rul.list': 'Ihre Werte im Vergleich zu Ihrer Regel',
 
   'rul.st.meets': "Auf oder unter seinem Durchschnitt",
-  'rul.st.near': 'Nah dran',
-  'rul.st.far': 'Weit entfernt',
+  'rul.st.near': "Knapp über seinem Durchschnitt",
+  'rul.st.far': "Über seinen Durchschnitten",
   'rul.st.none': 'Keine Auswertung',
   'rul.st.loading': 'Wird gelesen',
 

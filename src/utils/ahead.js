@@ -305,8 +305,12 @@ export function cardSummary(debt, { today, plan = [], ruleId }) {
   else if (confirmed) { status = 'paid'; dueDate = confirmed.date }
   else if (used > 0) {
     // Sin cuota prevista (sin cuota mínima): la fecha de pago del mes, si hay.
+    // Revisión 17-dic-2026: "vencida" solo existe cuando hay una cuota impaga
+    // en Pagos fijos (la misma regla que Inicio, Deudas y Modo Profesional).
+    // Sin esa cuota, una fecha pasada es solo lo que dice el estado de cuenta
+    // ('statement'): se rotula así y no cuenta como vencida.
     const d = dueDateIn(debt, monthOf(today))
-    if (d) { dueDate = d; status = statement && d < today ? 'overdue' : 'due' }
+    if (d) { dueDate = d; status = d < today ? (statement ? 'statement' : 'none') : 'due' }
   }
   if (used <= 0 && status !== 'paid') status = 'none'
   const daysToDue = dueDate && status === 'due' ? diffDays(today, dueDate) : null

@@ -229,7 +229,7 @@ function BookBlocks({ t, demo, go, alerts = null }) {
           </div>
         ) : !ready ? <p className={s.note} role="status">{t('is.loading')}</p> : (
           <dl className={s.facts}>
-            <div className={s.fact}><dt>{t('is.rule.risk')}</dt><dd>{pct(pb.rule.risk)}</dd></div>
+            <div className={s.fact}><dt>{t('is.rule.risk')}</dt><dd>{pb.rule.risk > 0 ? pct(pb.rule.risk) : t('is.rule.limitNone')}</dd></div>
             <div className={s.fact}><dt>{t('is.rule.limit')}</dt><dd>{pb.rule.limit != null ? pct(pb.rule.limit) : t('is.rule.limitNone')}</dd></div>
             <div className={s.fact}><dt>{t('is.rule.capital')}</dt><dd>{pb.capital > 0 ? fmt.money(pb.capital) : t('is.rule.noCapital')}</dd></div>
           </dl>

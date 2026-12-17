@@ -8,17 +8,18 @@
 // rutas que no existen. El contrato con los correos (supabase/functions/_shared/
 // appLinks.ts) y con las redirecciones de vercel.json lo cubre deepLink.test.js.
 
-// ?open=<destino> -> id de página de la app. "upgrade" abre Modo Asesor: para quien
-// no es Pro es la pantalla de ProGate (qué incluye Pro, precio y prueba de 14 días).
-// "delete-account" (C-22) abre Ajustes con la sección de borrar la cuenta desplegada.
-// "plan" abre Ajustes, donde está "Suscripción y plan" (correo de la prueba de Pro).
+// ?open=<destino> -> id de página de la app. "delete-account" (C-22) abre Ajustes
+// con la sección de borrar la cuenta desplegada. "plan" y "upgrade" abren Ajustes ›
+// Suscripción y plan (C-19, 17-dic-2026): antes "plan" dejaba en la raíz de
+// Ajustes y "upgrade" en Modo Profesional («Modo Profesional está en Pro», una
+// función para asesores). La subpantalla la dice settingsSubFromSearch().
 // Inversiones (F0, 20-nov-2026): "invest" y una por pestaña; la pestaña la lee
 // utils/investNav.js (tabFromSearch) y solo cuenta con UI_FLAGS.investFull.
 // "subscriptions" (1-dic-2026) devuelve el alias 'subscriptions': usePageStack
 // lo abre como Pagos fijos en la pestaña Suscripciones (navConfig.js, PAGE_ALIASES).
 const PAGE_BY_OPEN = {
   subscriptions: 'subscriptions',
-  import: 'import', dashboard: 'dashboard', upgrade: 'advisor', 'delete-account': 'settings', plan: 'settings',
+  import: 'import', dashboard: 'dashboard', upgrade: 'settings', 'delete-account': 'settings', plan: 'settings',
   invest: 'investments', 'invest-resumen': 'investments', 'invest-portafolio': 'investments', 'invest-siguiendo': 'investments',
   'invest-hoy': 'investments', 'invest-lista': 'investments', // nombres de antes del 20-nov-2026: redirigen
   'invest-planificar': 'investments', 'invest-mercado': 'investments',
@@ -158,6 +159,13 @@ function computeInitialSearch(search, storage, now, local, hash) {
 // ?open=delete-account (C-22): Ajustes abre la confirmación de borrado.
 export function wantsDeleteAccount(search) {
   return openParam(search) === 'delete-account'
+}
+
+// Subpantalla de Ajustes que abre un ?open= de los correos, o null.
+const SETTINGS_SUB_BY_OPEN = { 'delete-account': 'danger', plan: 'plan', upgrade: 'plan' }
+export function settingsSubFromSearch(search) {
+  const target = openParam(search)
+  return target !== null && hasOwn(SETTINGS_SUB_BY_OPEN, target) ? SETTINGS_SUB_BY_OPEN[target] : null
 }
 
 // Enlace de un correo de Auth vencido o ya usado (auditoría de correos

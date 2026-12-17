@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { pageFromSearch, authTabFromSearch, stashOpenForOAuth, stashOpenForSignup, clearSignupStash, initialSearch, planParam, SIGNUP_OPEN_KEY, authLinkErrorFrom, urlWithoutAuthError, bootAuthLinkError } from './deepLink.js'
+import { pageFromSearch, settingsSubFromSearch, authTabFromSearch, stashOpenForOAuth, stashOpenForSignup, clearSignupStash, initialSearch, planParam, SIGNUP_OPEN_KEY, authLinkErrorFrom, urlWithoutAuthError, bootAuthLinkError } from './deepLink.js'
 import { APP_DESTINATIONS, APP_URL, appLink } from '../../supabase/functions/_shared/appLinks.ts'
 import { STARTER_TEMPLATES } from '../../supabase/functions/send-nurture-starter-email/nurtureTemplates.ts'
 import { DIAGNOSTICO_TEMPLATES } from '../../supabase/functions/send-nurture-diagnostico-email/nurtureTemplates.ts'
@@ -20,8 +20,10 @@ describe('pageFromSearch (?open= -> página de la app)', () => {
   it.each([
     ['?open=import', 'import'],
     ['?open=dashboard', 'dashboard'],
-    ['?open=upgrade', 'advisor'],
-    ['?ref=starter-d5&open=upgrade', 'advisor'],
+    // C-19: "Pasar a Pro" de los correos abre Ajustes › Suscripción y plan.
+    ['?open=upgrade', 'settings'],
+    ['?ref=starter-d5&open=upgrade', 'settings'],
+    ['?open=plan', 'settings'],
     ['?open=import&ref=starter-welcome', 'import'],
     // Alias (1-dic-2026): Pagos fijos en la pestaña Suscripciones (usePageStack lo resuelve).
     ['?open=subscriptions', 'subscriptions'],
@@ -190,7 +192,7 @@ describe('AuthGate: pestaña de registro y destino tras Google (C-31, APP-N2)', 
     // La carga que vuelve del enlace de confirmación sí.
     const back = initialSearch('', ses, 3000, { local, hash: '#access_token=x&type=signup' })
     expect(back).toBe('?open=upgrade&plan=monthly')
-    expect(pageFromSearch(back)).toBe('advisor')
+    expect(pageFromSearch(back)).toBe('settings')
     expect(planParam(back)).toBe('monthly')
     expect(local.m.has(SIGNUP_OPEN_KEY)).toBe(false)
   })
@@ -238,5 +240,18 @@ describe('enlace de Auth vencido (auditoría de correos 18-nov-2026)', () => {
       .toBe('https://app.moyiq.app/app/?open=import#signup')
     expect(urlWithoutAuthError('https://app.moyiq.app/app/?open=import')).toBe(null)
     expect(urlWithoutAuthError('no es una url')).toBe(null)
+  })
+})
+
+describe('settingsSubFromSearch (C-19: subpantalla de Ajustes que abre el correo)', () => {
+  it.each([
+    ['?open=plan', 'plan'],
+    ['?open=upgrade&plan=annual', 'plan'],
+    ['?open=delete-account', 'danger'],
+    ['?open=import', null],
+    ['', null],
+    ['?open=__proto__', null],
+  ])('%s -> %s', (search, sub) => {
+    expect(settingsSubFromSearch(search)).toBe(sub)
   })
 })

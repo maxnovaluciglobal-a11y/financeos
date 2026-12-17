@@ -36,6 +36,7 @@ export default {
   'ahead.cards.dueIn.one': "Due tomorrow",
   'ahead.cards.dueIn.many': "Due in {n} days",
   'ahead.cards.overdue': "Overdue: payment was due {date}",
+  'ahead.cards.statementPast': "Per your statement, payment was due {date}",
   'ahead.cards.paid': "Paid this month",
   'ahead.cards.overLimit': "Over the limit",
   'ahead.cards.noLimit': "No limit entered",

@@ -77,11 +77,15 @@
 .gapOver { stroke: var(--red-300); }
 .gapUnder { stroke: var(--on-grad-accent); }
 .gapLabel {
+  /* max-width lo pone ChartLupa (gapLabelPlacement): el lugar que queda
+     hasta el borde del lado elegido, para no salirse de la tarjeta (A-06). */
   position: absolute; z-index: 5; pointer-events: none; width: max-content; max-width: 50%;
-  padding: 2px var(--space-2); border-radius: var(--radius-pill);
+  box-sizing: border-box;
+  padding: 2px var(--space-2); border-radius: var(--radius-lg);
   font-size: var(--t-footnote); line-height: 1.25; font-weight: var(--fw-semibold);
-  /* Con texto agrandado parte en dos líneas antes que cortar la cifra. */
-  white-space: normal; overflow-wrap: anywhere;
+  /* Con texto agrandado parte en dos líneas (entre palabras) antes que
+     salirse; la cifra no se corta por la mitad. */
+  white-space: normal; overflow-wrap: break-word; text-align: center;
   transition: opacity .15s;
 }
 .gapLabel[data-side="right"] { transform: translate(var(--gap-clear, 35px), -50%); }

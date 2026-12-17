@@ -19,8 +19,15 @@ const tEs = tFor(es)
 const tEn = tFor(en)
 
 describe('Ajustes: grupos (R10)', () => {
+  it('la Zona de riesgo va sola al final y el plan arriba, en «Tu cuenta»', () => {
+    expect(SETTINGS_SECTIONS.map(x => x.id)).toEqual(['account', 'prefs', 'tools', 'dataSec', 'more'])
+    expect(SETTINGS_SECTIONS.at(-1).groups.at(-1)).toBe('danger')
+    expect(SETTINGS_SECTIONS[0].groups).toContain('plan')
+  })
+
   it('las filas (10 de R10 + Funciones de la poda P3 + Inversiones de F7), en orden, y cada una en una sola sección', () => {
-    expect(GROUP_IDS).toEqual(['profile', 'currency', 'appearance', 'templates', 'categories', 'features', 'investments', 'autoEntry', 'data', 'security', 'notifications', 'plan', 'advanced', 'danger'])
+    // Revisión integral (17-dic-2026): Tu cuenta · Preferencias · Registro y funciones · Datos y privacidad · Más opciones.
+    expect(GROUP_IDS).toEqual(['profile', 'plan', 'currency', 'appearance', 'notifications', 'categories', 'templates', 'autoEntry', 'features', 'investments', 'data', 'security', 'advanced', 'danger'])
     const inSections = SETTINGS_SECTIONS.flatMap(s => s.groups)
     expect(inSections).toEqual(GROUP_IDS)
   })

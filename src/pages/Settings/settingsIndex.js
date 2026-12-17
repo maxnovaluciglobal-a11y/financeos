@@ -12,10 +12,17 @@ import { normalize } from '../../components/ui/listboxKeys.js'
 // Secciones de la raíz, en orden. Cada una agrupa filas (ids de SETTINGS_GROUPS).
 import { investSceneHere } from '../../utils/uiFlags.js'
 
+// Revisión integral (17-dic-2026): 5 grupos cortos en vez de 3, del más usado al
+// menos usado. Antes «Preferencias» juntaba 8 filas (país, tema, categorías,
+// funciones…) y el plan quedaba abajo, junto a la Zona de riesgo.
+//   Tu cuenta · Preferencias · Registro y funciones · Datos y privacidad · Más opciones
+// La Zona de riesgo va sola al final, debajo de Avanzado.
 export const SETTINGS_SECTIONS = [
-  { id: 'prefs',   title: 'settings.section.prefs',   groups: ['profile', 'currency', 'appearance', 'templates', 'categories', 'features', 'investments', 'autoEntry'] },
-  { id: 'dataSec', title: 'settings.section.dataSec', groups: ['data', 'security', 'notifications'] },
-  { id: 'more',    title: 'settings.section.more',    groups: ['plan', 'advanced', 'danger'] },
+  { id: 'account', title: 'settings.section.account', groups: ['profile', 'plan'] },
+  { id: 'prefs',   title: 'settings.section.prefs',   groups: ['currency', 'appearance', 'notifications'] },
+  { id: 'tools',   title: 'settings.section.tools',   groups: ['categories', 'templates', 'autoEntry', 'features', 'investments'] },
+  { id: 'dataSec', title: 'settings.section.dataSec', groups: ['data', 'security'] },
+  { id: 'more',    title: 'settings.section.more',    groups: ['advanced', 'danger'] },
 ]
 
 // Cada fila: título, descripción de una línea y palabras clave (claves i18n,
@@ -28,6 +35,11 @@ export const SETTINGS_GROUPS = [
     { id: 'taxId',   label: 'settings.group.profile.taxId' },
     { id: 'account', label: 'settings.account.label', kw: 'settings.account.logoutBtn' },
   ] },
+  { id: 'plan', items: [
+    { id: 'license', label: 'settings.group.plan.license' },
+    { id: 'upgrade', label: 'settings.group.plan.upgrade' },
+    { id: 'cancel',  label: 'settings.cancelSub.label' },
+  ] },
   { id: 'currency', items: [
     { id: 'currency', label: 'settings.currency.label' },
     { id: 'language', label: 'settings.language.label' },
@@ -37,13 +49,21 @@ export const SETTINGS_GROUPS = [
     { id: 'theme', label: 'settings.theme.label' },
     { id: 'emoji', label: 'settings.categoryEmoji.label' },
   ] },
-  { id: 'templates', items: [
-    { id: 'templates', label: 'settings.templates.title' },
+  { id: 'notifications', items: [
+    { id: 'push', label: 'settings.push.channel.title' },
   ] },
   // Categorías en píldoras y reglas de categoría (24-nov-2026, CategoriesScreen.jsx).
   { id: 'categories', items: [
     { id: 'categories', label: 'cats.title' },
     { id: 'rules',      label: 'crules.title' },
+  ] },
+  { id: 'templates', items: [
+    { id: 'templates', label: 'settings.templates.title' },
+  ] },
+  // Gastos que se registran solos (19-nov-2026, uiFlags.registroAutomatico).
+  { id: 'autoEntry', items: [
+    { id: 'applePay', label: 'auto.applePay.label' },
+    { id: 'voice',    label: 'auto.voice.label' },
   ] },
   // Poda P3 (30-oct-2026): módulos que se activan (utils/modules.js).
   { id: 'features', items: [
@@ -64,11 +84,6 @@ export const SETTINGS_GROUPS = [
     { id: 'invDelete',  label: 'settings.inv.erase' },
     { id: 'invHelp',    label: 'settings.inv.help' },
   ] },
-  // Gastos que se registran solos (19-nov-2026, uiFlags.registroAutomatico).
-  { id: 'autoEntry', items: [
-    { id: 'applePay', label: 'auto.applePay.label' },
-    { id: 'voice',    label: 'auto.voice.label' },
-  ] },
   { id: 'data', items: [
     { id: 'sample',  label: 'settings.sample.label' },
     { id: 'backup',  label: 'settings.backup.title', kw: 'backup.restore.title' },
@@ -79,14 +94,6 @@ export const SETTINGS_GROUPS = [
   { id: 'security', items: [
     { id: 'lock', label: 'lock.settings.toggle' },
     { id: 'bio',  label: 'lock.settings.bio' },
-  ] },
-  { id: 'notifications', items: [
-    { id: 'push', label: 'settings.push.channel.title' },
-  ] },
-  { id: 'plan', items: [
-    { id: 'license', label: 'settings.group.plan.license' },
-    { id: 'upgrade', label: 'settings.group.plan.upgrade' },
-    { id: 'cancel',  label: 'settings.cancelSub.label' },
   ] },
   { id: 'advanced', items: [
     { id: 'diagnostics', label: 'settings.diagnostics.label' },

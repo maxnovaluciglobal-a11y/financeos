@@ -48,14 +48,17 @@ describe('AuthGate', () => {
     expect(translate(lang, 'authGate.errorWeakPassword')).toMatch(/8/)
   })
 
-  it('sin parámetro abre en iniciar sesión, sin aviso de registro', () => {
+  // C-35b: con Google en la pestaña, el aviso legal se ve también al iniciar sesión.
+  const SIGNUP_SELECTED = /id="authgate-tab-signup"[^>]*aria-selected="true"/
+  it('sin parámetro abre en iniciar sesión', () => {
     const html = render('es')
     expect(html).toContain(translate('es', 'authGate.title'))
-    expect(html).not.toContain('data-testid="authgate-legal"')
+    expect(html).not.toMatch(SIGNUP_SELECTED)
   })
 
   it('#signup y ?open=signup también abren el registro', () => {
-    expect(render('es', '', '#signup')).toContain('data-testid="authgate-legal"')
+    expect(render('es', '', '#signup')).toMatch(SIGNUP_SELECTED)
+    expect(render('es', '?open=signup&ref=diagnostico')).toMatch(SIGNUP_SELECTED)
     expect(render('es', '?open=signup&ref=diagnostico')).toContain('data-testid="authgate-legal"')
   })
 
@@ -100,8 +103,30 @@ describe('AuthGate: botón "Ver el demo" solo en la app nativa (NAT-3)', () => {
     expect(translate(lang, 'authGate.errorNativeOAuth')).not.toBe('authGate.errorNativeOAuth')
   })
 
-  it('en la web no aparece', () => {
+  it('en la web no aparece el botón nativo', () => {
     expect(render('es')).not.toContain('authgate-native-demo')
+  })
+
+  // C-16 (17-dic-2026): en la web, quien llega sin cuenta también puede ver el demo.
+  it.each(['es', 'en', 'pt', 'de'])('%s: en la web enlaza al demo de demo.moyiq.app en otra pestaña', (lang) => {
+    const html = render(lang)
+    expect(html).toContain('data-testid="authgate-web-demo"')
+    expect(html).toContain('href="https://demo.moyiq.app/app/?demo=true"')
+    expect(html).toContain('target="_blank"')
+  })
+})
+
+describe('AuthGate: aviso legal y enlaces (C-34, C-35b)', () => {
+  it('el aviso de Términos se ve también en «Iniciar sesión» cuando hay Google o Apple', () => {
+    const login = render('es')
+    expect(login).not.toMatch(/id="authgate-tab-signup"[^>]*aria-selected="true"/)
+    expect(login).toContain('data-testid="authgate-legal"')
+  })
+  it('«¿Olvidaste tu contraseña?» mide al menos 44 px', () => {
+    const html = render('es')
+    const i = html.indexOf(translate('es', 'authGate.forgotLink'))
+    const tag = html.slice(html.lastIndexOf('<button', i), i)
+    expect(tag).toMatch(/min-height:44px/)
   })
 })
 

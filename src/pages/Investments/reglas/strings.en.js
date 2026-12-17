@@ -15,8 +15,8 @@ export default {
   'rul.list': 'Your assets against your rule',
 
   'rul.st.meets': "At or below its average",
-  'rul.st.near': 'Near',
-  'rul.st.far': 'Far',
+  'rul.st.near': "Just above its average",
+  'rul.st.far': "Above its averages",
   'rul.st.none': 'No reading',
   'rul.st.loading': 'Reading',
 

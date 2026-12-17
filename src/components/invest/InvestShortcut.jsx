@@ -18,7 +18,7 @@ import { useT } from '../../i18n/useT.js'
 import { useInvestPortfolio } from '../../hooks/useInvestPortfolio.js'
 import { canShowInvestments } from '../../native/storePolicy.js'
 import { moduleOn } from '../../utils/modules.js'
-import { fmtUsd, snapshotTotal } from '../../utils/investNetWorth.js'
+import { fmtInvestAt, fmtUsd, snapshotTotal } from '../../utils/investNetWorth.js'
 import { queueInvestTab } from '../../utils/investNav.js'
 import { fmtPct } from '../../utils/index.js'
 import s from './investShortcut.module.css'
@@ -46,6 +46,11 @@ export function shortcutView(p) {
   const day = Number.isFinite(snap.dayUsd) ? snap.dayUsd : null
   const tone = day == null || Math.abs(day) < EPS ? 'flat' : day > 0 ? 'up' : 'down'
   // Un cambio menor a medio centavo se lee como sin cambio, no como "+US$0,00".
+  // D-08 (17-dic-2026): con la foto vieja (no se pudo actualizar) la fila dice
+  // de cuándo es la cifra y no muestra un "hoy" que no es de hoy.
+  if (p.phase === 'stale') {
+    return { kind: 'value', scope: account ? 'account' : 'positions', value, day: null, dayPct: null, tone: 'flat', stale: true, at: snap.pricesAt || snap.at || null }
+  }
   return { kind: 'value', scope: account ? 'account' : 'positions', value, day: tone === 'flat' && day != null ? 0 : day, dayPct: Number.isFinite(snap.dayPct) ? snap.dayPct : null, tone }
 }
 
@@ -63,12 +68,13 @@ export function InvestShortcut({ setPage, variant = 'card' }) {
     : ''
   // Sin valor de la cuenta (libro incompleto o foto vieja) la cifra es la de las
   // posiciones, como Patrimonio: se dice para que no parezca el total de la escena.
-  const sub = v.kind === 'value' ? (v.scope === 'positions' ? t('invShort.positions') : '')
+  const staleText = v.stale ? (v.at ? t('invShort.staleAt', { date: fmtInvestAt(v.at) }) : t('invShort.stale')) : ''
+  const sub = v.kind === 'value' ? [v.scope === 'positions' ? t('invShort.positions') : '', staleText].filter(Boolean).join(' · ')
     : v.kind === 'empty' ? t('invShort.empty')
       : v.kind === 'loading' ? t('invShort.loading')
         : v.kind === 'open' ? '' : t('invShort.open')
   // Con "Ocultar montos" el lector de pantalla tampoco recibe las cifras (m enmascara).
-  const aria = v.kind === 'value' ? t(v.scope === 'positions' ? 'invShort.aria' : 'invShort.ariaAccount', { v: m(fmtUsd(v.value, ccy)), day: dayText }) : [t('invShort.label'), sub].filter(Boolean).join('. ')
+  const aria = v.kind === 'value' ? [t(v.scope === 'positions' ? 'invShort.aria' : 'invShort.ariaAccount', { v: m(fmtUsd(v.value, ccy)), day: dayText }), staleText].filter(Boolean).join(' ') : [t('invShort.label'), sub].filter(Boolean).join('. ')
   return (
     <button type="button" className={s.row} data-variant={variant} onClick={open} aria-label={aria}>
       <span className={s.ic} aria-hidden="true"><TrendingUp size={18} strokeWidth={2} /></span>
