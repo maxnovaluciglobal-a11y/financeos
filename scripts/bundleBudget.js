@@ -16,7 +16,7 @@ import zlib from 'zlib'
 // 20-nov-2026: 256 → 264. Los 58 arreglos de la auditoría 360 (sync visible,
 // finanzas coherentes, medición sin datos personales, textos en 4 idiomas)
 // suman 4 kB: con las variables de producción pasó de 252 a 256 kB.
-export const MAX_INITIAL_GZIP = 264 * 1024
+export const MAX_INITIAL_GZIP = 266 * 1024 // 18-dic-2026: Walter aprobó 264 → 266 (benchmark fase 0: período, sin cuenta, compartir)
 // tvcharts (20-nov-2026): las velas de la ficha del activo, solo con lazy().
 const HEAVY = /^assets\/(pdf|charts|exceljs|tvcharts)-/
 const LANG_CHUNK = /^(en|pt|de)-[\w-]+\.js$/
