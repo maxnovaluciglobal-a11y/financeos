@@ -1,0 +1,60 @@
+/* src/components/recap/yearStory.module.css — «Tu año en moyiq» a pantalla
+   completa (2.5). Fondo de marca con texto blanco (contraste AA en grande y
+   en cuerpo); toques de 44 px; respeta el área segura del teléfono. */
+.overlay {
+  position: fixed; inset: 0; z-index: 1200; display: flex; flex-direction: column;
+  padding: max(env(safe-area-inset-top), 12px) 20px max(env(safe-area-inset-bottom), 16px);
+  background: var(--color-brand, #3C2282); color: #FFFFFF; outline: none;
+}
+.top { flex-shrink: 0; }
+.progress { display: flex; gap: 4px; }
+.seg { flex: 1 1 0; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .3); }
+.segOn { background: #FFFFFF; }
+.topRow { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+.count { font-size: var(--t-footnote); opacity: .85; }
+.iconBtn {
+  width: 44px; height: 44px; margin-right: -10px; display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: transparent; color: #FFFFFF; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.stage { position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; }
+.zone { position: absolute; top: 0; bottom: 0; width: 35%; border: 0; padding: 0; background: transparent; cursor: pointer; z-index: 1; -webkit-tap-highlight-color: transparent; }
+.zoneL { left: -20px; }
+.zoneR { right: -20px; width: 65%; }
+.card { position: relative; width: 100%; max-width: 520px; margin: 0 auto; pointer-events: none; animation: rise .32s cubic-bezier(.2, .8, .2, 1); }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } }
+.eyebrow { margin: 0 0 16px; font-size: var(--t-subhead); font-weight: 600; opacity: .85; }
+.label { margin: 12px 0 0; font-size: var(--t-subhead); opacity: .85; }
+.big { margin: 2px 0 0; font-family: var(--num); font-size: var(--t-large-title); line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.huge { margin: 0; font-size: var(--t-large-title); line-height: 1.12; font-weight: 700; overflow-wrap: anywhere; }
+.cap::first-letter { text-transform: uppercase; }
+.body { margin: 16px 0 0; font-size: var(--t-body); line-height: 1.45; }
+.foot { margin: 12px 0 0; font-size: var(--t-subhead); opacity: .85; font-variant-numeric: tabular-nums; }
+.statement { margin: 0; font-size: var(--t-title-2); line-height: 1.3; font-weight: 600; }
+
+.share { flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.shareRow { display: flex; align-items: center; gap: 12px; }
+.shareText { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.shareLbl { font-size: var(--t-subhead); font-weight: 600; }
+.shareSub { font-size: var(--t-footnote); opacity: .85; line-height: 1.35; }
+.switch { flex-shrink: 0; min-height: 44px; padding: 10px 0; border: 0; background: none; cursor: pointer; }
+.switch[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.track { display: block; width: 44px; height: 24px; border-radius: 12px; position: relative; background: rgba(255, 255, 255, .35); transition: background .2s; }
+.trackOn { background: #FFFFFF; }
+.knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--color-brand, #3C2282); transition: transform .2s; }
+.trackOn .knob { transform: translateX(20px); }
+.track:not(.trackOn) .knob { background: #FFFFFF; }
+.shareBtn {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 0; border-radius: var(--r, 12px);
+  background: #FFFFFF; color: var(--color-brand, #3C2282); font: inherit; font-size: var(--t-body); font-weight: 700; cursor: pointer;
+}
+.shareBtn:disabled { opacity: .6; cursor: wait; }
+
+.nav { flex-shrink: 0; display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.navBtn {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--r, 12px);
+  background: rgba(255, 255, 255, .14); color: #FFFFFF; font: inherit; font-size: var(--t-subhead); font-weight: 600; cursor: pointer;
+}
+.navBtn:disabled { opacity: .35; cursor: default; }
+.navNext { margin-left: auto; }
+.iconBtn:focus-visible, .navBtn:focus-visible, .shareBtn:focus-visible, .switch:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }

@@ -1,5 +1,5 @@
 // src/pages/Reports/index.jsx — v1.5
-import { useMemo, useState } from 'react'
+import { Suspense, lazy, useMemo, useState } from 'react'
 import { InlineIcon } from '../../components/icons/SignalIcon.jsx'
 import { pdf } from '@react-pdf/renderer'
 import { useApp } from '../../context/AppContext.jsx'
@@ -36,6 +36,8 @@ import { monthLeft, monthSavingRate, savingRateText } from '../../utils/monthLef
 import { saveBlob } from '../../native/saveFile.js'
 import { wantsShareOfIncome, WANTS } from '../../core/finance/policy.js'
 import { openQuickAdd } from '../../components/quickAddBus.js'
+// «Tu año en moyiq» (2.5): del 1-dic al 31-ene, siempre a mano desde Reportes.
+const YearStoryEntry = lazy(() => import('../../components/recap/YearStoryEntry.jsx'))
 
 export default function Reports({ setPage }) {
   const { t, lang } = useT()
@@ -195,6 +197,7 @@ export default function Reports({ setPage }) {
           </a>
         ) : null}
       </div>
+      <Suspense fallback={null}><YearStoryEntry /></Suspense>
       <div className="kpi-row" data-tour="rep-kpis">
         <KPI label={t('reports.kpi.balance')}  value={m(fmtSignedMoney(balance,sym))} color={balance>=0?'green':'red'} alert={balance<0 ? t('ui.state.overdrawn') : undefined} sub={(month.pendingFixed + month.setAside > 0) ? t('reports.kpi.afterFixed', { v: m(fmtSignedMoney(freeFlow,sym)) }) : t('reports.kpi.incMinusExp')} />
         <KPI label={t('reports.kpi.savingRate')}   value={savingRateText(savingRate, fmtPct, t)} color={atGoal?'green':savingRate>=0?'amber':'red'} sub={t('reports.kpi.goal', { pct: fmtPct(goal, { decimals: 0 }) })} />

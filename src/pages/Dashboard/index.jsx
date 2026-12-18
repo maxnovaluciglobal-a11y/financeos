@@ -83,6 +83,8 @@ const CategoryDonut = lazy(() => import('../../components/charts/CategoryDonut.j
 // Entrega 1.5 (uiFlags.inicioLupa): la escena con la ChartLupa vive en su
 // propio trozo, así con el interruptor apagado no pesa nada.
 const InicioScene = lazy(() => import('./lupa/InicioScene.jsx'))
+// 2.5 (18-dic-2026): «Tu semana» y la invitación a «Tu año en moyiq», en su propio trozo.
+const RecapHome = lazy(() => import('../../components/recap/RecapHome.jsx'))
 
 function lupaOn(isDemo) {
   let session = null
@@ -456,6 +458,8 @@ export default function Dashboard({ setPage }) {
                 <Slot><SafariStorageNotice /></Slot>
             </TodoStrip>
           </section>
+
+          <Suspense fallback={null}><RecapHome /></Suspense>
 
           {/* 3 · Cuentas del mes: Ingresos y Gastos (abren Movimientos
               filtrado) e Inversiones con el módulo encendido. */}
