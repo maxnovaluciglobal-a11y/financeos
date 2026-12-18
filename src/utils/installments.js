@@ -162,6 +162,8 @@ export function openPlans(expenses, today) {
       method: first.method || '',
       of: first.inst.of,
       free: !!first.inst.free,
+      // Del resumen de la tarjeta no se sabe si tiene intereses: sin etiqueta.
+      freeKnown: typeof first.inst.free === 'boolean',
       total: sum(rows),
       leftCount: left.length,
       leftAmount: sum(left),

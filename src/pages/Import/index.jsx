@@ -26,6 +26,7 @@ import {
 import { StatementStringsGate } from '../../i18n/statement/index.js'
 import StatementCard from './statement/StatementCard.jsx'
 import { STATEMENT_MAPPING, STATEMENT_CONFIG, withStatementMeta, editStatementRow } from './statement/statementReview.js'
+import { linkStatementCuotas, cuotaMissing, setAddMissing, cuotaPlanRecords } from './statement/statementCuotas.js'
 import { applyRulesToImportRows } from '../../utils/categoryRules.js'
 import { findLayout, saveLayout, isMappingComplete, setCategoryForMerchant, withTemplateDateFormat } from './importSpeed.js'
 import SheetSelect from '../../components/ui/SheetSelect.jsx'
@@ -145,6 +146,8 @@ function ImportMovementsInner({ setPage } = {}) {
   // Resumen de la tarjeta: fila en edición y lo ya guardado (para duplicados).
   const [editIdx, setEditIdx] = useState(-1)
   const existingRef = useRef([])
+  // Gastos guardados, para unir las cuotas del resumen a sus compras en cuotas.
+  const expensesRef = useRef([])
   const isStatement = parsed?.sourceType === 'statement'
   // Imagen compartida a moyiq con Importar ya abierto en otro paso: se vuelve
   // al primero, donde StatementCard la toma (utils/statementIntake.js).
@@ -241,13 +244,16 @@ function ImportMovementsInner({ setPage } = {}) {
     // Región del usuario para desempatar fechas ambiguas (US → MM/DD).
     const validated = validateRows(parsedArg.rows, mappingArg, { ...configArg, locale: `${settings.language || 'es'}-${settings.country || ''}` })
     let existing = []
+    let expenses = []
     if (!isDemo) {
       const [inc, exp] = await Promise.all([dbGetAll('incomes'), dbGetAll('expenses')])
       // Los apartados (utils/setAside.js) viven en la store `expenses` pero no
       // son movimientos del banco: no marcan duplicados ni sugieren categoría.
-      existing = [...(inc || []), ...splitSetAsides(exp).expenses]
+      expenses = splitSetAsides(exp).expenses
+      existing = [...(inc || []), ...expenses]
     }
     existingRef.current = existing
+    expensesRef.current = expenses
     const withDupes = detectDuplicates(validated, existing)
     // Auto-sugerencia de categoría (heurística local, ver fileParser.js): solo
     // cuando la fila no trae categoría propia (no había columna mapeada). El
@@ -266,7 +272,8 @@ function ImportMovementsInner({ setPage } = {}) {
     // usuario puede incluirlos con un clic si quiere.
     const included = withCategory.map(r => ({ ...r, _include: r.status === 'valid' }))
     // Resumen de la tarjeta: cuotas, moneda y pagos de la tarjeta para la revisión.
-    const nextRows = parsedArg.meta ? withStatementMeta(included, parsedArg.meta, settings?.currency) : included
+    // y cuotas unidas a sus compras en cuotas (statementCuotas.js).
+    const nextRows = parsedArg.meta ? linkStatementCuotas(withStatementMeta(included, parsedArg.meta, settings?.currency), expenses) : included
     setEditIdx(-1)
     setRows(nextRows)
     setStep(2)
@@ -279,7 +286,11 @@ function ImportMovementsInner({ setPage } = {}) {
     try {
       const batchId = uid()
       const now = new Date().toISOString()
-      const { incomes, expenses } = buildTransactions(rows, batchId, now)
+      // Resumen de la tarjeta: las cuotas van a su compra en cuotas (con las
+      // que faltan, si la persona no lo desmarcó); el resto, como siempre.
+      const split = isStatement ? cuotaPlanRecords(rows, { newPlanId: () => `cuotas-${uid()}${uid()}` }) : { plain: rows, records: [] }
+      const { incomes, expenses } = buildTransactions(split.plain, batchId, now)
+      for (const rec of split.records) expenses.push({ ...rec, concept: rec.description, notes: '', source: 'csv', importBatchId: batchId, importedAt: now })
       // Guardado resiliente: si UNA fila falla, las demás SÍ se guardan (antes un
       // solo error abortaba TODA la importación y no cargaba nada). Sanitiza cada
       // registro a tipos serializables por IndexedDB.
@@ -295,7 +306,8 @@ function ImportMovementsInner({ setPage } = {}) {
         account: String(r.account || ''),
         notes: '', source: 'csv', importBatchId: batchId, importedAt: now, createdAt: now,
         originalDescription: String(r.originalDescription || r.description || ''),
-      }, 'import', { needs: importNeedsReview(r) })
+        ...(r.inst ? { inst: { ...r.inst }, method: String(r.method || '') } : {}),
+      }, 'import', { needs: r.fromStatement === false ? false : importNeedsReview(r) })
       let ok = 0, fail = 0
       for (const r of [...incomes.map(x => ['incomes', x]), ...expenses.map(x => ['expenses', x])]) {
         try { await dbAdd(r[0], clean(r[1])); ok++ } catch { fail++ }
@@ -639,7 +651,8 @@ function ImportMovementsInner({ setPage } = {}) {
                   <td style={{ ...s.td, color: 'var(--th)' }}>{row.date || '—'}</td>
                   <td style={{ ...s.td, color: 'var(--tx)', maxWidth: 220 }}>
                     <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.description || '—'}</div>
-                    {row.stmt && <StatementRowNotes row={row} t={t} main={settings?.currency} />}
+                    {row.stmt && <StatementRowNotes row={row} t={t} main={settings?.currency} missing={cuotaMissing(rows, row).length}
+                      onAddMissing={(on) => setRows(rs => setAddMissing(rs, i, on))} />}
                     {isStatement && (
                       <button type="button" className="fos-link" aria-expanded={editIdx === i} aria-label={t('stmt.review.editAria', { desc: row.description || row.date })}
                         onClick={() => setEditIdx(editIdx === i ? -1 : i)} style={{ fontSize: 'var(--t-footnote)', minHeight: 32, padding: 0 }}>
@@ -648,7 +661,7 @@ function ImportMovementsInner({ setPage } = {}) {
                     )}
                     {isStatement && editIdx === i && (
                       <StatementRowEditor row={row} t={t}
-                        onDone={(patch) => { setRows(rs => rs.map((x, j) => j === i ? editStatementRow(x, patch, existingRef.current) : x)); setEditIdx(-1) }} />
+                        onDone={(patch) => { setRows(rs => linkStatementCuotas(rs.map((x, j) => j === i ? editStatementRow(x, patch, existingRef.current) : x), expensesRef.current, { prev: rs })); setEditIdx(-1) }} />
                     )}
                   </td>
                   <td style={{ ...s.td, color: row.type === 'income' ? 'var(--accent)' : 'var(--red)', fontWeight: 600 }}>{row.type === 'income' ? '+' : '−'}<Money>{fmtMoney(row.amount, sym)}</Money></td>
@@ -731,10 +744,14 @@ function ImportMovementsInner({ setPage } = {}) {
 }
 
 // Notas de una fila del resumen: cuota, devolución, pago de la tarjeta, otra moneda.
-function StatementRowNotes({ row, t, main }) {
+function StatementRowNotes({ row, t, main, missing = 0, onAddMissing }) {
   const { kind, cuotas, currency, foreign } = row.stmt
+  const link = row.cuotaLink
+  const addMissing = link && link.status !== 'linked' && link.addMissing !== false
   const notes = []
-  if (cuotas) notes.push(t('stmt.review.cuota', { n: cuotas.n, of: cuotas.of }))
+  if (link?.status === 'linked') notes.push(t('stmt.review.cuotaLinked', { n: link.n, of: link.of }))
+  else if (cuotas && addMissing && missing > 0) notes.push(t(missing === 1 ? 'stmt.review.cuotaMissing.one' : 'stmt.review.cuotaMissing.many', { n: cuotas.n, of: cuotas.of, k: missing }))
+  else if (cuotas) notes.push(t('stmt.review.cuota', { n: cuotas.n, of: cuotas.of }))
   if (kind === 'credit') notes.push(t('stmt.review.credit'))
   if (kind === 'payment') notes.push(t('stmt.review.payment'))
   if (foreign) notes.push(t('stmt.review.foreign', { cur: currency, main: String(main || '').toUpperCase() }))
@@ -742,6 +759,12 @@ function StatementRowNotes({ row, t, main }) {
   return (
     <div style={{ fontSize: 'var(--t-footnote)', color: kind === 'payment' || foreign ? 'var(--amb)' : 'var(--th)', fontFamily: 'var(--sans)', marginTop: 2, whiteSpace: 'normal' }}>
       {notes.join(' · ')}
+      {link && link.status !== 'linked' && row._include && (missing > 0 || link.addMissing === false) && link.n < link.of && (
+        <label style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 40, color: 'var(--tx)', cursor: 'pointer' }}>
+          <input type="checkbox" checked={addMissing} onChange={e => onAddMissing?.(e.target.checked)} style={{ width: 16, height: 16, flexShrink: 0 }} />
+          {t('stmt.review.cuotaAddMissing')}
+        </label>
+      )}
     </div>
   )
 }

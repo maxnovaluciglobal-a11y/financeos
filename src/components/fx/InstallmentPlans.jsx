@@ -29,7 +29,7 @@ function InstallmentPlans({ expenses, sym }) {
           <li key={p.plan}>
             <div className={s.planTop}>
               <h3 className={s.planName}>{p.name}</h3>
-              <span className={s.tag}>{t(p.free ? 'cuotas.detail.free' : 'cuotas.detail.interest')}</span>
+              {p.freeKnown && <span className={s.tag}>{t(p.free ? 'cuotas.detail.free' : 'cuotas.detail.interest')}</span>}
             </div>
             <p className={`num ${s.planLine}`}>
               {t(p.leftCount === 1 ? 'cuotas.plans.left.one' : 'cuotas.plans.left.many', { n: p.leftCount, of: p.of, amount: m(fmtMoney(p.leftAmount, sym)) })}
