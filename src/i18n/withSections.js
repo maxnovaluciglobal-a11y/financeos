@@ -67,6 +67,10 @@ import planEs from '../components/plan/strings.es.js'
 import planEn from '../components/plan/strings.en.js'
 import planPt from '../components/plan/strings.pt.js'
 import planDe from '../components/plan/strings.de.js'
+import fxEs from './fxcuotas/strings.es.js'
+import fxEn from './fxcuotas/strings.en.js'
+import fxPt from './fxcuotas/strings.pt.js'
+import fxDe from './fxcuotas/strings.de.js'
 
 export const SECTION_DICTS = {
   invest: { es: investEs, en: investEn, pt: investPt, de: investDe },
@@ -84,6 +88,7 @@ export const SECTION_DICTS = {
   help: { es: helpEs, en: helpEn, pt: helpPt, de: helpDe },
   onboarding: { es: onbEs, en: onbEn, pt: onbPt, de: onbDe },
   plan: { es: planEs, en: planEn, pt: planPt, de: planDe },
+  fxcuotas: { es: fxEs, en: fxEn, pt: fxPt, de: fxDe },
 }
 
 const merged = (lang, main) => Object.assign({}, main, ...Object.values(SECTION_DICTS).map(d => d[lang]))

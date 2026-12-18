@@ -28,6 +28,8 @@ import NoteFold from '../../components/ui/NoteFold.jsx'
 
 // Vista por tarjeta de crédito (24-nov-2026): su propio trozo, con sus textos.
 const CardsView = lazy(() => import('../../components/ahead/CardsView.jsx'))
+// Compras con tarjeta en cuotas (benchmark Fase 2, 2.3): lo que falta de cada una.
+const InstallmentPlans = lazy(() => import('../../components/fx/InstallmentPlans.jsx'))
 
 // ── Calculadora Avalanche / Snowball ─────────────────────────────────────────
 function calcPayoffPlan(debts, extraPayment, method) {
@@ -348,6 +350,11 @@ export default function Debts() {
       {debts.some(d => (d.debtType || 'Tarjeta') === 'Tarjeta') && (
         <Suspense fallback={null}>
           <CardsView debts={debts} rules={recurring} incomes={incomes} expenses={expenses} sym={sym} updateDebt={updateDebt} showToast={showToast} />
+        </Suspense>
+      )}
+      {(expenses || []).some(e => e?.inst) && (
+        <Suspense fallback={null}>
+          <InstallmentPlans expenses={expenses} sym={sym} />
         </Suspense>
       )}
       <div data-tour="debt-new"><Btn variant={show ? 'ghost' : 'primary'} onClick={() => setShow(s => !s)} aria-expanded={show}>{show ? t('debts.toggle.close') : t('debts.toggle.new')}</Btn></div>

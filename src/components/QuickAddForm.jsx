@@ -27,7 +27,7 @@ import config from '../config.js'
 import {
   localDateStr, dateLocale, moneyLocale, catName, methodLabel,
   getCategoriesExpense, getCategoriesIncome, CATS_EXPENSE, CATS_INCOME,
-  currencySymbol, fmtMoney, fmtMoneyFor, localeForCurrency,
+  currencySymbol, fmtMoney, fmtMoneyFor, localeForCurrency, uid,
 } from '../utils/index.js'
 import {
   pressKey, keypadToNumber, currencyDecimals, amountToKeypad, formatKeypadDisplay, decimalSeparator,
@@ -37,7 +37,7 @@ import { FREQS, monthPlan, findPendingMatch, detectRecurring, ruleFromRecord } f
 import { logClientError } from '../utils/errorLog.js'
 import { refEligible, resolveRefRate, toRef, SOURCE_LABEL } from '../utils/refRate.js'
 import {
-  ruleKey, nextAutoCategory, topRepeats, fromUsd, buildUsdNote, keyToKeypad, isTextEntryTarget,
+  ruleKey, nextAutoCategory, topRepeats, keyToKeypad, isTextEntryTarget,
   buildDetailedPrefill, DETAILED_PREFILL_KEY, ENTRY_MEMORY_KEY, entryMemoryValue, readEntryDate, footerSaveVisible,
   initialCategory,
 } from '../utils/quickAdd.js'
@@ -66,6 +66,20 @@ import { findRule, rulesOf } from '../utils/categoryRules.js'
 import { prefsOf, visibleCats, emojiFor, nameFor } from '../utils/categoryPrefs.js'
 import { withCategoryStrings } from '../i18n/categories/index.js'
 const CategoryManagerSheet = lazy(() => import('./categories/CategoryManager.jsx'))
+// Fase 2 (benchmark 18-dic-2026): moneda por movimiento con «tu tasa» (2.2) y
+// compras con tarjeta en cuotas (2.3). Todo en este chunk diferido; sus textos
+// en la sección src/i18n/fxcuotas.
+import { currencyChoices, fxOptions, fxLoaders, resolveFx, fxPrefsPatch, toMain, fxFields, withoutFx, fmtRateNumber } from '../utils/fx.js'
+import { buildInstallmentRows, cuotasCount, installmentDates, splitAmount } from '../utils/installments.js'
+import { evalAmount, usesDecimalComma } from '../utils/converter.js'
+import { loadTasaVE } from '../utils/tasaVE.js'
+import { loadTasaAR } from '../utils/tasaAR.js'
+import { loadFixerRates } from '../utils/tasaFixer.js'
+import { currencyOptionLabel } from '../pages/shared/constants.js'
+import CuotasField from './fx/CuotasField.jsx'
+import fxs from './fx/fx.module.css'
+import { withFxStrings } from '../i18n/fxcuotas/index.js'
+const FxRateSheet = lazy(() => import('./fx/FxRateSheet.jsx'))
 
 const readStorage = (k) => { try { return localStorage.getItem(k) } catch { return null } }
 const writeStorage = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v) } catch { /* almacenamiento no disponible: se sigue sin recordar */ } }
@@ -175,7 +189,20 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
   const [pasteText, setPasteText] = useState('')
   const [detected, setDetected] = useState(false)    // feedback "detectado"
   const [pastedDate, setPastedDate] = useState(null) // fecha que trae el SMS (YYYY-MM-DD), si la hay
-  const [usdMode, setUsdMode] = useState(false)      // B4b · "Escribir en US$"
+  // 2.2 · moneda del movimiento ('' = la principal). B4b ("Escribir en US$")
+  // es ahora elegir US$ en este selector.
+  const [entryCur, setEntryCur] = useState('')
+  const setUsdMode = (on) => setEntryCur(on ? 'USD' : '')
+  const [curOpen, setCurOpen] = useState(false)
+  const [rateOpen, setRateOpen] = useState(false)
+  const [fxOpts, setFxOpts] = useState([])
+  const [fxLoading, setFxLoading] = useState(false)
+  // 2.3 · En cuotas (solo con Crédito)
+  const [cuotasOn, setCuotasOn] = useState(false)
+  const [cuotasN, setCuotasN] = useState(3)
+  const [cuotasOther, setCuotasOther] = useState('')
+  const [cuotasFree, setCuotasFree] = useState(true)
+  const [cuotasTotal, setCuotasTotal] = useState('')
   const [suggestedMsg, setSuggestedMsg] = useState('') // anuncio de la categoría sugerida
   const [line, setLine] = useState('')               // #2 · el movimiento en una línea
   const [lineResult, setLineResult] = useState(null)
@@ -221,10 +248,17 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [refOn, settings?.usdRate, settings?.usdRateAt, settings?.usdRateSource, settings?.country, settings?.currency])
   const rate = rateInfo?.rate || 0
-  const usdOn = usdMode && rate > 0
-  const usdSym = currencySymbol('USD', lang)
+  // Moneda en la que se escribe el monto (2.2). En otra moneda, la tasa es
+  // «tu tasa» del par (utils/fx.js); sin tasa no se guarda: nunca se inventa.
+  const cur = entryCur && entryCur !== currency ? entryCur : (currency || '')
+  const foreign = !!currency && cur !== currency
+  const entrySym = currencySymbol(cur, lang)
   const usdDecimals = currencyDecimals('USD')
-  const entryDecimals = usdOn ? usdDecimals : decimals
+  const entryDecimals = foreign ? currencyDecimals(cur) : decimals
+  const fx = foreign ? resolveFx(settings || {}, cur, fxOpts) : null
+  const fxRate = fx?.rate || 0
+  // "$" solo no dice qué moneda es: ahí va el código (COP, MXN…).
+  const curShort = (c) => { const sy = currencySymbol(c, lang); return sy === '$' ? c : sy }
   const rateSource = rateInfo ? t(SOURCE_LABEL[rateInfo.source] || SOURCE_LABEL.manual) : ''
   const rateDate = rateInfo?.at
     ? new Date(rateInfo.at).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' })
@@ -238,7 +272,9 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
     setType(startType); setDest(''); setAmount(''); setDesc(''); setCat(''); setSaving(false)
     setDate(baseDate.current); setMethod(lastMethod); setRepeat(false); setFreq('monthly')
     setPasteOpen(false); setPasteText(''); setDetected(false); setPastedDate(null)
-    setUsdMode(false); setSuggestedMsg(''); catManual.current = false; setAutoCat(''); ruleCat.current = null
+    setUsdMode(false); setCurOpen(false); setRateOpen(false)
+    setCuotasOn(false); setCuotasN(3); setCuotasOther(''); setCuotasFree(true); setCuotasTotal('')
+    setSuggestedMsg(''); catManual.current = false; setAutoCat(''); ruleCat.current = null
     setLine(''); setLineResult(null); lineFill.current = {}; lineMode.current = 'text'
     setVoiceHeard(''); setIntakeInfo(null)
     setProject(''); setNotes(''); setInv(false)
@@ -341,6 +377,7 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
   function changeType(k) {
     if (k === type) return
     setType(k); catManual.current = false; setSuggestedMsg('')
+    if (k === 'setAside') setEntryCur('') // Apartar mueve plata de la moneda principal
   }
 
   function pickCategory(c) {
@@ -419,7 +456,7 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
       allowedFor: (k) => (k === 'expense' ? getCategoriesExpense(settings) : getCategoriesIncome(settings)),
     })
     setLineResult(r)
-    const { patch, filled } = lineFormPatch(r, { type, amount, desc, date, usd: usdOn, cat }, lineFill.current,
+    const { patch, filled } = lineFormPatch(r, { type, amount, desc, date, usd: foreign, cat }, lineFill.current,
       { type: defaultType, date: baseDate.current }, { manualCat: catManual.current, decimals })
     lineFill.current = filled
     if ('type' in patch) setType(patch.type)
@@ -474,7 +511,7 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
 
   const typed = keypadToNumber(amount)
   // Monto que se guarda, siempre en la moneda principal (B4b: US$ → local).
-  const amt = usdOn ? fromUsd(typed, rate, decimals) : typed
+  const amt = foreign ? toMain(typed, fxRate, decimals) : typed
   const canSave = amt > 0 && !saving
   // UX-N9: el contenedor sabe si cerrar perdería un monto escrito.
   const dirty = typed > 0
@@ -482,26 +519,61 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
   onDirtyRef.current = onDirtyChange
   // También en cada cambio del monto: QuickAdd retira la pregunta de descarte.
   useEffect(() => { onDirtyRef.current?.(dirty) }, [dirty, amount])
-  const canConfirm = canSave && (isAside ? !!destOn : !!cat)
+  const entryLocale = foreign ? localeForCurrency(cur, lang) : moneyLocale()
+  // 2.3 · En cuotas: solo un gasto con Crédito. El total es lo escrito (sin
+  // intereses) o el total con intereses, en la moneda en que se escribe.
+  const cuotasActive = cuotasOn && type === 'expense' && method === 'Crédito'
+  const cuotasNum = cuotasOther ? cuotasCount(cuotasOther) : cuotasN
+  const interestTotal = cuotasFree ? 0 : (evalAmount(cuotasTotal, { decimalComma: usesDecimalComma(entryLocale) }) || 0)
+  const cuotasOrigTotal = cuotasFree ? typed : interestTotal
+  const cuotasMainTotal = foreign ? toMain(cuotasOrigTotal, fxRate, decimals) : cuotasOrigTotal
+  const cuotasOk = cuotasNum > 0 && cuotasMainTotal > 0
+  const canConfirm = canSave && (isAside ? !!destOn : !!cat) && (!cuotasActive || cuotasOk)
   const accent = isAside ? 'var(--accent)' : type === 'expense' ? 'var(--neg)' : 'var(--pos)'
-  const entryLocale = usdOn ? localeForCurrency('USD', lang) : moneyLocale()
   const display = formatKeypadDisplay(amount, entryLocale)
   const amountSize = display.length > 11 ? 32 : display.length > 8 ? 38 : 44
 
   // Equivalente en vivo bajo el monto (B4a): en US$ si se escribe en la moneda
   // principal, o en la moneda principal si se escribe en US$. Pasa por
   // "ocultar montos".
-  const equivText = rate > 0 && typed > 0
-    ? (usdOn ? maskMoney(fmtMoney(amt, sym)) : maskMoney(fmtMoneyFor(toRef(typed, rate), 'USD', lang)))
-    : ''
+  // En otra moneda (2.2): el equivalente en la moneda principal, con «tu tasa».
+  const equivText = foreign
+    ? (fxRate > 0 && typed > 0 ? maskMoney(fmtMoney(amt, sym)) : '')
+    : (rate > 0 && typed > 0 ? maskMoney(fmtMoneyFor(toRef(typed, rate), 'USD', lang)) : '')
   const rateChip = rate > 0 ? `1 US$ = ${fmtMoney(rate, sym)} · ${rateSource} · ${rateDate}` : ''
+  const fxChip = fx
+    ? `1 ${curShort(cur)} = ${sym}\u00a0${fmtRateNumber(fx.rate, moneyLocale())} · ${t(SOURCE_LABEL[fx.source] || SOURCE_LABEL.manual)} · ${
+        fx.at ? new Date(fx.at).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' }) : t('refcur.noDate')}`
+    : t('fx.rate.none')
 
-  function toggleUsd() {
-    if (!(rate > 0)) return
-    // Convierte lo ya escrito para no perderlo al cambiar de moneda.
-    if (usdOn) setAmount(typed > 0 ? amountToKeypad(fromUsd(typed, rate, decimals), decimals) : '')
-    else setAmount(typed > 0 ? amountToKeypad(toRef(typed, rate), usdDecimals) : '')
-    setUsdMode(!usdOn)
+  // Tasas consultadas del par: primero la caché (sin red, con su fecha), y
+  // después la consulta con los loaders de siempre (tasaVE, tasaAR, Fixer).
+  useEffect(() => {
+    if (!foreign) { setFxOpts([]); setFxLoading(false); return undefined }
+    let alive = true
+    setFxOpts(fxOptions(cur, currency, readStorage))
+    setFxLoading(true)
+    const loads = fxLoaders(cur, currency).map(k => (k === 've' ? loadTasaVE() : k === 'ar' ? loadTasaAR() : loadFixerRates()))
+    Promise.allSettled(loads).then(() => {
+      if (!alive) return
+      setFxOpts(fxOptions(cur, currency, readStorage))
+      setFxLoading(false)
+    })
+    return () => { alive = false }
+  }, [foreign, cur, currency])
+
+  // Cambiar de moneda deja la cifra escrita (es la del movimiento), con los
+  // decimales de la moneda nueva. Lo ya guardado no cambia.
+  function pickCurrency(c) {
+    const d = currencyDecimals(c)
+    setAmount(a => { const n = keypadToNumber(a); return n > 0 ? amountToKeypad(Math.round(n * 10 ** d) / 10 ** d, d) : '' })
+    setEntryCur(c === currency ? '' : c)
+  }
+
+  // «Tu tasa»: queda guardada para el par (settings.fxPrefs).
+  async function useFx(choice) {
+    if (!choice) return
+    try { await updateSettings?.({ ...settings, fxPrefs: fxPrefsPatch(settings || {}, cur, choice) }) } catch (e) { logClientError({ type: 'swallowed', message: String(e?.message || e), source: 'quickadd.fxPrefs' }) }
   }
 
   // El campo del monto mide exactamente su texto (espejo invisible): con un
@@ -518,6 +590,8 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
   // en vez de no responder.
   function explainBlocked() {
     if (saving) return
+    if (foreign && !(fxRate > 0) && typed > 0) { showToast?.(t('fx.need.rate', { cur: curShort(cur), main: curShort(currency) }), 'error'); return }
+    if (cuotasActive && !cuotasOk && amt > 0 && (isAside || cat)) { showToast?.(t(cuotasNum ? 'cuotas.need.total' : 'cuotas.need.count'), 'error'); return }
     showToast?.(t(!(amt > 0) ? 'qa.need.amount' : isAside ? 'qa.need.dest' : 'qa.need.category'), 'error')
   }
 
@@ -540,14 +614,15 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
   async function save() {
     if (isAside) { await saveSetAside(); return }
     if (!canSave) return
+    if (cuotasActive && !cuotasOk) { explainBlocked(); return }
     setSaving(true)
     const finalDesc = desc.trim() || catName(cat, lang)
-    // B4b: lo escrito en US$ queda en la nota ("US$ X → Bs Y (fuente, fecha)");
-    // la descripción no se toca y no hay campos nuevos.
-    const usdNote = usdOn
-      ? buildUsdNote({ usdText: fmtMoneyFor(typed, 'USD', lang), localText: fmtMoney(amt, sym), source: rateSource, date: rateDate })
-      : ''
-    const base = { description: finalDesc, amount: amt, date: date || todayStr(), category: cat || FALLBACK_CAT[type] }
+    // 2.2: en otra moneda se guardan el monto original, la moneda y la tasa
+    // (utils/fx.js); `amount` queda en la moneda principal, como siempre.
+    // (Antes, B4b dejaba "US$ X → Bs Y" en la nota.)
+    const usdNote = ''
+    const fxData = foreign && fx ? fxFields({ origAmount: typed, currency: cur, fx }) : {}
+    const base = { description: finalDesc, amount: amt, date: date || todayStr(), category: cat || FALLBACK_CAT[type], ...fxData }
     // Los ingresos llevan el nombre en `source` (lo que muestra Ingresos); se
     // conserva también `description` como antes.
     const data = type === 'expense'
@@ -563,6 +638,7 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
     const byUserRule = !!ruleCat.current && ruleCat.current.cat === cat
     if (origin) Object.assign(data, withReview(data, origin, { needs: quickAddNeedsReview({ origin, categoryChosen: catManual.current || byUserRule }) }))
     let savedItem = null
+    if (cuotasActive) { await saveCuotas(data, finalDesc); return }
     try {
       if (repeat && addWithRule) {
         // "Se repite": el movimiento y su regla, con este registro como primera ocurrencia.
@@ -596,6 +672,29 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
       const undoDel = type === 'expense' ? delExpense : delIncome
       showToast?.(type === 'expense' ? t('qa.savedExpense') : t('qa.savedIncome'), 'ok',
         savedItem?.id && undoDel ? { label: t('common.undo'), onAction: () => undoDel(savedItem.id) } : null)
+      setSaving(false)
+      onSaved?.(type)
+    } catch {
+      setSaving(false)
+    }
+  }
+
+  // 2.3 · Una compra en N cuotas = N gastos, uno por período (utils/installments.js).
+  async function saveCuotas(data, finalDesc) {
+    try {
+      const base = withoutFx(data)
+      delete base.amount; delete base.date
+      const rows = buildInstallmentRows(base, {
+        count: cuotasNum, total: cuotasMainTotal, start: data.date, planId: `cuotas-${uid()}${uid()}`, free: cuotasFree, decimals,
+        fx: foreign && fx ? { origTotal: cuotasOrigTotal, currency: cur, rate: fx.rate, source: fx.source, at: fx.at, origDecimals: entryDecimals } : null,
+      })
+      const saved = []
+      for (const r of rows) { const it = await addExpense?.(r); if (it?.id) saved.push(it.id) }
+      rememberChoices(finalDesc, cat, method)
+      if (compact && UI_FLAGS.quickAddEntryMemory) writeStorage(ENTRY_MEMORY_KEY, entryMemoryValue(date, todayStr(), Date.now()))
+      hapticTap()
+      showToast?.(t('cuotas.saved', { n: rows.length }), 'ok',
+        saved.length && delExpense ? { label: t('common.undo'), onAction: async () => { for (const id of saved) await delExpense(id) } } : null)
       setSaving(false)
       onSaved?.(type)
     } catch {
@@ -698,6 +797,14 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
     </div>
   ) : null
 
+  const cuotasSummary = (() => {
+    if (!cuotasActive || !cuotasOk) return ''
+    const dates = installmentDates(date || todayStr(), cuotasNum)
+    const per = splitAmount(cuotasMainTotal, cuotasNum, decimals)[0]
+    const mon = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(dateLocale(), { month: 'short', year: 'numeric' }) }
+    return t('cuotas.summary', { n: cuotasNum, amount: maskMoney(fmtMoney(per, sym)), from: mon(dates[0]), to: mon(dates[dates.length - 1]) })
+  })()
+
   const saveButton = (
     <button type="button" className="fos-btn-primary" onClick={(!canSave || (isAside && !destOn)) && !saving ? explainBlocked : save} aria-disabled={!canSave || (isAside && !destOn)} style={{ minHeight: 48 }}>
       {saving ? '…' : t('qa.save')}
@@ -741,7 +848,7 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
             (y su zoom) porque el teclado numérico propio de abajo escribe acá.
             Se muestra con separador de miles del locale de la moneda. */}
         <div style={{ position: 'relative', display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 6, marginBottom: 4, minHeight: 56 }}>
-          <span style={{ fontFamily: 'var(--num)', fontSize: 'var(--t-title)', fontWeight: 600, color: 'var(--th)' }}>{usdOn ? usdSym : sym}</span>
+          <span style={{ fontFamily: 'var(--num)', fontSize: 'var(--t-title)', fontWeight: 600, color: 'var(--th)' }}>{foreign ? entrySym : sym}</span>
           <span ref={mirrorRef} aria-hidden="true" className="num"
             style={{ position: 'absolute', visibility: 'hidden', whiteSpace: 'pre', fontSize: amountSize, fontWeight: 700, letterSpacing: '-0.02em' }}>
             {display || '0'}
@@ -749,21 +856,22 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
           <input
             ref={amountRef} type="text" inputMode="none" readOnly value={display}
             placeholder="0"
-            aria-label={usdOn ? `${t('qa.amount')} (US$)` : t('qa.amount')}
+            aria-label={foreign ? `${t('qa.amount')} (US$)` : t('qa.amount')}
             className="num"
-            style={{ width: amountWidth, maxWidth: rate > 0 ? '64%' : '82%', border: 'none', background: 'transparent', textAlign: 'center', caretColor: accent,
+            style={{ width: amountWidth, maxWidth: !isAside ? '64%' : '82%', border: 'none', background: 'transparent', textAlign: 'center', caretColor: accent,
               fontSize: amountSize, fontWeight: 700, color: accent, padding: 0, letterSpacing: '-0.02em' }}
           />
-          {/* B4b · "Escribir en US$": solo con una tasa de referencia real */}
-          {rate > 0 && (
-            <button type="button" className={css.usdToggle} aria-pressed={usdOn} onClick={toggleUsd} aria-label={t('qa.usdMode')} title={t('qa.usdMode')}>
-              US$
+          {/* 2.2 · Moneda del movimiento (antes B4b, "Escribir en US$"): por defecto la principal */}
+          {!isAside && (
+            <button type="button" className={css.usdToggle} aria-pressed={foreign} aria-haspopup="dialog" onClick={() => setCurOpen(true)}
+              aria-label={t('fx.pick.aria', { cur: currencyOptionLabel(cur, lang) })} title={t('fx.pick.title')}>
+              {cur}
             </button>
           )}
         </div>
 
         {/* Equivalente en vivo + chip de la tasa usada (fuente y fecha) */}
-        {rate > 0 && (
+        {(foreign || rate > 0) && (
           <div className={css.equiv}>
             {equivText && (
               <span>
@@ -771,10 +879,17 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
                 <span className="sr-only">{t('qa.equivAria', { amount: equivText })}</span>
               </span>
             )}
-            <span className={css.rateChip} title={rateChip}>
-              <span aria-hidden="true">{rateChip}</span>
-              <span className="sr-only">{t('qa.rateUsed', { rate: rateChip })}</span>
-            </span>
+            {foreign ? (
+              <button type="button" className={fxs.rateBtn} data-missing={fx ? undefined : ''} aria-haspopup="dialog"
+                onClick={() => setRateOpen(true)} aria-label={`${t('fx.rate.change', { cur: curShort(cur) })}. ${fxChip}`}>
+                <span aria-hidden="true">{fxChip}</span>
+              </button>
+            ) : (
+              <span className={css.rateChip} title={rateChip}>
+                <span aria-hidden="true">{rateChip}</span>
+                <span className="sr-only">{t('qa.rateUsed', { rate: rateChip })}</span>
+              </span>
+            )}
           </div>
         )}
 
@@ -913,6 +1028,14 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
           </div>
           <span className="sr-only" aria-live="polite">{suggestedMsg}</span>
 
+          {/* 2.3 · En cuotas: solo con tarjeta de crédito */}
+          {type === 'expense' && method === 'Crédito' && (
+            <CuotasField t={t} on={cuotasOn} setOn={(v) => { setCuotasOn(v); if (v) setRepeat(false) }}
+              n={cuotasN} setN={setCuotasN} other={cuotasOther} setOther={setCuotasOther}
+              free={cuotasFree} setFree={setCuotasFree} total={cuotasTotal} setTotal={setCuotasTotal}
+              summary={cuotasSummary} totalPh={`${t('cuotas.total')} (${entrySym})`} />
+          )}
+
           {/* Repetir (B4b): los 3 más frecuentes, de un toque; rellena sin guardar */}
           {repeats.length > 0 && (
             <div role="group" aria-label={t('qa.repeatGroup')} className={css.repeats}>
@@ -946,8 +1069,9 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
             </>
           )}
 
-          {/* Se repite → movimiento fijo (con frecuencia). Toda la fila es el objetivo táctil. */}
-          <div className={css.repeatRow}>
+          {/* Se repite → movimiento fijo (con frecuencia). Toda la fila es el objetivo táctil.
+              Una compra en cuotas ya cae mes a mes: no se ofrece repetirla. */}
+          {!cuotasActive && <div className={css.repeatRow}>
             <label className={css.repeatLabel}>
               <input type="checkbox" checked={repeat} onChange={e => setRepeat(e.target.checked)} />
               {t('rec.repeat.toggle')}
@@ -957,7 +1081,7 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
                 {FREQS.map(f => <option key={f} value={f}>{t(`rec.freq.${f}`)}</option>)}
               </SheetSelect>
             )}
-          </div>
+          </div>}
 
           {/* Más detalles → gasto detallado con lo ya escrito (secundario).
               En la hoja compacta va fuera de "Más opciones" (UX-N9: un nivel menos). */}
@@ -973,6 +1097,14 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
         {stickySave
           ? (showMore && <div className={css.footer} data-hidden={footerOn ? undefined : ''}>{saveButton}</div>)
           : <div style={{ marginTop: 8 }}>{saveButton}</div>}
+        <OptionSheet open={curOpen} onClose={() => setCurOpen(false)} title={t('fx.pick.title')} value={cur} onPick={pickCurrency}
+          options={currencyChoices(currency).map(c => ({ value: c, label: c === currency ? t('fx.pick.main', { cur: currencyOptionLabel(c, lang) }) : currencyOptionLabel(c, lang) }))} />
+        {rateOpen && (
+          <Suspense fallback={null}>
+            <FxRateSheet open onClose={() => setRateOpen(false)} cur={curShort(cur)} main={curShort(currency)}
+              options={fxOpts} loading={fxLoading} current={fx} onUse={useFx} mainCode={currency} />
+          </Suspense>
+        )}
         {manage && (
           <Suspense fallback={null}>
             <CategoryManagerSheet onClose={() => setManage(null)} initialKind={type === 'income' ? 'income' : 'expense'} initialEdit={manage.cat}
@@ -985,4 +1117,4 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
 
 // Los textos de las píldoras y las reglas viven en una sección diferida
 // (src/i18n/categories): la hoja espera su idioma con el <Suspense> de QuickAdd.
-export default withCategoryStrings(QuickAddForm)
+export default withFxStrings(withCategoryStrings(QuickAddForm))

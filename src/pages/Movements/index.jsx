@@ -49,6 +49,7 @@ import { mergeMovements, monthTotals, lensState, inLens, parseExpensePrefill, PR
 import { ORIGIN_KINDS, toggleKind, toggleCategory, activeFilters, clearFilter, searchVisible, toggleSearch, donutPick, donutRecords } from './movementsFilters.js'
 import SheetSelect from '../../components/ui/SheetSelect.jsx'
 import { logRejection } from '../../utils/errorLog.js'
+import { futureSiblings } from '../../utils/installments.js'
 
 // Filtro de tipo preseleccionado desde otra pantalla (Ingresos, Inicio, Menú):
 // sessionStorage['fos_mov_filter'] = 'income' | 'expense' | 'all', igual que
@@ -781,7 +782,9 @@ export default function Movements({ setPage }) {
           onEdit={(it) => setOpenExp({ ...it, edit: true })}
           onDelete={(it) => (it.kind === 'income'
             ? deleteWithUndo?.('incomes', it.rec, t('common.deleted'), t('common.undo'))
-            : delExpense && deleteWithUndo?.('expenses', it.rec || it, t('common.deleted'), t('common.undo')))}
+            // 2.3: una cuota se borra con las que faltan (las pasadas quedan).
+            : delExpense && deleteWithUndo?.('expenses', it.rec || it, t('common.deleted'), t('common.undo'),
+                futureSiblings(expenses, it.rec || it, localDateStr()).map(item => ({ store: 'expenses', item }))))}
           empty={type === 'income'
             ? <EmptyState compact icon={ArrowLeftRight} title={t('movl.emptyInc.title')} text={t('movl.emptyInc.text')}
                 cta={t('movl.emptyInc.cta')} onCta={() => openQuickAdd('income')} />

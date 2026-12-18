@@ -19,6 +19,12 @@ import { useApp } from '../../context/AppContext.jsx'
 import { prefsOf, nameFor } from '../../utils/categoryPrefs.js'
 import { withCategoryStrings } from '../../i18n/categories/index.js'
 import s from './movements.module.css'
+// Fase 2: "Cuota 3 de 6" (2.3) y el monto original en otra moneda (2.2).
+import { useMoney } from '../../components/Money.jsx'
+import { fmtMoneyFor } from '../../utils/index.js'
+import { isForeign } from '../../utils/fx.js'
+import { isInstallment } from '../../utils/installments.js'
+import { withFxStrings } from '../../i18n/fxcuotas/index.js'
 
 const PAGE = 40
 
@@ -26,6 +32,7 @@ const PAGE = 40
 function MovementRowBody({ e, type = 'all', sym, lens, onOpen, onEdit, onDelete }) {
   const { t, lang } = useT()
   const { settings } = useApp() || {}
+  const { m } = useMoney()
   const prefs = prefsOf(settings)
   // Nombre propio de la categoría (categoryPrefs), si la persona le puso uno.
   const catNameOf = (c) => nameFor(c, prefs, lang)
@@ -56,6 +63,8 @@ function MovementRowBody({ e, type = 'all', sym, lens, onOpen, onEdit, onDelete 
           {uncat && <span className={s.uncatDot} aria-hidden="true" />}
           {uncat ? <>{t('movl.uncat')}</> : catNameOf(e.category)}{e.subcategory ? ` › ${expSubcatLabel(e.subcategory, lang)}` : ''}
           {!income && isFixed(e) && <><span className={s.metaSep} aria-hidden="true">·</span><Repeat size={12} strokeWidth={1.7} aria-hidden="true" />{t('movl.tag.fixed')}</>}
+          {!income && isInstallment(e.rec) && <><span className={s.metaSep} aria-hidden="true">·</span>{t('cuotas.label', { n: e.rec.inst.n, of: e.rec.inst.of })}</>}
+          {isForeign(e.rec) && <><span className={s.metaSep} aria-hidden="true">·</span><span className="num">{m(fmtMoneyFor(e.rec.origAmount, e.rec.origCurrency, lang))}</span></>}
           <span className="sr-only">{`, ${fmtDayMonth(e.date)}`}</span>
         </span>
       </span>
@@ -140,5 +149,5 @@ function MovementsList({ items, type = 'all', sym, lens, query = '', kind = 'all
 
 // "Sin categoría" vive en la sección diferida src/i18n/categories (también
 // la usa la hoja del día del calendario, B3b).
-export const MovementRow = withCategoryStrings(MovementRowBody)
-export default withCategoryStrings(MovementsList)
+export const MovementRow = withFxStrings(withCategoryStrings(MovementRowBody))
+export default withFxStrings(withCategoryStrings(MovementsList))
