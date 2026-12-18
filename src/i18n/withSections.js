@@ -71,6 +71,10 @@ import bucketsEs from '../pages/Budgets/buckets/strings.es.js'
 import bucketsEn from '../pages/Budgets/buckets/strings.en.js'
 import bucketsPt from '../pages/Budgets/buckets/strings.pt.js'
 import bucketsDe from '../pages/Budgets/buckets/strings.de.js'
+import fxEs from './fxcuotas/strings.es.js'
+import fxEn from './fxcuotas/strings.en.js'
+import fxPt from './fxcuotas/strings.pt.js'
+import fxDe from './fxcuotas/strings.de.js'
 
 export const SECTION_DICTS = {
   invest: { es: investEs, en: investEn, pt: investPt, de: investDe },
@@ -89,6 +93,7 @@ export const SECTION_DICTS = {
   onboarding: { es: onbEs, en: onbEn, pt: onbPt, de: onbDe },
   plan: { es: planEs, en: planEn, pt: planPt, de: planDe },
   buckets: { es: bucketsEs, en: bucketsEn, pt: bucketsPt, de: bucketsDe },
+  fxcuotas: { es: fxEs, en: fxEn, pt: fxPt, de: fxDe },
 }
 
 const merged = (lang, main) => Object.assign({}, main, ...Object.values(SECTION_DICTS).map(d => d[lang]))
