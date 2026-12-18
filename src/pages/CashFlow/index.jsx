@@ -180,6 +180,8 @@ export default function CashFlow({ setPage }) {
 
       {/* ── Proyección fin de mes ── */}
       {(curInc > 0 || curExp > 0) && (() => {
+        // daysLeft de la proyección no cuenta hoy (multiplica el ritmo diario); la etiqueta
+        // sí, igual que «≈ $X por día · N días» del Inicio (periodPosition).
         const { today, daysInMonth, daysLeft, dailyExp, projInc, projExp, projBal, totalBudget, budgetSpent, projBudgeted, pctMonthElapsed, pctBudgetUsed, pace } = eomProjection
         const paceColor = pace === null ? 'var(--th)' : pace > 0.08 ? 'var(--red)' : pace > 0 ? 'var(--amb)' : 'var(--pos)'
         const paceLabel = pace === null ? '—' : pace > 0.08 ? t('cf.pace.fast') : pace > 0 ? t('cf.pace.high') : t('cf.pace.ok')
@@ -190,12 +192,12 @@ export default function CashFlow({ setPage }) {
             <CardHeader title={t('cf.eom.title', { month: monthYearLongLabel(activeMonth) })} />
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10, marginBottom: 16 }}>
               {[
-                { label: t('cf.eom.day'), value: t('cf.eom.dayValue', { d: today, n: daysInMonth }), sub: t('cf.eom.daysLeft', { n: daysLeft }), color: 'var(--tx)' },
-                { label: t('cf.eom.dailyExp'), value: fmtSignedMoney(dailyExp, sym), sub: t('cf.eom.avgToDate'), color: 'var(--red)' },
+                { label: t('cf.eom.day'), value: t('cf.eom.dayValue', { d: today, n: daysInMonth }), sub: t('cf.eom.daysLeft', { n: eomProjection.mode === 'current' ? daysLeft + 1 : daysLeft }), color: 'var(--tx)' },
+                { label: t('cf.eom.dailyExp'), value: mm(fmtSignedMoney(dailyExp, sym)), sub: t('cf.eom.avgToDate'), color: 'var(--red)' },
                 { label: t('home.kpi.left'), value: mm(fmtSignedMoney(available.total, sym)), sub: '', color: available.total >= 0 ? 'var(--tx)' : 'var(--neg)' },
-                { label: t('cf.eom.projInc'), value: fmtSignedMoney(projInc, sym), sub: '', color: 'var(--pos)' },
-                { label: t('cf.eom.projExp'), value: fmtSignedMoney(projExp, sym), sub: '', color: 'var(--red)' },
-                { label: t('cf.eom.projBal'), value: fmtSignedMoney(projBal, sym), sub: projBal >= 0 ? '' : t('cf.eom.deficit'), color: projBal >= 0 ? 'var(--pos)' : 'var(--neg)' },
+                { label: t('cf.eom.projInc'), value: mm(fmtSignedMoney(projInc, sym)), sub: '', color: 'var(--pos)' },
+                { label: t('cf.eom.projExp'), value: mm(fmtSignedMoney(projExp, sym)), sub: '', color: 'var(--red)' },
+                { label: t('cf.eom.projBal'), value: mm(fmtSignedMoney(projBal, sym)), sub: projBal >= 0 ? '' : t('cf.eom.deficit'), color: projBal >= 0 ? 'var(--pos)' : 'var(--neg)' },
               ].map(k => (
                 <div key={k.label} style={{ background: 'var(--fill)', borderRadius: 8, padding: '10px 12px', border: 0 }}>
                   <div style={{ fontSize: 'var(--t-footnote)', fontFamily: 'var(--sans)', fontWeight: 600, color: 'var(--th)', marginBottom: 4 }}>{k.label}</div>
@@ -229,7 +231,7 @@ export default function CashFlow({ setPage }) {
                     <div style={{ height: '100%', width: `${budgetBarPct}%`, background: paceColor, borderRadius: 3, transition: '.3s' }} />
                   </div>
                   <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', marginTop: 4 }}>
-                    {t('cf.eom.budgetLine', { total: fmtMoney(totalBudget, sym), spent: fmtSignedMoney(budgetSpent, sym) })}
+                    {t('cf.eom.budgetLine', { total: mm(fmtMoney(totalBudget, sym)), spent: mm(fmtSignedMoney(budgetSpent, sym)) })}
                   </div>
                 </div>
               )}
@@ -239,7 +241,7 @@ export default function CashFlow({ setPage }) {
             {pace !== null && pace > 0.08 && (
               <div style={{ marginTop: 12, padding: '8px 12px', background: 'rgba(255,77,106,.07)', border: 0, borderRadius: 8, fontSize: 'var(--t-footnote)', color: 'var(--red)', fontFamily: 'var(--sans)' }}>
                 {/* D-03: el ritmo es el % de los presupuestos usado contra el % del mes transcurrido; la diferencia son puntos, no %. */}
-                <InlineIcon kind="alert" size={13} />{t('cf.alert.over', { used: fmtPct(pctBudgetUsed, { decimals: 0 }), elapsed: fmtPct(pctMonthElapsed, { decimals: 0 }), pts: Math.round(pace * 100), proj: fmtSignedMoney(projExp, sym), overBudget: totalBudget > 0 ? t('cf.alert.overBudgetPart', { v: fmtSignedMoney(projBudgeted - totalBudget, sym) }) : '' })}
+                <InlineIcon kind="alert" size={13} />{t('cf.alert.over', { used: fmtPct(pctBudgetUsed, { decimals: 0 }), elapsed: fmtPct(pctMonthElapsed, { decimals: 0 }), pts: Math.round(pace * 100), proj: mm(fmtSignedMoney(projExp, sym)), overBudget: totalBudget > 0 ? t('cf.alert.overBudgetPart', { v: mm(fmtSignedMoney(projBudgeted - totalBudget, sym)) }) : '' })}
               </div>
             )}
             {pace !== null && pace <= 0 && curExp > 0 && Math.round(Math.abs(pace) * 100) >= 2 && (
@@ -254,12 +256,12 @@ export default function CashFlow({ setPage }) {
       {/* KPIs de proyección */}
       <div className="kpi-row" data-tour="cf-kpis">
         <KPI label={t('cf.kpi.netFlow')}
-          value={fmtSignedMoney(monthlyNetFlow, sym)}
+          value={mm(fmtSignedMoney(monthlyNetFlow, sym))}
           color={monthlyNetFlow > 0 ? 'green' : monthlyNetFlow < 0 ? 'red' : 'default'}
           sub={trend === 'positivo' ? t('cf.kpi.trendUp') : trend === 'negativo' ? t('cf.kpi.trendDown') : t('cf.kpi.trendFlat')} />
-        <KPI label={t('cf.kpi.bal30')}  value={fmtSignedMoney(bal30, sym)}  color={bal30 > 0 ? 'green' : 'red'} />
-        <KPI label={t('cf.kpi.bal60')}  value={fmtSignedMoney(bal60, sym)}  color={bal60 > 0 ? 'green' : 'red'} />
-        <KPI label={t('cf.kpi.bal90')}  value={fmtSignedMoney(bal90, sym)}  color={bal90 > 0 ? 'green' : 'red'} />
+        <KPI label={t('cf.kpi.bal30')}  value={mm(fmtSignedMoney(bal30, sym))}  color={bal30 > 0 ? 'green' : 'red'} />
+        <KPI label={t('cf.kpi.bal60')}  value={mm(fmtSignedMoney(bal60, sym))}  color={bal60 > 0 ? 'green' : 'red'} />
+        <KPI label={t('cf.kpi.bal90')}  value={mm(fmtSignedMoney(bal90, sym))}  color={bal90 > 0 ? 'green' : 'red'} />
       </div>
 
       {/* Gráfico de proyección */}
@@ -308,7 +310,7 @@ export default function CashFlow({ setPage }) {
             <div className="sr-only"><table>
               <caption>{t('cf.chart.title')}</caption>
               <thead><tr><th scope="col">{t('common.month')}</th><th scope="col">{t('cf.chart.series')}{projectionData.some(d=>!d.actual) ? ` / ${t('cf.chart.estimate')}` : ''}</th></tr></thead>
-              <tbody>{projectionData.map(d => <tr key={d.mes}><th scope="row">{d.mes}{d.actual ? '' : ` (${t('cf.chart.estimate')})`}</th><td>{fmtMoney(d.Balance, sym)}</td></tr>)}</tbody>
+              <tbody>{projectionData.map(d => <tr key={d.mes}><th scope="row">{d.mes}{d.actual ? '' : ` (${t('cf.chart.estimate')})`}</th><td>{mm(fmtMoney(d.Balance, sym))}</td></tr>)}</tbody>
             </table></div>
             </>
           )
@@ -355,7 +357,7 @@ export default function CashFlow({ setPage }) {
             )}
             {monthlyNetFlow < 0 && (
               <Alert type="danger">
-                {t('cf.analysis.negative', { n: monthlyEstimate.monthsUsed, v: fmtMoney(-monthlyNetFlow, sym), b90: fmtSignedMoney(bal90, sym) })}
+                {t('cf.analysis.negative', { n: monthlyEstimate.monthsUsed, v: mm(fmtMoney(-monthlyNetFlow, sym)), b90: mm(fmtSignedMoney(bal90, sym)) })}
               </Alert>
             )}
             {monthlyNetFlow === 0 && (
@@ -367,7 +369,7 @@ export default function CashFlow({ setPage }) {
                 previsto), no contra los ingresos fijos; sin ingreso, sin %. */}
             {recurringExp.length > 0 && (() => {
               const share = fixedShareOfIncome(monthlyRecExp, eomProjection.projInc)
-              const vars = { n: recurringExp.length, v: fmtMoney(monthlyRecExp, sym), inc: fmtMoney(eomProjection.projInc, sym), pct: share.pct == null ? '' : fmtPct(share.pct) }
+              const vars = { n: recurringExp.length, v: mm(fmtMoney(monthlyRecExp, sym)), inc: mm(fmtMoney(eomProjection.projInc, sym)), pct: share.pct == null ? '' : fmtPct(share.pct) }
               return (
                 <Alert type={share.over ? 'warn' : 'info'}>
                   {t(share.pct == null ? 'cf.analysis.recapNoInc' : share.over ? 'cf.analysis.recapOver' : 'cf.analysis.recap', vars)}
