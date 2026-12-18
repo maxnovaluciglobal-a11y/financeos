@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   cuotaBaseDescription, cuotaDescKey, cuotaDescMatch, cuotaAmountClose,
-  findCuotaPlan, linkStatementCuotas, cuotaMissing, setAddMissing, cuotaPlanRecords,
+  findCuotaPlan, linkStatementCuotas, cuotaMissing, setAddMissing, cuotaPlanRecords, cuotaStatementDate,
 } from './statementCuotas.js'
 import { buildInstallmentRows, openPlans } from '../../../utils/installments.js'
 
@@ -137,6 +137,54 @@ describe('compra nueva desde el resumen', () => {
     rows = setAddMissing(rows, 0, false)
     rows = linkStatementCuotas(rows.map(r => ({ ...r, description: 'LAVADORA' })), [], { prefs: CAL, prev: rows })
     expect(rows[0].cuotaLink.addMissing).toBe(false)
+  })
+})
+
+describe('cuotas con la fecha de la compra original', () => {
+  // Resumen de noviembre: compras del mes y cuotas impresas con la fecha en que
+  // se compró ("15/08 FARMACIA 3/6").
+  const nov = (cuota) => [
+    { ...row('SUPERMERCADO LIDER', 30, '2026-11-18', 1, 1), stmt: { kind: 'charge', cuotas: null, currency: null, foreign: false }, _rowIndex: 0 },
+    { ...cuota, _rowIndex: 1 },
+  ]
+  it('la fecha de la cuota pasa al período del resumen', () => {
+    expect(cuotaStatementDate('2026-08-15', 3, '2026-11-18', CAL)).toBe('2026-11-15')
+    expect(cuotaStatementDate('2026-08-31', 3, '2026-11-18', CAL)).toBe('2026-11-30')
+    // Un período antes (fecha de cierre a mitad de mes) o la cuota 1: queda igual.
+    expect(cuotaStatementDate('2026-10-25', 3, '2026-11-18', CAL)).toBe('2026-10-25')
+    expect(cuotaStatementDate('2026-08-15', 1, '2026-11-18', CAL)).toBe('2026-08-15')
+    expect(cuotaStatementDate('2026-08-15', 3, null, CAL)).toBe('2026-08-15')
+  })
+  it('"15/08 FARMACIA 3/6" en el resumen de noviembre se une a la compra guardada', () => {
+    const plan = buildInstallmentRows({ description: 'Farmacia Cruz Verde', category: 'Salud' },
+      { count: 6, total: 120, start: '2026-09-15', planId: 'cuotas-farmacia', prefs: CAL })
+    const rows = linkStatementCuotas(nov(row('FARMACIA', 20, '2026-08-15', 3, 6)), plan, { prefs: CAL })
+    expect(rows[1].cuotaLink).toMatchObject({ status: 'linked', plan: 'cuotas-farmacia', n: 3, date: '2026-11-15' })
+    expect(rows[1]._include).toBe(false)
+    expect(rows[0].cuotaLink).toBeUndefined()
+  })
+  it('también si la compra guardada empezó en el mes de la compra (cuota 3 en octubre)', () => {
+    const plan = buildInstallmentRows({ description: 'Farmacia' }, { count: 6, total: 120, start: '2026-08-15', planId: 'f', prefs: CAL })
+    const [, l] = linkStatementCuotas(nov(row('FARMACIA', 20, '2026-08-15', 3, 6)), plan, { prefs: CAL })
+    expect(l.cuotaLink.status).toBe('linked')
+  })
+  it('sin compra guardada: crea las cuotas 3 a 6 de noviembre a febrero, no de agosto a noviembre', () => {
+    const rows = linkStatementCuotas(nov(row('FARMACIA', 20, '2026-08-15', 3, 6)), [], { prefs: CAL })
+    expect(rows[1].cuotaLink).toMatchObject({ status: 'new', date: '2026-11-15' })
+    const recs = importOnce([rows[1]])
+    expect(recs.map(r => [r.inst.n, r.date])).toEqual([[3, '2026-11-15'], [4, '2026-12-15'], [5, '2027-01-15'], [6, '2027-02-15']])
+    expect(recs[0].fromStatement).toBe(true)
+  })
+  it('el resumen siguiente (diciembre, cuota 4 con la misma fecha de agosto) no la duplica', () => {
+    const first = importOnce([linkStatementCuotas(nov(row('FARMACIA', 20, '2026-08-15', 3, 6)), [], { prefs: CAL })[1]])
+    const dec = [{ ...row('PANADERIA', 5, '2026-12-17', 1, 1), stmt: { kind: 'charge', cuotas: null, currency: null, foreign: false } }, { ...row('FARMACIA', 20, '2026-08-15', 4, 6), _rowIndex: 1 }]
+    const [, l] = linkStatementCuotas(dec, first, { prefs: CAL })
+    expect(l.cuotaLink).toMatchObject({ status: 'linked', date: '2026-12-15' })
+  })
+  it('fecha de un período antes (resumen que cierra a mitad de mes): sin cambios', () => {
+    const rows = linkStatementCuotas(nov(row('LAVADORA MABE', 45990, '2026-10-25', 3, 6)), [], { prefs: CAL })
+    expect(rows[1].cuotaLink.date).toBeUndefined()
+    expect(importOnce([rows[1]]).map(r => r.date)).toEqual(['2026-10-25', '2026-11-25', '2026-12-25', '2027-01-25'])
   })
 })
 

@@ -16,6 +16,16 @@
 //               installmentDates y el mismo monto. Las cuotas 1..n-1 son de
 //               meses pasados y no se crean.
 // Dos filas de la misma compra en un resumen van a la misma compra nueva.
+//
+// Fecha de la compra original (18-dic-2026): algunos bancos imprimen en cada
+// cuota la fecha en que se compró, no la del resumen ("15/08 FARMACIA 3/6" en
+// el resumen de noviembre). Si la fila es de 2 o más períodos antes que el
+// movimiento más reciente del resumen y n > 1, la cuota es de ese período:
+// misma posición dentro del período que la compra (installmentDates). Esa fecha
+// (`cuotaLink.date`) se usa para buscar la compra, para la cuota importada y
+// para las que faltan. El lector no da un cierre confiable (la fecha completa
+// más reciente puede ser el vencimiento), por eso la referencia es el último
+// movimiento.
 import { installmentDates, isInstallment } from '../../../utils/installments.js'
 import { periodFor, getPeriodPrefs } from '../../../utils/period.js'
 
@@ -52,6 +62,31 @@ export function cuotaAmountClose(a, b) {
 function periodIndex(date, prefs) {
   const [y, m] = periodFor(String(date).slice(0, 10), undefined, { prefs, scope: 'month' }).key.split('-').map(Number)
   return y * 12 + (m - 1)
+}
+
+/**
+ * Fecha de la cuota n en el resumen: la de la fila o, si es la de la compra
+ * original (2 o más períodos antes de `ref`), la misma posición en el período
+ * de `ref`.
+ * @param {string} date fecha de la fila @param {number} n @param {string | null} ref último movimiento del resumen
+ * @param {any} prefs
+ */
+export function cuotaStatementDate(date, n, ref, prefs) {
+  if (!ref || !(Number(n) > 1)) return date
+  const k = periodIndex(ref, prefs) - periodIndex(date, prefs)
+  if (k < 2) return date
+  return installmentDates(String(date).slice(0, 10), k + 1, prefs)[k]
+}
+
+/** Fecha más reciente (AAAA-MM-DD) de las filas del resumen. @param {any[]} rows */
+function latestRowDate(rows) {
+  let best = null
+  for (const r of rows || []) {
+    const d = String(r?.date || '')
+    if (r?.status === 'error' || !/^\d{4}-\d{2}-\d{2}$/.test(d)) continue
+    if (!best || d > best) best = d
+  }
+  return best
 }
 
 /**
@@ -98,20 +133,24 @@ export function findCuotaPlan(expenses, q, { prefs = getPeriodPrefs() } = {}) {
  */
 export function linkStatementCuotas(rows, expenses, { prefs = getPeriodPrefs(), prev } = {}) {
   const pending = /** @type {any[]} */ ([])
+  const ref = latestRowDate(rows)
   return rows.map((row, i) => {
     const c = row?.stmt?.cuotas
     const plain = { ...row }
     delete plain.cuotaLink
     if (!c || row.status === 'error' || row.type === 'income' || row.stmt.foreign || !(Number(row.amount) > 0)) return plain
-    const q = { description: row.description, amount: row.amount, date: row.date, n: c.n, of: c.of }
+    const date = cuotaStatementDate(row.date, c.n, ref, prefs)
+    const q = { description: row.description, amount: row.amount, date, n: c.n, of: c.of }
     const hit = findCuotaPlan(expenses, q, { prefs }) || findCuotaPlan(pending, q, { prefs })
     const before = prev?.[i]?.cuotaLink
+    /** @type {any} */
     const link = hit
       ? { status: hit.kind, plan: hit.plan, n: c.n, of: c.of, have: hit.have, free: hit.free }
       : { status: 'new', plan: `new:${i}`, n: c.n, of: c.of, have: [] }
+    if (date !== row.date) link.date = date
     if (link.status !== 'linked') {
-      /** @type {any} */ (link).addMissing = before ? before.addMissing !== false : true
-      pending.push({ description: row.description, amount: row.amount, date: row.date, inst: { plan: link.plan, n: c.n, of: c.of } })
+      link.addMissing = before ? before.addMissing !== false : true
+      pending.push({ description: row.description, amount: row.amount, date, inst: { plan: link.plan, n: c.n, of: c.of } })
     }
     const out = { ...plain, cuotaLink: link }
     if (link.status === 'linked' && before?.status !== 'linked') out._include = false
@@ -177,11 +216,12 @@ export function cuotaPlanRecords(rows, { newPlanId, prefs = getPeriodPrefs() }) 
       method: r.method || '', amount: Number(r.amount) || 0, originalDescription: r.originalDescription || r.description,
       categorySuggested: !!r.categorySuggested,
     })
-    for (const r of group) records.push({ ...fields(r), date: r.date, inst: inst(r.cuotaLink.n), fromStatement: true })
+    const dateOf = (/** @type {any} */ r) => r.cuotaLink.date || r.date
+    for (const r of group) records.push({ ...fields(r), date: dateOf(r), inst: inst(r.cuotaLink.n), fromStatement: true })
     if (group.some(r => r.cuotaLink.addMissing === false)) continue
     const taken = new Set([...anchor.cuotaLink.have, ...group.map(r => r.cuotaLink.n)])
     const n0 = anchor.cuotaLink.n
-    const dates = installmentDates(anchor.date, of - n0 + 1, prefs)
+    const dates = installmentDates(dateOf(anchor), of - n0 + 1, prefs)
     for (let k = n0 + 1; k <= of; k++) {
       if (taken.has(k)) continue
       records.push({ ...fields(anchor), date: dates[k - n0], inst: inst(k), fromStatement: false })

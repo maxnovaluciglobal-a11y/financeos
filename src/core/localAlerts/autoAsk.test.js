@@ -30,7 +30,7 @@ describe('foco en diálogos', () => {
     expect(hook).toMatch(/\}, \[open, containerRef, focusRef\]\)/)
   })
   it('sin regiones en vivo duplicadas: el toast es el único aviso', () => {
-    for (const f of ['components/categories/CategoryManager.jsx', 'components/categories/Proposals.jsx', 'pages/Dashboard/FirstSteps.jsx']) {
+    for (const f of ['components/categories/CategoryManager.jsx', 'components/categories/Proposals.jsx', 'components/plan/PlanChecklist.jsx']) {
       expect(src(f), f).not.toMatch(/aria-live/)
     }
   })

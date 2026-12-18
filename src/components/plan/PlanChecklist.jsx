@@ -6,7 +6,7 @@
 // (planChecklist.js). Quién la ve: las mismas reglas de Primeros pasos
 // (pages/Dashboard/firstSteps.js, mismas claves locales): cuenta nueva, 30 días,
 // nunca en el demo, «Ocultar» por dispositivo y desaparece al completarla.
-// Misma forma que useFirstSteps() ({ visible, progress, ... }): el Inicio la usa
+// Devuelve { visible, progress, ... } (como el useFirstSteps() retirado): el Inicio la usa
 // también para callar avisos repetidos (respaldo, checklist de Pro).
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Check, ChevronRight, X } from 'lucide-react'

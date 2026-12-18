@@ -1,5 +1,5 @@
 // src/pages/Dashboard/ProChecklist.jsx — "Tres cosas para probar en Pro" (PRD-4).
-// Mismo patrón que FirstSteps: una fila compacta con el progreso que abre una
+// Mismo patrón que Completa tu plan (PlanChecklist): una fila compacta con el progreso que abre una
 // hoja con los pasos. Son los pasos de los correos de la prueba (días 1, 3 y
 // 10, send-trial-activation-email); cada uno se marca al abrir su pantalla
 // (App.jsx → markPageVisited). Solo con Pro, fuera del demo y durante los

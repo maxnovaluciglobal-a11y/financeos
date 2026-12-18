@@ -7,6 +7,7 @@ import { useT } from '../../i18n/useT.js'
 import { speechSupported } from '../../hooks/useSpeechEntry.js'
 import { slbl, ssub, Setting } from './settingsUi.jsx'
 import { nativePlatform } from '../../native/platform.js'
+import { recognizeAvailable } from '../../native/ocr.js'
 import NoteFold from '../../components/ui/NoteFold.jsx'
 
 // TODO(Walter): enlace de iCloud del Atajo ya armado. Pasos en
@@ -18,6 +19,16 @@ export const INTAKE_BASE = 'https://app.moyiq.app/app/?add=gasto&fuente=applepay
 // (native/nativeLinks.js › INTAKE_PARAMS). Sin enlaces universales publicados,
 // la URL https abriría Safari y no la app.
 export const NATIVE_INTAKE_BASE = 'moyiq://add?add=gasto&fuente=applepay'
+// Texto de "Compartir un mensaje" según la plataforma. La Share Extension de iOS
+// ("Compartir a moyiq") llega con la app 1.0.2, la misma que trae el plugin
+// MoyiqNative (Fase 3: OCR con Vision); en iOS no existe antes. Por eso
+// MoyiqNative.recognizeText presente = la extensión está; sin él (app anterior)
+// sigue el texto de copiar y pegar.
+export function shareBodyKey(platform, win = globalThis) {
+  if (platform !== 'ios') return 'auto.share.body'
+  return recognizeAvailable(win) ? 'auto.share.iosApp' : 'auto.share.ios'
+}
+
 export const intakeTemplate = (amountVar, merchantVar, base = INTAKE_BASE) => `${base}&monto=[${amountVar}]&comercio=[${merchantVar}]`
 
 const box = { padding: '10px 12px', borderRadius: 'var(--rl)', background: 'var(--fill)', fontSize: 13, lineHeight: 1.5, color: 'var(--tx)' }
@@ -88,13 +99,13 @@ export default function AutoEntryScreen() {
       </Setting>
 
       {/* "Compartir a moyiq" (P4, utils/shareIntake.js): Android (app y PWA
-          instalada desde Chrome) recibe lo compartido; en la app de iOS falta la
-          Share Extension (moyiq-ios-capacitor/docs/compartir-a-moyiq.md), así
-          que ahí se explica cómo pegarlo. */}
+          instalada desde Chrome) recibe lo compartido; la app de iOS desde la
+          1.0.2 trae la Share Extension (moyiq-ios-capacitor/docs/compartir-a-moyiq.md).
+          En una app de iOS anterior se explica cómo pegarlo (shareBodyKey). */}
       <Setting id="share" style={{ borderTop: '0.5px solid var(--brd)', paddingTop: 12 }}>
         <h3 style={{ ...slbl, fontSize: 15, fontWeight: 600, margin: '0 0 4px' }}>{t('auto.share.label')}</h3>
         <p style={{ fontSize: 13, lineHeight: 1.5, color: 'var(--tx)', margin: '0 0 6px' }} data-testid="auto-share-body">
-          {t(platform === 'ios' ? 'auto.share.ios' : 'auto.share.body')}
+          {t(shareBodyKey(platform))}
         </p>
         <p style={{ ...ssub, fontSize: 'var(--t-footnote)', lineHeight: 1.5, margin: 0 }}>{t('auto.share.privacy')}</p>
         {!native && <p style={{ ...ssub, fontSize: 'var(--t-footnote)', lineHeight: 1.5, margin: '6px 0 0' }}>{t('auto.share.web')}</p>}

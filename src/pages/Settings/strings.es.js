@@ -16,4 +16,5 @@ export default {
   'auto.share.privacy': "El mensaje se lee en tu dispositivo: no pasa por ningún servidor.",
   'auto.share.web': "Funciona en Android con moyiq instalada desde Chrome. En iPhone, por ahora, copia el mensaje y toca «Pegar SMS» en el «+».",
   'auto.share.ios': "En iPhone, por ahora, copia el mensaje de WhatsApp o del SMS y toca «Pegar SMS» en el «+». Compartir directo a moyiq llegará en una próxima versión.",
+  'auto.share.iosApp': "Desde WhatsApp, Mensajes o Fotos, toca Compartir en el mensaje del banco o en su captura y elige moyiq. Se abre el «+» con el monto y el comercio ya escritos; revisas y guardas.",
 }

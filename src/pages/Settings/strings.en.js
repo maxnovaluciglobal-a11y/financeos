@@ -16,4 +16,5 @@ export default {
   'auto.share.privacy': "The message is read on your device: it does not go through any server.",
   'auto.share.web': "Works on Android with moyiq installed from Chrome. On iPhone, for now, copy the message and tap “Paste SMS” in “+”.",
   'auto.share.ios': "On iPhone, for now, copy the WhatsApp message or text and tap “Paste SMS” in “+”. Sharing straight to moyiq is coming in a future version.",
+  'auto.share.iosApp': "From WhatsApp, Messages or Photos, tap Share on the bank message or its screenshot and choose moyiq. The “+” opens with the amount and merchant already filled in; you check and save.",
 }

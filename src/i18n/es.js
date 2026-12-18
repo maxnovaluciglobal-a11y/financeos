@@ -1062,7 +1062,6 @@ export const es = {
     'dash.quick.goal': "Meta",
     'dash.kpi.income': "Ingresos",
     'dash.kpi.expenses': "Gastos",
-    'dash.kpi.balance': "Ingresos menos gastos",
     'dash.kpi.totalFlow': "Flujo total",
     'dash.kpi.savingRate': "Tasa de ahorro",
     'dash.kpi.subs': "Suscripciones",

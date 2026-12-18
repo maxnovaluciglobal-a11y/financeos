@@ -51,7 +51,7 @@ describe('saveFile', () => {
 describe('el respaldo marca "Último respaldo" solo si se guardó', () => {
   it('ningún llamador de exportData marca la fecha sin mirar el resultado', async () => {
     const { readFileSync } = await import('node:fs')
-    for (const f of ['src/components/backup/BackupManager.jsx', 'src/components/backup/BackupStatus.jsx', 'src/pages/Dashboard/FirstSteps.jsx']) {
+    for (const f of ['src/components/backup/BackupManager.jsx', 'src/components/backup/BackupStatus.jsx', 'src/components/plan/PlanChecklist.jsx']) {
       const src = readFileSync(f, 'utf8')
       expect(src, f).toMatch(/['"]cancelled['"]/)
     }

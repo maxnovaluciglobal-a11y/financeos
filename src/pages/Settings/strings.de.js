@@ -16,4 +16,5 @@ export default {
   'auto.share.privacy': "Die Nachricht wird auf Ihrem Gerät gelesen: Sie geht über keinen Server.",
   'auto.share.web': "Funktioniert auf Android, wenn moyiq über Chrome installiert ist. Auf dem iPhone kopieren Sie die Nachricht vorerst und tippen im „+“ auf „SMS einfügen“.",
   'auto.share.ios': "Auf dem iPhone kopieren Sie die WhatsApp-Nachricht oder SMS vorerst und tippen im „+“ auf „SMS einfügen“. Direktes Teilen mit moyiq kommt in einer späteren Version.",
+  'auto.share.iosApp': "Tippen Sie in WhatsApp, Nachrichten oder Fotos bei der Nachricht der Bank oder ihrem Screenshot auf Teilen und wählen Sie moyiq. Das „+“ öffnet sich mit Betrag und Händler bereits ausgefüllt; Sie prüfen und speichern.",
 }

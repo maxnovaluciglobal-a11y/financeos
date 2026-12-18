@@ -16,4 +16,5 @@ export default {
   'auto.share.privacy': "A mensagem é lida no seu dispositivo: não passa por nenhum servidor.",
   'auto.share.web': "Funciona no Android com o moyiq instalado pelo Chrome. No iPhone, por enquanto, copie a mensagem e toque em “Colar SMS” no “+”.",
   'auto.share.ios': "No iPhone, por enquanto, copie a mensagem do WhatsApp ou do SMS e toque em “Colar SMS” no “+”. Compartilhar direto com o moyiq chega em uma próxima versão.",
+  'auto.share.iosApp': "No WhatsApp, no Mensagens ou no Fotos, toque em Compartilhar na mensagem do banco ou na captura dela e escolha o moyiq. O “+” abre com o valor e o estabelecimento já preenchidos; você confere e salva.",
 }

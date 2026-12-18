@@ -1062,7 +1062,6 @@ export const pt = {
     'dash.quick.goal': "Meta",
     'dash.kpi.income': "Receitas",
     'dash.kpi.expenses': "Despesas",
-    'dash.kpi.balance': "Receitas menos despesas",
     'dash.kpi.totalFlow': "Fluxo total",
     'dash.kpi.savingRate': "Taxa de poupança",
     'dash.kpi.subs': "Assinaturas",
