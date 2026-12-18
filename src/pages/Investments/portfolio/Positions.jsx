@@ -38,7 +38,10 @@ import { TermText } from '../glossary/Term.jsx'
 import s from './portfolio.module.css'
 import { unitKey } from '../units.js'
 import NoteFold from '../../../components/ui/NoteFold.jsx'
-import { readAllocView, saveAllocView, sectorExposure, sectorSlices, topExposure } from '../../../utils/investSectors.js'
+import { sectorExposure, sectorSlices, topExposure } from '../../../utils/investSectors.js'
+import { readAllocView3, saveAllocView3 } from './xray.js'
+import CompanyView from './CompanyView.jsx'
+import { useT } from '../../../i18n/useT.js'
 
 // Torta por tipo de activo sobre la tarjeta morada (Donut, variant="hero").
 const TYPE_TONE = { ETF: '0', Stock: '1', Crypto: '2', Otro: 'others' }
@@ -51,12 +54,15 @@ function fundList(funds, t) {
   return t('pf.sector.more', { a: funds[0], b: funds[1] })
 }
 
-// Chips Por tipo / Por sector: botones con aria-pressed dentro de un grupo.
+// Chips Por tipo / Por sector / Por empresa: botones con aria-pressed dentro
+// de un grupo. "Por empresa" (Fase 2.6) trae su texto del diccionario de la sección.
 export function ViewChips({ view, onChange, t }) {
+  const { t: ti } = useT()
+  const chips = [['type', t('pf.alloc.byType')], ['sector', t('pf.alloc.bySector')], ['company', ti('invest.xray.chip')]]
   return (
     <div className={s.viewChips} role="group" aria-label={t('pf.alloc.view')}>
-      {[['type', 'pf.alloc.byType'], ['sector', 'pf.alloc.bySector']].map(([k, key]) => (
-        <button key={k} type="button" className={s.viewChip} aria-pressed={view === k} onClick={() => onChange(k)}>{t(key)}</button>
+      {chips.map(([k, label]) => (
+        <button key={k} type="button" className={s.viewChip} aria-pressed={view === k} onClick={() => onChange(k)}>{label}</button>
       ))}
     </div>
   )
@@ -164,8 +170,8 @@ function CapitalLine({ pb, fmt, disp, t }) {
 
 export default function Positions({ pb, fmt, disp, demo, t, actions, targets, view = 'esencial', frame = plainFrame, figures = null }) {
   const [menu, setMenu] = useState(null) // 'add' | 'export'
-  const [allocView, setAllocViewState] = useState(readAllocView)
-  const setAllocView = (v) => { setAllocViewState(v); saveAllocView(v) }
+  const [allocView, setAllocViewState] = useState(readAllocView3)
+  const setAllocView = (v) => { setAllocViewState(v); saveAllocView3(v) }
   // "Por sector" usa el sector de los fundamentales (los mismos de Dividendos):
   // se piden solo al elegir esa vista; mientras tanto, el mapa fijo.
   const loadFundamentals = pb.loadFundamentals
@@ -283,7 +289,9 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
           <ViewChips view={allocView} onChange={setAllocView} t={t} />
           {allocView === 'sector'
             ? <SectorChart rows={rows} fundamentals={pb.funds?.data} fmt={fmt} t={t} />
-            : <Donut slices={slices} pct={(f) => fmt.pct(f, { decimals: 0 })} label={t('pf.alloc.title')} variant="hero" size={104} thickness={16} />}
+            : allocView === 'company'
+              ? <CompanyView rows={rows} pct={(f) => fmt.pct(f, { decimals: 0 })} date={(d) => fmt.date(d)} />
+              : <Donut slices={slices} pct={(f) => fmt.pct(f, { decimals: 0 })} label={t('pf.alloc.title')} variant="hero" size={104} thickness={16} />}
         </>
       ) : null}
       note={top ? (

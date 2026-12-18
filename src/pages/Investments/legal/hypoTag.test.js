@@ -20,7 +20,9 @@ describe('etiqueta "hipotético"', () => {
   })
   it('junto a "¿Cuánto podrías tener?", el resultado de Repartir, las 3 formas y la proyección de dividendos', () => {
     const ap = src('../planificar/Aportes.jsx')
-    expect(ap).toMatch(/plan\.proj\.result[^\n]*<HypoTag \/>/)
+    // Fase 2.6: "¿Cuánto podrías tener?" son 3 caminos (PathsFan), con la etiqueta en su título.
+    expect(ap).toMatch(/<PathsFan /)
+    expect(src('../planificar/PathsFan.jsx')).toMatch(/invest\.paths\.title'\)\} ids=\{\['projection'\]\} \/><HypoTag \/>/)
     expect(ap).toMatch(/plan\.ap\.res\.title[^\n]*<HypoTag \/>/)
     expect(src('../planificar/SplitWays.jsx')).toMatch(/plan\.ways\.title'\)\}<HypoTag \/>/)
     expect(src('../portfolio/Dividends.jsx')).toMatch(/pf\.div\.proj\.title'\)\}<HypoTag \/>/)

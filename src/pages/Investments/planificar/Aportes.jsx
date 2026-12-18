@@ -43,6 +43,7 @@ import { readLadder } from '../reglas/rulePrefs.js'
 import { splitWays } from '../../../utils/investSplitWays.js'
 import SplitWays from './SplitWays.jsx'
 import HypoTag from '../legal/HypoTag.jsx'
+import PathsFan from './PathsFan.jsx'
 import s from './planificar.module.css'
 
 const readKey = (k) => { try { return localStorage.getItem(k) } catch { return null } }
@@ -205,7 +206,7 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
   const sum = pctSum(cleanAlloc)
   const pctTxt = (p) => `${Number(p).toLocaleString(moneyLocale(), { maximumFractionDigits: 1 })} %`
 
-  const pr = projectContributions({ monthly: amount, years: num(proj.years), rate: num(proj.rate), initial: proj.initial === '' ? 0 : amountOf(proj.initial) })
+  const pr = projectContributions({ monthly: amount, years: num(proj.years), rate: num(proj.rate), initial: proj.initial === '' ? Math.round(portValue) : amountOf(proj.initial) })
   const prErr = !pr.ok ? Object.entries(pr.fields).find(([k]) => k !== 'monthly' || amount > 0 || monthly !== '') : null
 
   const perOne = cad !== 'monthly' ? perContribution(amount, cad) : null
@@ -377,22 +378,19 @@ export default function Aportes({ pb, fmt, t, capital, targets, seed, editing, o
           </label>
           <label className={s.field}>
             <span className={s.fieldLabel}>{t('plan.proj.initial')}</span>
-            <input className={s.input} value={proj.initial} onChange={e => setProj({ ...proj, initial: e.target.value })} inputMode="decimal" autoComplete="off" placeholder="0" aria-invalid={prErr?.[0] === 'initial' || undefined} />
+            <input className={s.input} value={proj.initial} onChange={e => setProj({ ...proj, initial: e.target.value })} inputMode="decimal" autoComplete="off" placeholder={String(Math.round(portValue))} aria-invalid={prErr?.[0] === 'initial' || undefined} />
           </label>
         </div>
         {portValue > 0 && <button type="button" className={s.link} onClick={() => setProj({ ...proj, initial: String(Math.round(portValue)) })}>{t('plan.proj.useValue', { v: m(fmt.money(portValue)) })}</button>}
         <div aria-live="polite">
           {pr.ok ? (
             <div className={s.result}>
-              <p className={s.resultText}>{t('plan.proj.result', { m: m(fmt.money(pr.monthly)), y: pr.years, r: fmt.pct(pr.rate / 100, { decimals: Number.isInteger(pr.rate) ? 0 : 1 }), v: m(fmt.money(pr.value)) })}<HypoTag /></p>
-              <p className={s.resultText2}>{t('plan.proj.bad', { r: fmt.pct(pr.bad.rate / 100, { decimals: Number.isInteger(pr.bad.rate) ? 0 : 1 }), v: m(fmt.money(pr.bad.value)) })}</p>
+              {/* Fase 2.6 (P7): tres caminos en vez de una sola cifra. */}
+              <PathsFan monthly={pr.monthly} years={pr.years} rate={pr.rate} initial={pr.initial} rows={pb.positions.rows}
+                money={(v) => m(fmt.money(v).replace(/[.,]\d{2}$/, ''))} />
               <div className={s.stats}>
                 <div className={s.stat}><span className={s.resultLabel}>{t('plan.proj.put')}</span><span className={s.statValue}><Money>{fmt.money(pr.put)}</Money></span></div>
-                <div className={s.stat}><span className={s.resultLabel}>{t(pr.growth < 0 ? 'plan.proj.growthNeg' : 'plan.proj.growth')}</span><span className={s.statValue}><Money>{fmt.money(Math.abs(pr.growth))}</Money></span></div>
               </div>
-              {pr.byYear.length > 1 && (
-                <p className={s.resultText2}>{pr.byYear.filter(y => y.year === 1 || y.year % 5 === 0 || y.year === pr.years).map(y => t('plan.proj.byYear', { y: y.year, v: m(fmt.money(y.value)) })).join(' · ')}</p>
-              )}
             </div>
           ) : prErr ? <p className={s.error}>{t(`plan.proj.err.${prErr[1]}`)}</p> : null}
         </div>
