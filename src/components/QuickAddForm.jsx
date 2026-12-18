@@ -80,6 +80,8 @@ import CuotasField from './fx/CuotasField.jsx'
 import fxs from './fx/fx.module.css'
 import { withFxStrings } from '../i18n/fxcuotas/index.js'
 const FxRateSheet = lazy(() => import('./fx/FxRateSheet.jsx'))
+// Imagen compartida desde otra app (Fase 3, 3.3): solo cuando llega una.
+const SharedImage = lazy(() => import('./SharedImage.jsx'))
 
 const readStorage = (k) => { try { return localStorage.getItem(k) } catch { return null } }
 const writeStorage = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v) } catch { /* almacenamiento no disponible: se sigue sin recordar */ } }
@@ -210,6 +212,7 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
   const lineMode = useRef('text')                    // 'voice': la línea viene del dictado
   const [voiceHeard, setVoiceHeard] = useState('')   // lo que se escuchó, para confirmarlo a la vista
   const [intakeInfo, setIntakeInfo] = useState(null) // aviso del alta por URL
+  const [sharedImage, setSharedImage] = useState('') // imagen compartida (solo se muestra)
   // F-13 (18-dic-2026): Ingresos se registra solo desde aquí, así que el "+"
   // trae lo que tenía su formulario: propiedad (de la lista, F-33), nota y
   // "es de inversión" (en los ingresos).
@@ -276,11 +279,13 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
     setCuotasOn(false); setCuotasN(3); setCuotasOther(''); setCuotasFree(true); setCuotasTotal('')
     setSuggestedMsg(''); catManual.current = false; setAutoCat(''); ruleCat.current = null
     setLine(''); setLineResult(null); lineFill.current = {}; lineMode.current = 'text'
-    setVoiceHeard(''); setIntakeInfo(null)
+    setVoiceHeard(''); setIntakeInfo(null); setSharedImage('')
     setProject(''); setNotes(''); setInv(false)
     if (prefill && autoOn) {
-      if (typeof prefill.sharedText === 'string') applyShared(prefill.sharedText)
-      else applyPrefill(prefill)
+      if (typeof prefill.sharedText === 'string' || prefill.sharedImage) {
+        applyShared(prefill.sharedText)
+        if (typeof prefill.sharedImage === 'string') setSharedImage(prefill.sharedImage)
+      } else applyPrefill(prefill)
     }
     // lastMethod se lee al abrir; cambiarlo mientras el formulario está abierto no lo resetea
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -831,6 +836,8 @@ function QuickAddForm({ defaultType = 'expense', onSaved, resetKey, amountRef: e
             )}
           </div>
         )}
+
+        {sharedImage && <Suspense fallback={null}><SharedImage image={sharedImage} /></Suspense>}
 
         {/* Toggle tipo — único lugar, junto al monto, con color semántico */}
         <div style={{ display: 'flex', gap: 4, background: 'var(--sur3)', borderRadius: 'var(--r-pill)', padding: 3, marginBottom: 12 }}>

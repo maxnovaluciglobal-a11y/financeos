@@ -10,4 +10,8 @@ export default {
   'guest.backup.title': "Erstellen Sie Ihr Konto, um Ihre Daten zu sichern",
   'guest.backup.body': "Was Sie erfasst haben, liegt nur auf diesem Gerät. Beim Erstellen des Kontos bleibt es erhalten und gehört zu Ihnen, und mit Pro können Sie die verschlüsselte Cloud-Kopie aktivieren. Bis dahin können Sie unter Einstellungen › Sicherung und Wiederherstellung eine Kopie exportieren.",
   'guest.backup.later': "Später",
+  'share.image.title': "Geteiltes Bild",
+  'share.image.alt': "Bild, das Sie geteilt haben",
+  'share.image.note': "moyiq liest noch keine Bilder und speichert sie nicht mit der Buchung. Sehen Sie es sich an und geben Sie den Betrag ein.",
+  'share.image.error': "Das Bild konnte nicht angezeigt werden. Sie können den Betrag trotzdem eingeben.",
 }

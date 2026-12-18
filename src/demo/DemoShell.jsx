@@ -9,6 +9,7 @@ import { demoSignupHref } from './demoSignup.js'
 import { pricingUrl } from '../utils/landingUrls.js'
 import DemoTour, { hasSeenDemoTour } from './DemoTour.jsx'
 import DemoGate, { hasPassedDemoGate } from './DemoGate.jsx'
+import { pageFromSearch } from '../utils/deepLink.js'
 import Shell from '../components/layout/Shell.jsx'
 import Toast from '../components/ui/Toast.jsx'
 import PageSkeleton from '../components/ui/PageSkeleton.jsx'
@@ -138,7 +139,8 @@ export function DemoBottomCTA({ hidden, signupHref }) {
 }
 
 function DemoInner() {
-  const [page, setPageState] = useState('dashboard')
+  // ?page=/?open= (accesos directos, Fase 3) también en el demo.
+  const [page, setPageState] = useState(() => (typeof window !== 'undefined' && pageFromSearch(window.location.search)) || 'dashboard')
   const { go: setPage, back: goBack, backTo } = usePageStack(page, setPageState)
   const { t, lang } = useT()
   const { settings } = useDemo()

@@ -16,7 +16,12 @@
 //             "12,50 €", "CLP 12.500", "US$ 5.99". Negativo, cero o ilegible: vacío.
 //   comercio  nombre del comercio → descripción (texto plano, máx. 60 caracteres).
 //   moneda    código ISO 4217 de 3 letras. Manda sobre el símbolo del monto.
-//   fuente    applepay | atajo | widget | app (otro valor: "otra"). Solo para el aviso.
+//   fuente    applepay | atajo | widget | app | shortcut (otro valor: "otra"). Solo para el aviso.
+//
+// Fase 3 (accesos directos del ícono y widgets): /app/add?type=expense|income
+// abre el "+" con ese tipo, sin aviso de "vino de un enlace" (fuente shortcut,
+// sin monto ni comercio: isBareShortcut). Es el mismo alta con otra forma:
+// addRouteSearch() la traduce a ?add= antes de leerla.
 //   fecha     AAAA-MM-DD. Una fecha futura o inválida se ignora (queda hoy).
 //
 // Lógica pura salvo captureIntake(), que recibe window/history/storage.
@@ -34,7 +39,7 @@ export const MAX_AMOUNT = 1e11
 const MAX_RAW = 300                                      // antes de cualquier regex
 
 const TYPES = { gasto: 'expense', expense: 'expense', egreso: 'expense', ingreso: 'income', income: 'income' }
-const SOURCES = new Set(['applepay', 'atajo', 'widget', 'app'])
+const SOURCES = new Set(['applepay', 'atajo', 'widget', 'app', 'shortcut'])
 
 // Símbolos y códigos que pueden venir pegados al monto (el Atajo lo formatea
 // con la región del iPhone). "$" solo no dice qué moneda es: queda null.
@@ -96,6 +101,29 @@ const isIsoDate = (s) => {
 
 function params(search) {
   try { return new URLSearchParams(String(search || '').slice(0, 4096)) } catch { return null }
+}
+
+// /app/add?type=expense (acceso directo de la PWA) → la search de siempre:
+// ?add=expense&fuente=shortcut (más los parámetros del alta que traiga). null
+// si la ruta no es /app/add.
+export function addRouteSearch(pathname, search) {
+  if (!/^\/app\/add\/?$/.test(String(pathname || ''))) return null
+  const p = params(search) || new URLSearchParams()
+  const out = new URLSearchParams()
+  out.set('add', p.get('add') || (/^(income|ingreso)$/i.test(p.get('type') || '') ? 'income' : 'expense'))
+  for (const k of INTAKE_PARAMS) if (k !== 'add' && p.has(k)) out.set(k, String(p.get(k)))
+  if (!out.has('fuente')) out.set('fuente', 'shortcut')
+  return `?${out}`
+}
+
+function addRouteHome(href) {
+  try { const u = new URL(href); u.pathname = '/app/'; u.searchParams.delete('type'); return u.toString() } catch { return '' }
+}
+
+// Acceso directo sin datos: abre el "+" con el tipo y nada más (sin aviso).
+/** @param {any} intake */
+export function isBareShortcut(intake) {
+  return !!intake && intake.source === 'shortcut' && intake.amount == null && !intake.amountText && !intake.merchant
 }
 
 // ¿La URL pide un alta? (aunque después los valores no sirvan: igual se limpia)
@@ -179,11 +207,15 @@ export function takeIntake(storage, now = Date.now()) {
 /** @param {{ location?: any, history?: any, storage?: any, now?: number, lang?: string }} [opts] */
 export function captureIntake({ location, history, storage, now = Date.now(), lang = 'es' } = {}) {
   try {
-    if (!location || !hasIntake(location.search)) return null
+    if (!location) return null
+    const route = addRouteSearch(location.pathname, location.search)
+    const search = route || location.search
+    if (!hasIntake(search)) return null
     const today = (() => { const d = new Date(now), p = (x) => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` })()
-    const intake = parseIntake(location.search, { today, lang })
+    const intake = parseIntake(search, { today, lang })
     if (intake) stashIntake(intake, storage, now)
-    const clean = stripIntakeParams(location.href)
+    // /app/add vuelve a /app/ (sin el tipo); el resto de la query se queda.
+    const clean = stripIntakeParams(route ? addRouteHome(location.href) : location.href)
     if (clean) history?.replaceState?.(history.state, '', clean)
     return intake
   } catch { return null }

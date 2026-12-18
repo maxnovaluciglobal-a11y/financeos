@@ -7,6 +7,7 @@ import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { pageFromSearch } from '../src/utils/deepLink.js'
 import { isShareRoute } from '../src/utils/shareIntake.js'
+import { addRouteSearch, parseIntake, isBareShortcut } from '../src/utils/autoEntry.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const cfg = readFileSync(join(ROOT, 'vite.config.js'), 'utf8')
@@ -28,9 +29,26 @@ describe('manifest de la PWA (MKT-13)', () => {
     }
   })
   it('los accesos directos van a destinos que deepLink abre', () => {
-    const urls = [...cfg.matchAll(/url: '\/app\/(\?open=[a-z-]+)'/g)].map(m => m[1])
+    const urls = [...cfg.matchAll(/url: '\/app\/(\?(?:open|page)=[a-z-]+)'/g)].map(m => m[1])
     expect(urls.length).toBeGreaterThanOrEqual(2)
     for (const u of urls) expect(pageFromSearch(u), u).toBeTruthy()
+  })
+  it('Fase 3 (3.1): Registrar gasto, Registrar ingreso y Pagos fijos, con URLs que la app abre', () => {
+    const block = cfg.slice(cfg.indexOf('shortcuts: ['), cfg.indexOf('],', cfg.indexOf('shortcuts: [')))
+    const items = [...block.matchAll(/\{ name: '([^']+)', short_name: '[^']+', url: '([^']+)'/g)].map(m => ({ name: m[1], url: m[2] }))
+    expect(items.slice(0, 3)).toEqual([
+      { name: 'Registrar gasto', url: '/app/add?type=expense' },
+      { name: 'Registrar ingreso', url: '/app/add?type=income' },
+      { name: 'Pagos fijos', url: '/app/?page=recurring' },
+    ])
+    expect(items.length).toBeLessThanOrEqual(4) // Android muestra 4
+    for (const [u, type] of [[items[0].url, 'expense'], [items[1].url, 'income']]) {
+      const url = new URL(u, 'https://app.moyiq.app')
+      const intake = parseIntake(addRouteSearch(url.pathname, url.search), { today: '2026-12-18' })
+      expect(intake).toMatchObject({ type, amount: null, source: 'shortcut' })
+      expect(isBareShortcut(intake)).toBe(true)
+    }
+    expect(pageFromSearch('?page=recurring')).toBe('recurring')
   })
   it('share_target (P4): GET a /app/share con title, text y url, la ruta que lee shareIntake', () => {
     expect(cfg).toMatch(/share_target: \{\s*action: '\/app\/share',\s*method: 'GET',\s*params: \{ title: 'title', text: 'text', url: 'url' \}/)

@@ -24,12 +24,17 @@ const PAGE_BY_OPEN = {
   'invest-hoy': 'investments', 'invest-lista': 'investments', // nombres de antes del 20-nov-2026: redirigen
   'invest-planificar': 'investments', 'invest-mercado': 'investments',
   'invest-alertas': 'investments', // Siguiendo › Mi lista con las alertas (aviso push de una alerta de precio)
+  // Fase 3 (accesos directos del ícono y widgets): ?page=recurring abre Pagos
+  // fijos (también moyiq://page/recurring, native/nativeLinks.js).
+  recurring: 'recurring', movements: 'movements', budgets: 'budgets', goals: 'goals',
 }
 
 const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key)
 
+// ?page=<id> (Fase 3: accesos directos de la PWA, moyiq://page/<id>) es un
+// alias de ?open= con la misma tabla; si vienen los dos, manda ?open=.
 function openParam(search) {
-  try { return new URLSearchParams(search || '').get('open') } catch { return null }
+  try { const p = new URLSearchParams(search || ''); return p.get('open') ?? p.get('page') } catch { return null }
 }
 
 // Página a abrir al cargar (la que usa usePersistedPage), o null.

@@ -10,4 +10,8 @@ export default {
   'guest.backup.title': "Crea tu cuenta para respaldar tus datos",
   'guest.backup.body': "Lo que anotaste está solo en este dispositivo. Al crear la cuenta se conserva y queda asociado a ti, y puedes activar la copia cifrada en la nube con Pro. Mientras tanto, puedes exportar una copia en Ajustes › Respaldo y restauración.",
   'guest.backup.later': "Más tarde",
+  'share.image.title': "Imagen compartida",
+  'share.image.alt': "Imagen que compartiste",
+  'share.image.note': "moyiq todavía no lee imágenes ni las guarda con el movimiento. Mírala y escribe el monto.",
+  'share.image.error': "No se pudo mostrar la imagen. Puedes escribir el monto igual.",
 }

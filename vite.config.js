@@ -102,9 +102,16 @@ export default defineConfig({
           { src: 'screenshots/narrow-movimientos.png', sizes: '390x844', type: 'image/png', form_factor: 'narrow', label: 'Movimientos: gastos del mes, pagos fijos y disponible' },
           { src: 'screenshots/wide-inicio.png', sizes: '1280x800', type: 'image/png', form_factor: 'wide', label: 'Inicio en escritorio' },
         ],
+        // Fase 3 (3.1, LatAm P5): mantener presionado el ícono → «Registrar
+        // gasto» abre el "+" directo (utils/autoEntry.js, addRouteSearch; la
+        // ruta /app/add la sirven el SW con navigateFallback y vercel.json).
+        // Mismos destinos que los accesos directos de la app nativa
+        // (moyiq://add?type=…, moyiq://page/recurring). Android muestra 4.
         shortcuts: [
+          { name: 'Registrar gasto', short_name: 'Gasto', url: '/app/add?type=expense', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Registrar ingreso', short_name: 'Ingreso', url: '/app/add?type=income', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Pagos fijos', short_name: 'Pagos fijos', url: '/app/?page=recurring', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }] },
           { name: 'Importar movimientos', short_name: 'Importar', url: '/app/?open=import', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }] },
-          { name: 'Ver el resumen del mes', short_name: 'Inicio', url: '/app/?open=dashboard', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }] },
         ],
         // "Compartir a moyiq" (P4, decisión 8: solo dentro del teléfono, sin
         // servidor). Con la PWA instalada en Android (Chrome), moyiq aparece en
@@ -114,6 +121,13 @@ export default defineConfig({
         // responde la navegación con el index precacheado (navigateFallback), así
         // que el texto no llega a Vercel; sin SW, vercel.json (/app/(.*)) sirve el
         // mismo index. main.jsx limpia la URL antes del primer render.
+        // Solo texto (Fase 3, 3.3, revisado el 18-dic-2026): aceptar imágenes
+        // exige method POST + enctype multipart y que el SW atienda ese POST.
+        // El SW lo genera Workbox (generateSW) y no hay ningún handler propio
+        // de POST; si el SW no está al mando (datos del sitio borrados, primer
+        // arranque), el POST con la foto o el mensaje iría a Vercel, que además
+        // responde 405 a un POST sobre un archivo estático. Las imágenes entran
+        // solo por la app nativa (moyiq://share?image=…).
         share_target: {
           action: '/app/share',
           method: 'GET',

@@ -10,4 +10,8 @@ export default {
   'guest.backup.title': "Create your account to back up your data",
   'guest.backup.body': "What you recorded lives only on this device. When you create the account it is kept and tied to you, and with Pro you can turn on the encrypted cloud copy. Meanwhile, you can export a copy in Settings › Backup and restore.",
   'guest.backup.later': "Later",
+  'share.image.title': "Shared image",
+  'share.image.alt': "Image you shared",
+  'share.image.note': "moyiq doesn't read images yet or save them with the transaction. Look at it and type the amount.",
+  'share.image.error': "The image couldn't be shown. You can still type the amount.",
 }

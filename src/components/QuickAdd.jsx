@@ -5,7 +5,7 @@
 // El formulario vive en QuickAddForm.jsx (también lo usa el onboarding). En la
 // hoja, "Guardar" queda fijo al pie (W3) y aparece "Más detalles" (B4a).
 import { useRef, useState, useEffect, useCallback, lazy, Suspense } from 'react'
-import { takeIntake } from '../utils/autoEntry.js'
+import { takeIntake, isBareShortcut } from '../utils/autoEntry.js'
 import { closeDecision } from '../utils/quickAdd.js'
 import { registroAutomaticoHere } from '../utils/uiFlags.js'
 import { openQuickAdd } from './quickAddBus.js'
@@ -51,6 +51,8 @@ export default function QuickAdd({ open, defaultType = 'expense', onClose, onSav
       // Sin limpieza: en StrictMode el segundo montaje ya no encuentra el alta.
       setTimeout(() => openQuickAdd(next?.type || 'expense'), 0)
     }
+    // Acceso directo del ícono o del widget (Fase 3): solo el tipo, sin aviso.
+    if (isBareShortcut(intake)) { setTimeout(() => openQuickAdd(intake.type), 0); return undefined }
     if (intake) { open(intake); return undefined }
     // El lector de lo compartido se descarga solo si hay algo guardado.
     let pending = false
@@ -59,7 +61,9 @@ export default function QuickAdd({ open, defaultType = 'expense', onClose, onSav
     import('../utils/shareIntake.js').then(({ takeShare }) => {
       const share = takeShare(store)
       if (!share) return
-      open(share.text ? { type: 'expense', sharedText: share.text } : null)
+      // Con imagen (Fase 3, solo la app nativa): se ve en el "+" y la persona
+      // escribe el monto; moyiq no la lee ni la guarda.
+      open(share.text || share.image ? { type: 'expense', sharedText: share.text, ...(share.image ? { sharedImage: share.image } : {}) } : null)
     }).catch(logRejection('share-take'))
     return undefined
   }, [loading])

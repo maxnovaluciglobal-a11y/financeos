@@ -28,6 +28,7 @@ import { listenSwOpen } from './utils/swOpen.js'
 import { logClientError, logRejection } from './utils/errorLog.js'
 import { useLangReady } from './i18n/useT.js'
 import { storePage, INVEST_IN_BUNDLE } from './native/storePolicy.js'
+import { isNativeApp } from './native/platform.js'
 
 // Páginas lazy — solo se cargan cuando el usuario navega a ellas
 const Dashboard     = lazy(() => import('./pages/Dashboard/index.jsx'))
@@ -68,6 +69,8 @@ const HelpCenter    = lazy(() => import('./pages/Help/index.jsx'))
 const Investments   = !INVEST_IN_BUNDLE ? null : lazy(() => import('./pages/Investments/index.jsx'))
 const InvestAsset   = !INVEST_IN_BUNDLE ? null : lazy(() => import('./pages/Investments/Asset.jsx'))
 const NpsPrompt     = lazy(() => import('./components/NpsPrompt.jsx'))
+// Widgets de la app nativa (Fase 3, 3.2): solo dentro de la app, nunca en la web.
+const WidgetSync    = isNativeApp() ? lazy(() => import('./native/WidgetSync.jsx')) : null
 // Avisos de la prueba de 30 días de Pro sin tarjeta (oferta, 7 y 3 días antes del fin, fin).
 const ProTrialNotices = lazy(() => import('./components/ProTrialNotices.jsx'))
 // V4 (30-oct-2026): el onboarding solo lo ve una cuenta nueva: fuera del JS inicial.
@@ -390,6 +393,7 @@ function Inner() {
         <Suspense fallback={null}><ProTrialNotices setPage={setPage} page={page} userId={session.user.id} /></Suspense>
       )}
       {switchNotice && <Suspense fallback={null}><AccountSwitchNotice /></Suspense>}
+      {WidgetSync && !isDemo && <Suspense fallback={null}><WidgetSync /></Suspense>}
       <Toast />
     </Shell>
   )

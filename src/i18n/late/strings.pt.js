@@ -10,4 +10,8 @@ export default {
   'guest.backup.title': "Crie sua conta para fazer backup dos seus dados",
   'guest.backup.body': "O que você registrou está só neste dispositivo. Ao criar a conta, os dados são mantidos e ficam ligados a você, e com o Pro você pode ativar a cópia criptografada na nuvem. Enquanto isso, você pode exportar uma cópia em Configurações › Backup e restauração.",
   'guest.backup.later': "Mais tarde",
+  'share.image.title': "Imagem compartilhada",
+  'share.image.alt': "Imagem que você compartilhou",
+  'share.image.note': "O moyiq ainda não lê imagens nem as salva com o movimento. Olhe para ela e digite o valor.",
+  'share.image.error': "Não foi possível mostrar a imagem. Você pode digitar o valor mesmo assim.",
 }
