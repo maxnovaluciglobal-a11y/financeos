@@ -23,7 +23,7 @@ Recortado el 13-dic-2026: el detalle se movió, sin cambios, a `docs/claude/`. *
 | `docs/claude/moviles-y-sync.md` | Android (TWA), Capacitor, sync con frase de paso, `cloudSync.js` |
 
 ## Reglas no negociables (resumen; el detalle está en los docs)
-- **Nada de datos financieros al servidor sin cifrar.** El sync sube blobs AES-GCM cifrados en el cliente. Única excepción consentida: el botón manual de enviar por correo el PDF de Modo Asesor, **nunca un envío automático**.
+- **Nada de datos financieros al servidor sin cifrar.** El sync sube blobs AES-GCM cifrados en el cliente. Única excepción consentida: el botón manual de enviar por correo el PDF de Modo Profesional (ex Modo Asesor), **nunca un envío automático**.
 - **Repo público** hasta D-06/D16: nada de kits pagos (UI8: Keel, Marlow, Pennwise…), ni código nativo, firma o llaves (van en `moyiq-ios-capacitor`, privado).
 - **Varias sesiones trabajan este repo a la vez:** el árbol principal queda siempre en `main`; todo cambio va en un worktree propio. Se despliega solo desde `main` limpio, igual a `origin/main` y con el candado `mkdir /private/tmp/claude-501/moyiq-locks/financeos-app.lock` (`./deploy.sh` lo verifica; `./deploy.sh --check` sin desplegar). Push a `main` = producción.
 - **Supabase compartido con Invest** (`nelwgbcddwiaimzbcuas`): **nunca `supabase config push`** ni volver a correr los `.sql` de la raíz (quedaron viejos: HMAC de licencias desde el 20-oct). Todo lo que toque `licenses` pasa por `fnos_resolve_hash`/`fnos_license_key_id`. Antes de "arreglar" un `.sql`, comparar con producción (`pg_get_functiondef`). La pimienta `license_hash_pepper` no se rota ni se borra.
@@ -38,7 +38,7 @@ Recortado el 13-dic-2026: el detalle se movió, sin cambios, a `docs/claude/`. *
 - **Cada cuenta es un espacio separado:** nunca borrar datos locales de otra cuenta; clave local nueva de dispositivo → `DEVICE_KEYS`.
 - **Pro:** comprar va siempre a los Payment Links sin prueba (`pricing.test.js` frena otros links); `utils/plans.js` es la única regla de qué abre Pro. En la app de tienda no hay checkout de Stripe, precios ni clave de licencia.
 - **Diseño vigente v3.1:** no volver a Navy/Latón, Instrument Sans ni IBM Plex; fuentes siempre autoalojadas, **nunca Google Fonts**; nada de emoji de bandera (`CountryBadge`).
-- El dominio viejo de FinanceOS se desconectó el 20-oct-2026: no volver a agregarlo. Nada se publica en tiendas hasta tener 10 pagos (D-09).
+- El dominio viejo de FinanceOS se desconectó el 20-oct-2026: no volver a agregarlo. Las apps de tienda están publicadas (Walter cambió D-09 el 23-nov); cada versión de tienda necesita su OK explícito y sale después de validar todo en la web.
 
 ## Historial
 
@@ -46,3 +46,10 @@ Recortado el 13-dic-2026: el detalle se movió, sin cambios, a `docs/claude/`. *
 
 ## Kits de terceros y repos públicos (17-nov-2026)
 Este repo es **público** hasta que se ejecute D-06/D16 (pasar a privado, decidido el 17-nov-2026). **Ningún archivo, captura exportada, componente ni código copiado línea a línea de kits pagos (UI8: Keel, Marlow, Pennwise, etc.) entra acá**: su licencia prohíbe redistribuirlos en repos públicos. Las fuentes OFL (Inter) sí. Una futura app Expo nace en un repo privado. Plan: `../../04 - Marca y Diseno/rebrand-startup-2026-11/PLAN.md`.
+
+## Reglas agregadas el 18-dic-2026
+- **Tope de JS inicial: 266 kB** gzip (`scripts/bundleBudget.js`; mide script + modulepreload de `dist/app/index.html`). Subirlo solo con OK de Walter; lo nuevo y pesado va en chunks diferidos (`createSection` para textos).
+- **Agentes en paralelo:** worktrees en `../.worktrees/<nombre>` con `node_modules` enlazado al árbol principal, nunca en `/private/tmp` (un reinicio los borró) ni en el árbol principal (un build vació la carpeta el 18-dic).
+- **Gratis para siempre (decisión de Walter):** «Resumen de la tarjeta» (PDF/captura, `config.features.statementImportProOnly: false`) y todo lo que hoy es Starter. La prueba de Pro sin tarjeta dura 30 días.
+- **Fondos con datos oficiales** (`src/utils/investSectors.js`, `src/pages/Investments/portfolio/xray.js`): solo de la gestora, con fecha a la vista; revisar cada trimestre (próxima ~mar-2027). Un fondo sin datos va a «Otros fondos», nunca se inventa.
+- Estado y decisiones abiertas: `../../00 - Gestion/PENDIENTES.md` › «LEER PRIMERO».
