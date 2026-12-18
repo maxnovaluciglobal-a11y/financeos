@@ -59,6 +59,14 @@ import helpEs from './help/strings.es.js'
 import helpEn from './help/strings.en.js'
 import helpPt from './help/strings.pt.js'
 import helpDe from './help/strings.de.js'
+import onbEs from '../components/onboarding/strings.es.js'
+import onbEn from '../components/onboarding/strings.en.js'
+import onbPt from '../components/onboarding/strings.pt.js'
+import onbDe from '../components/onboarding/strings.de.js'
+import planEs from '../components/plan/strings.es.js'
+import planEn from '../components/plan/strings.en.js'
+import planPt from '../components/plan/strings.pt.js'
+import planDe from '../components/plan/strings.de.js'
 
 export const SECTION_DICTS = {
   invest: { es: investEs, en: investEn, pt: investPt, de: investDe },
@@ -74,6 +82,8 @@ export const SECTION_DICTS = {
   proTrialUi: { es: proTrialUiEs, en: proTrialUiEn, pt: proTrialUiPt, de: proTrialUiDe },
   reglas: { es: reglasEs, en: reglasEn, pt: reglasPt, de: reglasDe },
   help: { es: helpEs, en: helpEn, pt: helpPt, de: helpDe },
+  onboarding: { es: onbEs, en: onbEn, pt: onbPt, de: onbDe },
+  plan: { es: planEs, en: planEn, pt: planPt, de: planDe },
 }
 
 const merged = (lang, main) => Object.assign({}, main, ...Object.values(SECTION_DICTS).map(d => d[lang]))

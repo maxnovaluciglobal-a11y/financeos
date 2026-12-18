@@ -10,6 +10,7 @@ import NoteFold from '../../../components/ui/NoteFold.jsx'
 import { useT } from '../../../i18n/useT.js'
 import { fmtAmount, fmtMoney } from '../../../utils/index.js'
 import { splitRows } from '../../../utils/investGainSplit.js'
+import Term from '../glossary/Term.jsx'
 import s from './hoy.module.css'
 
 const EPS = 0.005
@@ -30,7 +31,7 @@ export default function GainSources({ split, sym, money }) {
       <dl className={s.gainRows}>
         {rows.map(([k, v]) => (
           <div key={k} className={s.gainRow}>
-            <dt>{t(`invest.gainSrc.${k}`)}</dt>
+            <dt>{k === 'dividends' ? <Term id="dividend">{t(`invest.gainSrc.${k}`)}</Term> : t(`invest.gainSrc.${k}`)}</dt>
             <dd><Money>{signed(v, fmt)}</Money></dd>
           </div>
         ))}

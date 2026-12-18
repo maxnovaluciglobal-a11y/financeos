@@ -103,7 +103,7 @@ describe('gráfico de la vista esencial', () => {
     const out = text(html)
     expect(html).toMatch(/role="img"[^>]*aria-label="Precio de cierre de AAPL/)
     expect(out).toContain(es['asset.line.legend'])
-    expect(out).toContain('invest.card.source') // la fuente sigue (aquí sin el diccionario de la app)
+    expect(out).toContain('Precios: Yahoo Finance') // la fuente sigue (aquí sin el diccionario de la app)
     expect(out).toContain(es['asset.mode.advanced'])
     expect(out).toContain(es['asset.mode.advancedHint'])
     for (const k of [es['asset.layer.hint'], es['asset.layer.whatLabel'], es['asset.chart.attr'], es['asset.layer.bb']]) expect(out, k).not.toContain(k)

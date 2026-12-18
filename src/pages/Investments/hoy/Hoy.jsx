@@ -7,7 +7,8 @@
 // frescura de precios · cinta · aviso de aportes de moyiq · banda de valor ·
 // Tu riesgo hoy · Para revisar hoy · Valor en el tiempo · avisos de tipo de
 // cambio · tus 5 posiciones · efectivo y aportes · aporte del mes · régimen y VIX.
-// Sin posiciones: estado vacío con 3 caminos (agregar, importar, ver un ejemplo).
+// Sin posiciones: StartEmpty (para qué sirve, primera compra, ejemplo y
+// "Todavía no invierto", que lleva a Metas; importar queda como enlace).
 // Orden desde el 26-nov-2026 (propuesta 4 del flujo de Inversiones): la
 // cabecera morada (valor, Depositado, Ganancia, Hoy) con dos enlaces cortos
 // ("US$… sin invertir · Repartir", que lleva a Planificar › Aportes con ese
@@ -31,16 +32,18 @@
 import { EduNotice } from '../esencial/ViewToggle.jsx'
 import LegalNotices from '../legal/LegalNotices.jsx'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AlertTriangle, ArrowDown, ArrowLeftRight, ArrowUp, Bell, ChevronDown, ChevronRight, Clock, Equal, FileUp, FlaskConical, Minus, MoreHorizontal, Plus, TrendingDown, TrendingUp, Upload, WifiOff } from 'lucide-react'
+import { AlertTriangle, ArrowDown, ArrowLeftRight, ArrowUp, Bell, ChevronDown, ChevronRight, Clock, Equal, FlaskConical, Minus, MoreHorizontal, Plus, TrendingDown, TrendingUp, Upload, WifiOff } from 'lucide-react'
 import Money, { useMoney } from '../../../components/Money.jsx'
 import Sparkline from '../../../components/charts/Sparkline.jsx'
-import { EmptyChoice, EmptyChoices } from '../../../components/ui/index.jsx'
 import { useApp } from '../../../context/AppContext.jsx'
 import { useT } from '../../../i18n/useT.js'
 import { INVEST_ORIGIN } from '../../../core/investBridge.js'
 import { cashBook, contributionFlows } from '../../../utils/investCash.js'
 import { gainSplit } from '../../../utils/investGainSplit.js'
 import GainSources from './GainSources.jsx'
+import StartEmpty from './StartEmpty.jsx'
+import BadYearCard from '../risk/BadYearCard.jsx'
+import { TermText } from '../glossary/Term.jsx'
 import {
   VIX_SYM, STRIP_SYMS, aportePending, assetSpark, historySymbol, aporteUsd, buildSeries, fetchRangeOf, fxSymbol,
   rebase, regimeOf, reviewToday, scoreCloses, sliceRange, stripFadeOf, stripFormat, summarizeFreshness, topPositions,
@@ -58,7 +61,7 @@ import { queuePortIntent } from '../portfolio/intentQueue.js'
 import { shows } from '../../../utils/investView.js'
 import PutSummary from '../esencial/PutSummary.jsx'
 import { commitAporte, readAporte } from './aporteStore.js'
-import { queuePlanAporte } from '../../../utils/investNav.js'
+import { queuePlanAporte, queuePlanSection } from '../../../utils/investNav.js'
 import { investV3Here } from '../../../utils/uiFlags.js'
 import { isSample } from '../../../demo/demoMarketApi.js'
 import ValueChart from './ValueChart.jsx'
@@ -475,20 +478,8 @@ function ContextLine({ regime, vix, done, onTab, sample = false }) {
 }
 
 // ── Estado vacío ──────────────────────────────────────────────────
-function EmptyHoy({ onAdd, onImport, onSample }) {
-  const { t } = useT()
-  return (
-    <section className={s.empty} aria-labelledby="hoy-empty-title">
-      <h2 id="hoy-empty-title" className={s.cardTitle}>{t('invest.hoy.empty.title')}</h2>
-      <p className={s.text}>{t('invest.hoy.empty.body')}</p>
-      <EmptyChoices label={t('invest.hoy.empty.label')}>
-        <EmptyChoice icon={Plus} label={t('invest.port.addFirst')} sub={t('invest.hoy.empty.addSub')} onClick={onAdd} />
-        <EmptyChoice icon={FileUp} label={t('invest.hoy.empty.import')} sub={t('invest.hoy.empty.importSub')} onClick={onImport} />
-        <EmptyChoice icon={FlaskConical} label={t('invest.hoy.empty.sample')} sub={t('invest.hoy.empty.sampleSub')} onClick={onSample} />
-      </EmptyChoices>
-    </section>
-  )
-}
+// StartEmpty.jsx (benchmark 18-dic-2026, Fase 1.5): para qué sirve el módulo,
+// "Registrar mi primera compra", "Ver un ejemplo" y "Todavía no invierto".
 
 // ── Pantalla ──────────────────────────────────────────────────────
 export { usdFmt, stripValue }
@@ -783,7 +774,7 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
         {head}
         {banner}
         {B?.usesCash && <CashBlock B={B} money={money} onTab={onTab} />}
-        <EmptyHoy onAdd={() => intent('add')} onImport={() => intent('import')} onSample={() => setSample(true)} />
+        <StartEmpty onFirstBuy={() => intent('trade')} onImport={() => intent('import')} onSample={() => setSample(true)} />
         {showPlan && <TusReglasHoy items={[]} spyRows={spy} vix={vix} demo={demo} sample={fake} />}
         {footer}
       </div>
@@ -862,9 +853,9 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
         <InvestHero id="hoy-hero" tour="inv-scene" label={t('invest.hero.sum.label')}
           value={<Money>{money(F.totalUsd)}</Money>}
           sub={F.cashUsd > 0.005
-            ? <><span>{bandSub}</span><br /><Money>{t('invest.total.split', { p: money(F.positionsUsd), c: money(F.cashUsd) })}</Money></>
+            ? <><span>{bandSub}</span><br /><Money><TermText text={t('invest.total.split', { p: money(F.positionsUsd), c: money(F.cashUsd) })} ids={['cash']} /></Money></>
             : F.withCash ? bandSub : <><span>{bandSub}</span><br /><span>{t('invest.total.onlyPositions')}</span></>}
-          sentence={lines ? <Money>{t(lines.main.k, lines.main.v)}</Money> : null}
+          sentence={lines ? <Money><TermText text={t(lines.main.k, lines.main.v)} ids={['gain']} /></Money> : null}
           sentenceSub={lines?.sub.length ? lines.sub.map(x => <span key={x.k}><Money>{t(x.k, x.v)}</Money></span>) : null}
           chart={(
             <ValueChart points={chart.pts} index={chart.index} invested={chart.invested} range={range} cmp={cmp} cmpOptions={cmpOptions}
@@ -891,6 +882,9 @@ function HoyView({ demo, sample, setSample, onOpen, onTab, useData, view, scene,
           onDividends={v3 ? () => intent('dividendos') : null} split={splitLink}
           sources={<GainSources split={split} sym={sym} money={money0} />} />
         <SceneAsk dep={dep} money={money} />
+        {/* Riesgo en palabras (Fase 1.7): una línea; el detalle, en Planificar › Riesgo. */}
+        <BadYearCard rows={rows} cashUsd={F.cashUsd || 0} money={(v) => money0(v)} compact id="hoy-bad-year"
+          onSee={() => { queuePlanSection('riesgo'); onTab('planificar') }} />
         <button type="button" className={s.rowLink} onClick={() => intent('posiciones')}>
           {t('invest.hero.sum.seePositions')}<ChevronRight size={18} aria-hidden="true" />
         </button>

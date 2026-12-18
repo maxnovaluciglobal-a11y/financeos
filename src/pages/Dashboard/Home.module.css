@@ -84,6 +84,11 @@
 .heroOpen:focus-visible::after { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .heroOpen:active::after { background: var(--fill); }
 .heroChevron { color: var(--th); flex-shrink: 0; }
+/* La cifra abre «Cómo se calcula» (Fase 1 · 1.1): por encima del ::after de
+   .heroOpen, que cubre la tarjeta y abre el detalle. */
+.valueOpen { position: relative; z-index: 1; display: block; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: var(--radius-sm); }
+.valueOpen:disabled { cursor: inherit; }
+.valueOpen:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .kpiLeft .kpiLabel { justify-content: flex-start; gap: 2px; }
 @container (min-width: 760px) {
   .kpis { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr); }

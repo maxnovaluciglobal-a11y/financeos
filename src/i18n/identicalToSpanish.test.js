@@ -141,6 +141,7 @@ const ALLOWED = {
     "settings.taxId.title",
     "settings.taxId.valid",
     "steps.count",
+    "setup.count", // «Completa tu plan · {n} de {total}» (1.3): igual en portugués
     "steuer.elster.total",
     "steuer.lohn.kirche",
     "subs.form.namePh",

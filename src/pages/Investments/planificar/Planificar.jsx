@@ -69,6 +69,7 @@ import { usePlanT } from './dict.js'
 import s from './planificar.module.css'
 import { takeOppQueue } from '../oportunidades/queue.js'
 import { EduNotice } from '../esencial/ViewToggle.jsx'
+import BadYearCard, { StopToolsHeading } from '../risk/BadYearCard.jsx'
 
 // Oportunidades (Inversiones v2): su propio chunk, con sus textos.
 const Oportunidades = lazy(() => import('../oportunidades/Oportunidades.jsx'))
@@ -394,6 +395,10 @@ export default function Planificar({ demo = false, view, onTab, onOpen }) {
   }
 
   const loaded = ready && pb.phase !== 'loading' && pb.phase !== 'error'
+  // Riesgo › concentración por sector: los mismos fundamentales que Portafolio
+  // › Por sector, pedidos solo al abrir la píldora (mientras, el mapa fijo).
+  const loadFundamentals = pb.loadFundamentals
+  useEffect(() => { if (v3 && pill === 'riesgo' && pb.phase === 'ready' && loadFundamentals) loadFundamentals() }, [v3, pill, pb.phase, loadFundamentals])
   const arrivedScroll = useRef(false)
   useEffect(() => {
     if (!v3 || !loaded || arrivedScroll.current) return
@@ -487,6 +492,12 @@ export default function Planificar({ demo = false, view, onTab, onOpen }) {
         ))}
         {panel('riesgo', (
           <>
+            {/* Primero, el riesgo en dinero y en palabras (benchmark 18-dic-2026,
+                Fase 1.7); la regla y la calculadora con stop siguen debajo.
+                La cifra es "unos": sin decimales, en la moneda de la pantalla. */}
+            <BadYearCard rows={pb.positions?.rows || []} cashUsd={figures?.cashUsd || 0} money={(v) => fmt.money(v).replace(/[.,]\d{2}$/, '')}
+              fundamentals={pb.funds?.data} sectorName={(k) => tp(`pf.sector.${k}`)} id="plan-bad-year" />
+            {(pb.positions?.rows || []).length > 0 && <StopToolsHeading />}
             <RuleCard t={t} fmt={fmt} rule={rule} capital={pb.capital} view={view} demo={demo} onSaveRule={saveRule} onSaveCapital={saveCapital} capRef={capRef} />
             {stopEditing('trade')}
             {/* Destino de "Calcular" y de abrir un plan de compra. */}

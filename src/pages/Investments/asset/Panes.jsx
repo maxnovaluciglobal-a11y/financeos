@@ -8,6 +8,9 @@ import { fmtPct } from '../../../utils/index.js'
 import NewsThumb from '../news/NewsThumb.jsx'
 import { useAssetT } from './assetDict.js'
 import { fmtDay, fmtEps, fmtNum, fmtPx, fmtPxSigned, fmtStamp, fmtUnits, isCryptoTicker } from './format.js'
+import Term from '../glossary/Term.jsx'
+// Indicadores con su término del glosario (Fase 1.4): medias y volatilidad.
+const IND_TERM = { sma200: 'ma', sma50: 'ma', atr: 'volatility' }
 import s from './asset.module.css'
 
 function Loading({ text }) { return <p className={s.note} role="status">{text}</p> }
@@ -55,7 +58,7 @@ export function IndicatorsPane({ ticker, ccy, score, phase, onRetry }) {
       <dl className={s.metrics}>
         {rows.map(({ r, vars, value }) => (
           <div key={r.key} className={s.metric}>
-            <dt>{t(`asset.rd.${r.key}.label`)}</dt>
+            <dt>{IND_TERM[r.key] ? <Term id={IND_TERM[r.key]}>{t(`asset.rd.${r.key}.label`)}</Term> : t(`asset.rd.${r.key}.label`)}</dt>
             <dd className={s.indValue} data-tone={r.tone}>{value}</dd>
             <dd className={s.indShort}><span className={s.indDot} data-tone={r.tone} aria-hidden="true" />{t(`asset.rd.${r.key}.${r.reading}.short`, vars)}</dd>
           </div>

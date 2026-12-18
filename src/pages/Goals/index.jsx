@@ -29,6 +29,7 @@ import { useInvestPortfolio } from '../../hooks/useInvestPortfolio.js'
 import { portfolioInNetWorth } from '../../utils/investNetWorth.js'
 import { EMERGENCY, emergencyTargetMonths } from '../../core/finance/policy.js'
 import { emergencyMonthlyBase } from '../../core/finance/emergency.js'
+import { takeGoalDraft } from '../../utils/goalDraft.js'
 
 export default function Goals() {
   const { goals, addGoal, delGoal, updateGoal, incomes: _incAll, expenses: _expAll, setAsides, addSetAside, delSetAside, settings, deleteWithUndo, showToast, recurring } = useApp()
@@ -127,6 +128,12 @@ export default function Goals() {
   // ── R9: alta corta, bolsas fijas y aporte (patrones rial #40–#44) ─────────
   const fmtPlain = (n) => fmtMoney(n, sym)
   function openFlow(step = 0, draft = {}) { setFlow({ step, draft }) }
+  // Meta pedida desde otra pantalla ("Todavía no invierto" en Inversiones,
+  // utils/goalDraft.js): el alta corta abre en el monto, con el nombre escrito.
+  useEffect(() => {
+    const d = takeGoalDraft()
+    if (d) setFlow({ step: 1, draft: { name: d.name, target: '', targetDate: '', priority: 'Media', icon: 'custom' } })
+  }, [])
   // Estables: useDialogA11y re-corre (y mueve el foco) si cambia onClose.
   const closeFlow = useCallback(() => setFlow(null), [])
   const closeContrib = useCallback(() => setContribGoal(null), [])

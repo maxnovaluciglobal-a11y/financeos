@@ -23,6 +23,7 @@ import HypoTag from '../legal/HypoTag.jsx'
 import { plainFrame } from './Positions.jsx'
 import InvestHero, { HeroActions } from '../hub/InvestHero.jsx'
 import { moneyLocale } from '../../../utils/index.js'
+import { TermText } from '../glossary/Term.jsx'
 import s from './portfolio.module.css'
 import { unitKey } from '../units.js'
 
@@ -128,7 +129,7 @@ function Collected({ pb, fmt, t, actions, inHero = false }) {
   }
   return (
     <section className={s.section} aria-labelledby="pf-div-got">
-      <h2 id="pf-div-got" className={s.sectionTitle}>{t('pf.div.got.title')}</h2>
+      <h2 id="pf-div-got" className={s.sectionTitle}><TermText text={t('pf.div.got.title')} ids={['dividend']} /></h2>
       {body}
     </section>
   )

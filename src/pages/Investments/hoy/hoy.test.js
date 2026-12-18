@@ -228,8 +228,9 @@ describe('<Hoy>', () => {
   })
   it('sin posiciones: estado vacío con los 3 caminos, sin cinta ni gráfico', () => {
     const out = text(render(sampleData({ holdings: [], quotes: {}, ops: [] })))
-    expect(out).toContain('Empieza con tu portafolio')
-    for (const k of ['Agregar mi primera posición', 'Importar archivo', 'Ver un ejemplo']) expect(out).toContain(k)
+    // Fase 1.5: para qué sirve, primera compra, ejemplo y "Todavía no invierto" (importar, como enlace).
+    expect(out).toContain('Tus inversiones, en palabras simples')
+    for (const k of ['Registrar mi primera compra', 'Ver un ejemplo', 'Todavía no invierto', 'Importar archivo']) expect(out).toContain(k)
     expect(out).not.toContain('Valor en el tiempo')
     expect(out).not.toContain('Dow 30')
   })

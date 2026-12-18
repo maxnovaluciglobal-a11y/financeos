@@ -1935,6 +1935,7 @@ export const pt = {
     'billing.renewal.noTrial': "Os planos pagos são renovados automaticamente e cobrados a cada período até você cancelar on-line em Mais › Gerenciar assinatura.",
     'billing.cancelLink': "Como cancelar",
     'home.kpi.left': "Disponível do mês",
+    'home.kpi.how': "Como é calculado",
     'home.detail.title': "Detalhes do mês",
     'home.detail.open': "Ver detalhes do mês",
     'home.detail.panorama': "Ver tudo no Panorama",

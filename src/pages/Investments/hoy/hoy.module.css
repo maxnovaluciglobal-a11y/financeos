@@ -456,3 +456,5 @@
 .gainRow dt { margin: 0; }
 .gainRow dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
 .gainTotal { border-top: 1px solid var(--brd); padding-top: 4px; font-weight: 600; }
+/* Estado vacío (StartEmpty): el enlace de importar puede ocupar dos líneas a 375 px. */
+.empty > .link { align-self: flex-start; white-space: normal; text-align: left; gap: 6px; }

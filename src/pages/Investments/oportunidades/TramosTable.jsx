@@ -29,6 +29,7 @@ import { rsiZone } from '../../../utils/investIndicators.js'
 import { moneyLocale } from '../../../utils/index.js'
 import { SMAS } from './signals.js'
 import { DEFAULT_LADDER } from './capital.js'
+import Term from '../glossary/Term.jsx'
 import s from './oportunidades.module.css'
 
 const cents = (v) => Math.round(Number(v) * 100)
@@ -248,7 +249,7 @@ export default function TramosTable({ plan, mine, watch, readings, t, fmt, lad =
           <tr>
             <th scope="col" className={s.ttAsset}>{t('opp.tbl.colAsset')}</th>
             {SMAS.map(n => (
-              <th key={n} scope="col"><span aria-hidden="true">{t('opp.tbl.colN', { n })}</span><span className="sr-only">{t('opp.tbl.col', { n })}</span></th>
+              <th key={n} scope="col"><Term id="ma" label={t('opp.tbl.col', { n })}>{t('opp.tbl.colN', { n })}</Term></th>
             ))}
             {hasAmount && <th scope="col" className={s.ttToday}><span aria-hidden="true">{t('opp.tbl.colToday')}</span><span className="sr-only">{t('opp.tbl.colTodayFull')}</span></th>}
           </tr>

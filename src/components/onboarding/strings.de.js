@@ -1,0 +1,18 @@
+export default {
+  'onb3.income.title': "Wie viel kommt im Monat herein?",
+  'onb3.income.sub': "Ein ungefährer Betrag genügt. Er wird als Einkommen dieses Monats erfasst und lässt sich jederzeit ändern.",
+  'onb3.income.label': "Monatliches Einkommen",
+  'onb3.income.preview': "{amount} im Monat",
+  'onb3.income.cta': "Weiter",
+  'onb3.income.variable': "Weiß nicht oder schwankt",
+  'onb3.income.need': "Geben Sie einen Betrag ein oder wählen Sie „Weiß nicht oder schwankt“.",
+  'onb3.income.record': "Einkommen des Monats",
+  'onb3.expense.title': "Erste Ausgabe erfassen",
+  'onb3.expense.sub': "Betrag und Kategorie. Damit sehen Sie schon, was Ihnen diesen Monat zur Verfügung steht.",
+  'onb3.close.saved': "Erste Ausgabe gespeichert.",
+  'onb3.close.title': "Diesen Monat verfügbar",
+  'onb3.close.sub': "Was hereinkommt, minus was Sie schon ausgegeben haben. Ändert sich mit jedem Eintrag.",
+  'onb3.close.noIncome': "Sie haben noch kein Einkommen erfasst: Sobald Sie es tun, sehen Sie, was Ihnen bleibt.",
+  'onb3.close.ready': "Alles bereit",
+  'onb3.close.next': "Auf der Übersicht geht es mit „Plan vervollständigen“ weiter: feste Zahlungen, Budget, Ziel, Zeitraum und Benachrichtigungen.",
+}

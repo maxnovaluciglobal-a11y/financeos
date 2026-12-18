@@ -1,28 +1,27 @@
 // src/components/Onboarding.jsx
-// Onboarding de 3 pasos (T07, oct-2026; antes eran 9):
-//   0 · ¿Dónde llevas tus finanzas?  país (+ moneda e idioma plegados) y una pregunta
-//   1 · Registra tu primer movimiento (QuickAddForm embebido, o importar / saltar)
-//   2 · Tu IQ Score con lo que haya, y el factor más bajo como siguiente paso
-// Lo que se dejó de preguntar usa defaults: uso 'personal', meta de ahorro de
-// config/DB (25 %). La plantilla sale de UNA pregunta del paso 0, "¿Trabajas
-// por tu cuenta?" (09-oct-2026; antes dependía del país): No/sin responder →
-// 'personal', Sí → 'freelancer' sumada a la personal (data/templates.js). Goals y Budgets
-// deberían pedir lo suyo la primera vez que se entra (pendiente aparte).
-// Primer uso más corto (C-22/C-06/C-23/C-24, 17-dic-2026): el paso 0 pide solo
-// el país y «¿Trabajas por tu cuenta?». Moneda e idioma ya vienen sugeridos y se
-// cambian en «Cambiar moneda o idioma» (plegado; idiomas con su nombre propio).
-// Propiedades salió del onboarding (es de Pro): se enciende en Ajustes › Funciones.
-// Sin región en el navegador no se preselecciona ningún país (antes, Chile).
-// Paso 3 (18-dic-2026, decisiones de Walter):
-//  - C-26: hasta tener 1 ingreso y 3 gastos, el IQ Score no muestra número ni
-//    estado: «Tu IQ Score aparece con más datos» y qué falta (utils/iqReady.js).
-//  - C-09: la oferta de la prueba de Pro es el cierre del paso: «Ir al inicio» e
-//    «Ir al inicio con 30 días de Pro» (solo web, con la prueba sin tarjeta y la
-//    cuenta todavía elegible; mismo start_pro_trial de siempre). El día del
-//    onboarding ya no sale la hoja aparte de ProTrialNotices: terminar el
-//    onboarding la da por vista (la prueba sigue en Ajustes y en cada ProGate).
-// Las claves i18n del flujo viejo de 9 pasos se borraron el 08-oct-2026 (chore
-// de fase 3) tras comprobar con grep que nada las leía.
+// Primer valor en menos de un minuto (1.3 del benchmark de mercado, Finanzas
+// P10, 18-dic-2026): a lo sumo 3 preguntas antes de ver el número propio.
+//   0 · ¿Dónde llevas tus finanzas?  país (+ moneda e idioma plegados)
+//   1 · ¿Cuánto entra al mes?  un número, opcional («No sé o es variable»).
+//       Se anota como un ingreso de este mes (editable en Movimientos) y queda
+//       en settings.estimatedMonthlyIncome (Ingresos, asistente de Presupuestos)
+//   2 · Anota tu primer gasto  (QuickAddForm embebido: monto + categoría en una
+//       pantalla; o importar un archivo, o saltar)
+// Después, el Inicio con el disponible propio. Lo que el onboarding preguntaba
+// antes sigue a mano: la plantilla «¿Trabajas por tu cuenta?» está en Ajustes ›
+// Plantillas (la cuenta queda con la de siempre: personal, o la de independiente
+// si ya la tenía); el IQ Score del viejo paso 3 está en Más › Panorama, con la
+// misma regla de 1 ingreso y 3 gastos (utils/iqReady.js); pagos fijos,
+// presupuesto, meta, período y avisos pasan a «Completa tu plan» en el Inicio
+// (components/plan/).
+// Historia: 9 pasos → 3 (T07, oct-2026) → país + «¿Trabajas por tu cuenta?»
+// (C-22/C-06/C-23/C-24, 17-dic-2026) → este flujo.
+// C-09 (18-dic-2026): la oferta de la prueba de Pro es el cierre del onboarding:
+// «Ir al inicio» e «Ir al inicio con 30 días de Pro» (solo web, con la prueba sin
+// tarjeta y la cuenta elegible; mismo start_pro_trial). Esa pantalla de cierre
+// muestra el disponible del mes; donde la prueba no aplica, guardar el primer
+// gasto lleva directo al Inicio. Terminar el onboarding da por vista la hoja
+// aparte de ProTrialNotices (una hoja automática por sesión, core/autoSheet.js).
 
 import { useState, useMemo, useRef, useEffect, Suspense } from 'react'
 import { Smartphone, FileUp } from 'lucide-react'
@@ -35,25 +34,23 @@ import { COUNTRIES, PRIMARY_COUNTRIES, countryKey, suggestedCurrency } from '../
 import { readSignupHint } from '../utils/signupHint.js'
 import { languageForCountry, initialOnboardingCountry } from '../i18n/region.js'
 import config from '../config.js'
-import { buildSeed, currentMonth, fmtMoneyFor, currencyDecimals, fmtDecimal } from '../utils/index.js'
-import { calcFinancialScore, weakestFactor, nextStepMessage } from '../utils/financialScore.js'
-import { ScoreState } from './ScoreState.jsx'
-import { isSyncEnabled, syncAvailable, syncMeta, lastSyncTime } from '../core/sync.js'
+import { buildSeed, currentMonth, fmtMoneyFor, currencyDecimals, currencySymbol, localDateStr } from '../utils/index.js'
+import { monthLeft } from '../utils/monthLeft.js'
 import { dbAdd } from '../core/db/index.js'
 import { Wordmark } from './Logo.jsx'
-import CountUp from './CountUp.jsx'
+import Money from './Money.jsx'
 import { markNotesSeen } from '../data/releaseNotes.js'
 import { logRejection } from '../utils/errorLog.js'
 import QuickAddForm from './QuickAddForm.jsx'
 import { newAccountModules } from '../utils/modules.js'
 import SheetSelect from './ui/SheetSelect.jsx'
-import { NEXT_PAGE, PAGE_LABEL } from './onboardingNext.js'
 import { tagSample } from '../utils/sampleData.js'
-import { iqReady, iqNextStep } from '../utils/iqReady.js'
 import { fetchTrialEligibility, markTrialNoticeSeen } from '../core/proTrial.js'
 import { canShowWebCheckout, canShowProMarketing } from '../native/storePolicy.js'
 import TrialStartButton from './ui/TrialStartButton.jsx'
 import { useTrialUiT } from './proTrial/uiDict.js'
+import { OnboardingStringsGate } from './onboarding/strings.js'
+import { parseIncomeAmount } from './onboarding/incomeAmount.js'
 
 const TOTAL = 3
 // Autónimos: el nombre de cada idioma en su propio idioma, igual en las 4 interfaces.
@@ -67,12 +64,12 @@ const LANGUAGES = [
 // ── Progreso en localStorage ────────────────────────────────────────────────
 // Mismo prefijo `fos_` y misma clave que antes. La app es single-user por
 // dispositivo (una licencia, una IndexedDB): si algún día hay multi-perfil,
-// esta clave tiene que incluir ese id. `v: 2` marca el flujo de 3 pasos: un
-// progreso del flujo viejo (sin v) o con un paso > 2 vuelve al paso 0,
-// conservando país y moneda. `firstTxSaved` evita que al retomar en el paso
-// del primer movimiento se pueda guardar uno duplicado.
+// esta clave tiene que incluir ese id. `v: 3` marca este flujo (país → ingreso
+// → primer gasto): un progreso de un flujo anterior vuelve al paso 0,
+// conservando país y moneda. `incomeId` evita anotar el ingreso dos veces si se
+// vuelve atrás o se retoma; `firstTxSaved` evita un primer gasto duplicado.
 const ONBOARDING_LS_KEY = 'fos_onboarding_progress'
-const PROGRESS_VERSION = 2
+const PROGRESS_VERSION = 3
 
 function loadOnboardingProgress() {
   try {
@@ -82,21 +79,21 @@ function loadOnboardingProgress() {
     if (raw.answers?.country) answers.country = raw.answers.country
     if (raw.answers?.currency) answers.currency = raw.answers.currency
     if (typeof raw.answers?.selfEmployed === 'boolean') answers.selfEmployed = raw.answers.selfEmployed
-    if (raw.v !== PROGRESS_VERSION || raw.step > TOTAL - 1 || raw.step < 0) return { step: 0, answers, firstTxSaved: false }
-    return { step: raw.step, answers, firstTxSaved: !!raw.firstTxSaved }
+    if (raw.v !== PROGRESS_VERSION || raw.step > TOTAL - 1 || raw.step < 0) return { step: 0, answers, firstTxSaved: false, incomeId: null }
+    return { step: raw.step, answers, firstTxSaved: !!raw.firstTxSaved, incomeId: typeof raw.incomeId === 'string' ? raw.incomeId : null }
   } catch { /* progreso guardado ilegible o sin almacenamiento: se empieza de cero */ }
   return null
 }
-function saveOnboardingProgress(step, answers, firstTxSaved) {
-  try { localStorage.setItem(ONBOARDING_LS_KEY, JSON.stringify({ v: PROGRESS_VERSION, step, answers, firstTxSaved })) } catch { /* almacenamiento o API del navegador no disponible: se sigue sin ello */ }
+function saveOnboardingProgress(step, answers, firstTxSaved, incomeId) {
+  try { localStorage.setItem(ONBOARDING_LS_KEY, JSON.stringify({ v: PROGRESS_VERSION, step, answers, firstTxSaved, incomeId })) } catch { /* almacenamiento o API del navegador no disponible: se sigue sin ello */ }
 }
 // C-09 (17-dic-2026): el día del onboarding el Inicio no pregunta «¿Primera vez
 // en Inicio?»: el onboarding ya orientó. El recorrido sigue en Más › «Ver el
 // recorrido del Inicio» y en el Centro de ayuda.
 function markHomeTourSeen() {
   import('./help/helpCore.js').then(({ markSeen }) => markSeen('dashboard')).catch(logRejection('Onboarding:homeTour'))
-  // C-09 (18-dic-2026): la oferta de la prueba ya fue el cierre del paso 3; la hoja
-  // aparte de después del onboarding no sale ese día.
+  // C-09 (18-dic-2026): la oferta de la prueba ya fue el cierre del onboarding; la
+  // hoja aparte de después del onboarding no sale ese día.
   markTrialNoticeSeen('offer')
 }
 function clearOnboardingProgress() {
@@ -112,6 +109,7 @@ function previewAmount(currency, lang) {
 function currencyName(code, lang) {
   try { return new Intl.DisplayNames([lang], { type: 'currency' }).of(code) } catch { return '' }
 }
+const signedMoney = (n, currency, lang) => (n < 0 ? '−' : '') + fmtMoneyFor(Math.abs(n), currency, lang)
 
 function ProgressBar({ step, t }) {
   return (
@@ -167,13 +165,21 @@ const h1s = { fontSize: 'var(--t-title-2)', fontWeight: 700, color: 'var(--tx)',
 const subs = { fontSize: 'var(--t-body)', color: 'var(--tm)', fontFamily: 'var(--sans)', lineHeight: 1.5, margin: '0 0 20px' }
 const fieldLabel = { display: 'block', fontSize: 'var(--t-footnote)', fontWeight: 600, color: 'var(--th)', fontFamily: 'var(--sans)', marginBottom: 8, letterSpacing: '.02em' }
 
-export default function Onboarding({ onComplete }) {
-  const { settings, updateSettings, incomes, expenses, debts, goals, rehydrate } = useApp()
+// Los textos nuevos del flujo viven en una sección diferida (onboarding/strings.js).
+export default function Onboarding(props) {
+  return <OnboardingStringsGate><OnboardingFlow {...props} /></OnboardingStringsGate>
+}
+
+function OnboardingFlow({ onComplete }) {
+  const { settings, updateSettings, incomes, expenses, debts, goals, rehydrate, addIncome, updateIncome } = useApp()
   const { t, lang } = useT()
   const { t: tt } = useTrialUiT()
   const saved = useMemo(() => loadOnboardingProgress(), [])
   const [step, setStep] = useState(() => saved?.step ?? 0)
   const [firstTxSaved, setFirstTxSaved] = useState(() => !!saved?.firstTxSaved)
+  const [incomeId, setIncomeId] = useState(() => saved?.incomeId || null)
+  // Cierre con la oferta de la prueba (solo donde aplica): después de guardar o saltar el gasto.
+  const [closing, setClosing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [answers, setAnswers] = useState(() => {
     const hasData = [incomes, expenses, debts, goals].some(a => Array.isArray(a) && a.length > 0)
@@ -181,9 +187,13 @@ export default function Onboarding({ onComplete }) {
     return {
       country,
       currency: saved?.answers?.currency || (country ? (country === settings.country && settings.currency) || suggestedCurrency(country) : settings.currency),
+      // Ya no se pregunta (Ajustes › Plantillas): se conserva la plantilla que tenía la cuenta.
       selfEmployed: saved?.answers?.selfEmployed ?? (settings.activeTemplateId === 'freelancer'),
     }
   })
+  const savedIncome = incomeId ? (incomes || []).find(r => r?.id === incomeId) : null
+  const [incomeText, setIncomeText] = useState(() => (Number(settings.estimatedMonthlyIncome) > 0 ? String(settings.estimatedMonthlyIncome) : ''))
+  const [incomeNeed, setIncomeNeed] = useState(false)
   const [allCountries, setAllCountries] = useState(() => !!answers.country && !PRIMARY_COUNTRIES.includes(answers.country))
   // Moneda e idioma plegados: ya vienen sugeridos por el país y el sistema.
   const [showFormat, setShowFormat] = useState(false)
@@ -192,17 +202,18 @@ export default function Onboarding({ onComplete }) {
   const trialAllowed = config.pricing.noCardTrial === true && canShowWebCheckout() && canShowProMarketing()
   const [trialEligible, setTrialEligible] = useState(false)
   useEffect(() => {
-    if (step !== 2 || !trialAllowed) return undefined
+    if (step < 1 || !trialAllowed) return undefined
     let alive = true
     fetchTrialEligibility().then(ok => { if (alive) setTrialEligible(ok) }).catch(logRejection('Onboarding:trial'))
     return () => { alive = false }
   }, [step, trialAllowed])
+  const showTrial = trialAllowed && trialEligible
 
   // Persiste paso + respuestas para retomar si se cierra la app a mitad del flujo
-  useEffect(() => { saveOnboardingProgress(step, answers, firstTxSaved) }, [step, answers, firstTxSaved])
-  // R4-1: en el paso 1 el botón atrás de Android hace lo mismo que «Volver»
-  // (paso 0) en vez de mandar la app al fondo. En los pasos 0 y 2 no hay a dónde volver.
-  useBackDismiss(step === 1, () => setStep(0))
+  useEffect(() => { saveOnboardingProgress(step, answers, firstTxSaved, incomeId) }, [step, answers, firstTxSaved, incomeId])
+  // R4-1: el botón atrás de Android hace lo mismo que «Volver» (un paso atrás)
+  // en vez de mandar la app al fondo. En el paso 0 y en el cierre no hay a dónde volver.
+  useBackDismiss(step > 0 && !closing, () => setStep(s => Math.max(0, s - 1)))
   // Cuenta nueva: las "Novedades" de versiones anteriores no le corresponden.
   useEffect(() => {
     markNotesSeen()
@@ -222,7 +233,7 @@ export default function Onboarding({ onComplete }) {
     if (wrapRef.current) wrapRef.current.scrollTop = 0
     const id = setTimeout(() => headingRef.current?.focus({ preventScroll: true }), 50)
     return () => clearTimeout(id)
-  }, [step])
+  }, [step, closing])
 
   // Elegir país sugiere su idioma (US → en, DE → de, PT → pt, el resto → es)
   // mientras el usuario no haya tocado el selector de idioma: una elección
@@ -235,9 +246,9 @@ export default function Onboarding({ onComplete }) {
     }
   }
 
-  // Escribe la configuración que antes salía de los 9 pasos. Va ANTES del paso
-  // del primer movimiento: QuickAddForm necesita la moneda (decimales, formato)
-  // y las categorías de la plantilla, y el IQ Score el activeMonth.
+  // Escribe la configuración base. Va ANTES del ingreso y del primer gasto: el
+  // monto y QuickAddForm necesitan la moneda (decimales, formato) y las
+  // categorías de la plantilla, y el disponible el activeMonth.
   // Módulos (poda P3, utils/modules.js): una cuenta NUEVA (sin datos y sin
   // `modules`) arranca con todo apagado (Propiedades, Modo Profesional e
   // Inversiones se encienden en Ajustes › Funciones). Quien rehace el
@@ -270,6 +281,30 @@ export default function Onboarding({ onComplete }) {
     try { await applySetup(); setStep(1) } finally { setBusy(false) }
   }
 
+  // ── Paso 1: el ingreso del mes ────────────────────────────────────────────
+  const currency = settings.currency || answers.currency
+  const decimals = currencyDecimals(currency)
+  const incomeValue = parseIncomeAmount(incomeText, decimals)
+
+  async function saveIncome() {
+    if (!(incomeValue > 0)) { setIncomeNeed(true); return }
+    setBusy(true)
+    try {
+      const record = {
+        description: t('onb3.income.record'), source: t('onb3.income.record'),
+        amount: incomeValue, date: localDateStr(), category: 'Otro',
+      }
+      // Volver atrás y cambiar el número corrige el mismo ingreso, no suma otro.
+      if (savedIncome && updateIncome) await updateIncome({ ...savedIncome, amount: incomeValue })
+      else {
+        const item = await addIncome?.(record)
+        if (item?.id) setIncomeId(item.id)
+      }
+      await updateSettings({ ...settings, estimatedMonthlyIncome: incomeValue })
+      setStep(2)
+    } catch (e) { logRejection('Onboarding:income')(e) } finally { setBusy(false) }
+  }
+
   // Termina el onboarding. goTo: página a abrir al entrar (ej. 'import').
   async function finish(goTo = null, { setup = false } = {}) {
     setBusy(true)
@@ -280,6 +315,13 @@ export default function Onboarding({ onComplete }) {
       clearOnboardingProgress()
       onComplete(goTo)
     } finally { setBusy(false) }
+  }
+
+  // Después del primer gasto (o de saltarlo): con la prueba ofrecible, el cierre;
+  // si no, directo al Inicio con el disponible propio.
+  function afterExpense() {
+    if (showTrial) setClosing(true)
+    else finish('dashboard')
   }
 
   async function loadDemoData() {
@@ -305,51 +347,24 @@ export default function Onboarding({ onComplete }) {
     finally { setBusy(false) }
   }
 
-  // ── IQ Score del paso 3 (mismo cálculo que el Dashboard) ──────────────────
-  const activeMonth = settings.activeMonth || currentMonth()
-  const score = useMemo(() => {
-    if (step !== 2) return null
-    const inc = (incomes || []).filter(r => !r?.inv)
-    const exp = (expenses || []).filter(r => !r?.inv)
-    const monthInc = inc.filter(r => r?.date?.startsWith(activeMonth))
-    const monthExp = exp.filter(r => r?.date?.startsWith(activeMonth))
-    if (monthInc.length === 0 && monthExp.length === 0) return null
-    const totalInc = monthInc.reduce((s, r) => s + (Number(r.amount) || 0), 0)
-    const totalExp = monthExp.reduce((s, r) => s + (Number(r.amount) || 0), 0)
-    const meta = syncMeta()
-    return calcFinancialScore({
-      savingRate: totalInc > 0 ? (totalInc - totalExp) / totalInc : 0,
-      expenses: exp, incomes: inc, debts: debts || [], goals: goals || [], activeMonth,
-      syncEnabled: isSyncEnabled() && syncAvailable(),
-      lastSyncAt: lastSyncTime(meta),
-      settings,
-    }, t)
-    // t cambia en cada render; el idioma es lo que importa
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, incomes, expenses, debts, goals, activeMonth, lang, settings])
-  // C-26: sin 1 ingreso y 3 gastos, sin número ni estado.
-  const ready = iqReady({ incomes, expenses })
-  const shownScore = ready ? score : null
-  const weakest = shownScore ? weakestFactor(shownScore.breakdown) : null
-
   const currentLang = settings.language || 'es'
   const langName = (LANGUAGES.find(l => l.code === currentLang) || LANGUAGES[0]).name
   const visibleCountries = allCountries
     ? COUNTRIES
     : COUNTRIES.filter(c => PRIMARY_COUNTRIES.includes(c.code))
 
-  // ── Encabezado común: marca + progreso + (en el paso 1) saltar ─────────────
+  // ── Encabezado común: marca + progreso + (en el paso 0) saltar ─────────────
   const header = (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20, minHeight: 44 }}>
       <Wordmark size={14} />
-      <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}><ProgressBar step={step} t={t} /></div>
+      <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}><ProgressBar step={closing ? TOTAL - 1 : step} t={t} /></div>
       {step === 0
         ? <button type="button" className="fos-link" style={{ fontSize: 'var(--t-subhead)' }} onClick={() => finish('dashboard', { setup: true })} disabled={busy}>{t('onboarding.v2.skip')}</button>
         : <span style={{ width: 44 }} aria-hidden="true" />}
     </div>
   )
 
-  // ── Paso 1 · ¿Dónde llevas tus finanzas? ───────────────────────────────────
+  // ── Paso 0 · ¿Dónde llevas tus finanzas? ───────────────────────────────────
   if (step === 0) return (
     <div style={wrap} ref={wrapRef}><div style={box}>
       {header}
@@ -422,21 +437,6 @@ export default function Onboarding({ onComplete }) {
         </div>
       )}
 
-      {/* Plantilla por persona (09-oct-2026): una sola pregunta, "No" por defecto */}
-      <span style={fieldLabel} id="onb-self">{t('onboarding.v2.selfEmployed')}</span>
-      <div role="group" aria-labelledby="onb-self" aria-describedby="onb-self-hint" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 6, marginBottom: 6 }}>
-        {[false, true].map(v => (
-          <button key={String(v)} type="button" className="fos-chip fos-chip--tall"
-            aria-pressed={!!answers.selfEmployed === v}
-            onClick={() => setAnswers(a => ({ ...a, selfEmployed: v }))}>
-            {t(v ? 'onboarding.v2.selfEmployed.yes' : 'onboarding.v2.selfEmployed.no')}
-          </button>
-        ))}
-      </div>
-      <p id="onb-self-hint" style={{ fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', lineHeight: 1.5, margin: '0 0 16px' }}>
-        {t('onboarding.v2.selfEmployed.hint')}
-      </p>
-
       <p style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 'var(--t-subhead)', color: 'var(--tm)', fontFamily: 'var(--sans)', lineHeight: 1.5, margin: '0 0 18px' }}>
         <Smartphone size={16} strokeWidth={1.7} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2, color: 'var(--th)' }} />
         {t('onboarding.v2.step1.privacy')}
@@ -459,112 +459,65 @@ export default function Onboarding({ onComplete }) {
     </div></div>
   )
 
-  // ── Paso 2 · Registra tu primer movimiento ─────────────────────────────────
-  if (step === 1) return (
-    <div style={wrap} ref={wrapRef}><div style={box}>
-      {header}
-      <h1 ref={headingRef} tabIndex={-1} style={h1s}>{t('onboarding.v2.step2.title')}</h1>
-      <p style={subs}>{t('onboarding.v2.step2.sub')}</p>
-
-      {firstTxSaved ? (
-        <div role="status" style={{ padding: '14px', borderRadius: 'var(--rl)', background: 'var(--pos-bg)', color: 'var(--pos)', fontSize: 'var(--t-headline)', fontWeight: 600, fontFamily: 'var(--sans)', marginBottom: 16 }}>
-          ✓ {t('onboarding.v2.step2.done')}
-        </div>
-      ) : (
-        <div style={{ marginBottom: 16 }}>
-          <Suspense fallback={<div style={{ minHeight: 420 }} aria-busy="true" />}><QuickAddForm onSaved={() => { setFirstTxSaved(true); setStep(2) }} /></Suspense>
-        </div>
-      )}
-
-      {firstTxSaved ? (
-        <button type="button" className="fos-btn-primary" onClick={() => setStep(2)}>{t('onboarding.v2.step2.continue')}</button>
-      ) : (
-        <OptionCard
-          icon={<FileUp size={18} strokeWidth={1.7} />}
-          label={t('onboarding.v2.step2.import')}
-          desc={t('onboarding.v2.step2.importDesc')}
-          onClick={() => finish('import')}
-          disabled={busy}
-        />
-      )}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
-        <button type="button" className="fos-link" onClick={() => setStep(0)}>{t('nav.back')}</button>
-        {!firstTxSaved && (
-          <button type="button" className="fos-link" onClick={() => setStep(2)}>{t('onboarding.v2.step2.skip')}</button>
-        )}
-      </div>
-    </div></div>
-  )
-
-  // ── Paso 3 · Tu IQ Score ───────────────────────────────────────────────────
-  const nextPage = weakest ? NEXT_PAGE[weakest.key] : null
-  const nextMsg = weakest ? nextStepMessage(weakest, (n) => fmtDecimal(n, 1)) : null
-  const pendingStep = shownScore ? null : iqNextStep({ incomes, expenses })
-  const showTrial = trialAllowed && trialEligible
-  return (
-    <div style={wrap} ref={wrapRef}><div style={box}>
-      {header}
-      <h1 ref={headingRef} tabIndex={-1} style={h1s}>{t('onboarding.v2.step3.title')}</h1>
-      {shownScore ? (
-        <>
-          <p style={subs}>{t('onboarding.v2.step3.sub')}</p>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 16 }}>
-            <span className="num-hero" style={{ fontSize: 'var(--fs-hero)', color: score.color, lineHeight: 1 }}>
-              <CountUp value={score.score} format={(v) => Math.round(v)} duration={900} overshoot />
-            </span>
-            <span style={{ fontFamily: 'var(--sans)', fontSize: 'var(--t-subhead)', color: 'var(--th)' }}>/ 100</span>
-            <ScoreState level={score.level} label={score.label} size={16} style={{ fontSize: 'var(--t-body)', fontFamily: 'var(--sans)', marginLeft: 'auto', alignSelf: 'center' }} />
+  // ── Paso 1 · ¿Cuánto entra al mes? ─────────────────────────────────────────
+  if (step === 1) {
+    const sym = currencySymbol(currency, currentLang)
+    return (
+      <div style={wrap} ref={wrapRef}><div style={box}>
+        {header}
+        <h1 ref={headingRef} tabIndex={-1} style={h1s}>{t('onb3.income.title')}</h1>
+        <p style={subs}>{t('onb3.income.sub')}</p>
+        <form onSubmit={(e) => { e.preventDefault(); saveIncome() }}>
+          <label style={fieldLabel} htmlFor="onb-income">{t('onb3.income.label')}</label>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 14px', minHeight: 56, borderRadius: 'var(--rl)', background: 'var(--box-bg)', border: '1px solid var(--brd2)', marginBottom: 6 }}>
+            <span aria-hidden="true" className="num" style={{ fontSize: 'var(--t-title-2)', color: 'var(--th)' }}>{sym}</span>
+            <input id="onb-income" className="num" inputMode={decimals > 0 ? 'decimal' : 'numeric'} autoComplete="off" enterKeyHint="next"
+              value={incomeText} onChange={e => { setIncomeText(e.target.value); setIncomeNeed(false) }}
+              aria-describedby="onb-income-preview onb-income-need"
+              style={{ flex: 1, minWidth: 0, border: 0, background: 'transparent', color: 'var(--tx)', fontSize: 'var(--t-title-2)', outline: 'none', padding: '10px 0' }} />
           </div>
+          <p id="onb-income-preview" aria-live="polite" style={{ minHeight: 22, fontSize: 'var(--t-subhead)', color: 'var(--th)', fontFamily: 'var(--sans)', margin: '0 0 14px' }}>
+            {incomeValue > 0 ? <Money>{t('onb3.income.preview', { amount: fmtMoneyFor(incomeValue, currency, currentLang) })}</Money> : null}
+          </p>
+          <p id="onb-income-need" role="status" style={{ fontSize: 'var(--t-subhead)', color: 'var(--tm)', fontFamily: 'var(--sans)', margin: incomeNeed ? '0 0 8px' : 0 }}>
+            {incomeNeed ? t('onb3.income.need') : null}
+          </p>
+          <button type="submit" className="fos-btn-primary" disabled={busy}>{t('onb3.income.cta')}</button>
+        </form>
+        <button type="button" className="fos-btn-secondary" style={{ marginTop: 8, width: '100%' }} onClick={() => setStep(2)} disabled={busy}>
+          {t('onb3.income.variable')}
+        </button>
+        <div style={{ display: 'flex', justifyContent: 'flex-start', marginTop: 8 }}>
+          <button type="button" className="fos-link" onClick={() => setStep(0)}>{t('nav.back')}</button>
+        </div>
+      </div></div>
+    )
+  }
 
-          <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 18px', display: 'grid', gap: 10 }}>
-            {score.breakdown.map(b => {
-              const isWeak = weakest && b.key === weakest.key
-              return (
-                <li key={b.key}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 4 }}>
-                    <span style={{ fontSize: 'var(--t-subhead)', fontFamily: 'var(--sans)', color: isWeak ? 'var(--tx)' : 'var(--tm)', fontWeight: isWeak ? 600 : 400 }}>{b.label}</span>
-                    <span className="num" style={{ fontSize: 'var(--t-subhead)', color: 'var(--th)' }}>{b.pts}/{b.max}</span>
-                  </div>
-                  <div aria-hidden="true" style={{ height: 4, borderRadius: 2, background: 'var(--sur3)', overflow: 'hidden' }}>
-                    <div style={{ height: '100%', width: `${(b.pts / b.max) * 100}%`, background: isWeak ? 'var(--color-warn)' : 'var(--tm)', borderRadius: 2 }} />
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-
-          {weakest && (
-            <div style={{ padding: '12px 14px', borderRadius: 'var(--rl)', border: 0, background: 'var(--fill)', marginBottom: 18 }}>
-              <div style={{ fontSize: 'var(--t-footnote)', fontWeight: 600, color: 'var(--th)', fontFamily: 'var(--sans)', marginBottom: 4 }}>{t('onboarding.v2.step3.next')}</div>
-              <p style={{ fontSize: 'var(--t-body)', color: 'var(--tx)', fontFamily: 'var(--sans)', lineHeight: 1.5, margin: 0 }}>{t(nextMsg.key, nextMsg.vars)}</p>
-              {nextPage && (
-                <button type="button" className="fos-link" style={{ marginLeft: -4 }} onClick={() => finish(nextPage)} disabled={busy}>
-                  {t('onboarding.v2.step3.goTo', { page: t(PAGE_LABEL[nextPage]) })} <span aria-hidden="true">→</span>
-                </button>
-              )}
+  // ── Cierre con la oferta de la prueba (C-09) y el disponible del mes ───────
+  if (closing) {
+    const activeMonth = settings.activeMonth || currentMonth()
+    const m = monthLeft({ incomes: incomes || [], expenses: expenses || [], month: activeMonth })
+    const hasMoves = m.incCount > 0 || m.expCount > 0
+    return (
+      <div style={wrap} ref={wrapRef}><div style={box}>
+        {header}
+        {firstTxSaved && (
+          <div role="status" style={{ padding: '10px 14px', borderRadius: 'var(--rl)', background: 'var(--pos-bg)', color: 'var(--pos)', fontSize: 'var(--t-subhead)', fontWeight: 600, fontFamily: 'var(--sans)', marginBottom: 14 }}>
+            ✓ {t('onb3.close.saved')}
+          </div>
+        )}
+        <h1 ref={headingRef} tabIndex={-1} style={h1s}>{hasMoves ? t('onb3.close.title') : t('onb3.close.ready')}</h1>
+        {hasMoves && (
+          <>
+            <div className="num-hero" style={{ fontSize: 'var(--fs-hero)', lineHeight: 1.05, color: m.left < 0 ? 'var(--neg)' : 'var(--tx)', margin: '4px 0 8px' }}>
+              <Money>{signedMoney(m.left, currency, currentLang)}</Money>
             </div>
-          )}
-        </>
-      ) : (
-        <>
-          {/* C-26: sin cifra ni estado hasta tener 1 ingreso y 3 gastos. */}
-          <p style={{ ...subs, margin: '0 0 6px', color: 'var(--tx)', fontWeight: 600 }}>{t('iq.pending.title')}</p>
-          <p style={{ ...subs, marginBottom: 16 }}>{t('iq.pending.rule')}</p>
-          {pendingStep && (
-            <div style={{ padding: '12px 14px', borderRadius: 'var(--rl)', border: 0, background: 'var(--fill)', marginBottom: 18 }}>
-              <div style={{ fontSize: 'var(--t-footnote)', fontWeight: 600, color: 'var(--th)', fontFamily: 'var(--sans)', marginBottom: 4 }}>{t('onboarding.v2.step3.next')}</div>
-              <p style={{ fontSize: 'var(--t-body)', color: 'var(--tx)', fontFamily: 'var(--sans)', lineHeight: 1.5, margin: 0 }}>{t(pendingStep.key, pendingStep.vars)}</p>
-              <button type="button" className="fos-link" style={{ marginLeft: -4 }} onClick={() => { setFirstTxSaved(false); setStep(1) }} disabled={busy}>
-                {t('onboarding.v2.step3.addMore')} <span aria-hidden="true">→</span>
-              </button>
-            </div>
-          )}
-        </>
-      )}
-
-      {/* C-09: la oferta de la prueba es el cierre del onboarding, con las dos
-          salidas al mismo peso (como la hoja que reemplaza, decisión del 26-nov). */}
-      {showTrial ? (
+            <p style={{ ...subs, marginBottom: 10 }}>{m.incCount > 0 ? t('onb3.close.sub') : t('onb3.close.noIncome')}</p>
+          </>
+        )}
+        <p style={{ ...subs, fontSize: 'var(--t-subhead)', marginBottom: 18 }}>{t('onb3.close.next')}</p>
+        {/* Las dos salidas al mismo peso (como la hoja que reemplaza, decisión del 26-nov). */}
         <div style={{ display: 'grid', gap: 8 }}>
           <button type="button" className="fos-btn-secondary" onClick={() => finish('dashboard')} disabled={busy}>
             {t('onboarding.v2.step3.cta')}
@@ -575,11 +528,46 @@ export default function Onboarding({ onComplete }) {
             {tt('proTrial.note')}
           </p>
         </div>
+      </div></div>
+    )
+  }
+
+  // ── Paso 2 · Anota tu primer gasto ─────────────────────────────────────────
+  return (
+    <div style={wrap} ref={wrapRef}><div style={box}>
+      {header}
+      <h1 ref={headingRef} tabIndex={-1} style={h1s}>{t('onb3.expense.title')}</h1>
+      <p style={subs}>{t('onb3.expense.sub')}</p>
+
+      {firstTxSaved ? (
+        <div role="status" style={{ padding: '14px', borderRadius: 'var(--rl)', background: 'var(--pos-bg)', color: 'var(--pos)', fontSize: 'var(--t-headline)', fontWeight: 600, fontFamily: 'var(--sans)', marginBottom: 16 }}>
+          ✓ {t('onb3.close.saved')}
+        </div>
       ) : (
-        <button type="button" className="fos-btn-primary" onClick={() => finish('dashboard')} disabled={busy}>
-          {t('onboarding.v2.step3.cta')}
-        </button>
+        <div style={{ marginBottom: 16 }}>
+          <Suspense fallback={<div style={{ minHeight: 420 }} aria-busy="true" />}>
+            <QuickAddForm defaultType="expense" onSaved={() => { setFirstTxSaved(true); afterExpense() }} />
+          </Suspense>
+        </div>
       )}
+
+      {firstTxSaved ? (
+        <button type="button" className="fos-btn-primary" onClick={afterExpense} disabled={busy}>{t('onboarding.v2.step3.cta')}</button>
+      ) : (
+        <OptionCard
+          icon={<FileUp size={18} strokeWidth={1.7} />}
+          label={t('onboarding.v2.step2.import')}
+          desc={t('onboarding.v2.step2.importDesc')}
+          onClick={() => finish('import')}
+          disabled={busy}
+        />
+      )}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
+        <button type="button" className="fos-link" onClick={() => setStep(1)}>{t('nav.back')}</button>
+        {!firstTxSaved && (
+          <button type="button" className="fos-link" onClick={afterExpense} disabled={busy}>{t('onboarding.v2.step2.skip')}</button>
+        )}
+      </div>
     </div></div>
   )
 }

@@ -1935,6 +1935,7 @@ export const en = {
     'billing.renewal.noTrial': "Paid plans renew automatically and are charged each period until you cancel them online from More › Manage subscription.",
     'billing.cancelLink': "How to cancel",
     'home.kpi.left': "Available this month",
+    'home.kpi.how': "How it's calculated",
     'home.detail.title': "Month details",
     'home.detail.open': "See month details",
     'home.detail.panorama': "See everything in Overview",

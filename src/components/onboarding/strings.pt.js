@@ -1,0 +1,18 @@
+export default {
+  'onb3.income.title': "Quanto entra por mês?",
+  'onb3.income.sub': "Um valor aproximado basta. Ele é lançado como a renda deste mês e você pode mudá-lo quando quiser.",
+  'onb3.income.label': "Renda mensal",
+  'onb3.income.preview': "{amount} por mês",
+  'onb3.income.cta': "Continuar",
+  'onb3.income.variable': "Não sei ou é variável",
+  'onb3.income.need': "Digite um valor ou escolha «Não sei ou é variável».",
+  'onb3.income.record': "Renda do mês",
+  'onb3.expense.title': "Registre seu primeiro gasto",
+  'onb3.expense.sub': "Valor e categoria. Com isso você já vê seu disponível do mês.",
+  'onb3.close.saved': "Primeiro gasto salvo.",
+  'onb3.close.title': "Seu disponível do mês",
+  'onb3.close.sub': "O que entra menos o que você já gastou. Atualiza a cada lançamento.",
+  'onb3.close.noIncome': "Você ainda não registrou uma renda: quando registrar, verá quanto sobra.",
+  'onb3.close.ready': "Tudo pronto",
+  'onb3.close.next': "No Início continua «Complete seu plano»: pagamentos fixos, orçamento, meta, período e avisos.",
+}

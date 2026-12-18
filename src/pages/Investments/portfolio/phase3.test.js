@@ -49,17 +49,18 @@ describe('Dividendos: lo cobrado y la proyección en un solo lugar', () => {
   it('con el interruptor: primero lo cobrado (total, pagos, por activo, últimos) y después la proyección', () => {
     const html = render(true)
     const at = (k) => html.indexOf(k)
-    expect(at('Dividendos cobrados')).toBeGreaterThan(-1)
+    // "Dividendos" es término del glosario (Fase 1.4): el título se busca por su id.
+    expect(at('id="pf-div-got"')).toBeGreaterThan(-1)
     // 17-dic-2026: el total va en la tarjeta morada, arriba de todo.
     expect(html).toContain('data-hero="pf-div"')
-    expect(at('data-hero="pf-div"')).toBeLessThan(at('Dividendos cobrados'))
+    expect(at('data-hero="pf-div"')).toBeLessThan(at('id="pf-div-got"'))
     expect(html).toContain('Total cobrado')
     expect(html).toContain('2 pagos registrados')
     expect(html).toContain('Por activo')
     expect(html).toContain('Últimos pagos')
     expect(html).toContain('Dividendo reinvertido')
     expect(html).toContain('>Registrar un dividendo<')
-    expect(at('Dividendos cobrados')).toBeLessThan(at('Proyección a 12 meses'))
+    expect(at('id="pf-div-got"')).toBeLessThan(at('Proyección a 12 meses'))
     expect(at('Proyección a 12 meses')).toBeLessThan(at('Ninguna de tus posiciones paga dividendos'))
   })
   it('sin dividendos registrados: lo dice y ofrece registrar uno', () => {
@@ -69,7 +70,7 @@ describe('Dividendos: lo cobrado y la proyección en un solo lugar', () => {
   })
   it('sin el interruptor: solo la proyección, como antes', () => {
     const html = render(false)
-    expect(html).not.toContain('Dividendos cobrados')
+    expect(html).not.toContain('id="pf-div-got"')
     expect(html).not.toContain('Proyección a 12 meses')
     expect(html).toContain('Ninguna de tus posiciones paga dividendos')
   })
@@ -89,7 +90,7 @@ describe('Movimientos: sin el resumen duplicado de dividendos', () => {
   const render = (v3) => renderToStaticMarkup(h(Movements, { pb: fakeBook(), fmt, demo: false, t, actions, settings: {}, expenses: [], setAsides: [], v3 }))
   it('con el interruptor: la lista sigue con los dividendos y hay un enlace a Dividendos', () => {
     const html = render(true)
-    expect(html).not.toContain('Dividendos cobrados')
+    expect(html).not.toContain('id="pf-div-got"')
     expect(html).not.toContain('Dividendos recibidos')
     expect(html).toContain('Ver dividendos cobrados y proyección')
     expect(html).toContain('Dividendo · ') // la operación sigue en la lista

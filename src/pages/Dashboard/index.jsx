@@ -33,7 +33,8 @@ import { SCORE_LEVELS } from '../../utils/financialScore.js'
 import { projectEndOfMonth } from '../../utils/projection.js'
 import { ScoreState } from '../../components/ScoreState.jsx'
 import HomeKpis from './HomeKpis.jsx'
-import FirstSteps, { useFirstSteps } from './FirstSteps.jsx'
+// «Completa tu plan · n de 5» (1.3, 18-dic-2026): reemplaza a Primeros pasos.
+import PlanChecklist, { usePlanChecklist } from '../../components/plan/PlanChecklist.jsx'
 import ReviewInbox from './review/ReviewInbox.jsx'
 // Avisos de tus finanzas de hoy (fijo de mañana, presupuesto al 90 %, lo que queda, cobro).
 import LocalAlertsCard from './LocalAlertsCard.jsx'
@@ -146,9 +147,9 @@ export default function Dashboard({ setPage }) {
 
   // R7/A8: un solo aviso de respaldo. Si "Primeros pasos" ya lo pide, no sale
   // la franja. La tarjeta va arriba del contenido, fuera de "Para hacer".
-  const steps = useFirstSteps()
+  const steps = usePlanChecklist()
   const firstStepsShown = steps.visible && !!setPage
-  const backupStepPending = firstStepsShown && steps.progress.steps.some(st => st.id === 'backup' && !st.done)
+  const backupStepPending = firstStepsShown && steps.progress.steps.some(st => (st.id === 'backup' || st.id === 'account') && !st.done)
 
   // Rial #20: la lente del héroe en US$ o € (settings.refCurrency).
   const lensRate = useLensRate(settings, refRate, refOn)
@@ -200,7 +201,10 @@ export default function Dashboard({ setPage }) {
   }
 
   function MonthlyCloseModal() {
-    const balance = kpis.balance
+    // Fase 1 · 1.1: el mismo Disponible del mes del Inicio y de «Cómo se
+    // calcula» (utils/availableBreakdown.js), con su nombre. Antes decía
+    // "Ingresos menos gastos" sobre una cifra que ya restaba lo apartado.
+    const balance = kpis.cur.breakdown ? kpis.cur.breakdown.total : kpis.balance
     const ok = balance >= 0
     return (
       <Sheet open={showCloseModal} onClose={dismissClose} ariaLabel={t('dash.close.title')} maxWidth={380}>
@@ -218,7 +222,7 @@ export default function Dashboard({ setPage }) {
             {[
               { label:t('dash.kpi.income'),    val:money(kpis.totalInc),  color:'var(--accent)' },
               { label:t('dash.kpi.expenses'),      val:money(kpis.totalExp),  color:'var(--tx)' },
-              { label:t('dash.kpi.balance'),     val:money(Math.abs(balance)), color: ok ? 'var(--accent)' : 'var(--red)', prefix: ok ? '+' : '−' },
+              { label:t('home.kpi.left'),     val:money(Math.abs(balance)), color: ok ? 'var(--accent)' : 'var(--red)', prefix: ok ? '+' : '−' },
               { label:t('dash.close.savings'),      val:pct(kpis.savingRate),            color: LEVEL_COLOR[savingsRateLevel(kpis.savingRate, savingsTarget(settings))] },
             ].map(k => (
               <div key={k.label} style={{ background:'var(--bg2)', borderRadius:10, padding:'10px 12px' }}>
@@ -438,7 +442,7 @@ export default function Dashboard({ setPage }) {
               )}
             </div>
             {/* Primeros pasos: solo en una cuenta nueva. */}
-            <FirstSteps setPage={setPage} steps={steps} />
+            <PlanChecklist setPage={setPage} steps={steps} />
             <UpcomingPayments rules={rules} incomes={ctx.incomes} expenses={ctx.expenses} debts={debts} subscriptions={subs} sym={sym} setPage={setPage}
               days={7} limit={3} short />
             <ReviewInbox sym={sym} compact />

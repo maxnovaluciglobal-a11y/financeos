@@ -1,0 +1,24 @@
+/* "¿Cuánto podría caer en un mal año?" (BadYearCard.jsx). Misma tarjeta que
+   Resumen y Planificar; la cifra no lleva color de alarma ni de aprobación. */
+.card {
+  display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 16px; border-radius: 16px;
+  background: var(--sur); border: 0.5px solid var(--brd);
+}
+.title { margin: 0; font-family: var(--display); font-size: var(--t-headline); font-weight: 600; letter-spacing: -0.01em; color: var(--tx); outline: none; }
+.sentence { margin: 0; font-size: var(--t-body); line-height: var(--t-body-lh, 1.5); color: var(--tx); }
+.conc { margin: 0; font-size: var(--t-subhead); line-height: var(--t-subhead-lh); color: var(--tx); }
+.lead { margin: 4px 0 0; font-size: var(--t-footnote); line-height: var(--t-footnote-lh); color: var(--tm); }
+.rows { margin: 0; display: flex; flex-direction: column; }
+.row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 0.5px solid var(--brd2); }
+.row dt { margin: 0; font-size: var(--t-subhead); color: var(--tm); min-width: 0; }
+.row dd { margin: 0; font-size: var(--t-subhead); font-variant-numeric: tabular-nums; color: var(--tx); white-space: nowrap; }
+.total dt, .total dd { font-weight: 600; color: var(--tx); }
+.total { border-bottom: 0; }
+.note { margin: 0; font-size: var(--t-footnote); line-height: var(--t-footnote-lh); color: var(--th); }
+.link {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 2px; border: 0; background: none;
+  color: var(--tx); font: inherit; font-size: var(--t-footnote); font-weight: 600; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.link:focus-visible { outline: 2px solid var(--focus, var(--tx)); outline-offset: 2px; }
+.tools { margin: 8px 0 0; font-size: var(--t-footnote); font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--th); }

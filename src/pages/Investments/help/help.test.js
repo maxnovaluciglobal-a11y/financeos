@@ -2,6 +2,7 @@
 // accesible, que diga con exactitud dónde viven los datos y que se cargue
 // solo al pedirla.
 import { describe, it, expect } from 'vitest'
+import { TERM_IDS } from '../glossary/terms.js'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createElement as h } from 'react'
@@ -119,9 +120,10 @@ describe('Ayuda de Inversiones: pantalla', () => {
   it('un <details>/<summary> por pregunta, encabezados por grupo, contacto y pie', () => {
     const html = renderToStaticMarkup(h(HelpBody, { t: tFor(es), onClose: () => {} }))
     const n = HELP_GROUPS.reduce((a, g) => a + g.qs.length, 0)
-    expect(html.match(/<details/g)).toHaveLength(n)
-    expect(html.match(/<summary>/g)).toHaveLength(n)
-    expect(html.match(/<h3 /g)).toHaveLength(HELP_GROUPS.length)
+    // Más "Lo básico" (Fase 1.4): un <details> por término del glosario, con su encabezado.
+    expect(html.match(/<details/g)).toHaveLength(n + TERM_IDS.length)
+    expect(html.match(/<summary>/g)).toHaveLength(n + TERM_IDS.length)
+    expect(html.match(/<h3 /g)).toHaveLength(HELP_GROUPS.length + 1)
     expect(html).toContain(`href="mailto:${HELP_EMAIL}"`)
     expect(html).toContain(`aria-label="${es['hlp.close']}"`)
     expect(html).toContain('role="note"')

@@ -31,3 +31,4 @@
 .contact a { color: var(--tx); }
 .foot { margin: 0; font-size: var(--t-footnote); color: var(--th); line-height: 1.5; }
 .status { margin: 0; font-size: var(--t-subhead); color: var(--tm); }
+.groupIntro { margin: 0 0 8px; font-size: var(--t-footnote); line-height: 1.5; color: var(--tm); }

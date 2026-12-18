@@ -37,6 +37,7 @@ import { iqReady } from '../../../utils/iqReady.js'
 import { prevMonthOf } from '../dashboardModel.js'
 import { monthLabel } from '../../shared/constants.js'
 import HeroDetailSheet from '../HeroDetailSheet.jsx'
+import LazyAvailableSheet from '../available/LazyAvailableSheet.jsx'
 import { useKpiDeltas } from '../HomeKpis.jsx'
 import { fmtRef, currentLensCurrency } from '../RefCurrency.jsx'
 import ChartLupaRaw from './ChartLupa.jsx'
@@ -160,6 +161,8 @@ export default function InicioScene({ series, pace: paceData, kpis, activeMonth,
   const [sheetDay, setSheetDay] = useState(null)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [detailOpen, setDetailOpen] = useState(false)
+  // Fase 1 · 1.1: tocar la cifra abre «Cómo se calcula» (la resta, tramo a tramo).
+  const [howOpen, setHowOpen] = useState(false)
   const [monthOpen, setMonthOpen] = useState(false)
   // El ojo anuncia el cambio (la barra superior, con su propio aviso, no está en el Inicio del teléfono).
   const [amountsMsg, setAmountsMsg] = useState('')
@@ -242,7 +245,12 @@ export default function InicioScene({ series, pace: paceData, kpis, activeMonth,
               <span className={`sr-only ${s.eyeStatus}`} role="status" aria-live="polite">{amountsMsg}</span>
             </div>
             {hasData
-              ? <BigNumber parts={bigParts(value, { showRef, rate, sym, lang })} />
+              ? (looking || !cur.breakdown
+                  ? <BigNumber parts={bigParts(value, { showRef, rate, sym, lang })} />
+                  : <button type="button" className={s.bigOpen} aria-haspopup="dialog" onClick={() => setHowOpen(true)}>
+                      <BigNumber parts={bigParts(value, { showRef, rate, sym, lang })} />
+                      <span className="sr-only">{t('home.kpi.how')}</span>
+                    </button>)
               : <p className={s.noData}>{t('verdict.noData')}</p>}
             {hasData && (
               <p className={`num ${s.sub}`} data-lupa="sub">
@@ -286,7 +294,10 @@ export default function InicioScene({ series, pace: paceData, kpis, activeMonth,
         showRef={showRef} refc={refc} delta={deltaOf(cur.leftReal ?? free, prev.freeFlow, { hasPrev: prevHasData })} pendingFixed={cur.pendingFixed} prevMonth={prevMonth} cutDay={cutDay}
         deltaFormat={usdOn ? usdFmt : showRef ? (d) => (d > 0 ? '+' : d < 0 ? '−' : '') + fmtRef(toRef(Math.abs(d), refc.rate.rate), lang) : undefined}
         pulse={pulse} pending={pending} onReviewPending={onReviewPending} dual={!refc && dualOn && hasData ? toUSD(free) : null}
-        sub={subParts.join(' · ')} onPanorama={onOpen ? () => onOpen('panorama') : undefined} />
+        sub={subParts.join(' · ')} onPanorama={onOpen ? () => onOpen('panorama') : undefined}
+        onHowCalc={cur.breakdown ? () => setHowOpen(true) : undefined} />
+
+      <LazyAvailableSheet open={howOpen} onClose={() => setHowOpen(false)} breakdown={cur.breakdown} fmt={fmt} onOpen={onOpen} />
 
       <MonthSheet open={monthOpen} onClose={() => setMonthOpen(false)} activeMonth={activeMonth} t={t}
         onPick={(mo) => { setMonthOpen(false); if (mo !== activeMonth) onPickMonth?.(mo) }} />

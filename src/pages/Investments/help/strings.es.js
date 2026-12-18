@@ -9,6 +9,10 @@ export default {
   'hlp.close': 'Cerrar',
   'hlp.loading': 'Cargando…',
 
+  // Lo básico (benchmark 18-dic-2026, Fase 1.4): el glosario de glossary/terms.js.
+  "hlp.g.basics": "Lo básico",
+  "hlp.basics.intro": "Las palabras que más se repiten en Inversiones, en una oración y con un ejemplo. También se abren al tocar las palabras subrayadas con puntos.",
+
   'hlp.g.nav': 'Cómo está ordenada',
   'hlp.q.sections': '¿Qué hay en cada pestaña?',
   'hlp.a.sections': "Inversiones tiene cuatro pestañas.\n\nResumen: el valor de tu portafolio hoy, tus posiciones, cómo cambió y el contexto del mercado. Portafolio: tus posiciones, movimientos, dividendos y objetivos; toca una posición para abrir su ficha. Mercado: Mi lista, con la alerta de precio de cada activo y los botones para seguir, crear una alerta y comparar; Descubrir; y Noticias e índices, con índices, resultados de empresas, noticias y tipos de cambio. Planificar: Tus tramos (con la calculadora de cuánto puedes perder al pie) y Aportes (con tus planes guardados).",

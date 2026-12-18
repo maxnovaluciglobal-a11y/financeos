@@ -10,6 +10,9 @@ import { companyBrief, sectorKey } from '../../../utils/investEsencial.js'
 import { fmtPct } from '../../../utils/index.js'
 import { useAssetT } from './assetDict.js'
 import { fmtNum } from './format.js'
+import Term, { TermText } from '../glossary/Term.jsx'
+// Datos de la ficha con su término del glosario (Fase 1.4).
+const BRIEF_TERM = { div: 'dividend', risk: 'volatility' }
 import s from './asset.module.css'
 
 export default function Brief({ ticker, quote, fund, rows, rowsPhase, type, price, now = Date.now(), initialOpen = false }) {
@@ -45,7 +48,7 @@ export default function Brief({ ticker, quote, fund, rows, rowsPhase, type, pric
   const shown = open || !more ? facts : facts.slice(0, 2)
   return (
     <section className={s.brief} aria-labelledby={`${id}-brief`}>
-      <h2 id={`${id}-brief`} className={s.h3}>{title}</h2>
+      <h2 id={`${id}-brief`} className={s.h3}>{b.etf ? <TermText text={title} ids={['etf']} /> : title}</h2>
       <div id={`${id}-body`} className={s.briefBody}>
       {(b.what || b.sector.length > 0) && (
         <div className={s.briefWhat}>
@@ -59,7 +62,7 @@ export default function Brief({ ticker, quote, fund, rows, rowsPhase, type, pric
         <dl className={s.facts}>
           {shown.map(([k, head, sub, tone]) => (
             <div key={k}>
-              <dt>{t(`asset.brief.k.${k}`)}</dt>
+              <dt>{BRIEF_TERM[k] ? <Term id={BRIEF_TERM[k]}>{t(`asset.brief.k.${k}`)}</Term> : t(`asset.brief.k.${k}`)}</dt>
               <dd data-tone={tone}><span>{head}</span>{(open || !more) && <span className={s.factSub}>{sub}</span>}</dd>
             </div>
           ))}

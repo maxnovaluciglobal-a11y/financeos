@@ -5,6 +5,10 @@ export default {
   'hlp.close': 'Fechar',
   'hlp.loading': 'Carregando…',
 
+  // Lo básico (benchmark 18-dic-2026, Fase 1.4): el glosario de glossary/terms.js.
+  "hlp.g.basics": "O básico",
+  "hlp.basics.intro": "As palavras que mais aparecem em Investimentos, em uma frase e com um exemplo. Elas também se abrem ao tocar nas palavras sublinhadas com pontos.",
+
   'hlp.g.nav': 'Como ela está organizada',
   'hlp.q.sections': 'O que há em cada aba?',
   'hlp.a.sections': "Investimentos tem quatro abas.\n\nResumo: o valor da sua carteira hoje, suas posições, como mudou e o contexto do mercado. Carteira: suas posições, movimentações, dividendos e objetivos; toque numa posição para abrir a ficha. Mercado: Minha lista, com o alerta de preço de cada ativo e os botões para seguir, criar um alerta e comparar; Descobrir; e Notícias e índices, com índices, resultados de empresas, notícias e câmbio. Planejar: Suas faixas (com a calculadora de quanto você pode perder no rodapé) e Aportes (com seus planos salvos).",

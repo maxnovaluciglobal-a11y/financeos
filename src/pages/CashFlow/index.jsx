@@ -19,6 +19,7 @@ import { usePeriodPrefs } from '../../hooks/usePeriodPrefs.js'
 import Money, { useMoney } from '../../components/Money.jsx'
 import { eomBudgetPace } from '../../utils/budgets.js'
 import { fixedShareOfIncome } from '../../utils/monthClose.js'
+import { availableBreakdown } from '../../utils/availableBreakdown.js'
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, ReferenceLine, ReferenceArea, Legend,
@@ -27,7 +28,7 @@ import ChartTooltip, { AXIS_TICK } from '../../components/charts/ChartTooltip.js
 
 export default function CashFlow({ setPage }) {
   const { t } = useT()
-  const { incomes: _incAll, expenses: _expAll, budgets, settings, recurring } = useApp()
+  const { incomes: _incAll, expenses: _expAll, budgets, settings, recurring, setAsides } = useApp()
   const incomes = (_incAll || []).filter(r => !r?.inv)   // proyección personal: excluye inversión
   const expenses = (_expAll || []).filter(r => !r?.inv)
   const sym = currencySymbol(settings.currency, settings.language)
@@ -90,6 +91,12 @@ export default function CashFlow({ setPage }) {
     () => periodPlan(recurring || [], activeMonth, { incomes: _incAll || [], expenses: _expAll || [], today: todayIso, period: periodOf(activeMonth, { prefs, now: todayIso }) }),
     [recurring, activeMonth, _incAll, _expAll, todayIso, prefs])
   const pendingSum = useMemo(() => pendingTotals(monthPlanCur), [monthPlanCur])
+  // Fase 1 · 1.1: el Disponible del mes de hoy, la MISMA cuenta que el Inicio
+  // y su hoja «Cómo se calcula» (utils/availableBreakdown.js). La proyección de
+  // abajo es otra cosa: adónde llega el mes.
+  const available = useMemo(() => availableBreakdown(
+    { incomes: _incAll || [], expenses: _expAll || [], setAsides: setAsides || [], plan: monthPlanCur, month: activeMonth, today: todayIso },
+    periodOf(activeMonth, { prefs, now: todayIso })), [_incAll, _expAll, setAsides, monthPlanCur, activeMonth, todayIso, prefs])
   const eomProjection = useMemo(() => {
     // Núcleo compartido con el Dashboard (mismos números en ambas vistas)
     const core = projectEndOfMonth({ incomes, expenses, activeMonth, pending: pendingSum, plan: monthPlanCur })
@@ -185,6 +192,7 @@ export default function CashFlow({ setPage }) {
               {[
                 { label: t('cf.eom.day'), value: t('cf.eom.dayValue', { d: today, n: daysInMonth }), sub: t('cf.eom.daysLeft', { n: daysLeft }), color: 'var(--tx)' },
                 { label: t('cf.eom.dailyExp'), value: fmtSignedMoney(dailyExp, sym), sub: t('cf.eom.avgToDate'), color: 'var(--red)' },
+                { label: t('home.kpi.left'), value: mm(fmtSignedMoney(available.total, sym)), sub: '', color: available.total >= 0 ? 'var(--tx)' : 'var(--neg)' },
                 { label: t('cf.eom.projInc'), value: fmtSignedMoney(projInc, sym), sub: '', color: 'var(--pos)' },
                 { label: t('cf.eom.projExp'), value: fmtSignedMoney(projExp, sym), sub: '', color: 'var(--red)' },
                 { label: t('cf.eom.projBal'), value: fmtSignedMoney(projBal, sym), sub: projBal >= 0 ? '' : t('cf.eom.deficit'), color: projBal >= 0 ? 'var(--pos)' : 'var(--neg)' },

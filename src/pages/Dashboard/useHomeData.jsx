@@ -79,9 +79,13 @@ export function useHomeData() {
   // "Te queda" descuenta los fijos de gasto que faltan (UX-N2): por eso el plan
   // va antes que los KPIs.
   const kpis = useMemo(() => {
-    const { cur, prev, prevToDate, prevCutDay } = homeMonthTotals({ incomes, expenses, setAsides, activeMonth, plan, prefs })
+    // Listas completas: monthLeft ya deja afuera lo marcado como inversión
+    // (mismas cifras) y la hoja «Cómo se calcula» puede mostrar ese flujo
+    // aparte, en gris (utils/availableBreakdown.js).
+    const raw = (arr) => (Array.isArray(arr) ? arr : [])
+    const { cur, prev, prevToDate, prevCutDay } = homeMonthTotals({ incomes: raw(ctx.incomes), expenses: raw(ctx.expenses), setAsides, activeMonth, plan, prefs })
     return { ...cur, cur, prev, prevToDate, prevCutDay }
-  }, [incomes, expenses, setAsides, activeMonth, plan, prefs])
+  }, [ctx.incomes, ctx.expenses, setAsides, activeMonth, plan, prefs])
 
   const monthExpenses = useMemo(() => expenses.filter(r => inPeriod(r?.date, activeMonth, { prefs })), [expenses, activeMonth, prefs])
   const monthIncomes  = useMemo(() => incomes.filter(r => inPeriod(r?.date, activeMonth, { prefs })), [incomes, activeMonth, prefs])

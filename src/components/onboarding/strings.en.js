@@ -1,0 +1,18 @@
+export default {
+  'onb3.income.title': "How much comes in each month?",
+  'onb3.income.sub': "A rough number is enough. It is saved as this month's income and you can change it anytime.",
+  'onb3.income.label': "Monthly income",
+  'onb3.income.preview': "{amount} a month",
+  'onb3.income.cta': "Continue",
+  'onb3.income.variable': "Not sure or it varies",
+  'onb3.income.need': "Enter an amount or choose “Not sure or it varies”.",
+  'onb3.income.record': "Income for the month",
+  'onb3.expense.title': "Add your first expense",
+  'onb3.expense.sub': "Amount and category. That is enough to see what's available this month.",
+  'onb3.close.saved': "First expense saved.",
+  'onb3.close.title': "Available this month",
+  'onb3.close.sub': "What comes in minus what you have already spent. It updates with every entry.",
+  'onb3.close.noIncome': "You have not added any income yet: once you do, you will see what you have left.",
+  'onb3.close.ready': "All set",
+  'onb3.close.next': "“Complete your plan” continues on the dashboard: fixed payments, budget, goal, period and notifications.",
+}

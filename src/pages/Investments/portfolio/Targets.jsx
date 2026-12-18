@@ -13,6 +13,7 @@ import Money, { useMoney } from '../../../components/Money.jsx'
 import { clampTarget, currentTargets, keepHeldTargets, rebalanceBase, rebalanceTrades, sumTargets, targetsReady } from '../../../utils/investRebalance.js'
 import { toneOf } from './format.js'
 import { Dir } from './Positions.jsx'
+import { TermText } from '../glossary/Term.jsx'
 import s from './portfolio.module.css'
 import { unitKey } from '../units.js'
 import { MAX_TARGETS } from '../../../core/investData.js'
@@ -106,7 +107,7 @@ export default function Targets({ pb, fmt, t, actions, targets, setTargets, demo
       </section>
 
       <section className={s.section} aria-labelledby="pf-tg-adj">
-        <H id="pf-tg-adj" className={s.sectionTitle}>{t('pf.tg.adjTitle')}</H>
+        <H id="pf-tg-adj" className={s.sectionTitle}><TermText text={t('pf.tg.adjTitle')} ids={['rebalance']} /></H>
         <p className={s.note}>{t(base.length === 1 ? 'pf.tg.adjBase.one' : 'pf.tg.adjBase.many', { value: m(fmt.money(total)), n: base.length })}</p>
         {!targets && <div className={s.notice} role="status">{t('pf.tg.untouched')}</div>}
         {targets && plan.status === 'sum' && <div className={s.notice} data-tone="warn" role="status">{t('pf.tg.adjSum', { sum: fmt.units(Math.round(sum * 10) / 10), p: fmt.units(Math.abs(left)), dir: t(left > 0 ? 'pf.tg.dirMissing' : 'pf.tg.dirOver') })}</div>}

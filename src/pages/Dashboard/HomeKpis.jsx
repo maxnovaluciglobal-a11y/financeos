@@ -23,6 +23,7 @@ import { rateOnOrBefore } from '../../utils/refHistory.js'
 import DeltaLine from './DeltaLine.jsx'
 import { fmtRef, fmtLensAmount } from './RefCurrency.jsx'
 import HeroDetailSheet from './HeroDetailSheet.jsx'
+import LazyAvailableSheet from './available/LazyAvailableSheet.jsx'
 import { overdueLine } from './lupa/lupaText.js'
 import { toRef } from '../../utils/refRate.js'
 import s from './Home.module.css'
@@ -102,6 +103,8 @@ export default function HomeKpis({ kpis, activeMonth, sym, dualOn, toUSD, pulse,
   const { t, lang } = useT()
   const { m } = useMoney()
   const [detailOpen, setDetailOpen] = useState(false)
+  // Fase 1 · 1.1: tocar la cifra abre «Cómo se calcula».
+  const [howOpen, setHowOpen] = useState(false)
   const { cur } = kpis
   // Un mes con solo apartados también tiene datos: hay que poder verlos y quitarlos.
   const hasData = cur.incCount > 0 || cur.expCount > 0 || (cur.setAsideCount || 0) > 0
@@ -146,12 +149,15 @@ export default function HomeKpis({ kpis, activeMonth, sym, dualOn, toUSD, pulse,
                 <span className={s.kpiLabel}>{free < 0 ? t('home.kpi.short') : t('home.kpi.left')}<ChevronRight size={16} strokeWidth={1.8} aria-hidden="true" className={s.heroChevron} /></span>
               </button>
               {hasData ? (
-                <div className={`num-hero ${s.leftValue}`} style={{ color: freeColor, '--chars': heroText.length }}>
-                  {/* key: al cambiar de moneda la cifra arranca de cero otra vez (no anima de Bs a US$) */}
-                  {showRef
-                    ? <span key="ref" style={{ whiteSpace: 'nowrap' }}>{free < 0 ? '−' : free > 0 ? '+' : ''}<Money><CountUp value={toRef(Math.abs(free), refc.rate.rate)} format={(v) => fmtRef(v, lang)} /></Money></span>
-                    : <Amount key="local" value={free} sym={sym} plus hero animate />}
-                </div>
+                <button type="button" className={s.valueOpen} aria-haspopup="dialog" disabled={!cur.breakdown} onClick={() => setHowOpen(true)}>
+                  <div className={`num-hero ${s.leftValue}`} style={{ color: freeColor, '--chars': heroText.length }}>
+                    {/* key: al cambiar de moneda la cifra arranca de cero otra vez (no anima de Bs a US$) */}
+                    {showRef
+                      ? <span key="ref" style={{ whiteSpace: 'nowrap' }}>{free < 0 ? '−' : free > 0 ? '+' : ''}<Money><CountUp value={toRef(Math.abs(free), refc.rate.rate)} format={(v) => fmtRef(v, lang)} /></Money></span>
+                      : <Amount key="local" value={free} sym={sym} plus hero animate />}
+                  </div>
+                  <span className="sr-only">{t('home.kpi.how')}</span>
+                </button>
               ) : (
                 <div className={s.kpiSub} style={{ fontSize: 'var(--t-body)', color: 'var(--tm)' }}>{t('verdict.noData')}</div>
               )}
@@ -186,7 +192,10 @@ export default function HomeKpis({ kpis, activeMonth, sym, dualOn, toUSD, pulse,
         showRef={showRef} refc={refc} delta={deltaOf(cur.leftReal ?? free, prev.freeFlow, { hasPrev: prevHasData })} pendingFixed={cur.pendingFixed} prevMonth={prevMonth} cutDay={cutDay}
         deltaFormat={usdOn ? usdFmt : showRef ? (d) => (d > 0 ? '+' : d < 0 ? '\u2212' : '') + fmtRef(toRef(Math.abs(d), refc.rate.rate), lang) : undefined}
         pulse={pulse} pending={pending} onReviewPending={onReviewPending} dual={!refc && dualOn && hasData ? toUSD(free) : null}
-        sub={subParts.join(' · ')} onPanorama={onOpen ? () => onOpen('panorama') : undefined} />
+        sub={subParts.join(' · ')} onPanorama={onOpen ? () => onOpen('panorama') : undefined}
+        onHowCalc={cur.breakdown ? () => setHowOpen(true) : undefined} />
+      <LazyAvailableSheet open={howOpen} onClose={() => setHowOpen(false)} breakdown={cur.breakdown} onOpen={onOpen}
+        fmt={(n) => m(showRef ? fmtRef(toRef(n, refc.rate.rate), lang) : fmtMoney(n, sym))} />
 
       {/* Poda P1: Ingresos y Gastos en una línea bajo el héroe (antes, dos
           tarjetas con variación; esas tarjetas viven ahora en Panorama).

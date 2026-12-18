@@ -1,0 +1,24 @@
+/* Término del glosario en contexto (Term.jsx): la palabra sigue siendo texto,
+   con un subrayado punteado que dice "se puede tocar". Hereda color y tamaño
+   (sirve en la tarjeta morada, en encabezados de tabla y en listas). */
+.term {
+  display: inline; margin: 0; padding: 0; border: 0; background: none;
+  font: inherit; color: inherit; letter-spacing: inherit; text-align: inherit; cursor: help;
+  text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Un poco más de área táctil sin mover el texto (el texto en línea no exige 44 px). */
+.term { position: relative; }
+.term::after { content: ''; position: absolute; inset: -6px -2px; }
+.term:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: 3px; }
+
+.sheet { display: flex; flex-direction: column; gap: 12px; padding: 4px 2px 8px; }
+.name { margin: 0; font-family: var(--display); font-size: var(--t-title-2); font-weight: 700; color: var(--tx); outline: none; }
+.def { margin: 0; font-size: var(--t-body); line-height: var(--t-body-lh, 1.5); color: var(--tx); }
+.ex { margin: 0; padding: 10px 12px; border-radius: var(--r); background: var(--fill); font-size: var(--t-subhead); line-height: var(--t-subhead-lh); color: var(--tm); }
+.note { margin: 0; font-size: var(--t-footnote); line-height: 1.5; color: var(--th); }
+.ok {
+  align-self: stretch; min-height: 44px; border: 0; border-radius: var(--r); background: var(--fill);
+  color: var(--tx); font: inherit; font-weight: 600; cursor: pointer;
+}
+.ok:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }

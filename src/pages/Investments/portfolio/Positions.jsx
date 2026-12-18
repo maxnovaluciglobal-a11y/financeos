@@ -34,6 +34,7 @@ import { parseInput, toneOf } from './format.js'
 import { ChooserSheet } from './sheets.jsx'
 import Sources from './Sources.jsx'
 import { shows } from '../../../utils/investView.js'
+import { TermText } from '../glossary/Term.jsx'
 import s from './portfolio.module.css'
 import { unitKey } from '../units.js'
 import NoteFold from '../../../components/ui/NoteFold.jsx'
@@ -273,7 +274,7 @@ export default function Positions({ pb, fmt, disp, demo, t, actions, targets, vi
         <>
           {fmt.dccy !== 'USD' && <>≈ <Money>{fmt.inCcy(totalUsd, 'USD')}</Money></>}
           {fmt.dccy !== 'USD' && splitLine && <br />}
-          {splitLine && <Money>{splitLine}</Money>}
+          {splitLine && <Money><TermText text={splitLine} ids={['cash']} /></Money>}
         </>
       ) : null}
       sentence={<Money>{dayText ? `${dayText} · ${countText}` : countText}</Money>}

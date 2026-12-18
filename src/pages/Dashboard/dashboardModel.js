@@ -8,6 +8,7 @@ import { localDateStr, fmtPct } from '../../utils/index.js'
 import { budgetStatus } from '../../utils/budgets.js'
 import { addDays, monthOf, monthPlan } from '../../utils/recurring.js'
 import { monthLeft } from '../../utils/monthLeft.js'
+import { availableBreakdown } from '../../utils/availableBreakdown.js'
 import { periodOf, prevPeriod, periodPosition, currentPeriodKey } from '../../utils/period.js'
 
 // ── Variación vs. mes anterior ───────────────────────────────────────────────
@@ -110,17 +111,21 @@ export function homeMonthTotals({ incomes = [], expenses = [], setAsides = [], a
   const curPer = periodOf(activeMonth, { now, prefs })
   const prevPer = prevPeriod(curPer, prefs)
   const prevMo = prevPer.key
-  const totals = (month, untilDay = null, monthPlanOf = null, range = curPer) => {
-    // ENG-N5: totales y saldo redondeados a centavos; un mes cuadrado al
-    // centavo da 0, no −0,00 en rojo.
-    const m = monthLeft({ incomes, expenses, setAsides, month, untilDay, plan: monthPlanOf, today: now, range })
+  // ENG-N5: totales y saldo redondeados a centavos; un mes cuadrado al
+  // centavo da 0, no −0,00 en rojo.
+  const shape = (m) => {
     return { totalInc: m.income, totalExp: m.spent, setAside: m.setAside,
              setAsideGoals: m.setAsideGoals, setAsideInvest: m.setAsideInvest,
              pendingFixed: m.pendingFixed, pendingFixedCount: m.pendingFixedCount, fixedPaid: m.fixedPaid, leftReal: m.leftReal,
              balance: m.left, freeFlow: m.left, savingRate: m.savingRate,
              incCount: m.incCount, expCount: m.expCount, setAsideCount: m.setAsideCount }
   }
-  const cur = totals(activeMonth, null, plan)
+  const totals = (month, untilDay = null, monthPlanOf = null, range = curPer) =>
+    shape(monthLeft({ incomes, expenses, setAsides, month, untilDay, plan: monthPlanOf, today: now, range }))
+  // Fase 1 · 1.1: la cifra del mes sale de availableBreakdown (la escalera de
+  // la hoja «Cómo se calcula»), que envuelve el mismo monthLeft.
+  const breakdown = availableBreakdown({ incomes, expenses, setAsides, plan, month: activeMonth, today: now }, curPer)
+  const cur = { ...shape(breakdown.figures), breakdown }
   const prev = totals(prevMo, null, null, prevPer)
   const pos = periodPosition(curPer, now)
   const prevCutDay = pos.mode === 'current' ? pos.day : null

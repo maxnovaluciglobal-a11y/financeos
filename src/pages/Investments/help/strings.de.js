@@ -5,6 +5,10 @@ export default {
   'hlp.close': 'Schließen',
   'hlp.loading': 'Wird geladen…',
 
+  // Lo básico (benchmark 18-dic-2026, Fase 1.4): el glosario de glossary/terms.js.
+  "hlp.g.basics": "Die Grundlagen",
+  "hlp.basics.intro": "Die Wörter, die in Anlagen am häufigsten vorkommen, in einem Satz und mit einem Beispiel. Sie öffnen sich auch, wenn Sie auf die gepunktet unterstrichenen Wörter tippen.",
+
   'hlp.g.nav': 'Wie der Bereich aufgebaut ist',
   'hlp.q.sections': 'Was steht in welchem Tab?',
   'hlp.a.sections': "Investments hat vier Tabs.\n\nÜbersicht: der Wert deines Portfolios heute, deine Positionen, wie er sich verändert hat und das Marktumfeld. Portfolio: deine Positionen, Bewegungen, Dividenden und Ziele; tippe auf eine Position, um ihre Seite zu öffnen. Markt: Meine Liste, mit dem Preisalarm jedes Werts und den Schaltflächen zum Folgen, für einen neuen Alarm und zum Vergleichen; Entdecken; und Nachrichten und Indizes, mit Indizes, Unternehmensergebnissen, Nachrichten und Wechselkursen. Planen: Deine Tranchen (mit dem Rechner, wie viel du verlieren kannst, unten) und Einzahlungen (mit deinen gespeicherten Plänen).",

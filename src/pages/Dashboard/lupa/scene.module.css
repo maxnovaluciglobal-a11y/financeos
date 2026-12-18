@@ -73,6 +73,14 @@
 }
 .cur { font-size: .34em; font-weight: var(--fw-semibold); letter-spacing: 0; vertical-align: 1.5em; margin-right: .12em; color: var(--on-grad-text-2); }
 .curAfter { font-size: .34em; font-weight: var(--fw-semibold); letter-spacing: 0; vertical-align: 1.5em; color: var(--on-grad-text-2); }
+/* La cifra abre «Cómo se calcula» (Fase 1 · 1.1): sin cambiar su aspecto. */
+.bigOpen {
+  display: block; width: 100%; padding: 0; border: 0; border-radius: var(--radius-sm);
+  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.bigOpen:focus-visible { outline: 2px solid var(--on-grad-accent); outline-offset: 2px; }
+.bigOpen:active .big { opacity: .8; }
 .dec { font-size: var(--type-dec); letter-spacing: var(--type-dec-tr); vertical-align: .9em; margin-left: .02em; }
 .noData { margin: var(--space-2) 0; font-size: var(--t-body); line-height: var(--t-body-lh); color: var(--on-grad-text-2); }
 

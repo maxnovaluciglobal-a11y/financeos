@@ -19,7 +19,7 @@ import { RefSwitch, RefRow, fmtRef } from './RefCurrency.jsx'
 import s from './Home.module.css'
 import r from '../../components/recurring/recurring.module.css'
 
-export default function HeroDetailSheet({ open, onClose, free, hasData, sym, showRef, refc, delta, prevMonth, cutDay, deltaFormat, pulse, pending, pendingFixed = 0, onReviewPending, dual, sub, onPanorama }) {
+export default function HeroDetailSheet({ open, onClose, free, hasData, sym, showRef, refc, delta, prevMonth, cutDay, deltaFormat, pulse, pending, pendingFixed = 0, onReviewPending, dual, sub, onPanorama, onHowCalc }) {
   const { t, lang } = useT()
   const { m } = useMoney()
   return (
@@ -83,6 +83,14 @@ export default function HeroDetailSheet({ open, onClose, free, hasData, sym, sho
         <RefRow refRate={refc.rate} mode={showRef ? 'ref' : 'local'} free={free} sym={sym} country={refc.country}
           showAmount={hasData} onEdit={refc.onEdit} tool={refc.tool} onTool={refc.onTool} fresh={refc.fresh} onUseFresh={refc.onUseFresh}
           switcher={refc.rate && hasData ? <RefSwitch mode={refc.mode} onChange={refc.setMode} localCode={refc.localCode} /> : null} />
+      )}
+
+      {/* Fase 1 · 1.1: la cifra como resta, tramo a tramo (hoja diferida). */}
+      {hasData && onHowCalc && (
+        <button type="button" className={s.detailLink} aria-haspopup="dialog" onClick={() => { onClose(); onHowCalc() }}>
+          {t('home.kpi.how')}
+          <ChevronRight size={18} strokeWidth={1.8} aria-hidden="true" />
+        </button>
       )}
 
       {onPanorama && (

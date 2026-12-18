@@ -224,9 +224,10 @@ export function queuePlanAporte(usd = null) {
   planQueued = { sub: 'aportes', usd: v > 0 ? v : null }
 }
 // Fase 3 (uiFlags.investV3): una sección de Planificar pedida desde otra
-// pestaña ('objetivos' desde Portafolio, 'calc', 'planes'). Se lee una sola vez
+// pestaña ('objetivos' desde Portafolio, 'calc', 'planes', 'riesgo' desde
+// Resumen). Se lee una sola vez
 // con takePlanQueue, como el aporte.
-export const PLAN_SECTIONS = ['objetivos', 'calc', 'planes', 'aportes', 'oportunidades']
+export const PLAN_SECTIONS = ['objetivos', 'calc', 'planes', 'aportes', 'oportunidades', 'riesgo']
 export function queuePlanSection(sub) {
   planQueued = PLAN_SECTIONS.includes(sub) ? { sub, usd: null } : null
 }

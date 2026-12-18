@@ -1935,6 +1935,7 @@ export const es = {
     'billing.renewal.noTrial': "Los planes de pago se renuevan solos y se cobran en cada periodo hasta que los canceles, en línea desde Más › Gestionar suscripción.",
     'billing.cancelLink': "Cómo cancelar",
     'home.kpi.left': "Disponible del mes",
+    'home.kpi.how': "Cómo se calcula",
     'home.detail.title': "Detalle del mes",
     'home.detail.open': "Ver detalle del mes",
     'home.detail.panorama': "Ver todo en Panorama",

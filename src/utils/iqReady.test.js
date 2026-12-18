@@ -42,10 +42,10 @@ describe('iqReady', () => {
     expect(es['iq.pending.title']).toBe('Tu IQ Score aparece con más datos')
   })
 
-  it('el onboarding y el chip del Inicio usan esta regla (sin cifra ni estado hasta cumplirla)', () => {
+  it('el onboarding no muestra el IQ Score y el chip del Inicio usa esta regla (sin cifra ni estado hasta cumplirla)', () => {
+    // 1.3 (18-dic-2026): el onboarding cierra con el disponible, no con el IQ Score.
     const onb = readFileSync(new URL('../components/Onboarding.jsx', import.meta.url), 'utf8')
-    expect(onb).toMatch(/iqReady\(\{ incomes, expenses \}\)/)
-    expect(onb).toMatch(/const shownScore = ready \? score : null/)
+    expect(onb).not.toMatch(/calcFinancialScore/)
     const chip = readFileSync(new URL('../pages/Dashboard/lupa/InicioScene.jsx', import.meta.url), 'utf8')
     expect(chip).toMatch(/ready=\{iqReady\(\{ incomes, expenses \}\)\}/)
     expect(chip).toMatch(/aria-label=\{t\('iq\.pending\.aria'\)\}/)

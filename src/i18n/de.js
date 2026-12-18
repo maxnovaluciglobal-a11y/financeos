@@ -1934,6 +1934,7 @@ export const de = {
     'billing.renewal.noTrial': "Bezahlte Tarife verlängern sich automatisch und werden in jedem Zeitraum abgerechnet, bis Sie sie online unter Mehr › Abo verwalten kündigen.",
     'billing.cancelLink': "So kündigen Sie",
     'home.kpi.left': "Verfügbar diesen Monat",
+    'home.kpi.how': "So wird gerechnet",
     'home.detail.title': "Monatsdetails",
     'home.detail.open': "Monatsdetails anzeigen",
     'home.detail.panorama': "Alles im Überblick ansehen",
