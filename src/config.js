@@ -194,6 +194,11 @@ const config = {
     // alertas de precio solo dentro de la app e importar CSV/Excel solo en Pro
     // (utils/investLimits.js). Con false (hoy) nada cambia para nadie.
     investStarterLimits: false,
+    // Resumen de la tarjeta en PDF o captura (benchmark 3.4, Pro para 2027):
+    // construido y APAGADO mientras el cobro está pausado (vuelve ~6-ene-2027).
+    // Con true, Starter ve qué hace y la oferta de Pro (ProGate) y Pro lo usa;
+    // con false (hoy) lo usa cualquiera. Qué plan es Pro: utils/plans.js.
+    statementImportProOnly: false,
   },
 
   // ── ONBOARDING ─────────────────────────────────────────────────────────────

@@ -14,4 +14,7 @@ export default {
   'share.image.alt': "Image you shared",
   'share.image.note': "moyiq doesn't read images yet or save them with the transaction. Look at it and type the amount.",
   'share.image.error': "The image couldn't be shown. You can still type the amount.",
+  'share.image.noteOcr': "moyiq doesn't save the image with the transaction. You can look at it and type the amount.",
+  'share.image.read': "Read transactions from this image",
+  'share.image.readNote': "Reads the image on this phone and opens Import so you can check each transaction before saving it.",
 }

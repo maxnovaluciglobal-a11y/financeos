@@ -3,7 +3,8 @@
 // 100% local · sin dependencias externas · sin envío de datos
 
 import { isNativeApp } from '../../native/platform.js'
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef, useEffect } from 'react'
+import { STATEMENT_IMAGE_EVENT } from '../../utils/statementIntake.js'
 import { ChevronDown } from 'lucide-react'
 import SignalIcon, { InlineIcon } from '../../components/icons/SignalIcon.jsx'
 import { useApp } from '../../context/AppContext.jsx'
@@ -20,8 +21,11 @@ import { PageHeader } from '../../components/ui/index.jsx'
 import Money from '../../components/Money.jsx'
 import {
   parseFile, detectColumns, validateRows, detectDuplicates, suggestCategory,
-  createImportBatch, buildTransactions, MAX_ROWS,
+  createImportBatch, buildTransactions, MAX_ROWS, normalizeAmount,
 } from './fileParser.js'
+import { StatementStringsGate } from '../../i18n/statement/index.js'
+import StatementCard from './statement/StatementCard.jsx'
+import { STATEMENT_MAPPING, STATEMENT_CONFIG, withStatementMeta, editStatementRow } from './statement/statementReview.js'
 import { applyRulesToImportRows } from '../../utils/categoryRules.js'
 import { findLayout, saveLayout, isMappingComplete, setCategoryForMerchant, withTemplateDateFormat } from './importSpeed.js'
 import SheetSelect from '../../components/ui/SheetSelect.jsx'
@@ -94,7 +98,13 @@ function BankGroup({ group }) {
   )
 }
 
-export default function ImportMovements({ setPage } = {}) {
+// Textos del resumen de la tarjeta (sección diferida, src/i18n/statement/):
+// la pantalla espera el idioma activo, nunca se ve una clave cruda.
+export default function ImportMovements(props) {
+  return <StatementStringsGate><ImportMovementsInner {...props} /></StatementStringsGate>
+}
+
+function ImportMovementsInner({ setPage } = {}) {
   const { settings, rehydrate } = useApp()
   const { t, lang } = useT()
   // Barrido 16-dic (P15): en un teléfono (web) no se arrastra ni se hace clic.
@@ -132,6 +142,17 @@ export default function ImportMovements({ setPage } = {}) {
   const [autoMapped, setAutoMapped] = useState(null)
   // Aviso de la última categoría aplicada a otras filas del mismo comercio.
   const [propagatedNote, setPropagatedNote] = useState(null)
+  // Resumen de la tarjeta: fila en edición y lo ya guardado (para duplicados).
+  const [editIdx, setEditIdx] = useState(-1)
+  const existingRef = useRef([])
+  const isStatement = parsed?.sourceType === 'statement'
+  // Imagen compartida a moyiq con Importar ya abierto en otro paso: se vuelve
+  // al primero, donde StatementCard la toma (utils/statementIntake.js).
+  useEffect(() => {
+    const back = () => setStep(s => (s === 0 ? s : 0))
+    window.addEventListener(STATEMENT_IMAGE_EVENT, back)
+    return () => window.removeEventListener(STATEMENT_IMAGE_EVENT, back)
+  }, [])
 
   useState(() => {
     if (isDemo) return
@@ -203,7 +224,7 @@ export default function ImportMovements({ setPage } = {}) {
         setStep(1)
       }
     } catch (err) {
-      setWarning(err.code ? t(`imp.fileErr.${err.code}`, { msg: err.detail || '' }) : t('imp.err.read', { msg: err.message }))
+      setWarning(err.code ? t(String(err.code).startsWith('pdfPassword') ? `stmt.err.${err.code}` : `imp.fileErr.${err.code}`, { msg: err.detail || '' }) : t('imp.err.read', { msg: err.message }))
     } finally {
       setLoading(false)
     }
@@ -226,6 +247,7 @@ export default function ImportMovements({ setPage } = {}) {
       // son movimientos del banco: no marcan duplicados ni sugieren categoría.
       existing = [...(inc || []), ...splitSetAsides(exp).expenses]
     }
+    existingRef.current = existing
     const withDupes = detectDuplicates(validated, existing)
     // Auto-sugerencia de categoría (heurística local, ver fileParser.js): solo
     // cuando la fila no trae categoría propia (no había columna mapeada). El
@@ -242,7 +264,10 @@ export default function ImportMovements({ setPage } = {}) {
     // Por defecto solo se incluyen los NUEVOS (status 'valid'). Duplicados y
     // posibles duplicados quedan desmarcados para no re-duplicar el mes; el
     // usuario puede incluirlos con un clic si quiere.
-    const nextRows = withCategory.map(r => ({ ...r, _include: r.status === 'valid' }))
+    const included = withCategory.map(r => ({ ...r, _include: r.status === 'valid' }))
+    // Resumen de la tarjeta: cuotas, moneda y pagos de la tarjeta para la revisión.
+    const nextRows = parsedArg.meta ? withStatementMeta(included, parsedArg.meta, settings?.currency) : included
+    setEditIdx(-1)
     setRows(nextRows)
     setStep(2)
     return nextRows
@@ -287,7 +312,7 @@ export default function ImportMovements({ setPage } = {}) {
       if (ok > 0) {
         // Recordar las columnas de este formato: la próxima cartola igual va
         // directo a revisar.
-        saveLayout(parsed?.headers, mapping, modeConfig)
+        if (!isStatement) saveLayout(parsed?.headers, mapping, modeConfig)
         try { await rehydrate() } catch (e) { logClientError({ type: 'swallowed', message: String(e?.message || e), source: 'import.rehydrate' }) }
         try { markLocalChange() } catch (e) { logClientError({ type: 'swallowed', message: String(e?.message || e), source: 'import.markChange' }) }
       }
@@ -304,7 +329,20 @@ export default function ImportMovements({ setPage } = {}) {
   }
 
   function reset() {
-    setStep(0); setFile(null); setParsed(null); setRows([]); setResult(null); setWarning(null); setAutoMapped(null); setPropagatedNote(null)
+    setStep(0); setFile(null); setParsed(null); setRows([]); setResult(null); setWarning(null); setAutoMapped(null); setPropagatedNote(null); setEditIdx(-1)
+  }
+
+  // Resumen leído (PDF o captura): columnas fijas, directo a revisar.
+  async function onStatement(result, name) {
+    setWarning(null)
+    setFile({ name })
+    setParsed(result)
+    setDetectedBank(null)
+    setMapping(STATEMENT_MAPPING)
+    setModeConfig(STATEMENT_CONFIG)
+    setAutoMapped('statement')
+    if (result.totalLines > MAX_ROWS) setWarning(t('imp.warn.maxRows', { n: result.totalLines, max: MAX_ROWS }))
+    await handlePreview(result, STATEMENT_MAPPING, STATEMENT_CONFIG)
   }
 
   const stats = useMemo(() => {
@@ -365,6 +403,8 @@ export default function ImportMovements({ setPage } = {}) {
               <span>{t('imp.upload.privacy')}</span>
             </div>
           </div>
+
+          <StatementCard onParsed={onStatement} isDemo={isDemo} locale={`${settings?.language || 'es'}-${settings?.country || ''}`} />
 
           {/* Panel bancos soportados */}
           <div style={s.card} data-tour="imp-banks">
@@ -550,7 +590,12 @@ export default function ImportMovements({ setPage } = {}) {
         <>
           <div style={s.card}>
             <div style={s.cardTitle}>{t('imp.review.title')}</div>
-            {autoMapped && (
+            {autoMapped === 'statement' && (
+              <div role="note" style={{ padding: '10px 14px', background: 'var(--fill)', borderRadius: 8, marginBottom: 14, fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)' }}>
+                {t('stmt.review.source')}
+              </div>
+            )}
+            {autoMapped && autoMapped !== 'statement' && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '10px 14px', background: 'var(--fill)', borderRadius: 8, marginBottom: 14, fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)' }}>
                 <span style={{ flex: 1, minWidth: 180 }}>
                   {autoMapped === 'layout' ? t('imp.review.autoLayout') : t('imp.review.autoBank', { bank: detectedBank?.name || '' })}
@@ -589,10 +634,23 @@ export default function ImportMovements({ setPage } = {}) {
                 <th style={s.th}>{t('imp.review.thCategory')}</th><th style={s.th}>{t('imp.review.thStatus')}</th>
               </tr></thead>
               <tbody>{rows.map((row, i) => (
-                <tr key={i} style={{ opacity: row._include ? 1 : .45 }}>
+                <tr key={i} style={{ opacity: row._include || editIdx === i ? 1 : .45 }}>
                   <td style={s.td}><input type="checkbox" aria-label={t('imp.review.includeRow', { desc: row.description || row.date })} style={{width:16,height:16,flexShrink:0}} checked={!!row._include} onChange={e => setRows(r => r.map((x, j) => j === i ? { ...x, _include: e.target.checked } : x))} /></td>
                   <td style={{ ...s.td, color: 'var(--th)' }}>{row.date || '—'}</td>
-                  <td style={{ ...s.td, color: 'var(--tx)', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.description || '—'}</td>
+                  <td style={{ ...s.td, color: 'var(--tx)', maxWidth: 220 }}>
+                    <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.description || '—'}</div>
+                    {row.stmt && <StatementRowNotes row={row} t={t} main={settings?.currency} />}
+                    {isStatement && (
+                      <button type="button" className="fos-link" aria-expanded={editIdx === i} aria-label={t('stmt.review.editAria', { desc: row.description || row.date })}
+                        onClick={() => setEditIdx(editIdx === i ? -1 : i)} style={{ fontSize: 'var(--t-footnote)', minHeight: 32, padding: 0 }}>
+                        {t('stmt.review.edit')}
+                      </button>
+                    )}
+                    {isStatement && editIdx === i && (
+                      <StatementRowEditor row={row} t={t}
+                        onDone={(patch) => { setRows(rs => rs.map((x, j) => j === i ? editStatementRow(x, patch, existingRef.current) : x)); setEditIdx(-1) }} />
+                    )}
+                  </td>
                   <td style={{ ...s.td, color: row.type === 'income' ? 'var(--accent)' : 'var(--red)', fontWeight: 600 }}>{row.type === 'income' ? '+' : '−'}<Money>{fmtMoney(row.amount, sym)}</Money></td>
                   <td style={{ ...s.td, color: 'var(--th)' }}>{row.type === 'income' ? t('imp.review.typeIncome') : t('imp.review.typeExpense')}</td>
                   <td style={s.td}>
@@ -627,7 +685,7 @@ export default function ImportMovements({ setPage } = {}) {
           </div>
 
           <div style={s.btnRow}>
-            <button style={{ ...s.btn, ...s.btnSecondary }} onClick={() => setStep(1)}>{t('imp.back')}</button>
+            <button style={{ ...s.btn, ...s.btnSecondary }} onClick={() => (isStatement ? reset() : setStep(1))}>{t('imp.back')}</button>
             <button style={{ ...s.btn, ...s.btnPrimary, opacity: importing ? .6 : 1 }}
               disabled={importing || stats.toImport === 0} onClick={handleImport}>
               {importing ? t('imp.review.importing') : t(stats.toImport === 1 ? 'imp.review.importN.one' : 'imp.review.importN.many', { n: stats.toImport })}
@@ -668,6 +726,43 @@ export default function ImportMovements({ setPage } = {}) {
           )}
         </div>
       )}
+    </div>
+  )
+}
+
+// Notas de una fila del resumen: cuota, devolución, pago de la tarjeta, otra moneda.
+function StatementRowNotes({ row, t, main }) {
+  const { kind, cuotas, currency, foreign } = row.stmt
+  const notes = []
+  if (cuotas) notes.push(t('stmt.review.cuota', { n: cuotas.n, of: cuotas.of }))
+  if (kind === 'credit') notes.push(t('stmt.review.credit'))
+  if (kind === 'payment') notes.push(t('stmt.review.payment'))
+  if (foreign) notes.push(t('stmt.review.foreign', { cur: currency, main: String(main || '').toUpperCase() }))
+  if (!notes.length) return null
+  return (
+    <div style={{ fontSize: 'var(--t-footnote)', color: kind === 'payment' || foreign ? 'var(--amb)' : 'var(--th)', fontFamily: 'var(--sans)', marginTop: 2, whiteSpace: 'normal' }}>
+      {notes.join(' · ')}
+    </div>
+  )
+}
+
+// Edición de una fila leída del resumen: fecha, descripción y monto.
+function StatementRowEditor({ row, t, onDone }) {
+  const [date, setDate] = useState(row.date || '')
+  const [desc, setDesc] = useState(row.description || '')
+  const [amount, setAmount] = useState(row.amount ? String(row.amount) : '')
+  const field = { width: '100%', background: 'var(--sur2)', border: '.5px solid var(--brd2)', borderRadius: 6, padding: '7px 10px', color: 'var(--tx)', fontSize: 'var(--t-subhead)', fontFamily: 'var(--sans)', minHeight: 40 }
+  const lbl = { display: 'block', fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', fontWeight: 600, margin: '8px 0 4px' }
+  const done = () => {
+    const n = normalizeAmount(amount)
+    onDone({ date, description: desc.trim(), amount: n === null ? 0 : Math.abs(n) })
+  }
+  return (
+    <div style={{ marginTop: 6, minWidth: 200, whiteSpace: 'normal' }}>
+      <label style={lbl}>{t('stmt.edit.date')}<input type="date" value={date} onChange={e => setDate(e.target.value)} style={field} /></label>
+      <label style={lbl}>{t('stmt.edit.desc')}<input type="text" value={desc} onChange={e => setDesc(e.target.value)} style={field} /></label>
+      <label style={lbl}>{t('stmt.edit.amount')}<input type="text" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} style={field} /></label>
+      <button type="button" onClick={done} style={{ ...s.btn, ...s.btnPrimary, marginTop: 8, minHeight: 40 }}>{t('stmt.edit.done')}</button>
     </div>
   )
 }

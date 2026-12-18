@@ -14,4 +14,7 @@ export default {
   'share.image.alt': "Bild, das Sie geteilt haben",
   'share.image.note': "moyiq liest noch keine Bilder und speichert sie nicht mit der Buchung. Sehen Sie es sich an und geben Sie den Betrag ein.",
   'share.image.error': "Das Bild konnte nicht angezeigt werden. Sie können den Betrag trotzdem eingeben.",
+  'share.image.noteOcr': "moyiq speichert das Bild nicht mit der Buchung. Sie können es ansehen und den Betrag eingeben.",
+  'share.image.read': "Umsätze aus diesem Bild lesen",
+  'share.image.readNote': "Liest das Bild auf diesem Smartphone und öffnet Importieren, damit Sie jeden Umsatz vor dem Speichern prüfen.",
 }

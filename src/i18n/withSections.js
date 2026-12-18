@@ -79,6 +79,10 @@ import recapEs from '../components/recap/strings.es.js'
 import recapEn from '../components/recap/strings.en.js'
 import recapPt from '../components/recap/strings.pt.js'
 import recapDe from '../components/recap/strings.de.js'
+import stmtEs from './statement/strings.es.js'
+import stmtEn from './statement/strings.en.js'
+import stmtPt from './statement/strings.pt.js'
+import stmtDe from './statement/strings.de.js'
 
 export const SECTION_DICTS = {
   invest: { es: investEs, en: investEn, pt: investPt, de: investDe },
@@ -99,6 +103,7 @@ export const SECTION_DICTS = {
   buckets: { es: bucketsEs, en: bucketsEn, pt: bucketsPt, de: bucketsDe },
   fxcuotas: { es: fxEs, en: fxEn, pt: fxPt, de: fxDe },
   recap: { es: recapEs, en: recapEn, pt: recapPt, de: recapDe },
+  statement: { es: stmtEs, en: stmtEn, pt: stmtPt, de: stmtDe },
 }
 
 const merged = (lang, main) => Object.assign({}, main, ...Object.values(SECTION_DICTS).map(d => d[lang]))

@@ -38,13 +38,53 @@ const PDF_DATE_RE = /(\d{4}-\d{2}-\d{2}|\d{1,2}[/\-.]\d{1,2}[/\-.]\d{2,4})/
 // Monto: separador de miles y/o decimal, con al menos 3 dígitos o un decimal.
 const PDF_AMOUNT_RE = /-?\$?\s?\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?-?|-?\$?\s?\d+[.,]\d{2}-?/g
 
-async function extractPdfLines(file) {
+// Abre el PDF en el dispositivo. Sin cMapUrl ni standardFontDataUrl: pdfjs no
+// pide nada a la red (el worker es un archivo de la propia app). Un PDF con
+// contraseña (muchos resúmenes de tarjeta) da 'pdfPassword' o, si la que se
+// escribió no sirve, 'pdfPasswordWrong'; la contraseña no se guarda.
+export async function openPdf(file, password) {
   const pdfjs = await import('pdfjs-dist')
   try {
     pdfjs.GlobalWorkerOptions.workerSrc = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default
   } catch { /* algunos bundlers resuelven el worker solo */ }
   const buf = await file.arrayBuffer()
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise
+  try {
+    return await pdfjs.getDocument({ data: new Uint8Array(buf), ...(password ? { password } : {}), isEvalSupported: false }).promise
+  } catch (err) {
+    if (err?.name === 'PasswordException') {
+      throw importError(password ? 'pdfPasswordWrong' : 'pdfPassword', 'El PDF tiene contraseña')
+    }
+    throw err
+  }
+}
+
+// Bloques de texto del PDF con su posición (0 a 1 desde arriba a la izquierda;
+// cada página suma 1 a `top` para que no se mezclen renglones de páginas
+// distintas). Misma forma que la lectura de una captura en el teléfono, así el
+// resumen de la tarjeta agrupa ambos igual (statement/statementParser.js).
+export async function extractPdfBoxes(doc) {
+  const boxes = []
+  for (let p = 1; p <= doc.numPages; p++) {
+    const page = await doc.getPage(p)
+    const vp = page.getViewport({ scale: 1 })
+    const content = await page.getTextContent()
+    for (const it of content.items) {
+      if (!it.str || !it.str.trim()) continue
+      const h = Math.abs(it.height || it.transform[3] || 10)
+      boxes.push({
+        text: it.str,
+        left: it.transform[4] / vp.width,
+        top: (p - 1) + (vp.height - it.transform[5] - h) / vp.height,
+        width: (it.width || 0) / vp.width,
+        height: h / vp.height,
+      })
+    }
+  }
+  return boxes
+}
+
+async function extractPdfLines(file) {
+  const doc = await openPdf(file)
   const lines = []
   for (let p = 1; p <= doc.numPages; p++) {
     const page = await doc.getPage(p)

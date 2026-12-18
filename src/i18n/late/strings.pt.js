@@ -14,4 +14,7 @@ export default {
   'share.image.alt': "Imagem que você compartilhou",
   'share.image.note': "O moyiq ainda não lê imagens nem as salva com o movimento. Olhe para ela e digite o valor.",
   'share.image.error': "Não foi possível mostrar a imagem. Você pode digitar o valor mesmo assim.",
+  'share.image.noteOcr': "O moyiq não salva a imagem com o movimento. Você pode olhar para ela e digitar o valor.",
+  'share.image.read': "Ler lançamentos desta imagem",
+  'share.image.readNote': "Lê a imagem neste celular e abre Importar para você revisar cada lançamento antes de salvar.",
 }
