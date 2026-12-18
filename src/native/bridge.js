@@ -195,7 +195,9 @@ export function colorUnderNavBar(doc, win) {
 // colores van siempre DESPUÉS del estilo.
 function installSystemBars(win) {
   const doc = win.document
-  const paint = hasPlugin(win, 'MoyiqNative')
+  // Solo Android pinta el fondo de las barras: el MoyiqNative de iOS (widgets, fase 3)
+  // no tiene setBarColors y cada repintado dejaría un error en el registro.
+  const paint = hasPlugin(win, 'MoyiqNative') && win.Capacitor?.getPlatform?.() === 'android'
   let last = null
   let queued = false
   let chain = Promise.resolve()
