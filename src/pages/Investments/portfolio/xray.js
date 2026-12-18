@@ -10,9 +10,6 @@
 // Puro (sin React ni red); se prueba en xray.test.js.
 //
 // Actualizar: volver a leer las fuentes y cambiar pesos y fecha juntos.
-// Fondos sin tabla todavía (la gestora no publica el archivo en un formato que
-// se pueda leer sin sesión, 17-dic-2026): IVV e ITOT (iShares) y QQQ/QQQM
-// (Invesco). Van a "Otros fondos" hasta cargar su lista.
 import { ALLOC_VIEW_KEY, BOND_FUNDS, CRYPTO_FUNDS } from '../../../utils/investSectors.js'
 
 // Nombre corto de cada empresa (nombre propio: igual en los 4 idiomas).
@@ -25,7 +22,7 @@ export const COMPANY_NAMES = Object.freeze({
   DELTA: 'Delta Electronics', CCB: 'China Construction Bank', HONHAI: 'Hon Hai (Foxconn)',
   ICBC: 'ICBC', HDB: 'HDFC Bank', RELIANCE: 'Reliance Industries',
   GS: 'Goldman Sachs', CAT: 'Caterpillar', AMGN: 'Amgen', V: 'Visa', TRV: 'Travelers',
-  UNH: 'UnitedHealth', SHW: 'Sherwin-Williams', HD: 'Home Depot',
+  UNH: 'UnitedHealth', SHW: 'Sherwin-Williams', HD: 'Home Depot', SPCX: 'SpaceX',
 })
 
 // Tickers que son la misma empresa (dos clases de acción o la bolsa local).
@@ -85,7 +82,35 @@ const DIA = {
   top: { GS: 9.81, CAT: 6.74, AMGN: 5.78, MSFT: 5.22, V: 5.18, TRV: 4.60, UNH: 4.19, SHW: 4.14, HD: 4.06, AAPL: 4.04 },
 }
 
-export const FUND_HOLDINGS = Object.freeze({ VOO, VTI, VT, VXUS, VEA, VWO, SPY, SPYM, SPLG: SPYM, DIA })
+const IVV = {
+  // https://www.ishares.com/us/products/239726/ishares-core-sp-500-etf
+  // ("Detailed Holdings and Analytics", CSV, as of 16-dec-2026; columna
+  // "Market Weight"). Alphabet suma sus dos clases (GOOGL 2,59 + GOOG 2,07).
+  asOf: '2026-12-16', issuer: 'iShares',
+  top: { AAPL: 7.92, MSFT: 5.21, NVDA: 4.96, AMZN: 4.08, AVGO: 2.85, GOOGL: 4.66, META: 2.48, LLY: 1.77, 'BRK-B': 1.73 },
+}
+const ITOT = {
+  // https://www.ishares.com/us/products/239724/ishares-core-sp-total-us-stock-market-etf
+  // ("Detailed Holdings and Analytics", CSV, as of 16-dec-2026; columna
+  // "Weight (%)"). Alphabet suma sus dos clases (GOOGL 2,30 + GOOG 1,84).
+  asOf: '2026-12-16', issuer: 'iShares',
+  top: { AAPL: 7.03, MSFT: 4.62, NVDA: 4.40, AMZN: 3.62, AVGO: 2.53, GOOGL: 4.14, META: 2.21, LLY: 1.57, 'BRK-B': 1.53 },
+}
+const NDX_INVESCO = {
+  // https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/46090E103/holdings/fund?idType=cusip&productType=ETF
+  // (holdings de QQQ que muestra https://www.invesco.com/us/en/financial-products/etfs/invesco-qqq-trust-series-1.html,
+  // as of 16-dec-2026). QQQM (CUSIP 46138G649, misma fecha) replica el mismo
+  // índice (Nasdaq-100) y sus 10 mayores coinciden al centésimo: misma lista.
+  // Alphabet queda fuera de las 10 líneas mayores (GOOGL 2,74 y GOOG 2,54 por
+  // separado), así que va en "resto del fondo", como lo publica la gestora.
+  asOf: '2026-12-16', issuer: 'Invesco',
+  top: { AAPL: 8.37, MSFT: 5.51, NVDA: 5.23, AMZN: 4.74, MU: 4.39, AMD: 3.60, META: 3.54, TSLA: 3.36, SPCX: 3.06, AVGO: 3.01 },
+}
+
+export const FUND_HOLDINGS = Object.freeze({
+  VOO, VTI, VT, VXUS, VEA, VWO, SPY, SPYM, SPLG: SPYM, DIA,
+  IVV, ITOT, QQQ: NDX_INVESCO, QQQM: NDX_INVESCO,
+})
 
 const up = (t) => String(t || '').trim().toUpperCase()
 

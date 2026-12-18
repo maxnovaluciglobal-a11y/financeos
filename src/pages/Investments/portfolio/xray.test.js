@@ -51,8 +51,23 @@ describe('xray: datos de las gestoras', () => {
     expect(FUND_HOLDINGS.VOO.top.AAPL).toBe(7.4)
     expect(FUND_HOLDINGS.VOO.top.NVDA).toBe(8.4)
   })
-  it('fondos sin lista publicada en un formato legible no se inventan', () => {
-    for (const t of ['IVV', 'ITOT', 'QQQ', 'QQQM', 'XLK']) expect(fundHoldings(t), t).toBe(null)
+  it('IVV e ITOT (iShares) y QQQ/QQQM (Invesco) al 16-dic-2026', () => {
+    expect(fundHoldings('ivv')).toMatchObject({ asOf: '2026-12-16', issuer: 'iShares' })
+    expect(fundHoldings('ITOT')).toMatchObject({ asOf: '2026-12-16', issuer: 'iShares' })
+    expect(fundHoldings('QQQ')).toMatchObject({ asOf: '2026-12-16', issuer: 'Invesco' })
+    expect(fundHoldings('QQQM')).toBe(fundHoldings('QQQ')) // mismo índice, misma lista
+    expect(FUND_HOLDINGS.IVV.top.AAPL).toBe(7.92)
+    expect(FUND_HOLDINGS.IVV.top.GOOGL).toBe(4.66) // 2,59 + 2,07
+    expect(FUND_HOLDINGS.ITOT.top.AAPL).toBe(7.03)
+    expect(FUND_HOLDINGS.QQQ.top.AAPL).toBe(8.37)
+    expect(Object.keys(FUND_HOLDINGS.QQQ.top)).toHaveLength(10)
+    const code = read('./xray.js')
+    expect(code).toContain('https://www.ishares.com/us/products/239726/ishares-core-sp-500-etf')
+    expect(code).toContain('https://www.ishares.com/us/products/239724/ishares-core-sp-total-us-stock-market-etf')
+    expect(code).toContain('shareclasses/46090E103/holdings/fund')
+  })
+  it('fondos sin lista publicada no se inventan', () => {
+    for (const t of ['XLK', 'SCHD', 'VGT']) expect(fundHoldings(t), t).toBe(null)
   })
   it('alias: las dos clases de Alphabet y de Berkshire son la misma empresa', () => {
     expect(companyKey('goog')).toBe('GOOGL')
@@ -89,7 +104,7 @@ describe('xray: cuenta', () => {
   })
   it('un fondo que no está en la tabla va a "Otros fondos"; bonos y otros, aparte', () => {
     const e = companyExposure([
-      { t: 'QQQ', type: 'ETF', valueUsd: 500 }, { t: 'BND', type: 'ETF', valueUsd: 300 },
+      { t: 'SCHD', type: 'ETF', valueUsd: 500 }, { t: 'BND', type: 'ETF', valueUsd: 300 },
       { t: 'GOOG', type: 'Stock', valueUsd: 100, name: 'Alphabet Inc.' }, { t: 'GLD', type: 'Otro', valueUsd: 100 },
     ])
     expect(e.groups.otherFunds).toBe(500)
@@ -99,6 +114,16 @@ describe('xray: cuenta', () => {
     expect(e.companies[0].key).toBe('GOOGL')
     expect(e.lookedThrough).toEqual([])
     expect(e.asOf).toBe(null)
+  })
+  it('QQQ mira por dentro con la lista de Invesco; el resto del fondo queda aparte', () => {
+    const e = companyExposure([{ t: 'QQQ', type: 'ETF', valueUsd: 1000 }, { t: 'IVV', type: 'ETF', valueUsd: 1000 }])
+    expect(e.groups.otherFunds).toBe(0)
+    expect(e.lookedThrough).toEqual(['IVV', 'QQQ'])
+    expect(e.asOf).toBe('2026-12-16')
+    expect(e.companies.find(c => c.key === 'AAPL').usd).toBeCloseTo(83.7 + 79.2, 6)
+    expect(e.companies.find(c => c.key === 'SPCX').via).toEqual({ QQQ: expect.any(Number) })
+    const sum = e.companies.reduce((x, c) => x + c.usd, 0) + Object.values(e.groups).reduce((x, v) => x + v, 0)
+    expect(sum).toBeCloseTo(2000, 6)
   })
   it('dos fondos suman a la misma empresa y la fecha es la más vieja', () => {
     const e = companyExposure([{ t: 'VOO', type: 'ETF', valueUsd: 1000 }, { t: 'SPY', type: 'ETF', valueUsd: 1000 }])
@@ -144,7 +169,7 @@ describe('CompanyView y chips', () => {
     expect((html.match(/data-company=/g) || []).length).toBe(10)
   })
   it('sin empresas: lo dice, sin inventar', () => {
-    const none = renderToStaticMarkup(h(CompanyView, { rows: [{ t: 'QQQ', type: 'ETF', valueUsd: 10 }], pct: () => '100 %', date: (d) => d }))
+    const none = renderToStaticMarkup(h(CompanyView, { rows: [{ t: 'SCHD', type: 'ETF', valueUsd: 10 }], pct: () => '100 %', date: (d) => d }))
     expect(none).toContain('Todavía no hay empresas para mostrar')
     expect(none).not.toContain('data-company=')
   })
