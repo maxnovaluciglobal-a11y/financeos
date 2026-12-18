@@ -16,6 +16,12 @@
 //             de lo disponible. Solo con ingreso registrado y saldo positivo.
 //   payday    "Día de cobro": a las 9:00 del día de cada ingreso fijo
 //             pendiente. Solo sale de reglas de ingreso: si no hay, no hay aviso.
+//   weekly    "Tu semana en moyiq" (2.5, 18-dic-2026): a las 9:00 del próximo
+//             día del resumen semanal (utils/weeklyRecap.js), con lo gastado en
+//             los 7 días anteriores. OPCIONAL y apagado por defecto: se
+//             enciende en Ajustes › Notificaciones › Resumen semanal
+//             (settings.weeklyRecap.notify), fuera de ALERT_TYPES y de
+//             alertPrefs. Nunca va a la tarjeta de avisos del Inicio (tiene la suya).
 // Horario tranquilo: nada entre QUIET_START y QUIET_END; lo inmediato que caiga
 // ahí se corre a las DELIVER_HOUR del día siguiente (y si ya no aplica, no se
 // manda). Como la app es manual, los datos solo cambian con la app abierta:
@@ -31,6 +37,7 @@ import { periodPlan } from '../../utils/periodPlan.js'
 import { monthLeft } from '../../utils/monthLeft.js'
 import { effectiveBudgetLimits } from '../../utils/budgets.js'
 import { BUDGET } from '../finance/policy.js'
+import { recapPrefs, recapWeek, nextRecapDay, weeklyRecap } from '../../utils/weeklyRecap.js'
 
 export const ALERT_TYPES = /** @type {const} */ (['fixedDue', 'budget', 'left', 'payday'])
 export const DELIVER_HOUR = 9
@@ -195,6 +202,18 @@ export function planLocalAlerts({ incomes = [], expenses = [], setAsides = [], b
     }
   }
 
+  // ── Resumen semanal (opcional)
+  const rp = recapPrefs(settings)
+  if (rp.notify) {
+    // Hoy si es el día del resumen y todavía no son las 9:00; si no, el próximo.
+    const day = recapWeek(todayS, rp.day).daysSince === 0 && at(todayS, DELIVER_HOUR) > nowMs ? todayS : nextRecapDay(todayS, rp.day)
+    const key = `weekly:${day}`
+    const w = weeklyRecap({ incomes, expenses, setAsides, recurring: rules, budgets, settings, now: day })
+    if (w.hasData && !delivered(ledger, key, nowMs)) {
+      alerts.push({ key, id: alertId(key), type: 'weekly', at: at(day, DELIVER_HOUR), vars: { amount: w.spent } })
+    }
+  }
+
   alerts.sort((a, b) => a.at - b.at || a.key.localeCompare(b.key))
   return { alerts: alerts.slice(0, MAX_SCHEDULED), current }
 }
@@ -266,6 +285,8 @@ export function alertText(alert, { t, money, cat = (c) => c, amounts = true }) {
     }
     case 'payday':
       return { title: t('la.payday.title', { name: v.name }), body: amounts ? t('la.payday.body', { amount: money(v.amount) }) : t('la.payday.bodyHidden') }
+    case 'weekly':
+      return { title: t('la.weekly.title'), body: amounts && v.amount > 0 ? t('la.weekly.body', { amount: money(v.amount) }) : t('la.weekly.bodyHidden') }
     default:
       return null
   }

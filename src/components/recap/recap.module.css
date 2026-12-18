@@ -1,0 +1,60 @@
+/* src/components/recap/recap.module.css — «Tu semana» y la invitación a «Tu
+   año en moyiq» en el Inicio (2.5). Misma superficie que «Completa tu plan»;
+   un solo acento (la nota positiva y el botón principal). */
+.card {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg); background: var(--color-surface); color: var(--tx);
+}
+.head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
+.title { margin: 0; font-size: var(--t-headline); line-height: var(--t-headline-lh); font-weight: 600; color: var(--tx); }
+.range { margin: 2px 0 0; font-size: var(--t-footnote); color: var(--tm); }
+.close {
+  flex-shrink: 0; width: 44px; height: 44px; display: grid; place-items: center; margin: -10px -12px 0 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--th); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.close:focus-visible, .btn:focus-visible, .link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+.spentLbl { margin: var(--space-3) 0 0; font-size: var(--t-footnote); color: var(--tm); }
+.spent { margin: 2px 0 0; font-family: var(--num); font-size: var(--t-title-2); font-weight: 700; color: var(--tx); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.delta { margin: 2px 0 0; font-size: var(--t-footnote); color: var(--tm); font-variant-numeric: tabular-nums; }
+
+.section { margin-top: var(--space-3); padding-top: var(--space-3); box-shadow: inset 0 1px 0 var(--color-divider); }
+.secTitle { margin: 0 0 var(--space-2); font-size: var(--t-footnote); font-weight: 600; color: var(--tm); }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--space-2); align-items: baseline; font-size: var(--t-subhead); }
+.itemName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx); }
+.itemVal { font-family: var(--num); font-variant-numeric: tabular-nums; color: var(--tx); text-align: right; }
+.itemSub { grid-column: 1 / -1; font-size: var(--t-footnote); color: var(--tm); }
+.bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--sur3); overflow: hidden; }
+.fill { height: 100%; border-radius: 2px; background: var(--color-brand); transform-origin: left; }
+
+.note {
+  margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md, 10px);
+  background: color-mix(in srgb, var(--color-brand) 9%, transparent); color: var(--tx);
+  font-size: var(--t-footnote); line-height: 1.45;
+}
+.empty { margin: var(--space-3) 0 0; font-size: var(--t-subhead); line-height: 1.45; color: var(--tm); }
+
+.actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-3); }
+.btn {
+  min-height: 44px; padding: 0 var(--space-4); border-radius: var(--r, 10px); border: 0;
+  background: var(--fill); color: var(--tx); font: inherit; font-size: var(--t-subhead); font-weight: 600; cursor: pointer;
+}
+.btnPrimary { background: var(--btn-primary-bg); color: var(--btn-primary-fg); }
+
+/* Invitación a «Tu año» (Inicio) */
+.yearBody { margin: var(--space-1) 0 0; font-size: var(--t-subhead); line-height: 1.45; color: var(--tm); }
+
+/* Fila de Más y botón de Reportes */
+.link {
+  display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 52px; padding: var(--space-2) var(--space-4);
+  border: 0; border-radius: var(--radius-lg); background: var(--color-surface); color: var(--tx);
+  font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.linkIc { width: 32px; height: 32px; flex-shrink: 0; display: grid; place-items: center; border-radius: 10px;
+  background: color-mix(in srgb, var(--color-brand) 13%, transparent); color: var(--color-brand); }
+.linkText { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.linkTitle { font-size: var(--t-body); font-weight: 600; }
+.linkSub { font-size: var(--t-footnote); color: var(--tm); }
+.linkWrap { margin: var(--space-3) 0; }

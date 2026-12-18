@@ -16,6 +16,8 @@ import { srow, slbl, ssub, Setting } from './settingsUi.jsx'
 import { isNativeApp } from '../../native/platform.js'
 // Avisos de tus finanzas (locales, 24-nov-2026): tipos y, en la app de tienda, el permiso.
 import LocalAlertsSettings from './LocalAlertsSettings.jsx'
+// Resumen semanal (2.5, 18-dic-2026): tarjeta del Inicio, día y aviso opcional.
+import RecapSettings from '../../components/recap/RecapSettings.jsx'
 
 export default function NotificationsScreen() {
   const { t } = useT()
@@ -70,6 +72,7 @@ export default function NotificationsScreen() {
         )}
       </Setting>}
       <Suspense fallback={null}><LocalAlertsSettings /></Suspense>
+      <RecapSettings />
     </div>
   )
 }

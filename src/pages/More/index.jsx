@@ -6,7 +6,7 @@
 // cabecera de cuenta (email y plan; el estado del respaldo vive en Ajustes ›
 // Datos y en "Para hacer" del Inicio cuando está vencido). Al final, tema,
 // cerrar sesión, legales y versión.
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { useApp } from '../../context/AppContext.jsx'
 import { Lock, Sun, Moon, LogOut, ChevronRight, Calculator, MessageSquare, CreditCard, ExternalLink, Smartphone, Wrench, Sparkles, CircleHelp, BookOpen, MessageCircleQuestionMark } from 'lucide-react'
 import { requestAsk } from '../Dashboard/ask/askRequest.js'
@@ -38,6 +38,8 @@ import { moduleOn } from '../../utils/modules.js'
 import { isNativeApp } from '../../native/platform.js'
 import { APP_STORE_URL, PLAY_STORE_URL } from '../../utils/storeLinks.js'
 import { isGuestActive, leaveGuestForSignup } from '../../core/guestMode.js'
+// «Tu año en moyiq» (2.5): del 1-dic al 31-ene; fuera de esa ventana no pinta nada.
+const YearStoryEntry = lazy(() => import('../../components/recap/YearStoryEntry.jsx'))
 
 function AccountHeader({ setPage }) {
   const { t: tt } = useTrialUiT()
@@ -132,6 +134,7 @@ export default function More({ setPage }) {
           Herramientas para no repetirse; apagada, una invitación que se cierra. */}
       <InvestShortcut setPage={setPage} variant="more" />
       <InvestInvite onEnable={() => { requestSettingsSub('features'); setPage('settings') }} />
+      <Suspense fallback={null}><YearStoryEntry /></Suspense>
 
       {moreSections(settings.country, settings)
         .map(g => (investOn ? { ...g, items: g.items.filter(it => it.id !== 'investments') } : g))
