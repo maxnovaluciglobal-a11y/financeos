@@ -125,7 +125,7 @@ export function monthLeft({ incomes = [], expenses = [], setAsides = [], month, 
   const left = roundCents(leftReal - fixed.amount)
   return {
     income, spent,
-    setAside: sa.total, setAsideGoals: sa.goals, setAsideInvest: sa.invest, setAsideCount: sa.count,
+    setAside: sa.total, setAsideGoals: sa.goals, setAsideInvest: sa.invest, setAsideReserve: sa.reserve, setAsideCount: sa.count,
     // UX-N2: lo que ya descuenta de fijos por pagar, para explicar la cifra.
     pendingFixed: fixed.amount, pendingFixedCount: fixed.count,
     // I-22: la parte de `spent` que son fijos ya pagados (para el veredicto).

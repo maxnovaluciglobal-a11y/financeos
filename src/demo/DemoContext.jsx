@@ -312,11 +312,11 @@ export function DemoProvider({ children }) {
 
   // Apartar (F-1): mismo contrato que AppContext, en memoria y sin el aviso de
   // "gasto agregado" (no es un gasto).
-  const addSetAside = useCallback(({ amount, date, dest, goalId = null, description = '', method = '' }) => {
+  const addSetAside = useCallback(({ amount, date, dest, goalId = null, reserveId = null, description = '', method = '' }) => {
     const goal = dest === 'goal' ? (stateRef.current.goals || []).find(g => g.id === goalId) : null
     if (dest === 'goal' && !goal) return null
     const amt = goal ? setAsideRoom(goal, amount) : amount
-    const rec = buildSetAside({ amount: amt, date, dest, goalId, description: description || goal?.name || '', method })
+    const rec = buildSetAside({ amount: amt, date, dest, goalId, reserveId, description: description || goal?.name || '', method })
     if (!rec) return null
     const item = { ...rec, id: uid() }
     dispatch({ type: 'ADD_EXPENSE', item })

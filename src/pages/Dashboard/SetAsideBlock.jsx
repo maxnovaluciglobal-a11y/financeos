@@ -42,7 +42,7 @@ export default function SetAsideBlock({ sym, onClose }) {
     app.showToast?.(t('home.setAside.removed', { v: m(v), dest: destLabel(r) }), 'ok', {
       label: t('common.undo'),
       onAction: () => {
-        Promise.resolve(app.addSetAside({ amount: r.amount, date: r.date, dest: r.dest, goalId: r.goalId ?? null, description: r.description || '', method: r.method || '' }))
+        Promise.resolve(app.addSetAside({ amount: r.amount, date: r.date, dest: r.dest, goalId: r.goalId ?? null, reserveId: r.reserveId ?? null, description: r.description || '', method: r.method || '' }))
           .catch(logRejection('SetAsideBlock:undoRemove'))
       },
     })

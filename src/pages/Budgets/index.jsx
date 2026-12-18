@@ -37,8 +37,17 @@ import { monthLabel } from '../shared/constants.js'
 import MonthSelector from '../shared/MonthSelector.jsx'
 import Money, { useMoney } from '../../components/Money.jsx'
 import SheetSelect from '../../components/ui/SheetSelect.jsx'
+import BudgetBuckets from './buckets/BudgetBuckets.jsx'
+import { BucketsStringsGate } from './buckets/strings.js'
 
+// Fase 2 · 2.4 (benchmark P4): el presupuesto se lee en tres partes, Fijos,
+// No mensuales y Flexible (buckets/). Lo de siempre (titular, ritmo, lista por
+// categoría, reparto) es la parte Flexible, sin cambios.
 export default function Budgets() {
+  return <BucketsStringsGate><BudgetsScreen /></BucketsStringsGate>
+}
+
+function BudgetsScreen() {
   const { budgets, addBudget, updateBudget, expenses, incomes, settings, updateSettings, deleteWithUndo, showToast } = useApp()
   const { t, lang } = useT()
   const [f, setF]     = useState({ category: 'Vivienda', limit: '' })
@@ -224,6 +233,7 @@ export default function Budgets() {
       <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
         <MonthSelector incomes={[]} expenses={expenses} />
       </div>
+      <BudgetBuckets activeMonth={activeMonth} prefs={prefs} sym={sym}>
       {budgets.length === 0 && copyCandidates.length > 0 && (
         <EmptyState icon={Target}
           title={t('budgets.first.title', { month: monthLabel(prevMonth) })}
@@ -368,6 +378,7 @@ export default function Budgets() {
           </div>
         </div>
       )}
+      </BudgetBuckets>
 
       {/* ── Hojas ──────────────────────────────────────────────────────────── */}
       {/* Menú ⋯: lo que antes estaba en la columna derecha. */}

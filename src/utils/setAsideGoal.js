@@ -18,15 +18,19 @@ export const goalAcceptsSetAside = (g) => !!g && g.id != null && !(num(g.target)
 /**
  * Registro de un apartado, listo para `addExpense`. null si el monto o el
  * destino no sirven. `description` es el nombre que se ve en la lista.
- * @param {{ amount: unknown, date: string, dest: string, goalId?: any, description?: string, method?: string }} p
+ * 'reserve' (No mensuales) lleva `reserveId` y admite monto negativo: es
+ * "usar lo apartado" al pagar el gasto (utils/setAside.js).
+ * @param {{ amount: unknown, date: string, dest: string, goalId?: any, reserveId?: any, description?: string, method?: string }} p
  */
-export function buildSetAside({ amount, date, dest, goalId = null, description = '', method = '' }) {
+export function buildSetAside({ amount, date, dest, goalId = null, reserveId = null, description = '', method = '' }) {
   const amt = cents(amount)
-  if (!(amt > 0) || !SET_ASIDE_DESTS.includes(/** @type {any} */ (dest))) return null
+  if (!SET_ASIDE_DESTS.includes(/** @type {any} */ (dest))) return null
+  if (!(amt > 0) && !(dest === 'reserve' && amt < 0)) return null
   if (dest === 'goal' && goalId == null) return null
+  if (dest === 'reserve' && reserveId == null) return null
   if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(date)) return null
   return {
-    kind: SET_ASIDE_KIND, dest, ...(dest === 'goal' ? { goalId } : {}),
+    kind: SET_ASIDE_KIND, dest, ...(dest === 'goal' ? { goalId } : {}), ...(dest === 'reserve' ? { reserveId } : {}),
     amount: amt, date, description: String(description || '').trim(),
     category: SET_ASIDE_CATEGORY, method: method || '', subcategory: '', type: '', notes: '', project: '',
   }

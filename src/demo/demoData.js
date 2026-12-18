@@ -19,7 +19,7 @@ import { d, M0, M1, M2, M3, M4, M5, day, nextDueDate, nextYearDate } from './dem
 import { demoRecurringRules } from './demoRecurring.js'
 import { seedDemoReview } from '../utils/review.js'
 import { suggestMatch } from '../utils/categoryRules.js'
-import { monthPlan } from '../utils/recurring.js'
+import { monthPlan, addMonthsYM } from '../utils/recurring.js'
 
 // ── SETTINGS ──────────────────────────────────────────────────────────────────
 export const DEMO_SETTINGS = {
@@ -200,6 +200,13 @@ export const SOFIA_PERSONA = {
   debts: DEMO_DEBTS,
   goals: DEMO_GOALS,
   subscriptions: DEMO_SUBSCRIPTIONS,
+  // Presupuestos › No mensuales (benchmark P4): gastos anuales típicos de
+  // Colombia, con el vencimiento relativo a hoy para que el demo siempre
+  // muestre "Apartar" con meses por delante.
+  settings: () => ({ nonMonthly: [
+    { id: 'nm-demo-soat', name: 'SOAT de la moto', amount: 520_000, months: [Number(addMonthsYM(M0, 3).slice(5))] },
+    { id: 'nm-demo-predial', name: 'Impuesto predial', amount: 960_000, months: [Number(addMonthsYM(M0, 5).slice(5))] },
+  ] }),
 }
 
 export const DEMO_PERSONAS = { sofia: SOFIA_PERSONA, us: US_PERSONA, de: DE_PERSONA, ve: VE_PERSONA }

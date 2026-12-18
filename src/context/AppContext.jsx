@@ -807,13 +807,13 @@ export function AppProvider({ children }) {
   goalsRef.current = state.goals
   const recordsRef = useRef(state.expenses)
   recordsRef.current = state.expenses
-  const addSetAside = useCallback(async ({ amount, date, dest, goalId = null, description = '', method = '' }) => {
+  const addSetAside = useCallback(async ({ amount, date, dest, goalId = null, reserveId = null, description = '', method = '' }) => {
     // Fuera de la carga inicial (utils/setAsideGoal.js).
     const { buildSetAside, goalWithSetAside, setAsideRoom } = await import('../utils/setAsideGoal.js')
     const goal = dest === 'goal' ? (goalsRef.current || []).find(g => g.id === goalId) : null
     if (dest === 'goal' && !goal) return null
     const amt = goal ? setAsideRoom(goal, amount) : amount
-    const rec = buildSetAside({ amount: amt, date, dest, goalId, description: description || goal?.name || '', method })
+    const rec = buildSetAside({ amount: amt, date, dest, goalId, reserveId, description: description || goal?.name || '', method })
     if (!rec) return null
     const item = await addExpense(rec)
     if (goal) {

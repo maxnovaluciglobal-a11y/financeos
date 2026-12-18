@@ -15,6 +15,11 @@
 //  · La app lo separa al leer (AppContext/DemoContext, `splitSetAsides`):
 //    `expenses` queda sin apartados y `setAsides` los tiene aparte, igual que
 //    `debts`/`receivables`. Ningún consumidor viejo de `expenses` los cuenta.
+//  · 'reserve' (Presupuestos › No mensuales, benchmark P4): lo apartado para un
+//    gasto anual o irregular (seguro, matrícula), con `reserveId` = id del ítem
+//    en settings.nonMonthly. Al pagarlo, un registro con monto NEGATIVO ("usar
+//    lo apartado") lo devuelve al Disponible del mes del pago: así el gasto no
+//    se descuenta dos veces. Cuenta aparte de las metas (`reserve`).
 //  · A una meta, además, suma al "Ahorrado" con una entrada en
 //    `goal.contributions` que lleva `ref` = id del registro, para poder
 //    deshacerlo. Un aporte viejo (sin `ref`) no tiene registro y no resta de
@@ -26,7 +31,7 @@
 // moverlo en la meta, en setAsideGoal.js (se carga al apartar).
 
 export const SET_ASIDE_KIND = 'setAside'
-export const SET_ASIDE_DESTS = /** @type {const} */ (['goal', 'invest'])
+export const SET_ASIDE_DESTS = /** @type {const} */ (['goal', 'invest', 'reserve'])
 // Categoría que ve una versión anterior de la app (no se usa en esta).
 export const SET_ASIDE_CATEGORY = 'Otros'
 
@@ -74,7 +79,7 @@ export function splitSetAsides(records) {
 // `range` (opcional): período ya resuelto (utils/period.js, { start, end });
 // entonces `untilDay` cuenta días del período.
 export function monthSetAsides(setAsides, month, { untilDay = null, range = null } = {}) {
-  let goals = 0, invest = 0, count = 0
+  let goals = 0, invest = 0, reserve = 0, count = 0
   const items = []
   const cut = range && untilDay != null ? addDaysStr(range.start, untilDay - 1) : null
   for (const r of Array.isArray(setAsides) ? setAsides : []) {
@@ -87,12 +92,12 @@ export function monthSetAsides(setAsides, month, { untilDay = null, range = null
       if (untilDay != null && Number(r.date.slice(8, 10)) > untilDay) continue
     }
     const a = num(r.amount)
-    if (r.dest === 'invest') invest += a; else goals += a
+    if (r.dest === 'invest') invest += a; else if (r.dest === 'reserve') reserve += a; else goals += a
     count++
     items.push(r)
   }
-  goals = cents(goals); invest = cents(invest)
-  return { total: cents(goals + invest), goals, invest, count, items }
+  goals = cents(goals); invest = cents(invest); reserve = cents(reserve)
+  return { total: cents(goals + invest + reserve), goals, invest, reserve, count, items }
 }
 
 // 'AAAA-MM-DD' + n días, en hora local (sin importar recurring.js: lo importa a este módulo).
