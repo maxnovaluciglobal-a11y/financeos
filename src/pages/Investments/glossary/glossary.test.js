@@ -34,6 +34,7 @@ const WHERE = {
   badYear: [['invest.badYear.sentence', { v: '−US$3.100', pct: '−20 %' }]],
   ma: [['opp.tbl.col', { n: 20 }], ['asset.rd.sma200.label'], ['asset.rd.sma50.label']],
   rebalance: [['pf.tg.adjTitle']],
+  projection: [['invest.paths.title']],
   hypothetical: [['invest.hypo']],
 }
 
@@ -146,7 +147,7 @@ describe('glosario: uso en las pantallas', () => {
     }
     for (const id of used) expect(TERM_IDS, id).toContain(id)
     // Resumen, Portafolio, Planificar (tramos, objetivos, riesgo) y la ficha del activo.
-    for (const id of ['gain', 'cash', 'dividend', 'ma', 'volatility', 'etf', 'rebalance', 'hypothetical', 'badYear']) expect([...used], id).toContain(id)
+    for (const id of ['gain', 'cash', 'dividend', 'ma', 'volatility', 'etf', 'rebalance', 'projection', 'hypothetical', 'badYear']) expect([...used], id).toContain(id)
   })
   it('los encabezados de la tabla de tramos son términos (media de N días)', () => {
     const code = files.find(([p]) => p.endsWith('TramosTable.jsx'))[1]

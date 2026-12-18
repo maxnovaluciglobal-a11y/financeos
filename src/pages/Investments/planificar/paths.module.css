@@ -1,0 +1,23 @@
+/* "¿Cuánto podrías tener?" en 3 caminos (PathsFan.jsx). Va dentro de la
+   tarjeta de resultado (degradado de Planificar): textos en --on-grad-*. */
+.wrap { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.title { margin: 0; font-size: var(--t-subhead); font-weight: 600; line-height: 1.4; color: var(--on-grad-text); }
+.sentence { margin: 0; font-size: var(--t-subhead); line-height: 1.5; color: var(--on-grad-text); }
+.chart { display: block; width: 100%; height: 132px; overflow: visible; }
+.band { fill: var(--on-grad-text); opacity: 0.16; }
+.edge { fill: none; stroke: var(--on-grad-text); stroke-width: 1.5; stroke-dasharray: 4 3; opacity: 0.8; vector-effect: non-scaling-stroke; }
+.typical { fill: none; stroke: var(--on-grad-accent, var(--on-grad-text)); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.axis { stroke: var(--on-grad-text-2); stroke-width: 1; opacity: 0.5; vector-effect: non-scaling-stroke; }
+.axisLabels { display: flex; justify-content: space-between; margin-top: -6px; font-size: var(--t-caption, 12px); color: var(--on-grad-text-2); }
+.rows { margin: 0; display: flex; flex-direction: column; }
+.row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 0.5px solid color-mix(in srgb, var(--on-grad-text) 20%, transparent); }
+.row:last-child { border-bottom: 0; }
+.row dt { margin: 0; display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-subhead); color: var(--on-grad-text-2); min-width: 0; }
+.row dd { margin: 0; font-size: var(--t-subhead); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--on-grad-text); white-space: nowrap; }
+.swTypical, .swEdge { display: inline-block; width: 16px; height: 0; flex: none; }
+.swTypical { border-top: 3px solid var(--on-grad-accent, var(--on-grad-text)); }
+.swEdge { border-top: 2px dashed var(--on-grad-text); }
+.assume { margin: 0; font-size: var(--t-footnote); line-height: 1.5; color: var(--on-grad-text-2); }
+.refs { margin: 0; font-size: var(--t-caption, 12px); line-height: 1.5; color: var(--on-grad-text-2); }
+/* "hipotético" sobre el degradado: borde y texto claros (contraste ≥ 4,5:1). */
+.title [data-hypo] { color: var(--on-grad-text); border-color: var(--on-grad-track, var(--on-grad-text-2)); }

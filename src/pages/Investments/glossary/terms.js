@@ -13,7 +13,7 @@
 // encuentre la palabra en los textos donde se usa.
 
 // Orden de "Lo básico" en la Ayuda (de lo más cotidiano a lo más técnico).
-export const TERM_IDS = ['gain', 'dividend', 'etf', 'cash', 'volatility', 'badYear', 'ma', 'rebalance', 'hypothetical']
+export const TERM_IDS = ['gain', 'dividend', 'etf', 'cash', 'volatility', 'badYear', 'ma', 'rebalance', 'projection', 'hypothetical']
 
 export const TERMS = {
   gain: {
@@ -222,6 +222,32 @@ export const TERMS = {
       def: 'Ihre Aufteilung wieder an die von Ihnen gewählte annähern, denn mit der Zeit wiegt das, was am stärksten steigt, mehr. Die Entscheidung liegt bei Ihnen: moyiq zeigt nur den Abstand.',
       ex: 'Beispiel: Sie haben halb und halb gewählt, ein Wert ist gestiegen und jetzt sind es 70 % und 30 %. Rebalancing heißt, wieder in die Nähe von 50 % und 50 % zu kommen.',
       match: ['Rebalancing', 'Anpassungen zum Ziel'],
+    },
+  },
+  projection: {
+    es: {
+      name: 'Proyección',
+      def: 'Una cuenta de cuánto podría valer tu dinero en el futuro según supuestos; como nadie sabe cómo le irá al mercado, se muestra como un rango de caminos posibles y no como una sola cifra.',
+      ex: 'Ejemplo: con US$100 al mes durante 10 años y un 6 % real típico, el camino malo podría terminar cerca de US$10.000, el típico cerca de US$17.000 y el bueno cerca de US$28.000.',
+      match: ['proyecci[oó]n(es)?'],
+    },
+    en: {
+      name: 'Projection',
+      def: 'An estimate of what your money could be worth in the future based on assumptions; since nobody knows how the market will do, it is shown as a range of possible paths rather than a single figure.',
+      ex: 'Example: with US$100 a month for 10 years and a typical 6% real return, the bad path could end near US$10,000, the typical one near US$17,000 and the good one near US$28,000.',
+      match: ['projections?'],
+    },
+    pt: {
+      name: 'Projeção',
+      def: 'Uma conta de quanto o seu dinheiro poderia valer no futuro com base em suposições; como ninguém sabe como o mercado vai se sair, ela aparece como uma faixa de caminhos possíveis e não como um único número.',
+      ex: 'Exemplo: com US$ 100 por mês durante 10 anos e 6 % real típico, o caminho ruim poderia terminar perto de US$ 10.000, o típico perto de US$ 17.000 e o bom perto de US$ 28.000.',
+      match: ['proje[cç][aã]o', 'proje[cç][oõ]es'],
+    },
+    de: {
+      name: 'Projektion',
+      def: 'Eine Rechnung, wie viel Ihr Geld in Zukunft wert sein könnte, auf Grundlage von Annahmen; da niemand weiß, wie sich der Markt entwickelt, erscheint sie als Spanne möglicher Wege statt als eine einzige Zahl.',
+      ex: 'Beispiel: Mit 100 US$ im Monat über 10 Jahre und typischen 6 % real könnte der schlechte Weg bei etwa 10.000 US$ enden, der typische bei etwa 17.000 US$ und der gute bei etwa 28.000 US$.',
+      match: ['Projektion(en)?'],
     },
   },
   hypothetical: {

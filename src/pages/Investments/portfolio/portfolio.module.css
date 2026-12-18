@@ -220,9 +220,9 @@
 /* Tarjeta morada de Posiciones: chips Por tipo / Por sector y la vista por
    sector (17-dic-2026). Texto blanco sobre el degradado (≥ 4,5:1); el chip
    elegido en lima con tinta, como el botón principal. Objetivos de 44 px. */
-.viewChips { display: flex; gap: 8px; margin: 0 0 10px; }
+.viewChips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
 .viewChip {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px;
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 12px;
   border-radius: 999px; border: 1px solid var(--on-grad-track); background: transparent; color: var(--on-grad-text);
   font: inherit; font-size: var(--t-footnote); font-weight: 600; cursor: pointer;
 }
@@ -233,3 +233,18 @@
 .heroFold button { color: var(--on-grad-text); padding-left: 0; }
 .heroFold button:focus-visible { outline: 2px solid var(--on-grad-text); outline-offset: 2px; }
 .heroFold > div { color: var(--on-grad-text); padding-left: 0; }
+
+/* Por empresa (rayos X, benchmark 18-dic-2026, Fase 2.6): lista sobre el degradado. */
+.xray { display: flex; flex-direction: column; min-width: 0; }
+.xrayTitle { margin: 0 0 6px; font-size: var(--t-subhead); line-height: 1.4; font-weight: 600; color: var(--on-grad-text); }
+.xrayList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.xrayRow {
+  display: grid; grid-template-columns: 1fr auto; column-gap: 12px; padding: 7px 0;
+  border-bottom: 0.5px solid var(--on-grad-track); color: var(--on-grad-text); font-size: var(--t-subhead);
+}
+.xrayRow:last-child { border-bottom: 0; }
+.xrayName { min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+.xrayPct { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; text-align: right; }
+.xraySplit { grid-column: 1 / -1; font-size: var(--t-footnote, 13px); line-height: 1.4; color: var(--on-grad-text-2); font-variant-numeric: tabular-nums; }
+.xrayGroups { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.xrayGroups li { display: flex; justify-content: space-between; gap: 12px; font-size: var(--t-footnote, 13px); color: var(--on-grad-text-2); }
