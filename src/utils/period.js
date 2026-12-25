@@ -120,7 +120,7 @@ export function periodOf(key, { prefs = current, now, scope = 'live' } = {}) {
  * El período que contiene `date` (la cuenta que pidió Walter: "periodFor").
  * @param {Date | string | number} date
  * @param {any} [settings] sin settings usa las preferencias fijadas
- * @param {{ scope?: 'live' | 'month' }} [opts]
+ * @param {{ scope?: 'live' | 'month', prefs?: PeriodPrefs }} [opts] `prefs` (ya normalizadas) manda sobre `settings`
  * @returns {Period}
  */
 export function periodFor(date, settings, { scope = 'live', prefs: given } = {}) {

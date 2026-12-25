@@ -74,10 +74,10 @@ export function splitSetAsides(records) {
  * Apartado del mes, por destino.
  * @param {any[]} setAsides
  * @param {string} month 'YYYY-MM'
- * @param {{ untilDay?: number | null }} [opts]
+ * @param {{ untilDay?: number | null, range?: { start: string, end: string } | null }} [opts]
+ *   `range` (opcional): período ya resuelto (utils/period.js, { start, end });
+ *   entonces `untilDay` cuenta días del período.
  */
-// `range` (opcional): período ya resuelto (utils/period.js, { start, end });
-// entonces `untilDay` cuenta días del período.
 export function monthSetAsides(setAsides, month, { untilDay = null, range = null } = {}) {
   let goals = 0, invest = 0, reserve = 0, count = 0
   const items = []

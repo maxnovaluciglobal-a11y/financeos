@@ -1,5 +1,5 @@
--- Prueba de la migración 20261126000000 (reverse trial: 14 días de Pro sin
--- tarjeta). Corre en una base LOCAL con el esquema de producción (nunca en
+-- Prueba de la migración 20261126000000 (reverse trial: Pro sin tarjeta; 30 días
+-- desde 20261218120000, antes 14). Corre en una base LOCAL con el esquema de producción (nunca en
 -- producción): psql -v ON_ERROR_STOP=1 -f supabase/tests/reverse_trial.sql
 -- Todo dentro de una transacción que se revierte.
 begin;
@@ -91,7 +91,7 @@ declare a1 jsonb := (select res from rt_out where tag = 'a1'); a2 jsonb := (sele
   n_id uuid := (select id from rt_ids where name = 'nueva');
 begin
   assert a1->>'ok' = 'true' and a1->>'license_key' ~ '^[0-9a-f]{64}$', 'empieza: ' || a1::text;
-  assert ((a1->>'ends_at')::bigint - (a1->>'started_at')::bigint) = 14 * 86400000, '14 días exactos';
+  assert ((a1->>'ends_at')::bigint - (a1->>'started_at')::bigint) = 30::bigint * 86400000, '30 días exactos';
   assert a2->>'already' = 'true' and a2->>'license_key' = a1->>'license_key', 'idempotente: ' || a2::text;
   assert (select res->>'error' from rt_out where tag = 'a_pago') = 'not_eligible', 'quien pagó no la empieza';
   select count(*) into n from public.pro_trials where user_id = n_id; assert n = 1, 'una fila';
@@ -361,7 +361,7 @@ begin
   assert (select sync_purged_at from public.pro_trials where user_id = c) is not null;
 end $$;
 
--- D3: correos de la prueba: bienvenida al empezar, día 10, fin; reclamar es idempotente.
+-- D3: correos de la prueba: bienvenida al empezar, mitad ('day10'), fin; reclamar es idempotente.
 do $$
 declare c uuid := (select id from rt_ids where name = 'crm'); s uuid := (select id from rt_ids where name = 'nueva'); n int;
 begin
@@ -374,13 +374,20 @@ begin
   assert n = 0, 'ya no está pendiente';
   perform public.pro_trial_email_release(c, 'ended');
   assert public.pro_trial_email_claim(c, 'ended'), 'soltado tras un fallo, se vuelve a reclamar';
-  -- Una prueba en curso con 10 días: bienvenida vieja no, día 10 sí.
+  -- Una prueba de 14 días todavía en curso, en su día 10: bienvenida vieja no, 'day10' sí.
   update public.pro_trials set started_at = now() - interval '10 days 1 hour', ends_at = now() + interval '3 days 23 hours', ended_at = null, converted_at = null
    where user_id = (select id from rt_ids where name = 'carry');
   select count(*) into n from public.pro_trial_emails_due(now()) d where d.user_id = (select id from rt_ids where name = 'carry') and d.step = 'day10';
   assert n = 1, 'día 10 pendiente';
   select count(*) into n from public.pro_trial_emails_due(now()) d where d.user_id = (select id from rt_ids where name = 'carry') and d.step = 'welcome';
   assert n = 0, 'sin bienvenida vieja';
+  -- Prueba de 30 días (20261218150000): 'day10' sale cuando faltan 10 días o menos, no el día 10.
+  update public.pro_trials set started_at = now() - interval '10 days 1 hour', ends_at = now() + interval '19 days 23 hours'
+   where user_id = (select id from rt_ids where name = 'carry');
+  select count(*) into n from public.pro_trial_emails_due(now()) d where d.user_id = (select id from rt_ids where name = 'carry') and d.step = 'day10';
+  assert n = 0, '30 días: el día 10 todavía no toca';
+  select count(*) into n from public.pro_trial_emails_due(now() + interval '10 days') d where d.user_id = (select id from rt_ids where name = 'carry') and d.step = 'day10';
+  assert n = 1, '30 días: el día 20 sí';
   assert not has_table_privilege('authenticated', 'public.pro_trial_emails', 'select');
 end $$;
 
