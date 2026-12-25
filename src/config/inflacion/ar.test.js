@@ -54,3 +54,25 @@ describe('Inflación AR — serie y resultados ya publicados', () => {
     expect(ar.calcular({ monto: 100, desde: ym, hasta: ym }).inflacionAcumPct).toBeCloseTo(pct, 6)
   })
 })
+
+// La serie se carga a mano y ya quedó seis meses vieja (may-2026 hasta el
+// 25-dic-2026). INDEC publica cada mes a mediados del siguiente: el límite es el
+// día 20 de ese mes, y se corre solo al agregar un dato.
+function limiteCarga(ultimo) {
+  const [y, m] = ultimo.split('-').map(Number)
+  return new Date(Date.UTC(y, m + 1, 20)).toISOString().slice(0, 10)
+}
+
+describe('Inflación AR — la serie no queda vieja', () => {
+  it('el límite es el día 20 del mes en que sale el dato siguiente', () => {
+    expect(limiteCarga('2026-05')).toBe('2026-07-20')
+    expect(limiteCarga('2026-11')).toBe('2027-01-20')
+    expect(limiteCarga('2026-12')).toBe('2027-02-20')
+  })
+
+  it('no falta ningún mes que INDEC ya haya publicado', () => {
+    const hoy = new Date().toISOString().slice(0, 10)
+    const limite = limiteCarga(ar.ultimo)
+    expect(hoy <= limite, `IPC de Argentina: el último mes cargado es ${ar.ultimo} y el siguiente se tenía que sumar antes del ${limite}. Fuente y pasos en la cabecera de src/config/inflacion/ar.js`).toBe(true)
+  })
+})
