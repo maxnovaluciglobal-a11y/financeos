@@ -31,8 +31,7 @@ describe('Inflación AR — fecha del aviso = último mes de la serie', () => {
 })
 
 // Valores publicados por INDEC (serie_ipc_divisiones.csv, columna v_m_IPC, nivel
-// general nacional), consultados el 2026-12-25. Agregar meses no puede mover el
-// resultado de un período ya cargado.
+// general nacional), consultados el 2026-12-25: el índice tiene que reproducirlos.
 describe('Inflación AR — serie y resultados ya publicados', () => {
   it('los meses son consecutivos, sin huecos ni repetidos', () => {
     const [y0, m0] = ar.primero.split('-').map(Number)
@@ -43,15 +42,27 @@ describe('Inflación AR — serie y resultados ya publicados', () => {
   })
 
   // La landing publica este ejemplo (sección Argentina): si cambia acá, cambia allá.
-  it('100.000 de enero de 2025 son 131.349 al cierre de diciembre de 2025', () => {
-    expect(ar.calcular({ monto: 100000, desde: '2025-01', hasta: '2025-12' }).valorAjustado).toBe(131349)
+  // La landing publica este ejemplo (sección Argentina): si cambia acá, cambia allá.
+  it('100.000 de enero de 2025 son 128.703 en diciembre de 2025', () => {
+    const r = ar.calcular({ monto: 100000, desde: '2025-01', hasta: '2025-12' })
+    expect(r.valorAjustado).toBe(128703)
+    expect(r.inflacionAcumPct).toBeCloseTo(28.7, 1)
+  })
+
+  it('el mes de origen no suma su propia inflación', () => {
+    for (const ym of ar.meses) expect(ar.calcular({ monto: 100, desde: ym, hasta: ym }).valorAjustado).toBe(100)
+  })
+
+  it.each([['2023-12', '2024-12', 117.8], ['2024-12', '2025-12', 31.5]])('de %s a %s: inflación anual publicada %s', (desde, hasta, pct) => {
+    expect(ar.calcular({ monto: 100, desde, hasta }).inflacionAcumPct.toFixed(1)).toBe(pct.toFixed(1))
   })
 
   it.each([
-    ['2026-06', 1.9], ['2026-07', 2.1], ['2026-08', 1.7],
-    ['2026-09', 1.9], ['2026-10', 2.2], ['2026-11', 1.5],
-  ])('%s: variación mensual publicada %s', (ym, pct) => {
-    expect(ar.calcular({ monto: 100, desde: ym, hasta: ym }).inflacionAcumPct).toBeCloseTo(pct, 6)
+    ['2025-10', '2025-11', 2.5], ['2025-11', '2025-12', 2.8],
+    ['2026-05', '2026-06', 1.9], ['2026-06', '2026-07', 2.1], ['2026-07', '2026-08', 1.7],
+    ['2026-08', '2026-09', 1.9], ['2026-09', '2026-10', 2.2], ['2026-10', '2026-11', 1.5],
+  ])('de %s a %s: variación mensual publicada %s', (desde, hasta, pct) => {
+    expect(ar.calcular({ monto: 100, desde, hasta }).inflacionAcumPct.toFixed(1)).toBe(pct.toFixed(1))
   })
 })
 
