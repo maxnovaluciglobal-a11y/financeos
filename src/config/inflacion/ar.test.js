@@ -29,3 +29,28 @@ describe('Inflación AR — fecha del aviso = último mes de la serie', () => {
     expect(ar.disclaimer).toBe(`Estimación educativa con datos del IPC nacional (INDEC). No es asesoría financiera. Serie hasta ${ar.vigencia}; los meses nuevos se agregan cuando INDEC publica.`)
   })
 })
+
+// Valores publicados por INDEC (serie_ipc_divisiones.csv, columna v_m_IPC, nivel
+// general nacional), consultados el 2026-12-25. Agregar meses no puede mover el
+// resultado de un período ya cargado.
+describe('Inflación AR — serie y resultados ya publicados', () => {
+  it('los meses son consecutivos, sin huecos ni repetidos', () => {
+    const [y0, m0] = ar.primero.split('-').map(Number)
+    ar.meses.forEach((ym, i) => {
+      const n = m0 - 1 + i
+      expect(ym).toBe(`${y0 + Math.floor(n / 12)}-${String((n % 12) + 1).padStart(2, '0')}`)
+    })
+  })
+
+  // La landing publica este ejemplo (sección Argentina): si cambia acá, cambia allá.
+  it('100.000 de enero de 2025 son 131.349 al cierre de diciembre de 2025', () => {
+    expect(ar.calcular({ monto: 100000, desde: '2025-01', hasta: '2025-12' }).valorAjustado).toBe(131349)
+  })
+
+  it.each([
+    ['2026-06', 1.9], ['2026-07', 2.1], ['2026-08', 1.7],
+    ['2026-09', 1.9], ['2026-10', 2.2], ['2026-11', 1.5],
+  ])('%s: variación mensual publicada %s', (ym, pct) => {
+    expect(ar.calcular({ monto: 100, desde: ym, hasta: ym }).inflacionAcumPct).toBeCloseTo(pct, 6)
+  })
+})

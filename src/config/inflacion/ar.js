@@ -1,8 +1,14 @@
 // src/config/inflacion/ar.js
 // Argentina — Ajuste por inflación (poder adquisitivo). Fuente: INDEC (IPC nacional).
-// Serie de variación mensual %. Datos hasta may-2026 (verificados INDEC 2026-07-11).
+// Serie de variación mensual %, nivel general nacional, con el decimal que publica
+// INDEC. Datos hasta nov-2026, consultados el 2026-12-25 en:
+//   - INDEC, columna v_m_IPC: https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv
+//   - datos.gob.ar, índice 148.3_INIVELNAL_DICI_M_26 (distribución 145.9). La API de
+//     series puede ir un mes atrás del CSV: el 2026-12-25 llegaba a oct-2026.
 // MANTENIMIENTO: agregar 1 dato por mes a SERIE a medida que INDEC publica (los
-// datos pasados no cambian → solo se hace append).
+// datos pasados no cambian → solo se hace append). No hay actualización automática.
+// PENDIENTE DE DECISIÓN: 2025-11 está cargado como 2,4 e INDEC publica 2,5.
+// Corregirlo cambia los resultados que cruzan ese mes y el ejemplo de la landing.
 
 // Variación mensual del IPC nacional, en % (INDEC). 2024 total 117,8% · 2025 total 31,5%.
 const SERIE = [
@@ -13,7 +19,8 @@ const SERIE = [
   ['2025-05', 1.5],  ['2025-06', 1.6],  ['2025-07', 1.9],  ['2025-08', 1.9],
   ['2025-09', 2.1],  ['2025-10', 2.3],  ['2025-11', 2.4],  ['2025-12', 2.8],
   ['2026-01', 2.9],  ['2026-02', 2.9],  ['2026-03', 3.4],  ['2026-04', 2.6],
-  ['2026-05', 2.1],  // jun-2026 se publica ~13-jul (INDEC)
+  ['2026-05', 2.1],  ['2026-06', 1.9],  ['2026-07', 2.1],  ['2026-08', 1.7],
+  ['2026-09', 1.9],  ['2026-10', 2.2],  ['2026-11', 1.5],
 ]
 
 // Índices acumulados con base 100 antes del primer mes de la serie.
