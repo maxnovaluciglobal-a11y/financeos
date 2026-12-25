@@ -42,7 +42,6 @@ describe('Inflación AR — serie y resultados ya publicados', () => {
   })
 
   // La landing publica este ejemplo (sección Argentina): si cambia acá, cambia allá.
-  // La landing publica este ejemplo (sección Argentina): si cambia acá, cambia allá.
   it('100.000 de enero de 2025 son 128.703 en diciembre de 2025', () => {
     const r = ar.calcular({ monto: 100000, desde: '2025-01', hasta: '2025-12' })
     expect(r.valorAjustado).toBe(128703)
