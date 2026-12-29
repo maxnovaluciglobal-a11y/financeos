@@ -6,7 +6,7 @@ import { useState, useMemo, useEffect } from 'react'
 import { InlineIcon } from '../../components/icons/SignalIcon.jsx'
 import { useApp } from '../../context/AppContext.jsx'
 import { useT } from '../../i18n/useT.js'
-import { Card, CardHeader, FormRow, FormGroup, Btn } from '../../components/ui/index.jsx'
+import { Card, CardHeader, FormRow, FormGroup, Btn, PageHeader } from '../../components/ui/index.jsx'
 import { calcAPV } from '../../utils/apvCalc.js'
 import { calcBeneficioAPV, calcDescuentos, calcImpuestoAnual, calcGapTramo, calcArbitraje, calcBrutoDesdeLiquido, setIndicadores, getParametrosCL } from '../../utils/taxCalcCL.js'
 import { loadIndicadores } from '../../utils/indicadores.js'
@@ -130,6 +130,7 @@ function APVScreen() {
   return (
     <ProGate feature={t('apv.proGateFeature')}>
     <div style={{display:'flex',flexDirection:'column',gap:16}}>
+      <PageHeader title={t('nav.apvChile')} />
       <Card>
         <CardHeader title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><CountryBadge code="CL" size={16} title={t('country.CL')} />{t('apv.title')}</span>} />
         <div style={{fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily: 'var(--sans)',marginBottom:14,lineHeight:1.6,padding:'8px 10px',background:'rgba(255,165,0,.07)',borderRadius:6,border: 0}}>

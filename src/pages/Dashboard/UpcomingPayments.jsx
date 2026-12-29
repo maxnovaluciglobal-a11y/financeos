@@ -66,7 +66,7 @@ export default function UpcomingPayments({ rules, incomes, expenses, debts, rece
         <h2 id="home-upcoming-title" className={s.cardTitle}>
           {t(hasCollect ? 'home.upcoming.titleBoth' : items.some(it => it.overdue) ? 'home.upcoming.titleDue' : 'home.upcoming.title')}
           {/* I13 (QA): con vencidos en la lista, el plazo no dice solo "próximos 7 días". */}
-          {short && <span className={s.cardHintInline}> · {t(items.some(it => it.overdue) ? 'home.upcoming.hint7Due' : 'home.upcoming.hint7')}</span>}
+          {short && <span className={s.cardHintInline}><span className="sr-only">: </span>{t(items.some(it => it.overdue) ? 'home.upcoming.hint7Due' : 'home.upcoming.hint7')}</span>}
         </h2>
         {short && setPage
           ? <button type="button" className={s.cardLink} onClick={() => setPage('recurring')}>

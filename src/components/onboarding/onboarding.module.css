@@ -1,0 +1,70 @@
+/* src/components/onboarding/onboarding.module.css — marco de la bienvenida:
+   cabecera fija, cuerpo que se desplaza y botones siempre a la vista. Nada pasa
+   por debajo de la hora ni de la barra de gestos. */
+
+.wrap {
+  position: fixed; inset: 0; z-index: 999; background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+}
+.box {
+  display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0;
+  background: var(--color-bg); overflow: hidden;
+}
+@media (min-width: 701px) {
+  .wrap { padding: 24px 16px; }
+  .box { max-width: 460px; height: auto; max-height: 100%; border-radius: var(--rxl); box-shadow: var(--sh-3); background: var(--color-surface-raised); }
+}
+
+.top { flex-shrink: 0; padding: calc(var(--safe-t, 0px) + 8px) 20px 8px; }
+.scene { background: var(--gr-impulso); color: var(--on-grad-text); --focus: var(--on-grad-accent); }
+.bar { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.barMid { flex: 1; display: flex; justify-content: center; }
+.skip.skip { font-size: var(--t-subhead); }
+.scene .skip { color: var(--on-grad-text); text-decoration-color: var(--on-grad-track); }
+.segs { display: flex; gap: 4px; flex: 1; max-width: 120px; }
+.seg { height: 4px; flex: 1; border-radius: 2px; background: var(--brd2); transition: background var(--dur) var(--ease); }
+.seg[data-on] { background: var(--color-brand); }
+.scene .seg { background: var(--on-grad-track); }
+.scene .seg[data-on] { background: var(--on-grad-accent); }
+
+/* La lupa: muestra cómo se verán los montos con la moneda del país elegido. */
+.lensArea { display: grid; place-items: center; height: clamp(104px, 21vh, 184px); }
+.lens {
+  position: relative; display: grid; justify-items: center; align-content: center; box-sizing: border-box;
+  min-width: 232px; max-width: 100%; min-height: 84px; padding: 8px 28px;
+  border: 6px solid var(--on-grad-accent); border-radius: 48px; background: var(--color-lens);
+}
+.lens::after {
+  content: ''; position: absolute; right: 4px; bottom: -32px; width: 12px; height: 48px; border-radius: 6px;
+  background: var(--on-grad-accent); transform: rotate(-45deg);
+}
+.lensAmt { font: 600 var(--t-title-1, 1.75rem)/1.2 var(--num); letter-spacing: -.03em; white-space: nowrap; }
+.lensSub { font: 400 var(--t-footnote)/1.4 var(--sans); color: var(--on-grad-text-2); text-align: center; }
+@media (max-height: 620px) {
+  .lensArea { height: 88px; }
+  .lens { min-height: 64px; padding-block: 4px; border-width: 5px; }
+  .lens::after { bottom: -22px; height: 36px; }
+}
+
+.body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px)); }
+.body[data-foot] { padding-bottom: 16px; }
+.foot { flex-shrink: 0; padding: 12px 20px calc(8px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--color-divider); }
+.footLink { display: flex; justify-content: center; margin-top: 4px; }
+
+/* Muy poca altura (teléfono apaisado, zoom al 400 %): se desplaza todo y nada
+   queda recortado. */
+@media (max-height: 520px) {
+  .box { display: block; height: 100%; overflow-y: auto; }
+  .lensArea { display: none; }
+  .body { overflow: visible; }
+}
+
+.countries { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.country.country { justify-content: flex-start; gap: 8px; min-height: 52px; padding: 8px; border-radius: var(--rl); text-align: left; }
+.badge { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 32px; font-weight: 700; }
+.countryName { min-width: 0; line-height: 1.2; overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lens { animation: focusIn .45s cubic-bezier(.2, .9, .2, 1); }
+  @keyframes focusIn { from { transform: scale(.93); } }
+}

@@ -17,6 +17,8 @@ import { fixedBuckets, draftFromTemplate, buildGoal, applyContribution, toFullFo
 import { FixedBuckets, TemplateGrid, GoalFlowSheet, ContributionSheet, InvestOverlapNote, GOAL_ICONS } from './GoalSheets.jsx'
 import { listedGoals } from './goalList.js'
 import Sheet from '../../components/ui/Sheet.jsx'
+import { GoalStage, BackgroundSheet } from './hero/GoalHero.jsx'
+import { GoalHeroStringsGate } from './hero/strings.js'
 import { monthGoalStatuses } from './goalStatus.js'
 import { generateGoalSuggestions, totalMonthlyContribution } from '../../utils/goalSuggestions.js'
 import { projectEndOfMonth } from '../../utils/projection.js'
@@ -32,6 +34,10 @@ import { emergencyMonthlyBase } from '../../core/finance/emergency.js'
 import { takeGoalDraft } from '../../utils/goalDraft.js'
 
 export default function Goals() {
+  return <GoalHeroStringsGate><GoalsScreen /></GoalHeroStringsGate>
+}
+
+function GoalsScreen() {
   const { goals, addGoal, delGoal, updateGoal, incomes: _incAll, expenses: _expAll, setAsides, addSetAside, delSetAside, settings, deleteWithUndo, showToast, recurring } = useApp()
   const { t, lang } = useT()
   const incomes = (_incAll || []).filter(r => !r?.inv)   // "disponible para ahorrar" personal: excluye inversión
@@ -85,6 +91,13 @@ export default function Goals() {
   const listGoals = useMemo(() => listedGoals(goals, buckets), [goals, buckets])
   const [bucketGoalId, setBucketGoalId] = useState(null)
   const bucketGoal = bucketGoalId != null ? goals.find(g => g.id === bucketGoalId) || null : null
+  // Fondo de la meta (horizonte o color): campo opcional, como el ícono.
+  const [bgGoal, setBgGoal] = useState(null)
+  const closeBg = useCallback(() => setBgGoal(null), [])
+  function pickBackground(goal, bg) {
+    setBgGoal(null)
+    updateGoal({ ...goal, bg }).catch(logRejection('Goals:background'))
+  }
   const closeBucketGoal = useCallback(() => { setBucketGoalId(null); setEditingId(null); setEditForm({}) }, [])
 
   const totalTarget = useMemo(() => goals.reduce((s,g) => s+g.target, 0), [goals])
@@ -211,9 +224,8 @@ export default function Goals() {
   const panelOpen = show || showSuggest || editingId != null
   const goalIcon = (g) => GOAL_ICONS[g.icon] || (isEmergencyFlagged(g) ? GOAL_ICONS.emergency : isGeneralGoal(g) ? GOAL_ICONS.general : null)
 
-  // Tarjeta de una meta: en la lista y, para la meta de una bolsa, en su hoja
-  // (inSheet: el aporte y el borrado cierran la hoja primero).
-  function renderGoalCard(g, { inSheet = false } = {}) {
+  // Detalle de una meta, en su hoja (el aporte y el borrado la cierran primero).
+  function renderGoalCard(g) {
     const p    = g.target > 0 ? Math.min(g.saved/g.target, 1) : 0
     const done = g.saved >= g.target
     // Progreso en Navy (marca); verde solo al cumplirla. El porcentaje ya
@@ -223,7 +235,7 @@ export default function Goals() {
     const isEditing = editingId === g.id
     const GIcon = goalIcon(g)
     return (
-      <div key={g.id} id={inSheet ? undefined : `goal-card-${g.id}`} tabIndex={-1} style={{outline:'none',background:'var(--box-bg)',boxShadow:'var(--box-sh)',borderRadius:10,padding:'14px 16px',border: 0}}>
+      <div key={g.id} style={{background:'var(--box-bg)',boxShadow:'var(--box-sh)',borderRadius:10,padding:'14px 16px',border: 0}}>
         {isEditing ? (
           <div style={{display:'flex',flexDirection:'column',gap:10}}>
             <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
@@ -256,8 +268,8 @@ export default function Goals() {
               <Btn variant="ghost"   size="xs" onClick={()=>{setEditingId(null);setEditForm({})}}>{t('common.cancel')}</Btn>
               {/* F-22 (17-dic-2026): borrar va dentro de la edición, no como una X
                   siempre a la vista junto a la acción principal. Se puede deshacer. */}
-              <Btn variant="ghost" size="xs" style={{marginLeft:'auto',color:'var(--neg)'}}
-                onClick={()=>{ setEditingId(null); setEditForm({}); if (inSheet) closeBucketGoal(); deleteWithUndo('goals', g, t('common.deleted'), t('common.undo')) }}>
+              <Btn variant="danger" size="xs" style={{marginLeft:'auto'}}
+                onClick={()=>{ setEditingId(null); setEditForm({}); closeBucketGoal(); deleteWithUndo('goals', g, t('common.deleted'), t('common.undo')) }}>
                 {t('goals.card.delete')}
               </Btn>
             </div>
@@ -310,7 +322,7 @@ export default function Goals() {
                 <span style={{fontSize:'var(--t-footnote)',fontFamily: 'var(--sans)',color:'var(--th)'}}>{t('goals.card.of', { v: fmtMoney(g.target,sym) })}</span>
                 <span style={{fontSize:'var(--t-footnote)',fontFamily: 'var(--sans)',color:'var(--th)'}}>{t('goals.card.remaining', { v: fmtMoney(g.target-g.saved,sym) })}</span>
               </div>
-              {!done && <Btn variant="ghost" size="xs" onClick={()=>{ if (inSheet) closeBucketGoal(); setContribGoal(g) }} aria-haspopup="dialog" style={{minHeight:44}}>{t('goals.card.addSaving')}</Btn>}
+              {!done && <Btn variant="ghost" size="xs" onClick={()=>{ closeBucketGoal(); setContribGoal(g) }} aria-haspopup="dialog" style={{minHeight:44}}>{t('goals.card.addSaving')}</Btn>}
             </div>
           </>
         )}
@@ -321,7 +333,10 @@ export default function Goals() {
   return (
     <div className="stack" data-screen-primary="">
       {/* Un solo subtítulo (UI-Q11): "goals.sub" repetía lo mismo que la intro. */}
-      <PageHeader title={t('goals.title')} sub={t('goals.intro')} />
+      {/* Cada meta con su fondo y su avance; el detalle (editar, borrar) abre en la hoja. */}
+      <GoalStage header={<PageHeader title={t('goals.title')} sub={t('goals.intro')} />}
+        goals={listGoals} statuses={statuses} activeMonth={activeMonth} t={t} fmt={fmtPlain}
+        onAdd={setContribGoal} onDetails={(g) => setBucketGoalId(g.id)} onBackground={setBgGoal} />
       {/* R9 (#41): las dos bolsas fijas, siempre visibles, como filas livianas. */}
       <FixedBuckets buckets={buckets} t={t} fmt={fmtPlain} onSelect={onBucket} onDetails={(b) => setBucketGoalId(b.goal.id)} />
       {/* Sin metas, cuatro ceros no dicen nada: la pregunta guiada va primero. */}
@@ -456,16 +471,13 @@ export default function Goals() {
         </div>
       )}
 
-      <div style={{display:'flex',flexDirection:'column',gap:10}} data-tour={listGoals.length > 0 ? 'goals-list' : undefined}>
-        {listGoals.map(g => renderGoalCard(g))}
-      </div>
-
-      {/* Tarjeta de la meta de una bolsa (poda P2): lo que antes estaba repetido en la lista. */}
+      <BackgroundSheet goal={bgGoal} onClose={closeBg} onPick={pickBackground} t={t} />
+      {/* Detalle de una meta: el de siempre, para las bolsas y para las del carrusel. */}
       <Sheet open={!!bucketGoal} onClose={closeBucketGoal} ariaLabel={bucketGoal ? bucketGoal.name : ''} maxWidth={480}>
         {bucketGoal && (
           <>
             <h2 style={{ margin: '0 0 12px', fontFamily: 'var(--display)', fontSize: 'var(--t-title-2)', fontWeight: 700, color: 'var(--tx)' }}>{t('goals.p2.bucketSheet')}</h2>
-            {renderGoalCard(bucketGoal, { inSheet: true })}
+            {renderGoalCard(bucketGoal)}
           </>
         )}
       </Sheet>

@@ -48,10 +48,11 @@
 .cardHead > .cardTitle { flex: 1 1 20ch; }
 .cardTitle { margin: 0; font-family: var(--display); font-size: var(--t-headline); font-weight: 600; letter-spacing: -0.01em; color: var(--tx); }
 .cardHint { font-size: var(--t-footnote); color: var(--th); }
-/* Inicio (poda): el plazo va junto al título y "Ver todos" a la derecha. */
-.cardHintInline { font-family: var(--sans); font-size: var(--t-footnote); font-weight: 400; letter-spacing: 0; color: var(--th); }
+/* Inicio (poda): el plazo va bajo el título, en su renglón, y "Ver todos" a la derecha. */
+.cardHintInline { display: block; margin-top: 2px; font-family: var(--sans); font-size: var(--t-footnote); font-weight: 400; letter-spacing: 0; color: var(--th); }
 .cardHead .cardLink { flex-shrink: 0; }
-.cardHead:has(> .cardLink) { align-items: center; margin-bottom: 4px; }
+.cardHead:has(> .cardLink) { flex-wrap: nowrap; align-items: center; margin-bottom: 4px; }
+.cardHead:has(> .cardLink) > .cardTitle { min-width: 0; }
 
 /* Enlace de tarjeta ("Ver presupuestos →"): área táctil de 44px sin ocupar 44px visuales */
 .cardLink {
@@ -244,11 +245,11 @@ button.pairItem:hover, button.pairItem:active { background: var(--fill); }
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-height: 44px; padding: 0 16px;
   border: 0; border-radius: var(--r);
-  background: var(--fill); color: var(--tx);
+  background: var(--ctl); box-shadow: var(--ctl-edge); color: var(--tx);
   font-family: var(--sans); font-size: var(--t-body); font-weight: 600; white-space: nowrap;
   transition: background var(--dur) var(--ease);
 }
-.btnSecondary:hover { background: var(--fill-2); }
+.btnSecondary:hover { background: var(--ctl-2); }
 
 @media (prefers-reduced-motion: reduce) {
   .barFill, .btnPrimary, .btnSecondary, .cardLink { transition: none; }

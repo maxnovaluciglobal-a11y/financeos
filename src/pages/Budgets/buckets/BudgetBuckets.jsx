@@ -50,7 +50,7 @@ function Part({ id, title, summary, amount, open, onToggle, children }) {
   )
 }
 
-export default function BudgetBuckets({ activeMonth, prefs, sym, children }) {
+export default function BudgetBuckets({ activeMonth, prefs, sym, hero = null, children }) {
   const app = useApp()
   const { incomes = [], expenses = [], setAsides = [], recurring = [], settings, updateSettings, addSetAside, delSetAside, showToast } = app
   const { t } = useT()
@@ -97,20 +97,18 @@ export default function BudgetBuckets({ activeMonth, prefs, sym, children }) {
 
   return (
     <>
-      {/* La cuenta del mes, arriba de todo. */}
+      {hero}
+      {/* La cuenta del mes, como una suma: una línea por parte. */}
       <div className={b.eq} role="group" aria-label={t('bk.eq.aria')}>
         <p className="sr-only">
           {`${t('bk.eq.income')} ${signed(bk.income)} ${t('bk.eq.minus')} ${t('bk.eq.fixed')} ${money(bk.fixed)} ${t('bk.eq.minus')} ${t('bk.eq.nonMonthly')} ${signed(bk.nonMonthly)} ${t('bk.eq.equals')} ${t('bk.eq.flexible')} ${signed(bk.flexibleAvailable)}`}
         </p>
-        <div className={b.eqRow} aria-hidden="true">
-          <span className={b.term}><span className={b.lbl}>{t('bk.eq.income')}</span><span className={`num ${b.val}`}>{signed(bk.income)}</span></span>
-          <span className={b.op}>{MINUS}</span>
-          <span className={b.term}><span className={b.lbl}>{t('bk.eq.fixed')}</span><span className={`num ${b.val}`}>{money(bk.fixed)}</span></span>
-          <span className={b.op}>{MINUS}</span>
-          <span className={b.term}><span className={b.lbl}>{t('bk.eq.nonMonthly')}</span><span className={`num ${b.val}`}>{signed(bk.nonMonthly)}</span></span>
-          <span className={b.op}>=</span>
-          <span className={`${b.term} ${b.result}`}><span className={b.lbl}>{t('bk.eq.flexible')}</span>
-            <span className={`num ${b.val}`} data-neg={bk.flexibleAvailable < 0 ? '1' : undefined}>{signed(bk.flexibleAvailable)}</span></span>
+        <div className={b.sum} aria-hidden="true">
+          {[['income', '', signed(bk.income)], ['fixed', MINUS, money(bk.fixed)], ['nonMonthly', bk.nonMonthly < 0 ? '+' : MINUS, money(bk.nonMonthly)]].map(([k, op, v]) => (
+            <div key={k} className={b.sumRow}><span>{t(`bk.eq.${k}`)}</span><span className={`num ${b.val}`}>{op && <span className={b.op}>{op}</span>}{v}</span></div>
+          ))}
+          <div className={`${b.sumRow} ${b.result}`}><span>{t('bk.eq.flexible')}</span>
+            <span className={`num ${b.val}`} data-neg={bk.flexibleAvailable < 0 ? '1' : undefined}>{signed(bk.flexibleAvailable)}</span></div>
         </div>
         {pendingNote && <p className={b.eqNote}>{t('bk.eq.pending', { avail: signed(bk.available), v: money(bk.toSetAside) })}</p>}
       </div>

@@ -64,7 +64,7 @@ export function FixedBuckets({ buckets, t, fmt, onSelect, onDetails }) {
               {g && onDetails && (
                 <button type="button" onClick={() => onDetails(b)} aria-haspopup="dialog"
                   aria-label={t('goals.p2.bucketMore', { name: g.name })} title={t('goals.p2.bucketMore', { name: g.name })}
-                  style={{ flexShrink: 0, width: 44, height: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'var(--fill)', border: 0, borderRadius: 'var(--r)', color: 'var(--tm)', cursor: 'pointer' }}>
+                  style={{ flexShrink: 0, width: 44, height: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'var(--ctl)', boxShadow: 'var(--ctl-edge)', border: 0, borderRadius: 'var(--r)', color: 'var(--tm)', cursor: 'pointer' }}>
                   <Ellipsis size={18} strokeWidth={1.7} aria-hidden="true" />
                 </button>
               )}

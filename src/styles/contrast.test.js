@@ -114,6 +114,24 @@ describe('contraste del nivel 3 sobre degradado (A1)', () => {
     expect(fails).toEqual([])
   })
 
+  it('la lupa de la bienvenida: monto y ayuda se leen adentro', () => {
+    const lens = hex(tok(LIGHT, '--color-lens'))
+    expect(ratio(over(parse(tok(LIGHT, '--on-grad-text-2')), lens), lens)).toBeGreaterThanOrEqual(TEXT)
+  })
+
+  it('un botón secundario no tiene el color de la tarjeta que lo contiene', () => {
+    for (const theme of [LIGHT, DARK]) {
+      const card = surfaceRgb(theme, '--color-surface')
+      expect(surfaceRgb(theme, '--color-control')).not.toEqual(card)
+      expect(ratio(over(parse(tok(theme, '--color-control-edge')), card), card)).toBeGreaterThan(1.4)
+      // Textos que sí van sobre un botón o chip.
+      for (const c of ['--color-control', '--color-control-pressed']) {
+        for (const t of ['--text-primary', '--text-subtle', '--color-brand-text']) check(`${t} / ${c}`, parse(tok(theme, t)).slice(0, 3), surfaceRgb(theme, c), TEXT)
+      }
+    }
+    expect(fails).toEqual([])
+  })
+
   it('la lupa recortada detrás de texto queda en 6 % o menos', () => {
     expect(Number(tok(LIGHT, '--on-grad-loupe'))).toBeLessThanOrEqual(0.06)
   })

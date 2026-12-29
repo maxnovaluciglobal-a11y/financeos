@@ -36,7 +36,7 @@ export function ConfirmModal({ isOpen, title, message, onConfirm, onCancel, dang
         <div style={{ fontSize: 'var(--t-footnote)', color: 'var(--tm)', lineHeight: 1.7, marginBottom: 20, whiteSpace: 'pre-line' }}>{message}</div>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
           <button onClick={onCancel} style={{
-            background: 'var(--fill)', border: 0,
+            background: 'var(--ctl)', boxShadow: 'var(--ctl-edge)', border: 0,
             borderRadius: 6, padding: '8px 16px', fontSize: 'var(--t-footnote)',
             cursor: 'pointer', color: 'var(--tm)', fontFamily: 'var(--sans)',
           }}>{t('common.cancel')}</button>

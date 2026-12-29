@@ -18,7 +18,7 @@
 .plan, .planPro {
   display: inline-flex; align-items: center; min-height: 22px; padding: 0 10px; border-radius: var(--r-pill);
   font-family: var(--sans); font-size: var(--t-footnote); font-weight: 600;
-  background: var(--fill); color: var(--tm); border: 0;
+  background: var(--ctl); color: var(--tm); border: 0;
 }
 .planPro { background: var(--color-accent); color: var(--text-on-accent); }
 .manage { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--accent); font-family: var(--sans); font-size: var(--t-footnote); font-weight: 600; text-decoration: none; }
@@ -64,10 +64,10 @@ a.row { text-decoration: none; box-sizing: border-box; }
 .actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 6px; }
 .action {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 12px;
-  background: var(--fill); border: 0; border-radius: var(--r);
+  background: var(--ctl); box-shadow: var(--ctl-edge); border: 0; border-radius: var(--r);
   font-family: var(--sans); font-size: var(--t-body); color: var(--tx); cursor: pointer;
 }
-.action:hover, .action:active { background: var(--fill-2); }
+.action:hover, .action:active { background: var(--ctl-2); }
 /* Enlaces legales con área de 44×44 (V2): antes medían 27 a 42 de ancho. El
    relleno lateral reemplaza al hueco de 14 px; el primero se corre 8 px para
    que el texto siga alineado con el borde de la columna. */

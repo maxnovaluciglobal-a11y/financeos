@@ -73,7 +73,7 @@ const s = {
   summaryVal: { fontSize: 'var(--t-headline)', fontWeight: 700, fontFamily: 'var(--num)', color: 'var(--tx)' },
   btn: { padding: '9px 18px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 'var(--t-subhead)', fontWeight: 600, transition: '.15s' },
   btnPrimary: { background: 'var(--btn-primary-bg)', color: 'var(--btn-primary-fg)' },
-  btnSecondary: { background: 'var(--fill)', color: 'var(--tx)', border: 0 },
+  btnSecondary: { background: 'var(--ctl)', boxShadow: 'var(--ctl-edge)', color: 'var(--tx)', border: 0 },
   btnRow: { display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 16 },
   disclaimer: { fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', lineHeight: 1.6, marginTop: 16, padding: '10px 12px', background: 'var(--fill)', borderRadius: 8, border: 0 },
   warn: { background: 'rgba(245,166,35,.1)', border: 0, borderRadius: 8, padding: '10px 14px', fontSize: 'var(--t-footnote)', color: 'var(--amb)', fontFamily: 'var(--sans)', marginBottom: 16 },

@@ -29,7 +29,7 @@ const st = {
   text: { fontSize: 'var(--t-footnote)', color: 'var(--th)', fontFamily: 'var(--sans)', lineHeight: 1.5 },
   btn: { padding: '9px 18px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 'var(--t-subhead)', fontWeight: 600, minHeight: 44 },
   primary: { background: 'var(--btn-primary-bg)', color: 'var(--btn-primary-fg)' },
-  secondary: { background: 'var(--fill)', color: 'var(--tx)' },
+  secondary: { background: 'var(--ctl)', boxShadow: 'var(--ctl-edge)', color: 'var(--tx)' },
   field: { width: '100%', background: 'var(--sur2)', border: '.5px solid var(--brd2)', borderRadius: 6, padding: '9px 10px', color: 'var(--tx)', fontSize: 'var(--t-subhead)', fontFamily: 'var(--sans)', minHeight: 44 },
   privacy: { display: 'flex', alignItems: 'flex-start', gap: 8, background: 'var(--accent-bg)', borderRadius: 8, padding: '10px 12px', marginTop: 12, fontSize: 'var(--t-footnote)', color: 'var(--accent)', fontFamily: 'var(--sans)', lineHeight: 1.5 },
   error: { background: 'rgba(245,166,35,.1)', borderRadius: 8, padding: '10px 14px', fontSize: 'var(--t-footnote)', color: 'var(--amb)', fontFamily: 'var(--sans)', marginTop: 12 },

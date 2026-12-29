@@ -253,7 +253,7 @@ export default function Dashboard({ setPage }) {
             </button>
             <button
               onClick={dismissClose}
-              style={{ background: 'var(--fill)', color:'var(--th)', border: 0, borderRadius:9, padding:'9px 18px', fontSize:'var(--t-footnote)', cursor:'pointer', fontFamily: 'var(--sans)' }}
+              style={{ background: 'var(--ctl)', boxShadow: 'var(--ctl-edge)', color:'var(--tx)', border: 0, borderRadius:9, padding:'9px 18px', fontSize:'var(--t-footnote)', cursor:'pointer', fontFamily: 'var(--sans)' }}
             >
               {t('dash.close.stay', { m: activeMonth })}
             </button>

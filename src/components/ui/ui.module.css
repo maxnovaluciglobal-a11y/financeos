@@ -16,12 +16,14 @@
    hover = morado 800 (manual). */
 .btn_primary { background: var(--btn-primary-bg); color: var(--btn-primary-fg); box-shadow: var(--sh-1); }
 .btn_primary:hover { background: var(--btn-primary-bg-hover); box-shadow: var(--sh-2); }
-.btn_ghost { background: var(--fill); color: var(--tx); }
-.btn_ghost:hover, .btn_ghost:active { background: var(--fill-2); }
+.btn_ghost { background: var(--ctl); color: var(--tx); box-shadow: var(--ctl-edge); }
+.btn_ghost:hover, .btn_ghost:active { background: var(--ctl-2); }
 .btn_danger { background: var(--red-bg); color: var(--red); }
 .btn_danger:hover { background: color-mix(in srgb, var(--red) 18%, transparent); }
 .btn_sm { padding: 4px 10px; font-size: var(--t-footnote); }
-.btn_xs { padding: 2px 7px; font-size: var(--t-footnote); background: transparent; }
+/* Sin `background`: va después de las variantes y las dejaba transparentes
+   (el primario quedaba en blanco sobre casi blanco). */
+.btn_xs { padding: 2px 12px; font-size: var(--t-footnote); }
 
 /* CARD */
 .card {

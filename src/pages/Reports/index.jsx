@@ -388,7 +388,7 @@ export default function Reports({ setPage }) {
             <div style={{fontSize:'var(--t-footnote)',fontFamily: 'var(--sans)',color:'var(--th)',marginTop:2}}>{t('reports.networth.formula', { a: fmtMoney(nw.totalActivos, sym), p: fmtMoney(nw.totalPasivos, sym) })}</div>
           </div>
           {setPage && (
-            <button onClick={() => setPage('networth')} style={{background: 'var(--fill)',border: 0,borderRadius:7,padding:'6px 14px',minHeight:44,fontSize:'var(--t-footnote)',fontWeight:600,color:'var(--color-brand-text)',cursor:'pointer',fontFamily: 'var(--num)',whiteSpace:'nowrap',flexShrink:0}}>
+            <button onClick={() => setPage('networth')} style={{background: 'var(--ctl)', boxShadow: 'var(--ctl-edge)',border: 0,borderRadius:7,padding:'6px 14px',minHeight:44,fontSize:'var(--t-footnote)',fontWeight:600,color:'var(--color-brand-text)',cursor:'pointer',fontFamily: 'var(--num)',whiteSpace:'nowrap',flexShrink:0}}>
               {t('reports.networth.detail')}
             </button>
           )}
@@ -400,7 +400,7 @@ export default function Reports({ setPage }) {
         <div style={{padding:'12px 16px',background: 'var(--box-bg)', boxShadow: 'var(--box-sh)',border: 0,borderRadius:'var(--r)',display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}>
           <span style={{fontSize:'var(--t-footnote)',color:'var(--th)',fontFamily:'var(--sans)',flex:1,minWidth:200,lineHeight:1.5}}><InlineIcon kind="diagnosis" size={13} />{t('reports.diag.linkText')}</span>
           {setPage && (
-            <button onClick={() => setPage('coach')} style={{background: 'var(--fill)',border: 0,borderRadius:7,padding:'6px 14px',minHeight:44,fontSize:'var(--t-footnote)',fontWeight:600,color:'var(--color-brand-text)',cursor:'pointer',fontFamily: 'var(--num)',whiteSpace:'nowrap',flexShrink:0}}>
+            <button onClick={() => setPage('coach')} style={{background: 'var(--ctl)', boxShadow: 'var(--ctl-edge)',border: 0,borderRadius:7,padding:'6px 14px',minHeight:44,fontSize:'var(--t-footnote)',fontWeight:600,color:'var(--color-brand-text)',cursor:'pointer',fontFamily: 'var(--num)',whiteSpace:'nowrap',flexShrink:0}}>
               {t('reports.diag.linkBtn')}
             </button>
           )}
