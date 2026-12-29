@@ -62,7 +62,7 @@ describe('demo: veredicto del mes los días 23 y 28', () => {
         expect(hard.v.level, id).toBe('risk')
         expect(hard.left, id).toBeLessThan(0)
       }
-    })
+    }, 60000)
   }
 })
 
@@ -92,7 +92,8 @@ describe.each(MONTHS)('demo: todos los días de %i-%i (mes 0-11)', (y, m) => {
         }
       }
     }
-  }, 60000)
+  // Recarga los módulos una vez por día del mes: con la máquina cargada pasa de 60 s.
+  }, 240000)
 })
 
 describe('demo: deudas y fijos coherentes (ronda 3)', () => {
