@@ -80,10 +80,10 @@
 .overLimit { color: var(--neg); font-weight: 600; }
 .cardEditBtn {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; margin-top: 6px;
-  border-radius: var(--r); border: 0; background: var(--fill); color: var(--tx);
+  border-radius: var(--r); border: 0; background: var(--ctl); box-shadow: var(--ctl-edge); color: var(--tx);
   font-family: var(--sans); font-size: var(--t-subhead); font-weight: 600; cursor: pointer;
 }
-.cardEditBtn:hover { background: var(--fill-2); }
+.cardEditBtn:hover { background: var(--ctl-2); }
 .cardForm { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 12px; margin-top: 8px; padding: 10px; border-radius: var(--r); background: var(--sur2); }
 .cardForm label { display: flex; flex-direction: column; gap: 4px; font-size: var(--t-footnote); font-weight: 600; color: var(--tm); }
 .cardFormActions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }

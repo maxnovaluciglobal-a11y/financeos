@@ -36,5 +36,5 @@
 .close:focus-visible, .cta:focus-visible { outline: 2px solid var(--focus, var(--tx)); outline-offset: 2px; }
 .cta {
   align-self: flex-start; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-pill, 999px);
-  background: var(--fill); color: var(--tx); font: inherit; font-size: var(--t-subhead); font-weight: 600; cursor: pointer;
+  background: var(--ctl); box-shadow: var(--ctl-edge); color: var(--tx); font: inherit; font-size: var(--t-subhead); font-weight: 600; cursor: pointer;
 }

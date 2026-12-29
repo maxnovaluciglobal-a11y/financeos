@@ -67,6 +67,10 @@ import planEs from '../components/plan/strings.es.js'
 import planEn from '../components/plan/strings.en.js'
 import planPt from '../components/plan/strings.pt.js'
 import planDe from '../components/plan/strings.de.js'
+import goalHeroEs from '../pages/Goals/hero/strings.es.js'
+import goalHeroEn from '../pages/Goals/hero/strings.en.js'
+import goalHeroPt from '../pages/Goals/hero/strings.pt.js'
+import goalHeroDe from '../pages/Goals/hero/strings.de.js'
 import bucketsEs from '../pages/Budgets/buckets/strings.es.js'
 import bucketsEn from '../pages/Budgets/buckets/strings.en.js'
 import bucketsPt from '../pages/Budgets/buckets/strings.pt.js'
@@ -101,6 +105,7 @@ export const SECTION_DICTS = {
   onboarding: { es: onbEs, en: onbEn, pt: onbPt, de: onbDe },
   plan: { es: planEs, en: planEn, pt: planPt, de: planDe },
   buckets: { es: bucketsEs, en: bucketsEn, pt: bucketsPt, de: bucketsDe },
+  goalHero: { es: goalHeroEs, en: goalHeroEn, pt: goalHeroPt, de: goalHeroDe },
   fxcuotas: { es: fxEs, en: fxEn, pt: fxPt, de: fxDe },
   recap: { es: recapEs, en: recapEn, pt: recapPt, de: recapDe },
   statement: { es: stmtEs, en: stmtEn, pt: stmtPt, de: stmtDe },

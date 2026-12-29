@@ -43,6 +43,10 @@ import { BucketsStringsGate } from './buckets/strings.js'
 // Fase 2 · 2.4 (benchmark P4): el presupuesto se lee en tres partes, Fijos,
 // No mensuales y Flexible (buckets/). Lo de siempre (titular, ritmo, lista por
 // categoría, reparto) es la parte Flexible, sin cambios.
+// La más usada primero; con el mismo uso, el orden de siempre.
+const used = (r) => (r.limit > 0 ? r.spent / r.limit : r.spent > 0 ? Infinity : 0)
+const byUrgency = (a, b) => { const x = used(a), y = used(b); return x === y ? 0 : y - x }
+
 export default function Budgets() {
   return <BucketsStringsGate><BudgetsScreen /></BucketsStringsGate>
 }
@@ -171,13 +175,13 @@ function BudgetsScreen() {
   ].filter(Boolean).join(' · ')
   const tight = ingresoNeto > 0 && totalBudget > 0 && !overIncome && totalBudget / ingresoNeto > 0.8
 
-  // ── Filas por categoría: con presupuesto y, al final, gasto sin asignar ──
+  // ── Filas por categoría, la más cerca del límite primero: con presupuesto y, al final, gasto sin asignar ──
   const rows = [
     ...budgets.map(b => {
       const spent = expByCat[b.category] || 0
       const limit = effectiveLimitByCat[b.category] || b.limit
       return { key: b.id, budget: b, category: b.category, spent, limit, carry: rolloverByCat[b.category] || 0, state: categoryState(spent, limit) }
-    }),
+    }).sort(byUrgency),
     ...Object.entries(expByCat)
       .filter(([cat, v]) => v > 0 && !budgetedCats.has(cat))
       .sort((a, b) => b[1] - a[1])
@@ -227,13 +231,47 @@ function BudgetsScreen() {
 
   const closeSheet = () => setSheet(null)
 
+  // Titular en lenguaje natural + ritmo (UI-M5): la cifra protagonista. Va
+  // arriba de la cuenta del mes: es lo que se viene a mirar.
+  const hero = totalBudget > 0 ? (
+    <section className={`${s.head} ${overTotal ? s.headOver : ''}`} aria-label={t('budgets.head.aria')} data-tour="bud-kpis">
+      <div className={s.headBody}>
+        {conclusion && <h2 className={reading.conclusion}><span className="sr-only">{t('budgets.head.aria')}: </span>{conclusion}</h2>}
+        <p className={s.headline}>{headline}</p>
+        <div className={s.paceRow}>
+          {paceText && <span>{paceText}</span>}
+          {!pace.closed && !overTotal && (pace.used > 0 ? (
+            paceTag && <StateTag tone={paceTag.tone} label={t(paceTag.key, { n: paceTag.n })} />
+          ) : (
+            /* W1/H19 (ola A6): sin gasto, estado neutro en vez de "A buen ritmo". */
+            <StateTag tone="muted" label={t('budgets.state.idle')} />
+          ))}
+        </div>
+        {pace.perDay > 0 && <div className={s.perDay}>{t('budgets.pace.perDay', { v: fmtMoney(pace.perDay, sym) })}</div>}
+        {/* El último día no hay "para hoy": es la misma cifra del titular (texto-ux, 30-nov). */}
+        {/* Los 3 KPIs en una línea (poda P2); tocarla abre el detalle. */}
+        <button type="button" className={s.kpiLine} aria-haspopup="dialog" aria-expanded={sheet === 'kpis'} onClick={() => setSheet('kpis')}>
+          <StateTag tone={kl.tone} label={kpiText} />
+          <ChevronRight size={16} strokeWidth={1.7} aria-hidden="true" />
+        </button>
+      </div>
+      <svg className={s.ring} width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="48" fill="none" stroke="var(--sur3)" strokeWidth="10" />
+        <circle cx="60" cy="60" r="48" fill="none" stroke={ringColor} strokeWidth="10"
+          strokeDasharray={`${Math.min(ringPct, 1) * RC} ${RC}`} strokeDashoffset={RC / 4} strokeLinecap="butt" />
+        <text x="60" y="60" textAnchor="middle" fontSize="20" fill="var(--tx)" fontWeight="600" fontFamily="var(--num)">{fmtPct(ringPct, { decimals: 0 })}</text>
+        <text x="60" y="78" textAnchor="middle" fontSize="12" fill="var(--th)" fontFamily="var(--sans)">{t('budgets.ring.used')}</text>
+      </svg>
+    </section>
+  ) : null
+
   return (
     <div className="stack">
       <PageHeader title={t('budgets.title')} sub={t('budgets.sub')} />
       <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
         <MonthSelector incomes={[]} expenses={expenses} />
       </div>
-      <BudgetBuckets activeMonth={activeMonth} prefs={prefs} sym={sym}>
+      <BudgetBuckets activeMonth={activeMonth} prefs={prefs} sym={sym} hero={hero}>
       {budgets.length === 0 && copyCandidates.length > 0 && (
         <EmptyState icon={Target}
           title={t('budgets.first.title', { month: monthLabel(prevMonth) })}
@@ -268,39 +306,6 @@ function BudgetsScreen() {
         <div style={{ padding: '8px 12px', background: 'var(--color-brand-subtle)', borderRadius: 'var(--r)', fontSize: 'var(--t-footnote)', color: 'var(--color-brand-text)', fontFamily: 'var(--sans)', lineHeight: 1.6 }}>
           <InlineIcon kind="subs" size={13} />{t('budgets.rollover.banner', { prev: monthLabel(prevMonth), cur: monthLabel(activeMonth) })}
         </div>
-      )}
-
-      {/* Titular en lenguaje natural + ritmo (UI-M5): la cifra protagonista. */}
-      {totalBudget > 0 && (
-        <section className={`${s.head} ${overTotal ? s.headOver : ''}`} aria-label={t('budgets.head.aria')} data-tour="bud-kpis">
-          <div className={s.headBody}>
-            {conclusion && <h2 className={reading.conclusion}><span className="sr-only">{t('budgets.head.aria')}: </span>{conclusion}</h2>}
-            <p className={s.headline}>{headline}</p>
-            <div className={s.paceRow}>
-              {paceText && <span>{paceText}</span>}
-              {!pace.closed && !overTotal && (pace.used > 0 ? (
-                paceTag && <StateTag tone={paceTag.tone} label={t(paceTag.key, { n: paceTag.n })} />
-              ) : (
-                /* W1/H19 (ola A6): sin gasto, estado neutro en vez de "A buen ritmo". */
-                <StateTag tone="muted" label={t('budgets.state.idle')} />
-              ))}
-            </div>
-            {pace.perDay > 0 && <div className={s.perDay}>{t('budgets.pace.perDay', { v: fmtMoney(pace.perDay, sym) })}</div>}
-            {/* El último día no hay "para hoy": es la misma cifra del titular (texto-ux, 30-nov). */}
-            {/* Los 3 KPIs en una línea (poda P2); tocarla abre el detalle. */}
-            <button type="button" className={s.kpiLine} aria-haspopup="dialog" aria-expanded={sheet === 'kpis'} onClick={() => setSheet('kpis')}>
-              <StateTag tone={kl.tone} label={kpiText} />
-              <ChevronRight size={16} strokeWidth={1.7} aria-hidden="true" />
-            </button>
-          </div>
-          <svg className={s.ring} width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
-            <circle cx="60" cy="60" r="48" fill="none" stroke="var(--sur3)" strokeWidth="10" />
-            <circle cx="60" cy="60" r="48" fill="none" stroke={ringColor} strokeWidth="10"
-              strokeDasharray={`${Math.min(ringPct, 1) * RC} ${RC}`} strokeDashoffset={RC / 4} strokeLinecap="butt" />
-            <text x="60" y="60" textAnchor="middle" fontSize="20" fill="var(--tx)" fontWeight="600" fontFamily="var(--num)">{fmtPct(ringPct, { decimals: 0 })}</text>
-            <text x="60" y="78" textAnchor="middle" fontSize="12" fill="var(--th)" fontFamily="var(--sans)">{t('budgets.ring.used')}</text>
-          </svg>
-        </section>
       )}
 
       {/* Acciones (poda P2): un solo primario (el asistente) y el menú ⋯.

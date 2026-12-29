@@ -6,6 +6,12 @@
 
 **Vigente en esa rama: no volver a Navy/Latón, Instrument Sans ni IBM Plex** (`tokens.test.js` y `brandName.test.js` lo frenan). La sección siguiente ("rebranding MOY IQ") es histórica para paleta, tipografía y logo. Lo vigente: tokens v3.1 nivel 3 (morado, grafito, lima; ver `docs/tokens-de-diseno.md`), Inter 4.1 autoalojada, `Logo.jsx` con logotipo/isotipo del manual, radios 16/12, "+" y pestaña activa en violeta de acción. Fuentes de verdad: `../../04 - Marca y Diseno/rebrand-startup-2026-11/`.
 
+## Sensación de app (29-dic-2026)
+- **Botón secundario:** `--ctl` + `--ctl-edge` (pulsado `--ctl-2`), nunca `--fill`: en claro `--fill` es el mismo color que la tarjeta y el botón desaparece. `contrast.test.js` lo mide.
+- **Bienvenida** (`components/onboarding/onboarding.module.css`): cabecera y pie fijos, se desplaza el medio; con menos de 520 px de alto se desplaza todo.
+- **Metas** (`pages/Goals/hero/`): un solo horizonte (la casa en la colina y la lupa que avanza, decisión de Walter) o un color por meta, en `goal.bg` (opcional, sin migración). Editar y borrar están en el detalle (⋯).
+- **Cifras una sola vez:** el margen del Inicio va en la píldora, no en el gráfico; el total del día en Movimientos solo aparece si hay más de un movimiento.
+
 ## Sistema visual — rebranding MOY IQ (HISTÓRICO: paleta Navy/Latón y Plex reemplazadas por v3.1; siguen valiendo las reglas de estructura, cifras y accesibilidad)
 
 **Estado (11-sep-2026): mergeado a `main` y en producción**, en `app.moyiq.app`/`demo.moyiq.app` (únicos dominios desde el 20-oct-2026). ⚠️ El nombre "MOY IQ" sigue sin búsqueda de marca paga confirmada — eso es alcance legal, no de código; Walter compró `moyiq.app` el 11-sep sin esperar esa confirmación. `supportEmail`/`website` en `config.js` ya apuntan a `moyiq.app`. Ver memoria `financeos_moy_iq_rebranding_ejecucion` y `financeos_moy_iq_dominio_moyiq_app` para el detalle completo de qué se tocó.

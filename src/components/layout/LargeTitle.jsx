@@ -26,7 +26,7 @@ export default function LargeTitle({ title, sub, badge }) {
     if (!el || typeof IntersectionObserver === 'undefined') return undefined
     const io = new IntersectionObserver(([entry]) => {
       root.dataset[COMPACT_ATTR] = entry.isIntersecting ? '0' : '1'
-    }, { threshold: 0, rootMargin: '-52px 0px 0px 0px' })
+    }, { threshold: 0, rootMargin: '-40px 0px 0px 0px' })
     io.observe(el)
     return () => { io.disconnect(); delete root.dataset[COMPACT_ATTR] }
   }, [])

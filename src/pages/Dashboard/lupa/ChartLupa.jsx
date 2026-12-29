@@ -137,7 +137,7 @@ function swallowNextClick() {
   window.addEventListener('click', stop, true)
 }
 
-// `gap` (opcional): { kind: 'over'|'under', text } — el exceso o el margen
+// `gap` (opcional): { kind: 'over'|'under', text } (sin `text`, solo el tramo) — el exceso o el margen
 // contra el ritmo de hoy, rotulado sobre el gráfico (en reposo). Es visual: el
 // mismo dato ya lo dicen la píldora y el texto del slider.
 const ChartLupa = forwardRef(function ChartLupa({ series, label, valueTextOf, axis, onDay, onTap, invite = false, hold = false, gap = null }, ref) {
@@ -321,7 +321,7 @@ const ChartLupa = forwardRef(function ChartLupa({ series, label, valueTextOf, ax
         onPointerCancel={onPointerCancel} onPointerLeave={onPointerLeave}
         onKeyDown={onKeyDown} onFocus={onFocus} onBlur={onBlur}>
         <Plot g={g} gid={gid + 'a'} gapKind={gap && g.gapSeg ? gap.kind : null} />
-        {gap && g.gapSeg && <GapLabel seg={g.gapSeg} gap={gap} />}
+        {gap?.text && g.gapSeg && <GapLabel seg={g.gapSeg} gap={gap} />}
         <div ref={guideRef} className={c.guide} style={lensSize ? { height: lensSize[1] } : undefined} />
         <div ref={handRef} className={c.hand} />
         <div ref={dotRef} className={c.dot} />

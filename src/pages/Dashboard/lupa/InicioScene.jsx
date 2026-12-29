@@ -186,6 +186,9 @@ export default function InicioScene({ series, pace: paceData, kpis, activeMonth,
   // (sus textos llegan con este trozo; hasta entonces el gráfico va sin rótulo).
   const ahead = useAheadStrings()
   const gap = useMemo(() => (isCurrent && ahead.ready ? paceGap(paceData, { t: ahead.t, fmt }) : null), [isCurrent, ahead.ready, ahead.t, paceData, fmt])
+  // El monto aparece una sola vez: si la píldora ya dice cuánto vas de más o de
+  // menos, el gráfico dibuja el tramo sin repetir la cifra.
+  const chartGap = gap && (pace?.kind === 'ahead' || pace?.kind === 'behind') ? { ...gap, text: null } : gap
   // P2 (18-dic-2026): con disponible positivo, "≈ $X por día · N días"
   // reemplaza a "N días restantes" (la misma cuenta de días, hoy incluido).
   const perDay = perDayAllowance(free, daysLeft)
@@ -269,7 +272,7 @@ export default function InicioScene({ series, pace: paceData, kpis, activeMonth,
 
           {hasData && series && (
             <div className={s.chartCol}>
-              <ChartLupa ref={chartRef} series={series} invite hold={sheetOpen} gap={gap}
+              <ChartLupa ref={chartRef} series={series} invite hold={sheetOpen} gap={chartGap}
                 label={t('home.lupa.aria', { month: monthLabel(activeMonth) })}
                 valueTextOf={valueTextOf} onDay={onDay} onTap={onTap} />
             </div>

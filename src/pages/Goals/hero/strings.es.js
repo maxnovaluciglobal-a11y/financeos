@@ -1,0 +1,17 @@
+export default {
+  'gh.list': "Tus metas",
+  'gh.go': "Ver {name}",
+  'gh.add': "Apartar",
+  'gh.line.monthly': "Aparta {v} al mes y llegas a tiempo",
+  'gh.line.left': "Te faltan {v}",
+  'gh.line.done': "Meta cumplida",
+  'gh.bg.open': "Cambiar el fondo de {name}",
+  'gh.bg.title': "Fondo de {name}",
+  'gh.bg.horizon': "Horizonte",
+  'gh.bg.horizonSub': "La lupa avanza con tu ahorro",
+  'gh.bg.color': "Color",
+  'gh.bg.violet': "Violeta",
+  'gh.bg.purple': "Morado",
+  'gh.bg.magenta': "Magenta",
+  'gh.bg.graphite': "Grafito",
+}

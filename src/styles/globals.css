@@ -360,11 +360,11 @@ button { cursor: pointer; font-family: var(--sans); }
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   width: 100%; min-height: 44px; padding: 10px 14px;
   border: 0; border-radius: var(--r);
-  background: var(--fill); color: var(--tx);
+  background: var(--ctl); box-shadow: var(--ctl-edge); color: var(--tx);
   font-family: var(--sans); font-size: var(--t-body); font-weight: 600; line-height: 1.2;
   transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
 }
-.fos-btn-secondary:hover:not(:disabled), .fos-btn-secondary:active:not(:disabled) { background: var(--fill-2); color: var(--tx); }
+.fos-btn-secondary:hover:not(:disabled), .fos-btn-secondary:active:not(:disabled) { background: var(--ctl-2); color: var(--tx); }
 
 /* Enlace de texto con área táctil de 44px */
 .fos-link {
@@ -385,7 +385,7 @@ button { cursor: pointer; font-family: var(--sans); }
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-height: 44px; padding: 8px 14px;
   border: 0; border-radius: var(--r-pill);
-  background: var(--fill); color: var(--tx);
+  background: var(--ctl); box-shadow: var(--ctl-edge); color: var(--tx);
   font-family: var(--sans); font-size: var(--t-subhead); font-weight: 600; line-height: 1.2;
   transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease), color var(--dur) var(--ease);
 }
@@ -401,15 +401,15 @@ button { cursor: pointer; font-family: var(--sans); }
   content: ''; position: absolute; z-index: -1; left: 0; right: 0;
   top: max(-2px, calc(50% - 22px)); height: max(100%, 44px);
 }
-.fos-chip:hover { background: var(--fill-2); color: var(--tx); }
-.fos-chip[aria-pressed="true"], .fos-chip[data-pressed="true"] { background: var(--chip-on-bg); color: var(--chip-on-tx); font-weight: 600; }
+.fos-chip:hover { background: var(--ctl-2); color: var(--tx); }
+.fos-chip[aria-pressed="true"], .fos-chip[data-pressed="true"] { box-shadow: none; background: var(--chip-on-bg); color: var(--chip-on-tx); font-weight: 600; }
 .fos-chip--tall { min-height: 44px; }
 
 /* Etiqueta de texto no interactiva (prioridad de una meta, UI-Q5): píldora con
    relleno, sin trazo, sin emoji ni color semántico. */
 .fos-tag {
   display: inline-flex; align-items: center; padding: 1px 8px;
-  border: 0; border-radius: var(--r-pill); background: var(--fill);
+  border: 0; border-radius: var(--r-pill); background: var(--ctl);
   font-family: var(--sans); font-size: var(--t-footnote); font-weight: 600; line-height: 1.5; color: var(--tm);
 }
 /* Estado = ícono + palabra en el color del estado (nunca solo color). */

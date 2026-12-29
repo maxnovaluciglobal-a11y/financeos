@@ -112,7 +112,8 @@ function MovementsList({ items, type = 'all', sym, lens, query = '', kind = 'all
             <div key={g.date} className={s.day}>
               <div className={s.dayHd}>
                 <h3>{dayLabel(g.date, { today, locale: dateLocale(), t })}</h3>
-                <span className={s.dayTotal}>
+                {/* Con un solo movimiento, el total repetiría el monto de la fila. */}
+                {g.items.length > 1 && <span className={s.dayTotal}>
                   {g.income > 0 && (
                     <span className={s.dayIn}>
                       <span className="sr-only">{t('movl.type.income')}: </span>
@@ -125,7 +126,7 @@ function MovementsList({ items, type = 'all', sym, lens, query = '', kind = 'all
                       <Amount value={-amt(g.expense)} sym={sym} />
                     </span>
                   )}
-                </span>
+                </span>}
               </div>
               <ul className={s.rows}>
                 {g.items.map((e) => (

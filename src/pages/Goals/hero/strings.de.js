@@ -1,0 +1,17 @@
+export default {
+  'gh.list': "Ihre Ziele",
+  'gh.go': "{name} ansehen",
+  'gh.add': "Zurücklegen",
+  'gh.line.monthly': "Legen Sie {v} im Monat zurück, um rechtzeitig anzukommen",
+  'gh.line.left': "Es fehlen noch {v}",
+  'gh.line.done': "Ziel erreicht",
+  'gh.bg.open': "Hintergrund von {name} ändern",
+  'gh.bg.title': "Hintergrund für {name}",
+  'gh.bg.horizon': "Horizont",
+  'gh.bg.horizonSub': "Die Lupe wandert mit Ihrem Ersparten",
+  'gh.bg.color': "Farbe",
+  'gh.bg.violet': "Violett",
+  'gh.bg.purple': "Lila",
+  'gh.bg.magenta': "Magenta",
+  'gh.bg.graphite': "Graphit",
+}

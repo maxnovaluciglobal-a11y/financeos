@@ -39,9 +39,9 @@
 .actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-3); }
 .btn {
   min-height: 44px; padding: 0 var(--space-4); border-radius: var(--r, 10px); border: 0;
-  background: var(--fill); color: var(--tx); font: inherit; font-size: var(--t-subhead); font-weight: 600; cursor: pointer;
+  background: var(--ctl); box-shadow: var(--ctl-edge); color: var(--tx); font: inherit; font-size: var(--t-subhead); font-weight: 600; cursor: pointer;
 }
-.btnPrimary { background: var(--btn-primary-bg); color: var(--btn-primary-fg); }
+.btnPrimary { box-shadow: none; background: var(--btn-primary-bg); color: var(--btn-primary-fg); }
 
 /* Invitación a «Tu año» (Inicio) */
 .yearBody { margin: var(--space-1) 0 0; font-size: var(--t-subhead); line-height: 1.45; color: var(--tm); }

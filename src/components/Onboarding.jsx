@@ -37,7 +37,7 @@ import config from '../config.js'
 import { buildSeed, currentMonth, fmtMoneyFor, currencyDecimals, currencySymbol, localDateStr } from '../utils/index.js'
 import { monthLeft } from '../utils/monthLeft.js'
 import { dbAdd } from '../core/db/index.js'
-import { Wordmark } from './Logo.jsx'
+import { Wordmark, Isotipo } from './Logo.jsx'
 import Money from './Money.jsx'
 import { markNotesSeen } from '../data/releaseNotes.js'
 import { logRejection } from '../utils/errorLog.js'
@@ -51,6 +51,7 @@ import TrialStartButton from './ui/TrialStartButton.jsx'
 import { useTrialUiT } from './proTrial/uiDict.js'
 import { OnboardingStringsGate } from './onboarding/strings.js'
 import { parseIncomeAmount } from './onboarding/incomeAmount.js'
+import o from './onboarding/onboarding.module.css'
 
 const TOTAL = 3
 // Autónimos: el nombre de cada idioma en su propio idioma, igual en las 4 interfaces.
@@ -116,13 +117,9 @@ function ProgressBar({ step, t }) {
     <div
       role="progressbar" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={TOTAL}
       aria-label={t('onboarding.v2.progress', { n: step + 1, total: TOTAL })}
-      style={{ display: 'flex', gap: 4, flex: 1, maxWidth: 120 }}>
+      className={o.segs}>
       {Array.from({ length: TOTAL }).map((_, i) => (
-        <div key={i} aria-hidden="true" style={{
-          height: 4, flex: 1, borderRadius: 2,
-          background: i <= step ? 'var(--color-brand)' : 'var(--brd2)',
-          transition: 'background var(--dur) var(--ease)',
-        }} />
+        <div key={i} aria-hidden="true" className={o.seg} data-on={i <= step ? '' : undefined} />
       ))}
     </div>
   )
@@ -150,17 +147,6 @@ function OptionCard({ icon, label, desc, onClick, disabled }) {
   )
 }
 
-const wrap = {
-  position: 'fixed', inset: 0, background: 'var(--bg)',
-  display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
-  zIndex: 999, padding: 'max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom))',
-  overflowY: 'auto',
-}
-const box = {
-  background: 'var(--box-bg)', border: 0,
-  borderRadius: 'var(--rxl)', padding: '20px 20px 22px', maxWidth: 460, width: '100%',
-  boxShadow: 'var(--sh-3)', margin: 'auto',
-}
 const h1s = { fontSize: 'var(--t-title-2)', fontWeight: 700, color: 'var(--tx)', margin: '0 0 6px', fontFamily: 'var(--display)', letterSpacing: '-0.02em', lineHeight: 1.15, outline: 'none' }
 const subs = { fontSize: 'var(--t-body)', color: 'var(--tm)', fontFamily: 'var(--sans)', lineHeight: 1.5, margin: '0 0 20px' }
 const fieldLabel = { display: 'block', fontSize: 'var(--t-footnote)', fontWeight: 600, color: 'var(--th)', fontFamily: 'var(--sans)', marginBottom: 8, letterSpacing: '.02em' }
@@ -353,36 +339,47 @@ function OnboardingFlow({ onComplete }) {
     ? COUNTRIES
     : COUNTRIES.filter(c => PRIMARY_COUNTRIES.includes(c.code))
 
-  // ── Encabezado común: marca + progreso + (en el paso 0) saltar ─────────────
+  // ── Encabezado común: marca + progreso + (en el paso 0) saltar. Queda fijo:
+  // el contenido se desplaza debajo y nada se mete bajo la hora del teléfono.
   const header = (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20, minHeight: 44 }}>
-      <Wordmark size={14} />
-      <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}><ProgressBar step={closing ? TOTAL - 1 : step} t={t} /></div>
+    <div className={o.bar}>
+      <Wordmark size={14} style={step === 0 ? { color: 'var(--on-grad-text)' } : undefined} />
+      <div className={o.barMid}><ProgressBar step={closing ? TOTAL - 1 : step} t={t} /></div>
       {step === 0
-        ? <button type="button" className="fos-link" style={{ fontSize: 'var(--t-subhead)' }} onClick={() => finish('dashboard', { setup: true })} disabled={busy}>{t('onboarding.v2.skip')}</button>
+        ? <button type="button" className={`fos-link ${o.skip}`} onClick={() => finish('dashboard', { setup: true })} disabled={busy}>{t('onboarding.v2.skip')}</button>
         : <span style={{ width: 44 }} aria-hidden="true" />}
     </div>
   )
 
   // ── Paso 0 · ¿Dónde llevas tus finanzas? ───────────────────────────────────
   if (step === 0) return (
-    <div style={wrap} ref={wrapRef}><div style={box}>
-      {header}
+    <div className={o.wrap}><div className={o.box}>
+      <div className={`${o.top} ${o.scene}`}>
+        {header}
+        <div className={o.lensArea} aria-live="polite">
+          {answers.country ? (
+            <div key={answers.currency} className={o.lens}>
+              <span className={o.lensAmt}>{previewAmount(answers.currency, lang)}</span>
+              <span className={o.lensSub}>{t('onboarding.v2.step1.preview')}</span>
+            </div>
+          ) : <Isotipo size={80} decorative style={{ color: 'var(--on-grad-accent)' }} />}
+        </div>
+      </div>
+      <div className={o.body} data-foot="" ref={wrapRef}>
       <h1 ref={headingRef} tabIndex={-1} style={h1s}>{t('onboarding.v2.step1.title')}</h1>
       <p style={subs}>{t('onboarding.v2.step1.sub')}</p>
 
       <span style={fieldLabel} id="onb-country">{t('onboarding.v2.country')}</span>
-      <div role="group" aria-labelledby="onb-country" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 6, marginBottom: allCountries ? 16 : 2 }}>
+      <div role="group" aria-labelledby="onb-country" className={o.countries} style={{ marginBottom: allCountries ? 16 : 4 }}>
         {visibleCountries.map(c => (
-          <button key={c.code} type="button" className="fos-chip fos-chip--tall"
-            aria-pressed={answers.country === c.code} onClick={() => chooseCountry(c.code)}
-            style={{ justifyContent: 'flex-start', textAlign: 'left', gap: 10 }}>
+          <button key={c.code} type="button" className={`fos-chip ${o.country}`}
+            aria-pressed={answers.country === c.code} onClick={() => chooseCountry(c.code)}>
             {/* D5 (08-oct-2026): CountryBadge en vez del código ISO suelto. "Otro" no
                 tiene país → texto. aria-hidden: el nombre del botón es el país. */}
-            <span aria-hidden="true" style={{ display: 'inline-flex', justifyContent: 'center', minWidth: 22, color: 'var(--tm)', fontFamily: 'var(--sans)', fontSize: 'var(--t-footnote)' }}>
-              {c.code === 'OTHER' ? '··' : <CountryBadge code={c.code} size={22} />}
+            <span aria-hidden="true" className={o.badge}>
+              {c.code === 'OTHER' ? '··' : <CountryBadge code={c.code} size={32} />}
             </span>
-            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t(countryKey(c.code))}</span>
+            <span className={o.countryName}>{t(countryKey(c.code))}</span>
           </button>
         ))}
       </div>
@@ -395,11 +392,8 @@ function OnboardingFlow({ onComplete }) {
       {/* Moneda e idioma (C-22): ya sugeridos; se ven en una línea y se cambian plegados. */}
       {answers.country && (
         <div style={{ padding: '12px 14px', borderRadius: 'var(--rl)', background: 'var(--fill)', border: 0, marginBottom: 16 }}>
-          <div aria-live="polite" className="num" style={{ fontSize: 'var(--t-title-2)', color: 'var(--tx)', lineHeight: 1.2 }}>
-            {previewAmount(answers.currency, lang)} <span style={{ fontFamily: 'var(--sans)', fontSize: 'var(--t-subhead)', fontWeight: 600, color: 'var(--th)', letterSpacing: '.04em' }}>{answers.currency}</span>
-          </div>
-          <div style={{ fontSize: 'var(--t-subhead)', color: 'var(--th)', fontFamily: 'var(--sans)', marginTop: 2 }}>
-            {t('onboarding.v2.step1.preview')} {t('onboarding.v2.languageNow', { language: langName })}
+          <div style={{ fontSize: 'var(--t-subhead)', color: 'var(--tm)', fontFamily: 'var(--sans)' }}>
+            {answers.currency} · {t('onboarding.v2.languageNow', { language: langName })}
           </div>
           <button type="button" className="fos-link" style={{ fontSize: 'var(--t-subhead)', marginLeft: -4 }}
             aria-expanded={showFormat} aria-controls="onb-format" onClick={() => setShowFormat(v => !v)}>
@@ -437,11 +431,13 @@ function OnboardingFlow({ onComplete }) {
         </div>
       )}
 
-      <p style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 'var(--t-subhead)', color: 'var(--tm)', fontFamily: 'var(--sans)', lineHeight: 1.5, margin: '0 0 18px' }}>
+      <p style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 'var(--t-subhead)', color: 'var(--tm)', fontFamily: 'var(--sans)', lineHeight: 1.5, margin: 0 }}>
         <Smartphone size={16} strokeWidth={1.7} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2, color: 'var(--th)' }} />
         {t('onboarding.v2.step1.privacy')}
       </p>
 
+      </div>
+      <div className={o.foot}>
       {!answers.country && (
         <p id="onb-need-country" role="status" style={{ fontSize: 'var(--t-subhead)', color: 'var(--tm)', fontFamily: 'var(--sans)', margin: '0 0 8px' }}>
           {t('onboarding.v2.chooseCountry')}
@@ -451,10 +447,11 @@ function OnboardingFlow({ onComplete }) {
         aria-describedby={answers.country ? undefined : 'onb-need-country'}>
         {t('onboarding.v2.step1.cta')}
       </button>
-      <div style={{ display: 'flex', justifyContent: 'center', marginTop: 6 }}>
+      <div className={o.footLink}>
         <button type="button" className="fos-link" onClick={loadDemoData} disabled={busy}>
           {busy ? t('onboarding.loading') : t('onboarding.v2.step1.demo')}
         </button>
+      </div>
       </div>
     </div></div>
   )
@@ -463,8 +460,9 @@ function OnboardingFlow({ onComplete }) {
   if (step === 1) {
     const sym = currencySymbol(currency, currentLang)
     return (
-      <div style={wrap} ref={wrapRef}><div style={box}>
-        {header}
+      <div className={o.wrap}><div className={o.box}>
+        <div className={o.top}>{header}</div>
+        <div className={o.body} ref={wrapRef}>
         <h1 ref={headingRef} tabIndex={-1} style={h1s}>{t('onb3.income.title')}</h1>
         <p style={subs}>{t('onb3.income.sub')}</p>
         <form onSubmit={(e) => { e.preventDefault(); saveIncome() }}>
@@ -490,7 +488,7 @@ function OnboardingFlow({ onComplete }) {
         <div style={{ display: 'flex', justifyContent: 'flex-start', marginTop: 8 }}>
           <button type="button" className="fos-link" onClick={() => setStep(0)}>{t('nav.back')}</button>
         </div>
-      </div></div>
+      </div></div></div>
     )
   }
 
@@ -500,8 +498,9 @@ function OnboardingFlow({ onComplete }) {
     const m = monthLeft({ incomes: incomes || [], expenses: expenses || [], month: activeMonth })
     const hasMoves = m.incCount > 0 || m.expCount > 0
     return (
-      <div style={wrap} ref={wrapRef}><div style={box}>
-        {header}
+      <div className={o.wrap}><div className={o.box}>
+        <div className={o.top}>{header}</div>
+        <div className={o.body} ref={wrapRef}>
         {firstTxSaved && (
           <div role="status" style={{ padding: '10px 14px', borderRadius: 'var(--rl)', background: 'var(--pos-bg)', color: 'var(--pos)', fontSize: 'var(--t-subhead)', fontWeight: 600, fontFamily: 'var(--sans)', marginBottom: 14 }}>
             ✓ {t('onb3.close.saved')}
@@ -528,14 +527,15 @@ function OnboardingFlow({ onComplete }) {
             {tt('proTrial.note')}
           </p>
         </div>
-      </div></div>
+      </div></div></div>
     )
   }
 
   // ── Paso 2 · Anota tu primer gasto ─────────────────────────────────────────
   return (
-    <div style={wrap} ref={wrapRef}><div style={box}>
-      {header}
+    <div className={o.wrap}><div className={o.box}>
+      <div className={o.top}>{header}</div>
+      <div className={o.body} ref={wrapRef}>
       <h1 ref={headingRef} tabIndex={-1} style={h1s}>{t('onb3.expense.title')}</h1>
       <p style={subs}>{t('onb3.expense.sub')}</p>
 
@@ -568,6 +568,6 @@ function OnboardingFlow({ onComplete }) {
           <button type="button" className="fos-link" onClick={afterExpense} disabled={busy}>{t('onboarding.v2.step2.skip')}</button>
         )}
       </div>
-    </div></div>
+    </div></div></div>
   )
 }

@@ -1,0 +1,17 @@
+export default {
+  'gh.list': "Your goals",
+  'gh.go': "View {name}",
+  'gh.add': "Set aside",
+  'gh.line.monthly': "Set aside {v} a month to make it on time",
+  'gh.line.left': "{v} to go",
+  'gh.line.done': "Goal reached",
+  'gh.bg.open': "Change the background of {name}",
+  'gh.bg.title': "Background for {name}",
+  'gh.bg.horizon': "Horizon",
+  'gh.bg.horizonSub': "The magnifier moves as you save",
+  'gh.bg.color': "Color",
+  'gh.bg.violet': "Violet",
+  'gh.bg.purple': "Purple",
+  'gh.bg.magenta': "Magenta",
+  'gh.bg.graphite': "Graphite",
+}

@@ -143,6 +143,10 @@
   --color-surface-raised: var(--gray-0);       /* hojas, menús, popovers (se separan con sombra) */
   --color-fill:           var(--purple-50);    /* control secundario, track, campo */
   --color-fill-pressed:   var(--purple-100);
+  --color-control:        var(--purple-100);   /* botón secundario, chip: se separa de la tarjeta (morado 50) */
+  --color-control-pressed: var(--purple-200);
+  --color-control-edge:   var(--purple-200);
+  --color-lens:           var(--purple-800);   /* interior de la lupa de la bienvenida */
   --color-divider:        var(--purple-100);   /* decorativo */
   --color-divider-strong: var(--gray-300);
   --color-border-field:   var(--gray-500);     /* 3,42 sobre blanco · 3,06 sobre morado 50 (1.4.11) */
@@ -221,6 +225,9 @@
   --color-surface-raised: var(--gray-800);
   --color-fill:           rgb(250 250 250 / .06);
   --color-fill-pressed:   rgb(250 250 250 / .12);
+  --color-control:        rgb(250 250 250 / .10);
+  --color-control-pressed: rgb(250 250 250 / .16);
+  --color-control-edge:   rgb(250 250 250 / .16);
   --color-divider:        rgb(250 250 250 / .08);
   --color-divider-strong: rgb(250 250 250 / .18);
   --color-border-field:   var(--gray-500);     /* 4,93 sobre grafito · 4,09 sobre 800 */
@@ -462,6 +469,9 @@ html[data-glass="off"] {
   --box-sh:     var(--card-shadow);
   --fill:       var(--color-fill);
   --fill-2:     var(--color-fill-pressed);
+  --ctl:        var(--color-control);
+  --ctl-2:      var(--color-control-pressed);
+  --ctl-edge:   inset 0 0 0 1px var(--color-control-edge);
   --seg-on:     var(--color-surface-raised);
   --seg-on-sh:  var(--elev-1);
   --chip-on-bg: var(--color-brand);
