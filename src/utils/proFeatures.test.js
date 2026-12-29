@@ -105,17 +105,19 @@ describe('ninguna otra pantalla lista Pro por su cuenta', () => {
 })
 
 // La landing (repo hermano financeos-landing) lista los mismos ítems con el mismo
-// texto. En CI el repo no está al lado: la prueba se salta.
+// texto en la tabla de planes. En CI el repo no está al lado: la prueba se salta.
 const LANDING = fileURLToPath(new URL('../../../financeos-landing/', import.meta.url))
 describe.skipIf(!existsSync(join(LANDING, 'index.html')))('la landing lista lo mismo que la app', () => {
   for (const [file, d] of [['index.html', es], ['en/index.html', en], ['de/index.html', de]]) {
     it(file, () => {
       const html = readFileSync(join(LANDING, file), 'utf8')
-      const i = html.indexOf('<article class="plan pro"')
-      const card = html.slice(i, html.indexOf('</article>', i))
-      const items = [...card.matchAll(/<li>(?:<svg[\s\S]*?<\/svg>)?([^<]+)<\/li>/g)].map(m => m[1].replace(/&amp;/g, '&'))
-      // El primer renglón ("Todo lo de Starter") no es una función de Pro.
-      expect(items.slice(1)).toEqual(PRO_FEATURES.map(id => d[proFeatureKey(id)]))
+      // Desde el 25-dic-2026 la tarjeta resume y la lista completa va en la tabla plegada.
+      const i = html.indexOf('<details class="pt">')
+      const table = html.slice(i, html.indexOf('</details>', i))
+      const CHECK = 'M5 12.5l4.5 4.5L19 7.5' // el tilde de «Incluido»
+      const onlyPro = table.split('<tr>').filter(r => r.includes('scope="row"') && r.split(CHECK).length === 2)
+      const items = onlyPro.map(r => r.match(/<th scope="row">([^<]+)<\/th>/)[1].replace(/&amp;/g, '&'))
+      expect(items).toEqual(PRO_FEATURES.map(id => d[proFeatureKey(id)]))
     })
   }
 })
