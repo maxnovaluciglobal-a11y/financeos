@@ -14,7 +14,7 @@
   "dependencies": {
     "@capacitor/core": "8.6.2",
     "@react-pdf/renderer": "^4.9.0",
-    "@supabase/supabase-js": "^2.116.0",
+    "@supabase/supabase-js": "^2.120.0",
     "exceljs": "^4.4.0",
     "idb": "^8.0.4",
     "lightweight-charts": "^5.2.1",
