@@ -14,6 +14,7 @@ import { useEffect, useRef } from 'react'
 import { registerPlugin } from '@capacitor/core'
 import { useApp } from '../context/AppContext.jsx'
 import { widgetSnapshotJson, pushWidgetSnapshot, clearedWidgetSnapshot } from './widgetSnapshot.js'
+import { isLeaving } from './leaving.js'
 import { logClientError } from '../utils/errorLog.js'
 
 export const WIDGET_DEBOUNCE_MS = 1500
@@ -38,7 +39,7 @@ export default function WidgetSync() {
   const flush = useRef(null)
   flush.current = (force = false) => {
     clearTimeout(timer.current)
-    if (off.current || data.current.loading) return
+    if (off.current || data.current.loading || isLeaving()) return
     const p = moyiqNative()
     if (!p) { off.current = true; return }
     let json

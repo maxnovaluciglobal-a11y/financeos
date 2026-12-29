@@ -1454,7 +1454,7 @@ export const en = {
     'settings.dataStorage.serverDesc': "your account identifies you, but your financial data is stored on this device and isn't sent to the server. If you turn on optional sync (the \"Sync across devices\" section above), it is uploaded encrypted: with a passphrase, only you can read it. Copies from the earlier model, encrypted with the license key, don't have that guarantee until you switch to a passphrase (Privacy Policy, section 5).",
     'settings.dataStorage.backupLabel': 'Backup',
     'settings.dataStorage.backupDesc': 'with sync enabled, your data stays backed up encrypted in the cloud. Without it, use "Backup & restore" to export and import your JSON file manually.',
-    'settings.dataStorage.privacyBadge': "Finances stored on this device · no tracking cookies · only app opens are counted",
+    'settings.dataStorage.privacyBadge': "Finances stored on this device · no tracking cookies · we only measure days of use and first steps, never amounts",
     'settings.taxId.title': 'Tax ID ({label})',
     'settings.taxId.sub': 'Local check-digit validation, offline — the number never leaves this device.',
     'settings.taxId.placeholder': 'Enter your {label}',
@@ -3352,7 +3352,7 @@ export const en = {
     // Inversiones › Mercado (F6, 20-nov-2026).
     // App de tienda (Capacitor): variantes @native (i18n/translate.js), revisión pre-tiendas 23-nov-2026.
     'backup.where.body@native': "Your data is stored in the app, on this phone. If you uninstall the app, clear its data or switch phones",
-    'settings.dataStorage.privacyBadge@native': "Finances stored on this device · no tracking cookies · no analytics",
+    'settings.dataStorage.privacyBadge@native': "Finances stored on this device · no tracking cookies · we only measure days of use and first steps, never amounts",
     'settings.sync.noLicense@native': "Sync across devices isn't available for this account.",
     'settings.push.noLicense@native': "Not available in this app",
     'settings.push.unsupported@native': "Not available in this app",

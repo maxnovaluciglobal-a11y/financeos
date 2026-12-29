@@ -140,7 +140,16 @@ export async function syncUserLang(session, lang) {
   try { await authClient.auth.updateUser({ data: { lang } }) } catch (e) { logClientError({ type: 'swallowed', message: String(e?.message || e), source: 'auth.updateLang' }) }
 }
 
+// En la app de tienda, antes de recargar: cancela los avisos programados y
+// vacía el widget (native/deviceTraces.js). En la web no hace nada.
+export async function clearNativeTraces() {
+  if (!isNativeApp()) return
+  try { await (await import('../native/deviceTraces.js')).clearDeviceTraces() } catch (e) { logClientError({ type: 'swallowed', message: String(e?.message || e), source: 'auth.clearTraces' }) }
+}
+
 export async function signOutAuth() {
   if (!authClient) return
-  await authClient.auth.signOut()
+  await clearNativeTraces()
+  const { error } = (await authClient.auth.signOut()) || {}
+  if (error && isNativeApp()) (await import('../native/leaving.js')).setLeaving(false)
 }
