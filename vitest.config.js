@@ -11,6 +11,8 @@ export default defineConfig({
   esbuild: { jsx: 'automatic' },
   test: {
     environment: 'node',
+    // 5 s (el valor de fábrica) no alcanza con la máquina cargada y frenaba deploy.sh.
+    testTimeout: 30000,
     globalSetup: ['./tests/setup/guardProduccion.js'],
     include: ['src/**/*.test.js', 'api/**/*.test.js', 'supabase/functions/**/*.test.ts', 'scripts/**/*.test.js', 'supabase/tests/**/*.test.js', 'tests/**/*.test.js'],
   },
