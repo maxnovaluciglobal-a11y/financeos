@@ -10,7 +10,7 @@ export const goalPct = (goal) => {
 }
 
 // Camino de la lupa: curva cuadrática en un lienzo de 390 × 600.
-const CURVE = [[64, 344], [104, 168], [314, 164]]
+const CURVE = [[64, 344], [104, 190], [314, 190]]
 export const PATH = `M${CURVE[0]}Q${CURVE[1]} ${CURVE[2]}`
 export const END = CURVE[2]
 export const pointAt = (p) => [0, 1].map((k) => (1 - p) ** 2 * CURVE[0][k] + 2 * (1 - p) * p * CURVE[1][k] + p * p * CURVE[2][k])
