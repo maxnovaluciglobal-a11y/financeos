@@ -9,7 +9,7 @@
 ## Sensación de app (29-dic-2026)
 - **Botón secundario:** `--ctl` + `--ctl-edge` (pulsado `--ctl-2`), nunca `--fill`: en claro `--fill` es el mismo color que la tarjeta y el botón desaparece. `contrast.test.js` lo mide.
 - **Bienvenida** (`components/onboarding/onboarding.module.css`): cabecera y pie fijos, se desplaza el medio; con menos de 520 px de alto se desplaza todo.
-- **Metas** (`pages/Goals/hero/`): un solo horizonte (la casa en la colina y la lupa que avanza, decisión de Walter) o un color por meta, en `goal.bg` (opcional, sin migración). Editar y borrar están en el detalle (⋯).
+- **Metas** (`pages/Goals/hero/`): un solo horizonte (solo montañas y la lupa que avanza, sin casa, decisión de Walter) o un color por meta, en `goal.bg` (opcional, sin migración). Editar y borrar están en el detalle (⋯).
 - **Cifras una sola vez:** el margen del Inicio va en la píldora, no en el gráfico; el total del día en Movimientos solo aparece si hay más de un movimiento.
 
 ## Sistema visual — rebranding MOY IQ (HISTÓRICO: paleta Navy/Latón y Plex reemplazadas por v3.1; siguen valiendo las reglas de estructura, cifras y accesibilidad)

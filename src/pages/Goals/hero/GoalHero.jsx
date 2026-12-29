@@ -15,8 +15,8 @@ import s from './goalHero.module.css'
 const LENS_H = 97
 const reduced = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-// El horizonte es uno solo para todas las metas: la casa en la colina y la lupa
-// que se acerca (decisión de Walter, 29-dic-2026). Decorativo: el avance ya lo
+// El horizonte es uno solo para todas las metas: solo montañas y la lupa
+// que avanza, sin casa (decisión de Walter, 29-dic-2026). Decorativo: el avance ya lo
 // dicen el porcentaje y la barra.
 function Horizon({ goal }) {
   const id = useId()
@@ -36,10 +36,6 @@ function Horizon({ goal }) {
       <g className={s.lens} style={{ transform: `translate(${(x - 42).toFixed(1)}px, ${(y - 42).toFixed(1)}px)` }}>
         <svg width={LENS_H * ISO_SVG.ratio} height={LENS_H} viewBox={ISO_SVG.viewBox}>{ISO_SVG.paths.map((d, i) => <path key={i} d={d} />)}</svg>
       </g>
-      <path className={s.p50} d="M262 306v-32l27-22 27 22v32z" />
-      <path className={s.roof} d="M254 278l35-29 35 29" />
-      <rect className={s.lime} x="272" y="282" width="12" height="12" rx="2" />
-      <path className={s.p500} d="M294 306v-22h12v22z" />
       <path className={s.p700} d="M-10 600V368q130-24 230-50 80-20 180-14V600z" />
     </svg>
   )
