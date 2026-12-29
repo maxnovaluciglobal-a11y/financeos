@@ -127,6 +127,7 @@ export default {
   'fl.push.ok': 'Pronto: os alertas vão chegar a este dispositivo.',
   'fl.push.noLicense': "Os avisos neste dispositivo fazem parte do Pro. Sem o Pro, seus alertas continuam salvos e aqui você vê quais se cumprem.",
   'fl.push.unsupported': 'Este navegador não recebe avisos. Seus alertas continuam salvos e aqui você vê quais se cumprem.',
+  'fl.push.unsupported@native': 'Este app não envia avisos de preço. Seus alertas ficam salvos e aqui você vê quais se cumprem.',
   'fl.push.demo': 'Na demonstração os avisos não são ativados.',
 
   'fl.imp.title': 'Você tinha alertas na versão anterior de Investimentos?',

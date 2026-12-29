@@ -127,6 +127,7 @@ export default {
   'fl.push.ok': 'Erledigt: Die Alarme erreichen jetzt dieses Gerät.',
   'fl.push.noLicense': "Benachrichtigungen auf diesem Gerät sind Teil von Pro. Ohne Pro bleiben Ihre Alarme gespeichert, und Sie sehen hier, welche erfüllt sind.",
   'fl.push.unsupported': 'Dieser Browser kann keine Hinweise empfangen. Ihre Alarme bleiben gespeichert, und Sie sehen hier, welche erfüllt sind.',
+  'fl.push.unsupported@native': 'Diese App sendet keine Kurshinweise. Ihre Alarme bleiben gespeichert, und Sie sehen hier, welche erfüllt sind.',
   'fl.push.demo': 'In der Demo werden keine Hinweise aktiviert.',
 
   'fl.imp.title': 'Hatten Sie Alarme in der vorherigen Version von Investments?',
