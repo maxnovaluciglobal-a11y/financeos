@@ -488,7 +488,7 @@ export default function Debts() {
                 </div>
               ) : (
                 <button onClick={()=>{setLinkingId(d.id);setLinkValue('')}}
-                  style={{marginBottom:8,background: 'var(--fill)',border: 0,borderRadius:6,padding:'4px 10px',fontSize:'var(--t-footnote)',fontFamily: 'var(--sans)',color:'var(--th)',cursor:'pointer'}}>
+                  style={{marginBottom:8,background: 'var(--ctl)', boxShadow: 'var(--ctl-edge)',border: 0,borderRadius:6,padding:'4px 10px',fontSize:'var(--t-footnote)',fontFamily: 'var(--sans)',color:'var(--tx)',cursor:'pointer'}}>
                   {t('debts.linkProject')}
                 </button>
               )

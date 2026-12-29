@@ -189,7 +189,7 @@ function PreviewModal({ template, onClose, onApply, isAdvisor }) {
         display: 'flex', gap: 8, justifyContent: 'flex-end',
       }}>
         <button onClick={onClose} style={{
-          background: 'var(--fill)', border: 0,
+          background: 'var(--ctl)', boxShadow: 'var(--ctl-edge)', border: 0,
           borderRadius: 6, padding: '8px 16px', fontSize: 'var(--t-footnote)', minHeight: 44,
           cursor: 'pointer', color: 'var(--tm)', fontFamily: 'var(--sans)',
         }}>{tr('common.cancel')}</button>
@@ -225,7 +225,7 @@ function ConfirmModal({ template, hasExistingConfig, onConfirm, onCancel }) {
         </div>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
           <button onClick={onCancel} style={{
-            background: 'var(--fill)', border: 0,
+            background: 'var(--ctl)', boxShadow: 'var(--ctl-edge)', border: 0,
             borderRadius: 6, padding: '8px 16px', fontSize: 'var(--t-footnote)', minHeight: 44,
             cursor: 'pointer', color: 'var(--tm)', fontFamily: 'var(--sans)',
           }}>{tr('common.cancel')}</button>
@@ -422,7 +422,7 @@ export default function TemplateSelector({ compact = false, onApplied }) {
                   style={{
                     flex: 1, padding: '6px 8px', borderRadius: 6, fontSize: 'var(--t-footnote)', minHeight: 44,
                     cursor: 'pointer', border: 0,
-                    background: 'var(--fill)', color: 'var(--tm)',
+                    background: 'var(--ctl)', boxShadow: 'var(--ctl-edge)', color: 'var(--tm)',
                     fontFamily: 'var(--sans)',
                   }}
                 >{tr('tplsel.more')}</button>

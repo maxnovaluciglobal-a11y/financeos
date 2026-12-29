@@ -179,7 +179,7 @@ function FormGasto({ onSave, onCancel, sym, projects = [], onImport, settings, i
       <div style={{ marginBottom:12 }}>
         {!showPaste ? (
           <button type="button" onClick={() => { setShowPaste(true); setPasteMsg(null) }}
-            style={{ background: 'var(--fill)', border: 0, borderRadius:6,
+            style={{ background: 'var(--ctl)', boxShadow: 'var(--ctl-edge)', border: 0, borderRadius:6,
               padding:'7px 12px', fontSize:'var(--t-footnote)', color:'var(--tm)', cursor:'pointer', width:'100%', textAlign:'left' }}>
             {t('mov.form.pasteBtn')}
           </button>
@@ -196,8 +196,8 @@ function FormGasto({ onSave, onCancel, sym, projects = [], onImport, settings, i
                 {t('mov.form.detect')}
               </button>
               <button type="button" onClick={() => { setShowPaste(false); setPasteText('') }}
-                style={{ background: 'var(--fill)', border: 0, borderRadius:6,
-                  padding:'6px 14px', fontSize:'var(--t-footnote)', color:'var(--th)', cursor:'pointer' }}>
+                style={{ background: 'var(--ctl)', boxShadow: 'var(--ctl-edge)', border: 0, borderRadius:6,
+                  padding:'6px 14px', fontSize:'var(--t-footnote)', color:'var(--tx)', cursor:'pointer' }}>
                 {t('common.cancel')}
               </button>
             </div>
@@ -270,8 +270,8 @@ function FormGasto({ onSave, onCancel, sym, projects = [], onImport, settings, i
         </div>
       )}
       <div style={{ display:'flex', gap:8, justifyContent:'flex-end' }}>
-        <button onClick={onCancel} style={{ background: 'var(--fill)', border: 0,
-          borderRadius:6, padding:'6px 14px', fontSize:'var(--t-footnote)', color:'var(--th)', cursor:'pointer' }}>
+        <button onClick={onCancel} style={{ background: 'var(--ctl)', boxShadow: 'var(--ctl-edge)', border: 0,
+          borderRadius:6, padding:'6px 14px', fontSize:'var(--t-footnote)', color:'var(--tx)', cursor:'pointer' }}>
           {t('common.cancel')}
         </button>
         <button onClick={() => {
@@ -324,8 +324,8 @@ function FormSub({ onSave, onCancel }) {
             onChange={e => set('nextPaymentDate', e.target.value)}/></FormGroup>
       </div>
       <div style={{ display:'flex', gap:8, justifyContent:'flex-end' }}>
-        <button onClick={onCancel} style={{ background: 'var(--fill)', border: 0,
-          borderRadius:6, padding:'6px 14px', fontSize:'var(--t-footnote)', color:'var(--th)', cursor:'pointer' }}>
+        <button onClick={onCancel} style={{ background: 'var(--ctl)', boxShadow: 'var(--ctl-edge)', border: 0,
+          borderRadius:6, padding:'6px 14px', fontSize:'var(--t-footnote)', color:'var(--tx)', cursor:'pointer' }}>
           {t('common.cancel')}
         </button>
         <button onClick={() => {

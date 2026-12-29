@@ -28,7 +28,7 @@
 .modeBtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 10px; padding: 0 2px; border: none; background: none; color: var(--accent); font: 600 var(--t-subhead) var(--sans); cursor: pointer; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
-.emojiBtn { min-width: 44px; min-height: 44px; border: none; border-radius: 12px; background: var(--fill); font-size: 22px; line-height: 1; cursor: pointer; }
+.emojiBtn { min-width: 44px; min-height: 44px; border: none; border-radius: 12px; background: var(--ctl); box-shadow: var(--ctl-edge); font-size: 22px; line-height: 1; cursor: pointer; }
 .emojiBtn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); background: var(--sur); }
 .swatch { min-width: 44px; min-height: 44px; border: none; border-radius: 50%; cursor: pointer; display: grid; place-items: center; color: var(--on-accent, #fff); }
 .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--sur), 0 0 0 4px var(--tx); }

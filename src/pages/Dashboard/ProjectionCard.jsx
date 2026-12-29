@@ -51,7 +51,7 @@ export default function ProjectionCard({ incomes, expenses, activeMonth, pending
       </div>
       {over && setPage && (
         <button type="button" onClick={() => setPage('movements')}
-          style={{ marginTop: 6, minHeight: 44, background: 'var(--fill)', border: 0, borderRadius: 8, padding: '0 12px', fontSize: 'var(--t-footnote)', fontWeight: 600, color: 'var(--red)', cursor: 'pointer', fontFamily: 'var(--sans)' }}>
+          style={{ marginTop: 6, minHeight: 44, background: 'var(--ctl)', boxShadow: 'var(--ctl-edge)', border: 0, borderRadius: 8, padding: '0 12px', fontSize: 'var(--t-footnote)', fontWeight: 600, color: 'var(--red)', cursor: 'pointer', fontFamily: 'var(--sans)' }}>
           {t('dash.proj.reviewExpenses')} →
         </button>
       )}
