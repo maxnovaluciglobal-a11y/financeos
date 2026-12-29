@@ -37,13 +37,13 @@ describe('storeReview', () => {
 describe('review trigger by usage (C-11)', () => {
   const now = Date.UTC(2026, 11, 17)
   it(`day ${REVIEW_DAYS} or ${REVIEW_MOVEMENTS} movements, whichever comes first`, () => {
-    expect(reviewTrigger({ native: true, createdAt: now - 5 * DAY, movements: 3, now })).toBe(null)
-    expect(reviewTrigger({ native: true, createdAt: now - REVIEW_DAYS * DAY, movements: 3, now })).toBe('day20')
-    expect(reviewTrigger({ native: true, createdAt: new Date(now - DAY).toISOString(), movements: REVIEW_MOVEMENTS, now })).toBe('movements30')
+    expect(reviewTrigger({ useDays: 10, native: true, createdAt: now - 5 * DAY, movements: 3, now })).toBe(null)
+    expect(reviewTrigger({ useDays: 10, native: true, createdAt: now - REVIEW_DAYS * DAY, movements: 3, now })).toBe('day20')
+    expect(reviewTrigger({ useDays: 10, native: true, createdAt: new Date(now - DAY).toISOString(), movements: REVIEW_MOVEMENTS, now })).toBe('movements30')
   })
   it('never on the web, never twice', () => {
-    expect(reviewTrigger({ native: false, createdAt: now - 90 * DAY, movements: 99, now })).toBe(null)
-    expect(reviewTrigger({ native: true, asked: true, createdAt: now - 90 * DAY, movements: 99, now })).toBe(null)
+    expect(reviewTrigger({ useDays: 10, native: false, createdAt: now - 90 * DAY, movements: 99, now })).toBe(null)
+    expect(reviewTrigger({ useDays: 10, native: true, asked: true, createdAt: now - 90 * DAY, movements: 99, now })).toBe(null)
   })
   it('NpsPrompt no longer gates the review on the NPS score', () => {
     const nps = readFileSync(join(import.meta.dirname, '..', 'components', 'NpsPrompt.jsx'), 'utf8')

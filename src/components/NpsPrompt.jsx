@@ -19,6 +19,7 @@ import config from '../config.js'
 import { useProTrial, dueTrialNotice } from '../core/proTrial.js'
 import { claimAutoSheet, lowPriorityDelay } from '../core/autoSheet.js'
 import { reviewTrigger, reviewAsked } from '../utils/storeReviewTrigger.js'
+import { recordUseDay } from '../utils/useDays.js'
 import { canShowWebCheckout, canShowProMarketing } from '../native/storePolicy.js'
 import { isNativeApp } from '../native/platform.js'
 
@@ -28,18 +29,18 @@ const SHOW_DELAY_MS = 4000
 // Reseña de la tienda por uso: solo en la app de tienda, al día 20 o a los 30
 // movimientos, una vez por cuenta y sin ninguna pregunta antes (C-11). Carga
 // diferida de native/storeReview.js porque trae @capacitor/core.
-function useStoreReviewByUsage({ createdAt, movements, loading, isDemo }) {
+function useStoreReviewByUsage({ createdAt, movements, loading, isDemo, useDays }) {
   useEffect(() => {
     if (loading || isDemo || !isNativeApp()) return
     let store = null
     try { store = localStorage } catch { /* sin almacenamiento: no se pide */ return }
-    if (!reviewTrigger({ createdAt, movements, native: true, asked: reviewAsked(store) })) return
+    if (!reviewTrigger({ createdAt, movements, native: true, asked: reviewAsked(store), useDays })) return
     const id = setTimeout(() => {
       if (!claimAutoSheet('review')) return
       import('../native/storeReview.js').then(m => m.maybeAskStoreReview()).catch(logRejection('NpsPrompt:storeReview'))
     }, Math.max(SHOW_DELAY_MS, lowPriorityDelay('review')))
     return () => clearTimeout(id)
-  }, [loading, isDemo, createdAt, movements])
+  }, [loading, isDemo, createdAt, movements, useDays])
 }
 
 export default function NpsPrompt({ createdAt }) {
@@ -53,20 +54,27 @@ export default function NpsPrompt({ createdAt }) {
   const [state, setState] = useState('idle') // idle | sending | sent | error
   const firstRef = useRef(null)
   const movements = expenses.length + incomes.length
+  // Días de uso en este dispositivo: se anotan al abrir y al volver a la app.
+  const [useDays, setUseDays] = useState(() => recordUseDay())
+  useEffect(() => {
+    const seen = () => { if (document.visibilityState === 'visible') setUseDays(recordUseDay()) }
+    document.addEventListener('visibilitychange', seen)
+    return () => document.removeEventListener('visibilitychange', seen)
+  }, [])
   // I3: una hoja a la vez. Mientras haya un aviso de la prueba de Pro pendiente
   // (ProTrialNotices), la encuesta espera.
   const trialPending = !!dueTrialNotice(useProTrial(), { web: canShowWebCheckout() && canShowProMarketing() })
-  useStoreReviewByUsage({ createdAt, movements, loading, isDemo: !!settings?.isDemo })
+  useStoreReviewByUsage({ createdAt, movements, loading, isDemo: !!settings?.isDemo, useDays })
 
   useEffect(() => {
     if (loading || trigger || settings?.isDemo || trialPending) return
-    const why = npsTrigger({ createdAt, movements })
+    const why = npsTrigger({ createdAt, movements, useDays })
     if (!why) return
     // Una hoja automática por sesión (core/autoSheet.js): si ya salió otra, la
     // encuesta espera a la próxima sesión.
     const id = setTimeout(() => { if (claimAutoSheet('nps')) setTrigger(why) }, SHOW_DELAY_MS)
     return () => clearTimeout(id)
-  }, [loading, createdAt, movements, trigger, settings?.isDemo, trialPending])
+  }, [loading, createdAt, movements, trigger, settings?.isDemo, trialPending, useDays])
 
   function dismiss() {
     closeNps(state === 'sent' ? 'answered' : 'dismissed', trigger)
