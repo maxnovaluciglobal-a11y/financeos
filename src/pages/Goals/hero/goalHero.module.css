@@ -21,9 +21,7 @@
 
 .horizon { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
 .sky0 { stop-color: var(--impulso-0); } .sky1 { stop-color: var(--impulso-59); } .sky2 { stop-color: var(--purple-300); }
-.p50 { fill: var(--purple-50); }
-.p400 { fill: var(--purple-400); } .p500 { fill: var(--purple-500); } .p700 { fill: var(--purple-700); } .lime { fill: var(--lime-400); }
-.roof { fill: none; stroke: var(--purple-700); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.p400 { fill: var(--purple-400); } .p500 { fill: var(--purple-500); } .p700 { fill: var(--purple-700); }
 .way { fill: none; stroke: var(--gray-0); stroke-opacity: .8; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 8; }
 .done { fill: none; stroke: var(--gray-0); stroke-width: 4; }
 .end { fill: var(--impulso-0); stroke: var(--gray-0); stroke-width: 3; }
