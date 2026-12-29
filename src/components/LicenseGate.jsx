@@ -1,7 +1,7 @@
 // src/components/LicenseGate.jsx
 import { useState, useRef, useEffect, lazy, Suspense } from 'react'
 import { InlineIcon } from './icons/SignalIcon.jsx'
-import { validateLicense, normalizeLicenseInput, setLicenseEmail, acknowledgeStarter, registerStarterLead, setServerEntitlement } from '../utils/licenseValidator.js'
+import { validateLicense, normalizeLicenseInput, setLicenseEmail, acknowledgeStarter, registerStarterLead, setServerEntitlement, restoreAccountPro } from '../utils/licenseValidator.js'
 import { useT } from '../i18n/useT.js'
 import Turnstile from './Turnstile.jsx'
 import Logo from './Logo.jsx'
@@ -53,7 +53,11 @@ function usePlans(t, lang, period) {
 // Starter elegido (o la prueba empezada): se recuerda en el dispositivo y en la
 // cuenta, y se registra el lead de Starter. `marketing` es la casilla de la
 // pantalla (sin marcar por defecto); sin pantalla (app de tienda, C-03) va false.
-function recordStarterChoice({ userEmail, userId, lang, marketing = false, token }) {
+//
+// `keepAccountPlan`: con la prueba recién empezada la cuenta ya tiene su Pro
+// (start_pro_trial lo guardó); escribir Starter encima borraba la licencia y la
+// prueba terminaba a los segundos (29-dic-2026).
+function recordStarterChoice({ userEmail, userId, lang, marketing = false, token, keepAccountPlan = false }) {
   acknowledgeStarter()
   // Best-effort, mismo criterio que handleActivate: Starter no tiene
   // clave, así que sin esto nadie que arranca gratis quedaba registrado
@@ -67,7 +71,7 @@ function recordStarterChoice({ userEmail, userId, lang, marketing = false, token
   }
   // Recuerda la elección contra la cuenta — sin esto, loguearse desde otro
   // dispositivo volvía a mostrar esta misma pantalla de elegir plan.
-  if (userId) setServerEntitlement(userId, 'starter').catch(logRejection('LicenseGate:93'))
+  if (userId && !keepAccountPlan) setServerEntitlement(userId, 'starter').catch(logRejection('LicenseGate:93'))
 }
 
 // Cuánto se espera el token de Turnstile antes de entrar sin pantalla de planes.
@@ -86,9 +90,14 @@ function StoreStarterEntry({ onActivate, userEmail, userId }) {
     started.current = true
     const wait = new Promise(resolve => setTimeout(() => resolve(''), STORE_TOKEN_WAIT_MS))
     const token = Promise.race([captcha.current?.getToken() ?? Promise.resolve(''), wait])
-    // Sin casilla de marketing: el consentimiento nunca se da por aceptado.
-    recordStarterChoice({ userEmail, userId, lang, marketing: false, token })
-    token.finally(() => onActivate())
+    ;(async () => {
+      // Con conexión lenta se llega acá sin saber qué plan tiene la cuenta (App.jsx,
+      // bootTimedOut): se pregunta otra vez antes de elegir Starter por ella.
+      if (await restoreAccountPro(userId)) { onActivate(); return }
+      // Sin casilla de marketing: el consentimiento nunca se da por aceptado.
+      recordStarterChoice({ userEmail, userId, lang, marketing: false, token })
+      token.finally(() => onActivate())
+    })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   return (
@@ -179,16 +188,15 @@ function PlansScreen({ onActivate, userEmail, userId }) {
     onActivate()
   }
 
-  // La prueba ya quedó activa en este dispositivo (startProTrial). El plan que se
-  // recuerda en la cuenta es Starter, igual que cuando la prueba se empieza desde
-  // la hoja de después del onboarding: al vencer, la cuenta vuelve a Starter.
+  // La prueba ya quedó activa en este dispositivo y en la cuenta (startProTrial).
+  // Solo falta el ack local y el lead: al vencer, el servidor pasa la cuenta a Starter.
   function handleTrialStarted() {
-    recordStarter()
+    recordStarter({ keepAccountPlan: true })
     onActivate()
   }
 
-  function recordStarter() {
-    recordStarterChoice({ userEmail, userId, lang, marketing, token: captcha.current?.getToken() })
+  function recordStarter({ keepAccountPlan = false } = {}) {
+    recordStarterChoice({ userEmail, userId, lang, marketing, token: captcha.current?.getToken(), keepAccountPlan })
   }
 
   const s = {

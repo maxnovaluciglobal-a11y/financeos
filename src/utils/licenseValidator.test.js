@@ -12,7 +12,8 @@ globalThis.localStorage = {
   clear: () => mem.clear(),
 }
 const del = vi.fn(async () => ({ error: null }))
-vi.mock('../core/authClient.js', () => ({ authClient: { from: () => ({ delete: () => ({ eq: del }) }) } }))
+const row = vi.fn(async () => ({ data: null, error: null }))
+vi.mock('../core/authClient.js', () => ({ authClient: { from: () => ({ delete: () => ({ eq: del }), select: () => ({ eq: () => ({ maybeSingle: row }) }) }) } }))
 vi.stubEnv('VITE_SUPABASE_URL', 'https://p.supabase.co')
 vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'anon')
 
@@ -92,6 +93,17 @@ describe('entitlement de la cuenta', () => {
   it('clearServerEntitlement borra la fila de la cuenta', async () => {
     expect(await lv.clearServerEntitlement('uid-1')).toBe(true)
     expect(del).toHaveBeenCalledWith('user_id', 'uid-1')
+  })
+  it('restoreAccountPro activa el Pro de la cuenta solo si la licencia vale', async () => {
+    row.mockResolvedValue({ data: { plan: 'pro', license_key: HASH }, error: null })
+    server(false)
+    expect(await lv.restoreAccountPro('uid-1')).toBe(false)
+    server(true)
+    expect(await lv.restoreAccountPro('uid-1')).toBe(true)
+    expect(lv.getLicenseKey()).toBe(HASH)
+    row.mockResolvedValue({ data: { plan: 'starter', license_key: null }, error: null })
+    expect(await lv.restoreAccountPro('uid-1')).toBe(false)
+    expect(await lv.restoreAccountPro(undefined)).toBe(false)
   })
 })
 

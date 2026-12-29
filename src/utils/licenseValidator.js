@@ -306,6 +306,16 @@ export async function getServerEntitlement(userId) {
   } catch { return null }
 }
 
+// Activa en este dispositivo el Pro que ya tiene la cuenta. false = la cuenta no
+// tiene Pro, la licencia no vale o no se pudo preguntar.
+export async function restoreAccountPro(userId) {
+  const ent = await getServerEntitlement(userId)
+  if (ent?.plan !== 'pro' || !ent.license_key) return false
+  if (!(await validateLicense(ent.license_key))) return false
+  acknowledgeStarter()
+  return true
+}
+
 export async function setServerEntitlement(userId, plan, licenseKey) {
   if (!authClient || !userId) return false
   try {

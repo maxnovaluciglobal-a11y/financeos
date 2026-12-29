@@ -525,6 +525,12 @@
    "authenticated": "",
    "service_role": "X"
   },
+  "public.fnos_own_pro_is_active()": {
+   "kind": "rpc",
+   "anon": "",
+   "authenticated": "X",
+   "service_role": ""
+  },
   "public.fnos_pro_trial_eligible(uuid)": {
    "kind": "rpc",
    "anon": "",
@@ -638,6 +644,12 @@
    "anon": "",
    "authenticated": "",
    "service_role": "X"
+  },
+  "public.keep_active_pro_credential()": {
+   "kind": "trigger",
+   "anon": "",
+   "authenticated": "",
+   "service_role": ""
   },
   "public.lifecycle_email_claim(uuid, text)": {
    "kind": "rpc",

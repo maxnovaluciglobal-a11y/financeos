@@ -32,4 +32,17 @@ describe('skipPlansScreen', () => {
     expect(record).toMatch(/setServerEntitlement\(userId, 'starter'\)/)
     expect(record).toMatch(/registerStarterLead\(email, lang, marketing === true, tk\)/)
   })
+  it('antes de elegir Starter por la cuenta, la app de tienda pregunta si ya tiene Pro', () => {
+    const src = readFileSync(new URL('./LicenseGate.jsx', import.meta.url), 'utf8')
+    const entry = src.slice(src.indexOf('function StoreStarterEntry'), src.indexOf('async function startCheckout'))
+    const restore = entry.indexOf('if (await restoreAccountPro(userId)) { onActivate(); return }')
+    expect(restore).toBeGreaterThan(-1)
+    expect(restore).toBeLessThan(entry.indexOf('recordStarterChoice('))
+  })
+  it('empezar la prueba no escribe Starter en la cuenta (borraba la licencia recién emitida)', () => {
+    const src = readFileSync(new URL('./LicenseGate.jsx', import.meta.url), 'utf8')
+    const started = src.slice(src.indexOf('function handleTrialStarted'), src.indexOf('function recordStarter('))
+    expect(started).toMatch(/recordStarter\(\{ keepAccountPlan: true \}\)/)
+    expect(src).toMatch(/if \(userId && !keepAccountPlan\) setServerEntitlement\(userId, 'starter'\)/)
+  })
 })

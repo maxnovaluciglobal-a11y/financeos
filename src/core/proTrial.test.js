@@ -149,6 +149,19 @@ describe('refreshProTrial', () => {
     expect(r.changed).toBe(false)
     expect(getLicenseKey()).toBe(KEY)
   })
+  it('Starter en este dispositivo y Pro pagado en la cuenta (entró con conexión lenta): toma la licencia', async () => {
+    const PAID = 'd'.repeat(64)
+    const validate = vi.fn(async (k) => { write({ key: k, plan: 'pro', exp: null, ts: 4 }); return true })
+    const rpc = async () => ({ ok: true, eligible: false, active: false, ended: false })
+    const r = await refreshProTrial({ userId: 'u1', rpc, validate, entitlement: async () => ({ plan: 'pro', license_key: PAID }) })
+    expect(r.changed).toBe(true)
+    expect(getLicenseKey()).toBe(PAID)
+    // Cuenta Starter de verdad, o licencia que ya no vale: sigue en Starter.
+    localStorage.clear()
+    expect((await refreshProTrial({ userId: 'u1', rpc, validate, entitlement: async () => ({ plan: 'starter', license_key: null }) })).changed).toBe(false)
+    expect((await refreshProTrial({ userId: 'u1', rpc, validate: async () => false, entitlement: async () => ({ plan: 'pro', license_key: PAID }) })).changed).toBe(false)
+    expect(hasProEntitlement()).toBe(false)
+  })
   it('sin respuesta del servidor no cambia nada', async () => {
     write({ key: KEY, plan: 'pro', exp: Date.now() + DAY, ts: 1, noCard: true })
     expect(await refreshProTrial({ rpc: async () => null })).toEqual({ status: null, changed: false })

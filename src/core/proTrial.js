@@ -175,6 +175,11 @@ export async function refreshProTrial({ userId = null, rpc = defaultRpc, validat
     clearLicense()
     acknowledgeStarter()
     changed = true
+  } else if (userId && !status.active && !hasProEntitlement()) {
+    // Dispositivo en Starter y cuenta con Pro pagado: pasó al entrar con conexión
+    // lenta en la app de tienda. Se toma la licencia de la cuenta.
+    const ent = await entitlement(userId)
+    if (ent?.plan === 'pro' && ent.license_key && await validate(ent.license_key)) { acknowledgeStarter(); changed = true }
   }
   return { status, changed }
 }
