@@ -107,6 +107,10 @@ export async function scheduleLocal(items, { channelName = 'moyiq', now = Date.n
         // El plugin espera la fecha como ISO (Date viaja como string por el puente).
         schedule: { at: new Date(it.at) },
         channelId: CHANNEL_ID,
+        // Sin alarmas exactas: la app no pide SCHEDULE_EXACT_ALARM. Con el valor
+        // por defecto (true), en Android 12+ el plugin abre «Alarmas y
+        // recordatorios» del sistema y no programa nada hasta volver.
+        isExactNotification: false,
         smallIcon: 'ic_stat_moyiq',
         iconColor: '#3C2282',
         extra: { src: SRC, key: it.key },

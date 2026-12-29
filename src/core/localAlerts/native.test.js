@@ -30,6 +30,12 @@ describe('scheduleLocal', () => {
     expect(plugin.schedule.mock.calls[0][0].notifications[0].schedule.at.getTime()).toBe(NOW + MIN_DELAY_MS)
   })
 
+  it('nunca pide alarmas exactas (en Android 12+ abriría los ajustes del sistema)', async () => {
+    plugin.getPending.mockResolvedValue({ notifications: [] })
+    await scheduleLocal([{ id: 1, at: NOW + 60_000, key: 'k1' }, { id: 2, at: NOW + 90_000, key: 'k2' }], { now: NOW })
+    expect(plugin.schedule.mock.calls[0][0].notifications.every(n => n.isExactNotification === false)).toBe(true)
+  })
+
   it('no cancela lo que está por salir en segundos ni lo vuelve a programar', async () => {
     plugin.getPending.mockResolvedValue({ notifications: [
       pend(1, NOW + 1500, { src: 'moyiq-local', key: 'k1' }),
