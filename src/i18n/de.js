@@ -1453,7 +1453,7 @@ export const de = {
     'settings.dataStorage.serverDesc': "Ihr Konto identifiziert Sie, Ihre Finanzdaten werden aber auf diesem Gerät gespeichert und nicht an den Server gesendet. Wenn Sie die optionale Synchronisierung aktivieren (Abschnitt „Geräte-Synchronisierung“ oben), werden sie verschlüsselt hochgeladen: Mit einer Passphrase können nur Sie sie lesen. Kopien aus dem früheren Modell, mit dem Lizenzschlüssel verschlüsselt, haben diese Garantie erst, wenn Sie zu einer Passphrase wechseln (Datenschutzerklärung, Abschnitt 5).",
     'settings.dataStorage.backupLabel': 'Backup',
     'settings.dataStorage.backupDesc': "bei aktivierter Synchronisierung bleiben Ihre Daten verschlüsselt in der Cloud gesichert. Ohne sie nutzen Sie „Backup & Wiederherstellung“, um Ihre JSON-Datei manuell zu exportieren und zu importieren.",
-    'settings.dataStorage.privacyBadge': "Finanzen auf diesem Gerät gespeichert · keine Tracking-Cookies · nur App-Öffnungen werden gezählt",
+    'settings.dataStorage.privacyBadge': "Finanzen auf diesem Gerät gespeichert · keine Tracking-Cookies · wir messen nur Nutzungstage und erste Schritte, nie Beträge",
     'settings.taxId.title': 'Steuer-ID ({label})',
     'settings.taxId.sub': 'Lokale Prüfung der Prüfziffer, offline — die Nummer verlässt dieses Gerät nicht.',
     'settings.taxId.placeholder': '{label} eingeben',
@@ -3351,7 +3351,7 @@ export const de = {
     // Inversiones › Mercado (F6, 20-nov-2026).
     // App de tienda (Capacitor): variantes @native (i18n/translate.js), revisión pre-tiendas 23-nov-2026.
     'backup.where.body@native': "Ihre Daten werden in der App auf diesem Telefon gespeichert. Wenn Sie die App deinstallieren, ihre Daten löschen oder das Telefon wechseln,",
-    'settings.dataStorage.privacyBadge@native': "Finanzen auf diesem Gerät gespeichert · keine Tracking-Cookies · keine Nutzungsanalyse",
+    'settings.dataStorage.privacyBadge@native': "Finanzen auf diesem Gerät gespeichert · keine Tracking-Cookies · wir messen nur Nutzungstage und erste Schritte, nie Beträge",
     'settings.sync.noLicense@native': "Die Geräte-Synchronisierung ist für dieses Konto nicht verfügbar.",
     'settings.push.noLicense@native': "In dieser App nicht verfügbar",
     'settings.push.unsupported@native': "In dieser App nicht verfügbar",

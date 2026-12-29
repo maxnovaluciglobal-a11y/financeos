@@ -1454,7 +1454,7 @@ export const es = {
     'settings.dataStorage.serverDesc': "tu cuenta te identifica, pero tus datos financieros se guardan en este dispositivo y no se envían al servidor. Si activas la sincronización opcional (sección \"Sincronización entre dispositivos\", más arriba), se suben cifrados: con una frase de paso, solo tú puedes leerlos. Las copias del modelo anterior, cifradas con la clave de licencia, no tienen esa garantía hasta que pases a una frase de paso (Política de Privacidad, punto 5).",
     'settings.dataStorage.backupLabel': 'Respaldo',
     'settings.dataStorage.backupDesc': 'con la sincronización activada, tus datos quedan respaldados cifrados en la nube. Sin ella, usa "Respaldo y restauración" para exportar e importar tu archivo JSON manualmente.',
-    'settings.dataStorage.privacyBadge': "Finanzas guardadas en este dispositivo · sin cookies de seguimiento · solo se cuentan aperturas de la app",
+    'settings.dataStorage.privacyBadge': "Finanzas guardadas en este dispositivo · sin cookies de seguimiento · solo medimos días de uso y primeros pasos, nunca montos",
     'settings.taxId.title': 'Identificador fiscal ({label})',
     'settings.taxId.sub': 'Validación local del dígito verificador, sin conexión — el número no sale de este dispositivo.',
     'settings.taxId.placeholder': 'Ingresa tu {label}',
@@ -3352,7 +3352,7 @@ export const es = {
     // Inversiones › Mercado (F6, 20-nov-2026).
     // App de tienda (Capacitor): variantes @native (i18n/translate.js), revisión pre-tiendas 23-nov-2026.
     'backup.where.body@native': "Tus datos se guardan en la app, en este teléfono. Si desinstalas la app, borras sus datos o cambias de teléfono",
-    'settings.dataStorage.privacyBadge@native': "Finanzas guardadas en este dispositivo · sin cookies de seguimiento · sin analítica",
+    'settings.dataStorage.privacyBadge@native': "Finanzas guardadas en este dispositivo · sin cookies de seguimiento · solo medimos días de uso y primeros pasos, nunca montos",
     'settings.sync.noLicense@native': "La sincronización entre dispositivos no está disponible para esta cuenta.",
     'settings.push.noLicense@native': "No disponible en esta app",
     'settings.push.unsupported@native': "No disponible en esta app",

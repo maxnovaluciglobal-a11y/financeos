@@ -7,7 +7,7 @@ import { isLicenseActive, isStarterAcknowledged, getServerEntitlement, validateL
 import { readDeviceOwner, readLegacyUid, planAccountSwitch, applyAccountSwitch, hasVault, legacyBagLicenseKey, readSwitchNotice } from './core/deviceOwner.js'
 import { isGuestActive, enterGuestMode, clearGuestMode } from './core/guestMode.js'
 import { disablePush, isPushEnabled, refreshPushOnOpen } from './core/push.js'
-import { getSession, onAuthChange, syncUserLang } from './core/auth.js'
+import { getSession, onAuthChange, syncUserLang, clearNativeTraces } from './core/auth.js'
 import { AppProvider, useApp } from './context/AppContext.jsx'
 import Shell from './components/layout/Shell.jsx'
 import Toast from './components/ui/Toast.jsx'
@@ -179,7 +179,7 @@ function Inner() {
       if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true)
       // Al cerrar sesión se recarga: lo que la cuenta tenía en memoria (datos,
       // plan, estado de las pantallas) no sobrevive para la próxima.
-      if (event === 'SIGNED_OUT') window.location.reload()
+      if (event === 'SIGNED_OUT') clearNativeTraces().then(() => window.location.reload())
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

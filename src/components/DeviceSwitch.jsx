@@ -5,7 +5,7 @@
 // sesión. Mismo estilo visual que AuthGate.
 import { useState } from 'react'
 import { useT } from '../i18n/useT.js'
-import { authClient } from '../core/authClient.js'
+import { signOutAuth } from '../core/auth.js'
 import { maskEmail } from '../core/deviceOwner.js'
 import Logo from './Logo.jsx'
 
@@ -16,7 +16,7 @@ export default function DeviceSwitch({ previousEmail }) {
 
   async function signOut() {
     setBusy(true)
-    try { await authClient?.auth.signOut() } finally { window.location.reload() }
+    try { await signOutAuth() } finally { window.location.reload() }
   }
 
   const s = {

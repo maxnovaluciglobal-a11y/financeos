@@ -126,6 +126,7 @@ export default {
   'fl.push.ok': 'Done: alerts will reach this device.',
   'fl.push.noLicense': "Notifications on this device are part of Pro. Without Pro, your alerts are still saved and you can see here which ones are met.",
   'fl.push.unsupported': 'This browser cannot receive notifications. Your alerts are still saved and you can see here which ones are met.',
+  'fl.push.unsupported@native': "This app does not send price notifications. Your alerts are saved and you can see here which ones are met.",
   'fl.push.demo': 'Notifications are not turned on in the demo.',
 
   'fl.imp.title': 'Did you have alerts in the previous version of Investments?',

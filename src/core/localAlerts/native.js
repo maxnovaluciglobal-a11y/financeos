@@ -12,6 +12,7 @@ import { registerPlugin } from '@capacitor/core'
 import { localAlertsSupported } from './primer.js'
 import { logRejection } from '../../utils/errorLog.js'
 import { MIN_DELAY_MS } from './plan.js'
+import { isLeaving } from '../../native/leaving.js'
 
 export const CHANNEL_ID = 'moyiq-finanzas'
 const SRC = 'moyiq-local'
@@ -66,6 +67,15 @@ const atMs = (n) => {
   return Number.isFinite(ms) ? ms : NaN
 }
 
+/** Cancela todo lo que programó moyiq (al salir de la cuenta o borrarla). */
+export async function cancelLocal() {
+  const p = ln()
+  if (!p) return
+  const pending = await p.getPending()
+  const ours = (pending?.notifications || []).filter(n => n?.extra?.src === SRC)
+  if (ours.length) await p.cancel({ notifications: ours.map(n => ({ id: n.id })) })
+}
+
 /**
  * Reemplaza lo programado por `items` ({ id, at, title, body, key }; `at` ya
  * con la hora real de entrega, plan.js › withFireTimes). Solo toca las
@@ -76,6 +86,7 @@ const atMs = (n) => {
 export async function scheduleLocal(items, { channelName = 'moyiq', now = Date.now() } = {}) {
   const p = ln()
   if (!p) return { ok: false, error: 'unsupported', scheduled: [] }
+  if (isLeaving()) return { ok: false, error: 'leaving', scheduled: [] }
   const pending = await p.getPending().catch(() => ({ notifications: [] }))
   const ours = (pending?.notifications || []).filter(n => n?.extra?.src === SRC)
   const keep = new Set(ours.filter(n => atMs(n) <= now + KEEP_SOON_MS).map(n => n.id))
@@ -85,6 +96,8 @@ export async function scheduleLocal(items, { channelName = 'moyiq', now = Date.n
   const list = items.filter(it => !keep.has(it.id)).map(it => ({ ...it, at: Math.max(it.at, now + MIN_DELAY_MS) }))
   if (!list.length) return { ok: true, count: 0, scheduled: [] }
   await ensureChannel(p, channelName)
+  // La salida pudo empezar durante las esperas de arriba.
+  if (isLeaving()) return { ok: false, error: 'leaving', scheduled: [] }
   try {
     await p.schedule({
       notifications: list.map(it => ({

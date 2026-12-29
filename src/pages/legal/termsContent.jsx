@@ -64,7 +64,9 @@ function EsBody({ store = false } = {}) {
       <div className={s.section}>
         <h2>3. Cuenta de usuario</h2>
         <p>
-          Para usar la app se necesita una cuenta gratuita, creada con un email o con Google. El
+          {store
+            ? 'La app se puede usar sin cuenta en ese dispositivo. La cuenta es gratuita y hace falta para funciones que dependen del servidor, como la sincronización.'
+            : 'Para usar la app se necesita una cuenta gratuita, creada con un email o con Google.'} El
           usuario es responsable de mantener la confidencialidad de su acceso y de la seguridad de
           su dispositivo y de {store ? 'su acceso' : 'su clave de licencia'}. Puede pedir la eliminación de su cuenta en
           cualquier momento escribiendo a support@moyiq.app.
@@ -286,8 +288,9 @@ function EnBody({ store = false } = {}) {
       <div className={s.section}>
         <h2>3. User account</h2>
         <p>
-          A free account, created with an email address or with Google, is required to use the
-          app. The user is responsible for keeping their access confidential and for the security
+          {store
+            ? 'The app can be used on that device without an account. The account is free and is required for features that depend on the server, such as sync.'
+            : 'A free account, created with an email address or with Google, is required to use the app.'} The user is responsible for keeping their access confidential and for the security
           of their device{store ? '' : ' and license key'}. The user can request deletion of their account at any
           time by writing to support@moyiq.app.
         </p>
@@ -506,7 +509,9 @@ function PtBody({ store = false } = {}) {
       <div className={s.section}>
         <h2>3. Conta de usuário</h2>
         <p>
-          Para usar o app é necessária uma conta gratuita, criada com um email ou com o Google. O
+          {store
+            ? 'O app pode ser usado sem conta nesse dispositivo. A conta é gratuita e é necessária para funções que dependem do servidor, como a sincronização.'
+            : 'Para usar o app é necessária uma conta gratuita, criada com um email ou com o Google.'} O
           usuário é responsável por manter a confidencialidade do seu acesso e pela segurança do
           seu dispositivo{store ? '' : ' e da sua chave de licença'}. Ele pode pedir a exclusão da conta a qualquer
           momento escrevendo para support@moyiq.app.
@@ -753,8 +758,9 @@ function DeBody({ store = false } = {}) {
       <div className={s.section}>
         <h2>§ 3 Benutzerkonto</h2>
         <p>
-          (1) Für die Nutzung ist ein kostenloses Benutzerkonto erforderlich. Sie können es mit
-          Ihrer E-Mail-Adresse oder über „Mit Google anmelden“ anlegen. Sie sind verpflichtet,
+          (1) {store
+            ? 'Die App kann auf dem jeweiligen Gerät ohne Konto genutzt werden. Das Konto ist kostenlos und für Funktionen erforderlich, die vom Server abhängen, etwa die Synchronisierung.'
+            : 'Für die Nutzung ist ein kostenloses Benutzerkonto erforderlich. Sie können es mit Ihrer E-Mail-Adresse oder über „Mit Google anmelden“ anlegen.'} Sie sind verpflichtet,
           Ihre Zugangsdaten geheim zu halten.
         </p>
         <p>

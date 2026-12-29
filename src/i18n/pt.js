@@ -1454,7 +1454,7 @@ export const pt = {
     'settings.dataStorage.serverDesc': "sua conta te identifica, mas seus dados financeiros ficam neste dispositivo e não são enviados ao servidor. Se você ativar a sincronização opcional (seção \"Sincronização entre dispositivos\", acima), eles são enviados criptografados: com uma frase de acesso, só você pode lê-los. As cópias do modelo anterior, criptografadas com a chave de licença, não têm essa garantia até você passar para uma frase de acesso (Política de Privacidade, item 5).",
     'settings.dataStorage.backupLabel': 'Backup',
     'settings.dataStorage.backupDesc': 'com a sincronização ativada, seus dados ficam salvos cifrados na nuvem. Sem ela, use "Backup e restauração" para exportar e importar seu arquivo JSON manualmente.',
-    'settings.dataStorage.privacyBadge': "Finanças guardadas neste dispositivo · sem cookies de rastreamento · só se contam aberturas do app",
+    'settings.dataStorage.privacyBadge': "Finanças guardadas neste dispositivo · sem cookies de rastreamento · só medimos dias de uso e primeiros passos, nunca valores",
     'settings.taxId.title': 'Identificador fiscal ({label})',
     'settings.taxId.sub': 'Validação local do dígito verificador, offline — o número não sai deste dispositivo.',
     'settings.taxId.placeholder': 'Digite seu {label}',
@@ -3352,7 +3352,7 @@ export const pt = {
     // Inversiones › Mercado (F6, 20-nov-2026).
     // App de tienda (Capacitor): variantes @native (i18n/translate.js), revisión pre-tiendas 23-nov-2026.
     'backup.where.body@native': "Seus dados ficam no app, neste celular. Se você desinstalar o app, apagar os dados dele ou trocar de celular",
-    'settings.dataStorage.privacyBadge@native': "Finanças guardadas neste dispositivo · sem cookies de rastreamento · sem análise de uso",
+    'settings.dataStorage.privacyBadge@native': "Finanças guardadas neste dispositivo · sem cookies de rastreamento · só medimos dias de uso e primeiros passos, nunca valores",
     'settings.sync.noLicense@native': "A sincronização entre dispositivos não está disponível para esta conta.",
     'settings.push.noLicense@native': "Indisponível neste app",
     'settings.push.unsupported@native': "Indisponível neste app",
